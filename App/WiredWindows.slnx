@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Wired.Bridge/Wired.Bridge.csproj" />
+    <Project Path="src/Wired.ViewModels/Wired.ViewModels.csproj" />
+    <Project Path="src/Wired.App/Wired.App.csproj">
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wired.Tests/Wired.Tests.csproj" />
+  </Folder>
+</Solution>

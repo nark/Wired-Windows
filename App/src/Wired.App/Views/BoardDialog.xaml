@@ -1,0 +1,13 @@
+<ContentDialog x:Class="Wired.Desktop.Views.BoardDialog" x:Uid="BoardDialog" DefaultButton="Primary" PrimaryButtonClick="SaveClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:c="using:Wired.Desktop.Controls"
+               xmlns:vm="using:Wired.ViewModels"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <StackPanel Spacing="12" MinWidth="360">
+    <TextBox x:Name="Wanted" x:Uid="Board_Name" MaxLength="100" />
+    <c:Choice x:Name="Within" x:Uid="Board_Parent" HorizontalAlignment="Stretch" />
+    <c:RightsEditor x:Name="Editor" />
+    <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+  </StackPanel>
+</ContentDialog>

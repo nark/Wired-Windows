@@ -1,0 +1,26 @@
+<UserControl x:Class="Wired.Desktop.Controls.FindView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <!-- What was found in the messages, the last first. Chosen, one is shown where it was said. -->
+  <Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <Grid Padding="16,8,16,4" ColumnSpacing="8">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <TextBlock Text="{x:Bind Source.Text, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      <ProgressRing Grid.Column="1" Width="16" Height="16" IsActive="{x:Bind Source.IsLooking, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+    </Grid>
+    <ListView x:Name="Hits" x:Uid="Find_Hits" Grid.Row="1" c:TopList.IsOn="True" ItemsSource="{x:Bind Source.Hits, Mode=OneWay}" IsItemClickEnabled="True" SelectionMode="None" ItemClick="HitClicked" Padding="8,0,8,8">
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:TalkHit">
+          <StackPanel Spacing="2" Padding="0,8">
+            <TextBlock c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+  </Grid>
+</UserControl>

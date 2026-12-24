@@ -1,0 +1,9 @@
+<ContentDialog x:Class="Wired.Desktop.Views.LinesDialog" x:Uid="LinesDialog" DefaultButton="Close"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels"
+             Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer><StackPanel x:Name="Lines" Spacing="8" MinWidth="320" /></ScrollViewer>
+</ContentDialog>

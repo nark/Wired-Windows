@@ -1,0 +1,44 @@
+<UserControl x:Class="Wired.Desktop.Views.ServerEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <ScrollViewer>
+      <StackPanel Padding="20,8,20,24" Spacing="16" MaxWidth="640">
+        <StackPanel Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Draft_PartServer" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBox x:Name="Address" x:Uid="Draft_Address" Text="{x:Bind Draft.Address, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="example.org" MaxLength="300" IsSpellCheckEnabled="False" />
+          <TextBlock Text="{x:Bind ProblemText(Draft.Problem), Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Draft.Problem), Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Polite" />
+          <TextBox x:Uid="Draft_Name" Text="{x:Bind Draft.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Draft_PartAccount" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock x:Uid="Draft_AccountAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+          <TextBox x:Uid="Draft_Login" Text="{x:Bind Draft.Login, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" IsSpellCheckEnabled="False" />
+          <PasswordBox x:Uid="Draft_Password" x:Name="Password" PasswordChanged="PasswordChanged" MaxLength="500" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Draft_PartYou" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBox x:Name="Nick" x:Uid="Draft_Nick" Text="{x:Bind Draft.Nick, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+          <TextBox x:Uid="Draft_Status" Text="{x:Bind Draft.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="250" />
+        </StackPanel>
+        <StackPanel Style="{StaticResource CardStack}" Spacing="4">
+          <CheckBox x:Uid="Draft_Connects" IsChecked="{x:Bind Draft.ConnectsAtStart, Mode=TwoWay}" />
+          <CheckBox x:Uid="Draft_Reconnects" IsChecked="{x:Bind Draft.Reconnects, Mode=TwoWay}" />
+        </StackPanel>
+        <TextBlock x:Name="OnceAbout" x:Uid="Draft_OnceAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        <TextBlock x:Name="Later" x:Uid="Draft_Later" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Style="{StaticResource SheetFoot}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+      <Button x:Name="Cancel" x:Uid="Sheet_Cancel" Grid.Column="1" Click="CancelClicked" />
+      <Button x:Name="Once" x:Uid="Draft_Once" Grid.Column="2" Click="OnceClicked" />
+      <Button x:Name="Save" x:Uid="Sheet_Save" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Click="SaveClicked" />
+    </Grid>
+  </Grid>
+</UserControl>

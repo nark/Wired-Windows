@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Wired.Desktop</RootNamespace>
+    <AssemblyName>Wired</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Made by Scripts/icon.py, as Wired.png. -->
+    <ApplicationIcon>Wired.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <!-- A folder with everything in it, for now: see docs/architecture.md for the package. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Without it, "publish" leaves out the texts (Wired.pri). The screens (*.xbf) need the target below. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Small computers: one thread less, and the memory given back rather than kept for later. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- -p:Pictures=true: the program can draw its window in a file and end, for the tests of the screens. Never published. -->
+    <DefineConstants Condition="'$(Pictures)' == 'true'">$(DefineConstants);PICTURES</DefineConstants>
+    <!-- Where WiredBridge.dll, wired.xml and the DLLs of Swift are: see README.md. -->
+    <WiredBridgeFolder Condition="'$(WiredBridgeFolder)' == ''">$(MSBuildThisFileDirectory)..\..\..\native\$(RuntimeIdentifier)</WiredBridgeFolder>
+    <!-- Only for what CsWinRT writes, to hand a list to Windows. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Beside the program: the windows, the pages and the notifications of Windows take them from files. -->
+    <Content Remove="Wired.ico;Wired.png" />
+    <None Remove="Wired.ico;Wired.png" />
+    <Content Include="Wired.ico;Wired.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Not the whole Microsoft.WindowsAppSDK: it also brings machine learning, which is of no use here. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <ProjectReference Include="..\Wired.ViewModels\Wired.ViewModels.csproj" />
+    <None Include="$(WiredBridgeFolder)\*" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" Visible="false" Condition="Exists('$(WiredBridgeFolder)')" />
+  </ItemGroup>
+  <!-- Trimmed: the screens find these by reflection, which the trimmer does not see. -->
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
+    <TrimmerRootAssembly Include="WinRT.Runtime;Microsoft.WinUI;Wired;Wired.ViewModels;Wired.Bridge" />
+    <TrimmerRootAssembly Include="Microsoft.Windows.SDK.NET" Condition="'$(KeepSdk)' == 'true'" />
+  </ItemGroup>
+  <!-- "publish" leaves out the screens without a word, and the program would end as it starts. -->
+  <Target Name="PublishScreens" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <CompiledScreen Include="$(OutDir)**\*.xbf" Exclude="$(OutDir)publish\**" />
+      <ResolvedFileToPublish Include="@(CompiledScreen)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CheckPublishedFolder" AfterTargets="Publish">
+    <Error Condition="!Exists('$(PublishDir)Wired.pri') Or !Exists('$(PublishDir)MainWindow.xbf') Or !Exists('$(PublishDir)Views\ChatView.xbf')"
+           Text="The published folder lacks the screens or the texts: Wired.pri, *.xbf." />
+  </Target>
+</Project>

@@ -1,0 +1,128 @@
+<UserControl x:Class="Wired.Desktop.Controls.TranscriptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <UserControl.Resources>
+    <!-- One menu for all the lines: it looks at the one it opens on. By the right button, the menu key or Shift+F10. -->
+    <MenuFlyout x:Key="LineMenu" Opening="MenuOpening" />
+    <!-- The colour of the server under one's own words. The same brush for every bubble: changed once, all of them follow. -->
+    <SolidColorBrush x:Key="OwnFill" />
+    <SolidColorBrush x:Key="OwnInk" />
+
+    <DataTemplate x:Key="TheirTemplate" x:DataType="vm:Line">
+      <Grid Margin="{x:Bind c:Bubble.Gap(JoinsAbove), Mode=OneWay}" ColumnSpacing="8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,3" Visibility="{x:Bind ShowsHeading, Mode=OneWay}">
+          <TextBlock Text="{x:Bind Nick}" c:Rich.Nick="{x:Bind Nick}" FontSize="12" FontWeight="SemiBold" />
+          <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" />
+        </StackPanel>
+        <c:PortraitView Grid.Row="1" Portrait="{x:Bind Portrait}" VerticalAlignment="Bottom" Visibility="{x:Bind ShowsPortrait, Mode=OneWay}" />
+        <Grid Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4" Margin="0,0,8,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+        <Button x:Name="React" x:Uid="Line_React" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Click="ReactClicked" Opacity="0" IsHitTestVisible="False" IsTabStop="False" MinWidth="32" MinHeight="32" Padding="6" VerticalAlignment="Center" Visibility="{x:Bind c:Bubble.MayReact(Reactions)}" Grid.Column="1"><FontIcon Glyph="&#xE76E;" FontSize="14" /></Button>
+        <StackPanel HorizontalAlignment="Left" MaxWidth="580" Spacing="3">
+          <Border c:Marking.Of="{x:Bind Mark}" Padding="12,7,12,8"
+                  CornerRadius="{x:Bind c:Bubble.Their(JoinsAbove, JoinsBelow), Mode=OneWay}" HorizontalAlignment="Left" Visibility="{x:Bind c:Bubble.HasBubble(HasText, IsLargeEmoji)}">
+            <TextBlock c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
+          </Border>
+          <TextBlock Text="{x:Bind Text}" FontSize="40" Visibility="{x:Bind IsLargeEmoji}" />
+          <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AttachmentModel"><c:AttachmentView Source="{x:Bind}" HorizontalAlignment="Left" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{x:Bind Web}" Visibility="{x:Bind HasWeb}" HorizontalAlignment="Left">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:WebPicture"><c:WebPictureView Source="{x:Bind}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <c:ReactionsBar Source="{x:Bind Reactions}" HorizontalAlignment="Left" Margin="6,0,0,0" />
+        </StackPanel>
+        </Grid>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="OwnTemplate" x:DataType="vm:Line">
+      <StackPanel Margin="{x:Bind c:Bubble.Gap(JoinsAbove), Mode=OneWay}" Spacing="3">
+        <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" HorizontalAlignment="Right" Margin="0,0,12,0" Visibility="{x:Bind ShowsHeading, Mode=OneWay}" />
+        <Grid HorizontalAlignment="Right" ColumnSpacing="4" Margin="36,0,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Button x:Name="React" x:Uid="Line_React" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Click="ReactClicked" Opacity="0" IsHitTestVisible="False" IsTabStop="False" MinWidth="32" MinHeight="32" Padding="6" VerticalAlignment="Center" Visibility="{x:Bind c:Bubble.MayReact(Reactions)}"><FontIcon Glyph="&#xE76E;" FontSize="14" /></Button>
+        <StackPanel Grid.Column="1" Spacing="3">
+        <Border Background="{StaticResource OwnFill}" Padding="12,7,12,8" MaxWidth="580" HorizontalAlignment="Right"
+                CornerRadius="{x:Bind c:Bubble.Own(JoinsAbove, JoinsBelow), Mode=OneWay}" Visibility="{x:Bind c:Bubble.HasBubble(HasText, IsLargeEmoji)}">
+          <!-- The two colours go together in a contrast theme too: Windows need not put a ground behind the letters. -->
+          <TextBlock Foreground="{StaticResource OwnInk}" c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" HighContrastAdjustment="None" />
+        </Border>
+        <TextBlock Text="{x:Bind Text}" FontSize="40" HorizontalAlignment="Right" Visibility="{x:Bind IsLargeEmoji}" />
+          <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}" HorizontalAlignment="Right">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AttachmentModel"><c:AttachmentView Source="{x:Bind}" HorizontalAlignment="Right" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{x:Bind Web}" Visibility="{x:Bind HasWeb}" HorizontalAlignment="Right">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:WebPicture"><c:WebPictureView Source="{x:Bind}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        </Grid>
+        <c:ReactionsBar Source="{x:Bind Reactions}" HorizontalAlignment="Right" Margin="72,0,6,0" />
+        <TextBlock Text="{x:Bind Note}" Style="{StaticResource QuietText}" HorizontalAlignment="Right" Visibility="{x:Bind HasNote}" TextWrapping="Wrap" Margin="72,0,12,0" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ActionTemplate" x:DataType="vm:Line">
+      <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="24,10,24,2">
+        <TextBlock Text="{x:Bind Spoken}" FontStyle="Italic" TextWrapping="Wrap" TextAlignment="Center" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
+        <c:ReactionsBar Source="{x:Bind Reactions}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="NoticeTemplate" x:DataType="vm:Line">
+      <TextBlock Text="{x:Bind Text, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" TextAlignment="Center" IsTextSelectionEnabled="True" HorizontalAlignment="Center" Margin="24,8,24,2" />
+    </DataTemplate>
+    <DataTemplate x:Key="DayTemplate" x:DataType="vm:Line">
+      <TextBlock Text="{x:Bind Text, Mode=OneWay}" Style="{StaticResource QuietText}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,4" AutomationProperties.HeadingLevel="Level3" />
+    </DataTemplate>
+    <DataTemplate x:Key="UnreadTemplate" x:DataType="vm:Line">
+      <Grid Margin="0,14,0,2" ColumnSpacing="10">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Text}" Style="{StaticResource QuietText}" FontWeight="SemiBold" />
+        <Border Grid.Column="2" Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+      </Grid>
+    </DataTemplate>
+    <c:LineTemplates x:Key="Templates" Their="{StaticResource TheirTemplate}" Own="{StaticResource OwnTemplate}" Action="{StaticResource ActionTemplate}"
+                     Notice="{StaticResource NoticeTemplate}" Day="{StaticResource DayTemplate}" Unread="{StaticResource UnreadTemplate}" />
+  </UserControl.Resources>
+
+  <Grid>
+    <ListView x:Name="List" x:Uid="Transcript_Lines" ItemTemplateSelector="{StaticResource Templates}" SelectionMode="None" IsItemClickEnabled="False" Padding="16,0,16,8"
+              ContainerContentChanging="ContainerChanging" KeyDown="ListKeyDown">
+      <ListView.Header><Button x:Name="Older" x:Uid="Transcript_Older" HorizontalAlignment="Center" Margin="0,12,0,0" Click="OlderClicked" Visibility="Collapsed" /></ListView.Header>
+      <ListView.ItemsPanel>
+        <!-- A short chat stands at the foot of the window, next to where one writes. -->
+        <ItemsPanelTemplate><ItemsStackPanel ItemsUpdatingScrollMode="KeepLastItemInView" VerticalAlignment="Bottom" /></ItemsPanelTemplate>
+      </ListView.ItemsPanel>
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Margin" Value="0" />
+          <Setter Property="ContextFlyout" Value="{StaticResource LineMenu}" />
+        </Style>
+      </ListView.ItemContainerStyle>
+    </ListView>
+    <Button x:Name="Down" x:Uid="Transcript_Down" Width="40" Height="40" CornerRadius="20" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,12" Click="DownClicked" Visibility="Collapsed">
+      <Grid>
+        <FontIcon Glyph="&#xE70D;" FontSize="14" />
+        <InfoBadge x:Name="News" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-12,-12,0" Visibility="Collapsed" />
+      </Grid>
+    </Button>
+  </Grid>
+</UserControl>

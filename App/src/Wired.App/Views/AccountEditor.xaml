@@ -1,0 +1,101 @@
+<UserControl x:Class="Wired.Desktop.Views.AccountEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <StackPanel Padding="20,4,20,0" Spacing="4">
+      <TextBlock Text="{x:Bind Draft.ServerName}" Style="{StaticResource QuietText}" />
+      <InfoBar x:Uid="Account_OwnBar" IsOpen="{x:Bind Draft.IsOwn}" Severity="Warning" IsClosable="False" />
+      <SelectorBar x:Name="Parts" x:Uid="Account_Parts" Margin="-12,0,0,0" SelectionChanged="PartChosen">
+        <SelectorBarItem x:Name="IdentityPart" x:Uid="Account_IdentityPart" IsSelected="True" />
+        <SelectorBarItem x:Name="RightsPart" x:Uid="Account_RightsPart" />
+      </SelectorBar>
+    </StackPanel>
+
+    <ScrollViewer x:Name="Identity" Grid.Row="1">
+      <StackPanel Padding="20,12,20,24" Spacing="16" MaxWidth="640" HorizontalAlignment="Left">
+        <TextBox x:Uid="Account_Name" Text="{x:Bind Draft.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" IsSpellCheckEnabled="False" MinWidth="320" />
+        <TextBox x:Uid="Account_FullName" Text="{x:Bind Draft.FullName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" Visibility="{x:Bind app:Paint.HiddenIf(Draft.IsGroup)}" />
+        <PasswordBox x:Name="Secret" x:Uid="Account_Password" MaxLength="500" PasswordChanged="SecretChanged" Visibility="{x:Bind app:Paint.HiddenIf(Draft.IsGroup)}" />
+        <TextBox x:Uid="Account_Comment" Text="{x:Bind Draft.Comment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" TextWrapping="Wrap" />
+        <StackPanel x:Name="GroupsPanel" Spacing="8" Visibility="{x:Bind app:Paint.HiddenIf(Draft.IsGroup)}">
+          <c:Choice x:Name="MainGroup" x:Uid="Account_MainGroup" MinWidth="240" HorizontalAlignment="Left" />
+          <TextBlock x:Name="OthersTitle" x:Uid="Account_OtherGroups" Margin="0,8,0,0" />
+          <StackPanel x:Name="Others" />
+          <TextBlock x:Uid="Account_GroupsAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        </StackPanel>
+        <!-- By a click or the arrows: nothing here follows the wheel. -->
+        <RadioButtons x:Name="Tints" x:Uid="Account_Color" MaxColumns="3" SelectionChanged="TintChosen" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid x:Name="Rights" Grid.Row="1" Padding="20,12,8,0" ColumnSpacing="12" RowSpacing="8" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="190" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+      <AutoSuggestBox x:Name="Search" x:Uid="Account_Search" Grid.ColumnSpan="2" MaxWidth="420" Margin="0,0,12,0" HorizontalAlignment="Stretch" QueryIcon="Find" TextChanged="SearchChanged" />
+      <TextBlock Text="{x:Bind Draft.GroupsProblem, Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Draft.GroupsProblem), Mode=OneWay}" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      <ListView x:Name="Categories" x:Uid="Account_Categories" Grid.Row="2" ItemsSource="{x:Bind Draft.Privileges}" SelectionChanged="CategoryChosen">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="vm:PrivilegeGroup">
+            <Grid ColumnSpacing="8" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" FontWeight="{x:Bind c:Boarding.Weight(HasChanges), Mode=OneWay}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind Count, Mode=OneWay}" Style="{StaticResource QuietText}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <ListView x:Name="Choices" x:Uid="Account_Rights" Grid.Row="2" Grid.Column="1" SelectionMode="None">
+        <ListView.ItemContainerStyle>
+          <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="0" /><Setter Property="IsTabStop" Value="False" />
+          </Style>
+        </ListView.ItemContainerStyle>
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="vm:PrivilegeChoice">
+            <CheckBox IsChecked="{x:Bind IsOn, Mode=TwoWay}" IsEnabled="{x:Bind CanGive}" HorizontalAlignment="Stretch" VerticalContentAlignment="Top" Padding="8,6,8,8" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
+              <StackPanel Spacing="1">
+                <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" FontWeight="{x:Bind c:Boarding.Weight(IsChanged), Mode=OneWay}" />
+                <TextBlock Text="{x:Bind InheritedText, Mode=OneWay}" Visibility="{x:Bind IsInherited, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+                <!-- Said by a sign and by words, not by a colour. -->
+                <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind IsRisky}">
+                  <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                  <TextBlock Text="{x:Bind RiskText}" Style="{StaticResource QuietText}" />
+                </StackPanel>
+              </StackPanel>
+            </CheckBox>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <TextBlock x:Name="NothingFound" x:Uid="Account_NothingFound" Grid.Row="2" Grid.Column="1" Style="{StaticResource QuietText}" Margin="12" Visibility="Collapsed" />
+    </Grid>
+
+    <!-- What will be saved, always in view. -->
+    <Grid Grid.Row="2" Padding="20,12" RowSpacing="8" ColumnSpacing="8" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <ListView x:Name="Changes" x:Uid="Account_Changes" Grid.ColumnSpan="3" MaxHeight="150" SelectionMode="None" ItemsSource="{x:Bind Draft.Changes, Mode=OneWay}" Visibility="{x:Bind Draft.HasChanges, Mode=OneWay}">
+        <ListView.ItemContainerStyle>
+          <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="0" /></Style>
+        </ListView.ItemContainerStyle>
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="vm:AccountChange">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsRisky}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button x:Uid="Account_Undo" Grid.Column="2" Style="{StaticResource QuietButton}" MinHeight="30" Padding="8,4" Command="{x:Bind Undo}"><FontIcon Glyph="&#xE7A7;" FontSize="12" /></Button>
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <TextBlock x:Name="Problem" Grid.Row="1" Grid.ColumnSpan="3" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+      <TextBlock Grid.Row="2" Text="{x:Bind Draft.ChangesText, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <Button x:Uid="Sheet_Cancel" Grid.Row="2" Grid.Column="1" Click="CancelClicked" />
+      <Button x:Name="Save" x:Uid="Sheet_Save" Grid.Row="2" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" Click="SaveClicked" />
+    </Grid>
+  </Grid>
+</UserControl>

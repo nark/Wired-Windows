@@ -1,0 +1,1325 @@
+# A name with a dot is a property set by x:Uid in the XAML. The others are read by the code.
+AppName	Wired	Wired
+App_PasswordNotSaved	Windows could not save this password. Wired remembers it until you close it.	Windows n’a pas pu enregistrer ce mot de passe. Wired s’en souvient jusqu’à sa fermeture.
+State_Offline	Not connected	Non connecté
+State_Connecting	Connecting…	Connexion…
+State_Online	Connected	Connecté
+State_Waiting	{0} Trying again in {1} s.	{0} Nouvel essai dans {1} s.
+Server_Accessible	{0}, {1}	{0}, {1}
+Server_AccessibleUnread	{0}, {1}, {2} unread	{0}, {1}, {2} non lus
+Server_Encryption	Encrypted with {0}	Chiffré avec {0}
+Server_EncryptionPostQuantum	Encrypted with {0}, post-quantum key exchange	Chiffré avec {0}, échange de clés post-quantique
+Chat_PeopleCount	People — {0}	Personnes — {0}
+Chat_People	People	Personnes
+Chat_UnknownPerson	Someone	Quelqu’un
+Chat_Renamed	{0} is now {1}	{0} s’appelle maintenant {1}
+Chat_joined	{0} joined the chat.	{0} a rejoint la discussion.
+Chat_left	{0} left the chat.	{0} a quitté la discussion.
+Chat_kicked	{0} was removed from the chat	{0} a été exclu(e) du salon
+Chat_banned	{0} was banned	{0} a été banni(e)
+Chat_disconnected	{0} was disconnected	{0} a été déconnecté(e)
+Chat_kicked_by	{0} was removed from the chat by {1}	{0} a été exclu(e) du salon par {1}
+Chat_banned_by	{0} was banned by {1}	{0} a été banni(e) par {1}
+Chat_disconnected_by	{0} was disconnected by {1}	{0} a été déconnecté(e) par {1}
+Chat_Broadcast	Announcement from {0}: {1}	Annonce de {0} : {1}
+Trust_None	none	aucune
+Trust_identity_changed	{0} does not show the identity it had at your last visit. Its owner may have installed it again. Someone may also be answering in its place, to get your password. If you do not know of a change, ask its owner before you accept.	{0} ne présente pas l’identité de votre dernière visite. Son propriétaire l’a peut-être réinstallé. Quelqu’un répond peut-être aussi à sa place, pour obtenir votre mot de passe. Si vous n’avez pas connaissance d’un changement, demandez à son propriétaire avant d’accepter.
+Trust_identity_strict	{0} does not show the identity it had, and asks that a change be refused. Wired does not connect. If its owner confirms the change, choose “Forget its identity” in the menu of the server.	{0} ne présente plus son identité et demande que tout changement soit refusé. Wired ne se connecte pas. Si son propriétaire confirme le changement, choisissez « Oublier son identité » dans le menu du serveur.
+Trust_identity_missing	{0} no longer proves its identity, as it did before. Someone may be answering in its place. Wired does not connect. If its owner confirms the change, choose “Forget its identity” in the menu of the server.	{0} ne prouve plus son identité comme avant. Quelqu’un répond peut-être à sa place. Wired ne se connecte pas. Si son propriétaire confirme le changement, choisissez « Oublier son identité » dans le menu du serveur.
+Reason_other	The server refused ({0}).	Le serveur a refusé ({0}).
+Reason_failed	The connection failed.	La connexion a échoué.
+Reason_busy	Too much is waiting already. Try again in a moment.	Trop de demandes attendent déjà. Réessayez dans un instant.
+Reason_not_connected	Not connected: nothing was sent.	Non connecté : rien n’a été envoyé.
+Reason_unreachable	The network cannot reach this server.	Le réseau n’atteint pas ce serveur.
+Reason_refused_by_host	Nothing answers at this address: the server may be stopped.	Rien ne répond à cette adresse : le serveur est peut-être arrêté.
+Reason_name_not_found	This name is not known. Check the address, or your connection.	Ce nom est inconnu. Vérifiez l’adresse, ou votre connexion.
+Reason_timeout	The server does not answer.	Le serveur ne répond pas.
+Reason_closed	The server closed the connection.	Le serveur a fermé la connexion.
+Reason_lost	The connection was lost.	La connexion a été perdue.
+Reason_silent	The server stopped answering.	Le serveur ne répond plus.
+Reason_incompatible_server	What answers is not a server this version can talk to.	Ce qui répond n’est pas un serveur avec lequel cette version sait parler.
+Reason_login_refused	The server refused this account. Check the login and the password.	Le serveur a refusé ce compte. Vérifiez l’identifiant et le mot de passe.
+Reason_credentials_suspected	The server closed while checking the password: this is what a wrong login or password looks like.	Le serveur a fermé pendant la vérification du mot de passe : c’est ce que donne un identifiant ou un mot de passe erroné.
+Reason_banned	You are banned from this server.	Vous êtes banni de ce serveur.
+Reason_disconnected_by_server	Someone in charge of the server ended your session.	Une personne qui gère le serveur a mis fin à votre session.
+Reason_identity_changed	The identity of the server changed.	L’identité du serveur a changé.
+Reason_identity_strict	The identity of the server changed.	L’identité du serveur a changé.
+Reason_identity_missing	The server no longer proves its identity.	Le serveur ne prouve plus son identité.
+Reason_identity_refused	You refused the new identity of the server.	Vous avez refusé la nouvelle identité du serveur.
+Reason_identities_unreadable	The file of known servers is damaged: no server can be recognised.	Le fichier des serveurs connus est abîmé : aucun serveur ne peut être reconnu.
+Reason_user	Not connected	Non connecté
+Reason_permission_denied	Your account is not allowed to do this.	Votre compte n’a pas ce droit.
+Reason_not_supported	This server is too old for this.	Ce serveur est trop ancien pour cela.
+Reason_too_long	This is too long to be sent.	C’est trop long pour être envoyé.
+Reason_empty	There is nothing to send.	Il n’y a rien à envoyer.
+Reason_not_on_chat	You are not in this chat.	Vous n’êtes pas dans ce salon.
+Reason_chat_not_found	This chat no longer exists.	Ce salon n’existe plus.
+Draft_InvalidAddress	This is not an address: example.org or example.org:4871	Ce n’est pas une adresse : exemple.org ou exemple.org:4871
+Draft_TitleNew	Add a server	Ajouter un serveur
+Draft_TitleEdit	Change the server	Modifier le serveur
+Draft_PasswordKept	Saved — type to change it	Enregistré — tapez pour le changer
+Remove_Title	Remove {0}?	Retirer {0} ?
+Rail_Servers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Servers	Serveurs
+Rail_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Add a server	Ajouter un serveur
+Rail_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Add a server (Ctrl+N)	Ajouter un serveur (Ctrl+N)
+Menu_Connect.Text	Connect	Se connecter
+Menu_Disconnect.Text	Disconnect	Se déconnecter
+Menu_Edit.Text	Change…	Modifier…
+Menu_Remove.Text	Remove…	Retirer…
+Section_Chat.Content	Chat	Discussion
+Section_Messages.Content	Messages	Messages
+Section_Boards.Content	Boards	Forums
+Section_Info.Content	About	À propos
+Empty_Title.Text	Welcome to Wired	Bienvenue dans Wired
+Empty_Text.Text	Add the address of a server to join its chats, boards and files.	Ajoutez l’adresse d’un serveur pour rejoindre ses discussions, ses forums et ses fichiers.
+Empty_Add.Content	Add a server	Ajouter un serveur
+Server_Connect.Content	Connect	Se connecter
+Server_Retry.Content	Try again now	Réessayer maintenant
+Server_FirstContact.Title	First visit	Première visite
+Server_FirstContact.Message	The identity of this server was recorded: Wired will warn you if it changes.	L’identité de ce serveur a été enregistrée : Wired vous préviendra si elle change.
+Question_Bar.Title	The identity of this server changed	L’identité de ce serveur a changé
+Question_Look.Content	Look at the change…	Voir le changement…
+Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chats	Salons
+Chat_Join.Content	Join this chat	Rejoindre ce salon
+Info_Address.Header	Address	Adresse
+Info_Version.Header	Version	Version
+Info_Encryption.Header	Encryption	Chiffrement
+Draft_Name.Header	Name	Nom
+Draft_Name.PlaceholderText	That of the address when empty	Celui de l’adresse si ce champ est vide
+Draft_Address.Header	Address	Adresse
+Draft_Login.Header	Login	Identifiant
+Draft_Login.PlaceholderText	guest	guest
+Draft_Password.Header	Password	Mot de passe
+Draft_Nick.Header	Nickname	Pseudo
+Draft_Connects.Content	Connect when Wired starts	Se connecter au démarrage de Wired
+Draft_Reconnects.Content	Connect again after a cut	Se reconnecter après une coupure
+Trust_Dialog.Title	Is it still the same server?	Est-ce toujours le même serveur ?
+Trust_Dialog.PrimaryButtonText	Do not connect	Ne pas se connecter
+Trust_Dialog.SecondaryButtonText	Accept the new identity	Accepter la nouvelle identité
+Trust_Recorded.Text	Identity at your last visit	Identité à votre dernière visite
+Trust_Shown.Text	Identity shown now	Identité présentée maintenant
+Trust_PostQuantum.Text	Its post-quantum identity changed too.	Son identité post-quantique a changé aussi.
+Remove_Dialog.PrimaryButtonText	Remove	Retirer
+Remove_Dialog.CloseButtonText	Cancel	Annuler
+Remove_Text.Text	Its address and its password are forgotten. Nothing changes on the server.	Son adresse et son mot de passe sont oubliés. Rien ne change sur le serveur.
+Menu_Forget.Text	Forget its identity…	Oublier son identité…
+Forget_Title	Forget the identity of {0}?	Oublier l’identité de {0} ?
+Forget_Dialog.PrimaryButtonText	Forget and connect	Oublier et se connecter
+Forget_Dialog.CloseButtonText	Cancel	Annuler
+Forget_Text.Text	Wired will trust the next server that answers at this address. Do this only if the owner of the server told you that it changed.	Wired fera confiance au prochain serveur qui répondra à cette adresse. Ne le faites que si le propriétaire du serveur vous a dit qu’il avait changé.
+Chat_joined_many	{0} joined the chat.	{0} ont rejoint la discussion.
+Chat_left_many	{0} left the chat.	{0} ont quitté la discussion.
+List_And	{0} and {1}	{0} et {1}
+List_Others	{0} others	{0} autres
+Day_Today	Today	Aujourd’hui
+Day_Yesterday	Yesterday	Hier
+Line_Unread	New messages	Nouveaux messages
+Line_You	You	Vous
+Line_Spoken	{0}, {1}: {2}	{0}, {1} : {2}
+Line_SpokenFiles	{0}, {1}: {2} Attached: {3}	{0}, {1} : {2} Joint : {3}
+Talk_Message	Message	Message
+Talk_NotConnected	Not connected	Non connecté
+Talk_CannotWrite	You cannot write here	Vous ne pouvez pas écrire ici
+Talk_AccessibleUnread	{0}, {1} unread	{0}, {1} non lus
+Person_Accessible	{0}, {1}	{0}, {1}
+Person_AccessibleIdle	{0}, away, {1}	{0}, absent(e), {1}
+Person_Connected	Connected	Connecté(e)
+Person_NotConnected	Not connected	Non connecté(e)
+Chat_NotIn	You are not in this chat.	Vous n’êtes pas dans ce salon.
+Chat_Gone	This chat was deleted from the server. Its messages stay here until you close it.	Ce salon a été supprimé du serveur. Ses messages restent ici jusqu’à ce que vous le fermiez.
+Chat_Joining	Joining the chat…	Entrée dans le salon…
+Chat_Typing	{0} is typing…	{0} écrit…
+Chat_TypingTwo	{0} and {1} are typing…	{0} et {1} écrivent…
+Chat_TypingMany	Several people are typing…	Plusieurs personnes écrivent…
+Chat_TopicBy	Set by {0}	Choisi par {0}
+Chat_TopicChanged	{0} changed the topic: {1}	{0} a changé le sujet : {1}
+Chat_TopicRemoved	{0} removed the topic.	{0} a retiré le sujet.
+Command_Title	Chat commands:	Commandes :
+Command_Unknown	“{0}” is not a command. Nothing was sent.	« {0} » n’est pas une commande. Rien n’a été envoyé.
+Command_NeedsText	“{0}” needs a text after it.	« {0} » doit être suivi d’un texte.
+Command_me	Say what you are doing	Dire ce que vous faites
+Command_nick	Change your nickname	Changer de pseudo
+Command_status	Change your status	Changer votre statut
+Command_topic	Set the topic of the chat	Choisir le sujet du salon
+Command_broadcast	Send an announcement to everyone	Envoyer une annonce à tout le monde
+Command_stats	Show the statistics of the server	Voir les statistiques du serveur
+Command_clear	Clear this chat on your screen	Vider ce salon sur votre écran
+Command_afk	Show yourself as away	Vous montrer absent(e)
+Command_help	Show these commands	Voir ces commandes
+Stats_Up	Running for {0}	En marche depuis {0}
+Stats_Days	{0} d {1} h	{0} j {1} h
+Stats_Hours	{0} h {1} min	{0} h {1} min
+Stats_Files	Files: {0} ({1})	Fichiers : {0} ({1})
+Card_Status	Status	Statut
+Card_Login	Login	Identifiant
+Card_Application	Application	Application
+Card_System	System	Système
+Card_Address	Address	Adresse
+Card_Cipher	Encryption	Chiffrement
+Card_Since	Connected since	Connecté(e) depuis
+Card_Active	Last active	Dernière activité
+Shelf_Loading	Loading…	Chargement…
+Conversation_None	No private message yet. Those you send and receive on this server appear here.	Pas encore de message privé. Ceux que vous envoyez et recevez sur ce serveur apparaissent ici.
+Conversation_Away	{0} is not connected. Your message waits on the server, encrypted, until they return.	{0} n’est pas connecté(e). Votre message attend sur le serveur, chiffré, jusqu’à son retour.
+Conversation_Gone	{0} has left: no message can be left for them.	{0} est parti(e) : aucun message ne peut lui être laissé.
+Conversation_Left	Waiting on the server, encrypted	En attente sur le serveur, chiffré
+Conversation_Unreadable	This message is encrypted for a key that this computer does not have. It stays on the server.	Ce message est chiffré pour une clé que cet ordinateur n’a pas. Il reste sur le serveur.
+App_MessageNotSaved	A message could not be saved on this computer. The server keeps it and will send it again.	Un message n’a pas pu être enregistré sur cet ordinateur. Le serveur le garde et le renverra.
+Board_None	This server has no boards you can read.	Ce serveur n’a pas de forum que vous puissiez lire.
+Board_NoThread	No thread in this board yet.	Pas encore de sujet dans ce forum.
+Board_NoPost	This thread is empty.	Ce sujet est vide.
+Board_NoSubject	(no subject)	(sans titre)
+Board_OneReply	1 reply	1 réponse
+Board_Replies	{0} replies	{0} réponses
+Board_Unread	Unread	Non lu
+Board_Edited	(edited)	(modifié)
+Reason_board_not_found	This board no longer exists.	Ce forum n’existe plus.
+Reason_thread_not_found	This thread no longer exists.	Ce sujet n’existe plus.
+Reason_user_not_found	This person has left.	Cette personne est partie.
+Reason_correspondent_gone	This person has left: no message can be left for them.	Cette personne est partie : aucun message ne peut lui être laissé.
+Reason_no_offline_key	This person has not yet used a program that can receive messages while away.	Cette personne n’a pas encore utilisé un programme capable de recevoir des messages en son absence.
+Reason_seems_connected	This person seems to be connected. Open a private message from the list of people.	Cette personne semble connectée. Ouvrez un message privé depuis la liste des personnes.
+Reason_not_encrypted	The message could not be encrypted. It was not sent.	Le message n’a pas pu être chiffré. Il n’a pas été envoyé.
+Reason_conversation_not_found	This conversation is no longer open. Start it again.	Cette conversation n’est plus ouverte. Recommencez-la.
+Reason_too_many	There are too many conversations.	Il y a trop de conversations.
+Reason_file_not_found	This file no longer exists.	Ce fichier n’existe plus.
+Transcript_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Messages	Messages
+Transcript_Down.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Go to the last message	Aller au dernier message
+Transcript_Down.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Go to the last message	Aller au dernier message
+Composer_Input.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Message	Message
+Composer_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Send	Envoyer
+Composer_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Send (Enter)	Envoyer (Entrée)
+Composer_Commands.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Commands	Commandes
+Shelf_Retry.Content	Try again	Réessayer
+People_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
+View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Back	Retour
+View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Back	Retour
+Chat_JoinItem.Text	Join	Rejoindre
+Chat_LeaveItem.Text	Leave this chat	Quitter ce salon
+Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show the topic	Voir le sujet
+Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
+Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show the people	Voir les personnes
+Chat_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	More	Plus
+Chat_WelcomeText.Text	What is said from now on appears here.	Ce qui se dit à partir de maintenant apparaît ici.
+Chat_Close.Content	Close	Fermer
+Messages_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New message	Nouveau message
+Messages_NewText.Text	New message	Nouveau message
+Messages_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Conversations	Conversations
+Messages_Remove.Text	Delete this conversation…	Supprimer cette conversation…
+Messages_Choose.Text	Choose a conversation, or write to someone.	Choisissez une conversation, ou écrivez à quelqu’un.
+Boards_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Boards	Forums
+Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Threads	Sujets
+Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Posts	Messages du sujet
+Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New thread	Nouveau sujet
+Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	New thread	Nouveau sujet
+Boards_ChooseBoard.Text	Choose a board.	Choisissez un forum.
+Boards_ChooseThread.Text	Choose a thread.	Choisissez un sujet.
+Board_Reply	Reply to this thread	Répondre à ce sujet
+RemoveTalk_Title	Delete the conversation with {0}?	Supprimer la conversation avec {0} ?
+RemoveTalk_Dialog.PrimaryButtonText	Delete	Supprimer
+RemoveTalk_Dialog.CloseButtonText	Cancel	Annuler
+RemoveTalk_Text.Text	Its messages are erased from this computer. This cannot be undone.	Ses messages sont effacés de cet ordinateur. C’est définitif.
+TopicDialog.PrimaryButtonText	Save	Enregistrer
+TopicDialog.CloseButtonText	Close	Fermer
+Topic_Text.Header	Topic	Sujet
+PersonDialog.Title	About this person	À propos de cette personne
+PersonDialog.CloseButtonText	Close	Fermer
+RecipientDialog.Title	New message	Nouveau message
+RecipientDialog.PrimaryButtonText	Write	Écrire
+RecipientDialog.CloseButtonText	Cancel	Annuler
+Recipient_Search.PlaceholderText	Search for someone	Chercher quelqu’un
+Recipient_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search for someone	Chercher quelqu’un
+Recipient_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
+Recipient_Nobody.Text	Nobody	Personne
+Thread_Subject.Header	Subject	Titre
+Thread_Body.Header	Message	Message
+Attachment_NoName	file	fichier
+Attachment_Saved	Saved as {0}	Enregistré : {0}
+Files_TooMany	At most {0} files go with one message.	Un message emporte {0} fichiers au plus.
+Files_NotReadable	{0} is empty or cannot be read.	{0} est vide ou illisible.
+Files_TooLarge	{0} is too large: {1} at most for one file.	{0} est trop gros : {1} au plus par fichier.
+Command_NoFiles	Files do not go with a command.	Des fichiers ne peuvent pas accompagner une commande.
+File_folder	Folder	Dossier
+File_uploads	Uploads folder	Dossier de dépôt
+File_dropbox	Drop box	Boîte de dépôt
+File_sync	Synchronised folder	Dossier synchronisé
+File_file	File	Fichier
+File_OneItem	1 item	1 élément
+File_Items	{0} items	{0} éléments
+File_Empty	This folder is empty.	Ce dossier est vide.
+File_Room	{0} free on the server	{0} libres sur le serveur
+File_NameEmpty	Give it a name.	Donnez-lui un nom.
+File_NameWrong	This name cannot be used.	Ce nom ne peut pas être utilisé.
+FileCard_Kind	Kind	Type
+FileCard_Size	Size	Taille
+FileCard_Place	Folder	Dossier
+FileCard_Created	Created	Créé
+FileCard_Changed	Changed	Modifié
+Transfer_Waiting	Waiting for its turn	En attente de son tour
+Transfer_Connecting	Connecting…	Connexion…
+Transfer_Queued	Number {0} in the queue of the server	Numéro {0} dans la file du serveur
+Transfer_Running	{0} of {1}, {2}/s, {3}	{0} sur {1}, {2}/s, {3}
+Transfer_Started	{0} of {1}	{0} sur {1}
+Transfer_Sent	Sent, {0}	Envoyé, {0}
+Transfer_Received	Received, {0}	Reçu, {0}
+Transfer_Cancelled	Cancelled. What came is kept to go on later.	Annulé. Ce qui est arrivé est gardé pour continuer plus tard.
+Transfer_LessThanAMinute	less than a minute left	moins d’une minute restante
+Transfer_Minutes	{0} min left	{0} min restantes
+Transfer_Hours	{0} h left	{0} h restantes
+Reason_file_exists	Something already has this name.	Un élément porte déjà ce nom.
+Reason_no_files_offline	Files cannot wait for someone who is away. Send the text alone.	Des fichiers ne peuvent pas attendre une personne absente. Envoyez le texte seul.
+Reason_too_many_files	Too many files for one message.	Trop de fichiers pour un message.
+Reason_file_too_large	This file is too large for a message.	Ce fichier est trop gros pour un message.
+Reason_empty_file	This file is empty.	Ce fichier est vide.
+Reason_cannot_read	This file cannot be read.	Ce fichier est illisible.
+Reason_cannot_write	The file could not be written: check the folder and the room left.	Le fichier n’a pas pu être écrit : vérifiez le dossier et la place restante.
+Reason_disk_full	There is not enough room on this computer.	Il n’y a pas assez de place sur cet ordinateur.
+Reason_folder_missing	The folder of the downloads no longer exists.	Le dossier des téléchargements n’existe plus.
+Reason_interrupted	The transfer was interrupted. Try again: it goes on where it was.	Le transfert a été interrompu. Réessayez : il reprendra où il en était.
+Reason_invalid_answer	What the server sent is not what it announced.	Ce que le serveur a envoyé n’est pas ce qu’il avait annoncé.
+Reason_already_running	This transfer is already under way.	Ce transfert est déjà en cours.
+Reason_internal_error	The server met a problem.	Le serveur a rencontré un problème.
+Section_Files.Content	Files	Fichiers
+Attachment_Save.Text	Save in Downloads	Enregistrer dans Téléchargements
+Attachment_SaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Save in Downloads	Enregistrer dans Téléchargements
+Attachment_SaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Save in Downloads	Enregistrer dans Téléchargements
+Attachment_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Show in its folder	Afficher dans le dossier
+Attachment_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show in its folder	Afficher dans le dossier
+Composer_Files.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Files of this message	Fichiers de ce message
+Composer_RemoveFile.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Take this file away	Retirer ce fichier
+Composer_RemoveFile.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Take this file away	Retirer ce fichier
+Composer_Attach.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Add pictures or files	Joindre des images ou des fichiers
+Composer_Attach.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Add pictures or files	Joindre des images ou des fichiers
+Files_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Back	Retour
+Files_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Back	Retour
+Files_Up.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Enclosing folder	Dossier parent
+Files_Up.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Enclosing folder	Dossier parent
+Files_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Folders	Dossiers
+Files_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New folder	Nouveau dossier
+Files_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	New folder	Nouveau dossier
+Files_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Send files	Envoyer des fichiers
+Files_SendText.Text	Send	Envoyer
+Files_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Files	Fichiers
+Files_Truncated.Text	This folder holds more files than Wired can show.	Ce dossier contient plus de fichiers que Wired ne peut en montrer.
+Transfers_Title.Text	Transfers	Transferts
+Transfers_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Transfers	Transferts
+Transfer_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Cancel	Annuler
+Transfer_Cancel.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Cancel	Annuler
+Transfer_Retry.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Try again	Réessayer
+Transfer_Retry.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Try again	Réessayer
+Transfer_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Show in its folder	Afficher dans le dossier
+Transfer_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show in its folder	Afficher dans le dossier
+FileMenu_Open	Open	Ouvrir
+FileMenu_Download	Download	Télécharger
+FileMenu_Rename	Rename…	Renommer…
+FileMenu_Delete	Delete…	Supprimer…
+FileMenu_About	Information	Informations
+FileName_New	New folder	Nouveau dossier
+FileName_Rename	Rename	Renommer
+FileName_Text.Header	Name	Nom
+FileNameDialog.PrimaryButtonText	OK	OK
+FileNameDialog.CloseButtonText	Cancel	Annuler
+DeleteFiles_One	Delete “{0}” from the server?	Supprimer « {0} » du serveur ?
+DeleteFiles_Many	Delete {0} items from the server?	Supprimer {0} éléments du serveur ?
+DeleteFiles_File	This cannot be undone.	C’est définitif.
+DeleteFiles_Folder	Everything the folders contain is deleted too. This cannot be undone.	Tout ce que contiennent les dossiers est supprimé aussi. C’est définitif.
+DeleteFilesDialog.PrimaryButtonText	Delete	Supprimer
+DeleteFilesDialog.CloseButtonText	Cancel	Annuler
+App_PreferencesNotSaved	These choices could not be saved. They last until Wired closes.	Ces choix n’ont pas pu être enregistrés. Ils tiennent jusqu’à la fermeture de Wired.
+Place_One	Wired could not remove the place from {0}, or could not check that there is none. Its reader may learn where it was taken.	Wired n’a pas pu retirer le lieu de {0}, ou vérifier qu’il n’y en a pas. Qui le reçoit pourrait savoir où il a été pris.
+Place_Many	Wired could not remove the place from these files, or could not check that there is none: {0}. Their readers may learn where they were taken.	Wired n’a pas pu retirer le lieu de ces fichiers, ou vérifier qu’il n’y en a pas : {0}. Qui les reçoit pourrait savoir où ils ont été pris.
+Place_Warning	May tell where it was taken	Peut dire où il a été pris
+Place_Bar.Title	Where it was taken	Le lieu de prise de vue
+Place_LeaveOut.Content	Leave out	Ne pas joindre
+Place_JoinAnyway.Content	Attach anyway	Joindre quand même
+Thread_Attach.Content	Add pictures or files…	Joindre des images ou des fichiers…
+Notice_One	New message	Nouveau message
+Notice_Many	{0} new messages	{0} nouveaux messages
+Transfer_Listing	Looking at what the folder contains…	Lecture du contenu du dossier…
+Transfer_Whole	Received, {0} files, {1}	Reçu, {0} fichiers, {1}
+Transfer_WholePart	Received, {0} files, {1}. The server did not give {2} items.	Reçu, {0} fichiers, {1}. Le serveur n’a pas donné {2} éléments.
+Reason_folder_too_large	This folder contains too many files to be downloaded at once.	Ce dossier contient trop de fichiers pour être téléchargé en une fois.
+Rail_Preferences.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Settings	Réglages
+Rail_Preferences.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Settings	Réglages
+Preferences_Notifies.Header	Notifications	Notifications
+Preferences_ShowsText.Header	Show the text of the messages	Montrer le texte des messages
+Preferences_HasSound.Header	Play a sound	Jouer un son
+App_Demonstration	Demonstration — invented servers and people	Démonstration — serveurs et personnes inventés
+Obstacle_Title.Text	This copy of Wired is not complete	Cette copie de Wired n’est pas complète
+Obstacle_Missing	The part of Wired that talks to the servers is not in this folder. This copy cannot connect to any server. It is not your computer, nor your connection.	La partie de Wired qui parle aux serveurs n’est pas dans ce dossier. Cette copie ne peut se connecter à aucun serveur. Ni votre ordinateur, ni votre connexion ne sont en cause.
+Obstacle_OtherVersion	The part of Wired that talks to the servers does not fit this version, or is damaged. Install Wired again with all its files.	La partie de Wired qui parle aux serveurs ne va pas avec cette version, ou elle est abîmée. Réinstallez Wired avec tous ses fichiers.
+Obstacle_Servers.Text	Your servers and your messages are kept, and will be there in a complete copy.	Vos serveurs et vos messages sont conservés : vous les retrouverez dans une copie complète.
+Obstacle_Demonstration.Text	You can still look around: the demonstration shows invented servers and people. It uses no network and keeps nothing.	Vous pouvez quand même visiter : la démonstration montre des serveurs et des personnes inventés. Elle n’utilise pas le réseau et ne garde rien.
+Obstacle_Open.Content	Open the demonstration	Ouvrir la démonstration
+Obstacle_Detail	For someone who could help: {0}	Pour qui pourrait vous aider : {0}
+Reaction_Accessible	{0}, {1}, {2}	{0}, {1}, {2}
+Reaction_AccessibleOwn	{0}, {1} with yours, {2}	{0}, {1} dont la vôtre, {2}
+Reactions_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Reactions	Réactions
+Reactions_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Add a reaction	Ajouter une réaction
+Reactions_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Add a reaction	Ajouter une réaction
+LineMenu_React	React…	Réagir…
+LineMenu_Copy	Copy	Copier
+PersonMenu_Write	Send a message	Envoyer un message
+PersonMenu_About	About this person	À propos de cette personne
+PersonMenu_Invite	Invite to a private chat	Inviter dans un salon privé
+PersonMenu_Kick	Remove from this chat…	Exclure de ce salon…
+PersonMenu_Disconnect	Disconnect…	Déconnecter…
+PersonMenu_Ban	Ban…	Bannir…
+Moderation_Kick	Remove {0} from the chat?	Exclure {0} du salon ?
+Moderation_KickButton	Remove	Exclure
+Moderation_KickText	{0} leaves the chat “{1}”, and stays connected to the server.	{0} quitte le salon « {1} », et reste sur le serveur.
+Moderation_Disconnect	Disconnect {0}?	Déconnecter {0} ?
+Moderation_DisconnectButton	Disconnect	Déconnecter
+Moderation_DisconnectText	The connection of {0} to {1} is closed. They can come back at once.	La connexion de {0} à {1} est coupée. Cette personne peut revenir aussitôt.
+Moderation_Ban	Ban {0}?	Bannir {0} ?
+Moderation_BanButton	Ban	Bannir
+Moderation_BanText	{1} refuses the address of {0} until the end of the ban. Others who share this address are refused too.	{1} refuse l’adresse de {0} jusqu’à la fin du bannissement. Les autres personnes qui partagent cette adresse sont refusées aussi.
+Moderation_Hour	One hour	Une heure
+Moderation_Day	One day	Un jour
+Moderation_Week	One week	Une semaine
+Moderation_Endless	Without end	Sans fin
+Moderation_Length.Header	For	Pendant
+Moderation_Reason.Header	Reason (optional)	Raison (facultative)
+Moderation_Seen.Text	This person and those present see the reason.	Cette personne et celles qui sont là voient la raison.
+ModerationDialog.CloseButtonText	Cancel	Annuler
+Invitation_Bar.Title	Private chat	Salon privé
+Invitation_Text	{0} invites you to a private chat.	{0} vous invite dans un salon privé.
+Invitation_Declined	{0} declined the invitation.	{0} a décliné l’invitation.
+Invitation_Join.Content	Join	Rejoindre
+Invitation_Decline.Content	Decline	Décliner
+Chat_Private	Private chat	Salon privé
+Chat_PrivateWith	Private — {0}	Privé — {0}
+Chat_PrivateGone	This private chat is over. Its messages stay here until you close it.	Ce salon privé est terminé. Ses messages restent ici jusqu’à ce que vous le fermiez.
+ChatMenu_Topic	Topic…	Sujet…
+ChatMenu_Invite	Invite someone…	Inviter quelqu’un…
+ChatMenu_Leave	Leave this chat	Quitter ce salon
+ChatMenu_Delete	Delete this chat…	Supprimer ce salon…
+ChatMenu_NewPrivate	New private chat	Nouveau salon privé
+ChatMenu_NewPublic	New public chat…	Nouveau salon public…
+ChatNameDialog.Title	New public chat	Nouveau salon public
+ChatNameDialog.PrimaryButtonText	Create	Créer
+ChatNameDialog.CloseButtonText	Cancel	Annuler
+ChatName_About.Text	Everyone on the server sees it and can join it.	Tout le monde le voit sur le serveur et peut le rejoindre.
+Guest_Title	Invite to this chat	Inviter dans ce salon
+Guest_Button	Invite	Inviter
+DeleteChat_Title	Delete the chat “{0}”?	Supprimer le salon « {0} » ?
+DeleteChat_Text	It disappears for everyone.	Il disparaît pour tout le monde.
+Delete_Button	Delete	Supprimer
+ConfirmDialog.CloseButtonText	Cancel	Annuler
+Password_Bar.Title	A new password is needed	Il faut un nouveau mot de passe
+Password_Bar.Message	Your account comes from an older version of the server. Choose a new password to go on.	Votre compte vient d’une version plus ancienne du serveur. Choisissez un nouveau mot de passe pour continuer.
+Password_Choose.Content	Choose it…	Le choisir…
+Password_Must	Your account on {0} comes from an older version of the server: it needs a new password.	Votre compte sur {0} vient d’une version plus ancienne du serveur : il lui faut un nouveau mot de passe.
+Password_May	The password of your account on {0}. Your other devices will ask for it.	Le mot de passe de votre compte sur {0}. Vos autres appareils le demanderont.
+Password_First.Header	New password	Nouveau mot de passe
+Password_Second.Header	The same again	Le même, encore une fois
+Password_Differ	The two are not the same.	Les deux ne sont pas identiques.
+PasswordDialog.Title	New password	Nouveau mot de passe
+PasswordDialog.PrimaryButtonText	Change	Changer
+PasswordDialog.CloseButtonText	Cancel	Annuler
+Info_Password.Content	Change the password…	Changer le mot de passe…
+PostMenu_Quote	Quote in a reply	Citer dans une réponse
+PostMenu_React	React…	Réagir…
+PostMenu_Edit	Change…	Modifier…
+PostMenu_Delete	Delete this post…	Supprimer ce message…
+PostMenu_DeleteThread	Delete the thread…	Supprimer la discussion…
+ThreadMenu_Read	Mark as read	Marquer comme lue
+ThreadMenu_Unread	Mark as unread	Marquer comme non lue
+Boards_PostMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Actions on this post	Actions sur ce message
+Boards_AllRead.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Mark everything as read	Tout marquer comme lu
+Boards_AllRead.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Mark everything as read	Tout marquer comme lu
+PostDialog_Thread	Change the thread	Modifier la discussion
+PostDialog_Post	Change the post	Modifier le message
+DeletePost_Title	Delete this post?	Supprimer ce message ?
+DeletePost_Text	It disappears for everyone. This cannot be undone.	Il disparaît pour tout le monde. C’est définitif.
+DeleteThread_Title	Delete this thread?	Supprimer cette discussion ?
+DeleteThread_Text	All its replies disappear with it, for everyone. This cannot be undone.	Toutes ses réponses disparaissent avec elle, pour tout le monde. C’est définitif.
+Files_SendFiles.Text	Files…	Des fichiers…
+Files_SendFolder.Text	A folder…	Un dossier…
+Transfer_Preparing	Making the folders on the server…	Création des dossiers sur le serveur…
+Transfer_WholeSent	Sent, {0} files, {1}	Envoyé, {0} fichiers, {1}
+Transfer_WholeSentPart	Sent, {0} files, {1}. {2} items were left out: already there in another version, or refused.	Envoyé, {0} fichiers, {1}. {2} éléments laissés de côté : déjà là dans une autre version, ou refusés.
+Menu_Up.Text	Move up	Monter
+Menu_Down.Text	Move down	Descendre
+Draft_UsualNick	{0}, from the settings	{0}, d’après les réglages
+Draft_FirstNick	The name others will see	Le nom que les autres verront
+Draft_Status.Header	Status (optional)	Statut (facultatif)
+Preferences_You.Text	You	Vous
+Preferences_Picture.Content	Choose a picture…	Choisir une image…
+Preferences_NoPicture.Content	Remove it	La retirer
+Preferences_PictureAbout.Text	Everyone on your servers sees it, reduced and without the place where it was taken.	Tout le monde la voit sur vos serveurs, réduite et sans le lieu où elle a été prise.
+Preferences_Nick.Header	Nickname	Pseudonyme
+Preferences_Status.Header	Status	Statut
+Preferences_YouAbout.Text	For all your servers, except those that have their own.	Pour tous vos serveurs, sauf ceux qui ont les leurs.
+Preferences_Notices.Text	Notifications	Notifications
+Preferences_Downloads.Text	Downloads	Téléchargements
+Preferences_Folder.Content	Choose a folder…	Choisir un dossier…
+Preferences_UsualFolder.Content	That of Windows	Celui de Windows
+Reason_post_not_found	This post no longer exists.	Ce message n’existe plus.
+Reason_already_on_chat	This person is already in the chat.	Cette personne est déjà dans le salon.
+Reason_invalid_message	The server did not accept this. A reaction to an old message may no longer be possible.	Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.
+Reason_cannot_be_disconnected	This person cannot be disconnected.	Cette personne ne peut pas être déconnectée.
+Preferences_About.Text	Announcements and invitations count too. Nothing comes up while Wired is in front.	Les annonces et les invitations comptent aussi. Rien ne surgit tant que Wired est au premier plan.
+File_NotFound	Nothing found on this server.	Rien trouvé sur ce serveur.
+Board_NotFound	Nothing found in the boards.	Rien trouvé dans les forums.
+Files_Search.PlaceholderText	Search the server	Chercher sur le serveur
+Files_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search the files of the server	Chercher dans les fichiers du serveur
+Boards_Search.PlaceholderText	Search	Chercher
+Boards_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search the boards	Chercher dans les forums
+Boards_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Posts found	Messages trouvés
+FileMenu_Preview	Look at it	Aperçu
+FileMenu_Place	Show in its folder	Montrer dans son dossier
+Preview_None	This file cannot be shown here.	Ce fichier ne peut pas être montré ici.
+Closing_Title	Close during a transfer?	Fermer pendant un transfert ?
+Closing_Text	What came so far is kept. Asked for again another day, the transfer goes on from there.	Ce qui est arrivé est gardé. Demandé à nouveau un autre jour, le transfert reprendra de là.
+Closing_Button	Close	Fermer
+Privilege_account_change_password	Change their own password	Changer son propre mot de passe
+Privilege_account_create_groups	Create groups	Créer des groupes
+Privilege_account_create_users	Create accounts	Créer des comptes
+Privilege_account_delete_groups	Delete groups	Supprimer des groupes
+Privilege_account_delete_users	Delete accounts	Supprimer des comptes
+Privilege_account_edit_groups	Change groups	Modifier les groupes
+Privilege_account_edit_users	Change accounts	Modifier les comptes
+Privilege_account_list_accounts	See the list of accounts	Voir la liste des comptes
+Privilege_account_raise_account_privileges	Give rights they do not have themselves	Donner des droits qu’il n’a pas lui-même
+Privilege_account_read_accounts	See the details of accounts	Voir le détail des comptes
+Privilege_attachment_upload	Attach files to messages	Joindre des fichiers aux messages
+Privilege_banlist_add_bans	Add bans	Ajouter des bannissements
+Privilege_banlist_delete_bans	Lift bans	Lever des bannissements
+Privilege_banlist_get_bans	See the bans	Voir les bannissements
+Privilege_board_add_boards	Create boards	Créer des forums
+Privilege_board_add_posts	Reply to threads	Répondre aux discussions
+Privilege_board_add_reactions	React to posts	Réagir aux messages
+Privilege_board_add_threads	Start threads	Ouvrir des discussions
+Privilege_board_delete_all_threads_and_posts	Delete the posts of anyone	Supprimer les messages de tous
+Privilege_board_delete_boards	Delete boards	Supprimer des forums
+Privilege_board_delete_own_threads_and_posts	Delete their own posts	Supprimer ses messages
+Privilege_board_edit_all_threads_and_posts	Change the posts of anyone	Modifier les messages de tous
+Privilege_board_edit_own_threads_and_posts	Change their own posts	Modifier ses messages
+Privilege_board_get_board_info	See the rights of boards	Voir les droits des forums
+Privilege_board_move_boards	Move boards	Déplacer des forums
+Privilege_board_move_threads	Move threads	Déplacer des discussions
+Privilege_board_read_boards	Read the boards	Lire les forums
+Privilege_board_rename_boards	Rename boards	Renommer des forums
+Privilege_board_search_boards	Search the boards	Chercher dans les forums
+Privilege_board_set_board_info	Change the rights of boards	Changer les droits des forums
+Privilege_chat_add_reactions	React to messages	Réagir aux messages
+Privilege_chat_create_chats	Open private chats	Ouvrir des salons privés
+Privilege_chat_create_public_chats	Create public chats	Créer des salons publics
+Privilege_chat_delete_public_chats	Delete public chats	Supprimer des salons publics
+Privilege_chat_kick_users	Remove people from a chat	Exclure d’un salon
+Privilege_chat_set_topic	Set the topic	Changer le sujet
+Privilege_events_view_events	See the history of the server	Voir l’historique du serveur
+Privilege_file_access_all_dropboxes	Open all the drop boxes	Ouvrir toutes les boîtes de dépôt
+Privilege_file_create_directories	Create folders	Créer des dossiers
+Privilege_file_create_links	Create links	Créer des liens
+Privilege_file_delete_files	Delete files	Supprimer des fichiers
+Privilege_file_get_info	See the details of files	Voir le détail des fichiers
+Privilege_file_list_files	See the files	Voir les fichiers
+Privilege_file_move_files	Move files	Déplacer des fichiers
+Privilege_file_rename_files	Rename files	Renommer des fichiers
+Privilege_file_search_files	Search the files	Chercher dans les fichiers
+Privilege_file_set_comment	Comment files	Commenter des fichiers
+Privilege_file_set_executable	Mark files as programs	Marquer des fichiers comme programmes
+Privilege_file_set_label	Label files	Étiqueter des fichiers
+Privilege_file_set_permissions	Change the rights of drop boxes	Changer les droits des boîtes de dépôt
+Privilege_file_set_type	Change the kind of folders	Changer le type des dossiers
+Privilege_log_view_log	See the log	Voir le journal
+Privilege_message_broadcast	Send announcements	Envoyer des annonces
+Privilege_message_send_messages	Send private messages	Envoyer des messages privés
+Privilege_message_send_offline_messages	Leave messages for those who are away	Laisser des messages aux absents
+Privilege_settings_get_settings	See the settings	Voir les réglages
+Privilege_settings_set_settings	Change the settings	Changer les réglages
+Privilege_tracker_list_servers	See the servers of the directory	Voir les serveurs de l’annuaire
+Privilege_tracker_register_servers	Add their server to the directory	Inscrire son serveur à l’annuaire
+Privilege_transfer_download_files	Download files	Télécharger des fichiers
+Privilege_transfer_upload_anywhere	Upload to any folder	Envoyer dans n’importe quel dossier
+Privilege_transfer_upload_directories	Upload folders	Envoyer des dossiers
+Privilege_transfer_upload_files	Upload files	Envoyer des fichiers
+Privilege_user_ban_users	Ban people	Bannir
+Privilege_user_cannot_be_disconnected	Cannot be disconnected	Ne peut pas être déconnecté
+Privilege_user_cannot_set_nick	Cannot change their nickname	Ne peut pas changer de pseudonyme
+Privilege_user_disconnect_users	Disconnect people	Déconnecter
+Privilege_user_get_info	See the details of people	Voir la fiche des personnes
+Privilege_user_get_users	Follow the activity of everyone	Suivre l’activité de tous
+Privilege_user_list_offline_users	See who is away	Voir les absents
+Act_user_logged_in	Logged in	Connexion
+Act_user_login_failed	Refused at login	Connexion refusée
+Act_user_logged_out	Logged out	Déconnexion
+Act_user_changed_nick	Changed nickname	A changé de pseudonyme
+Act_user_got_info	Looked at someone	A regardé une fiche
+Act_user_disconnected_user	Disconnected someone	A déconnecté quelqu’un
+Act_user_banned_user	Banned someone	A banni quelqu’un
+Act_user_got_users	Looked at the activity	A regardé l’activité
+Act_file_listed_directory	Opened a folder	A ouvert un dossier
+Act_file_got_info	Looked at a file	A regardé un fichier
+Act_file_moved	Moved a file	A déplacé un fichier
+Act_file_linked	Made a link	A créé un lien
+Act_file_set_type	Changed the kind of a folder	A changé le type d’un dossier
+Act_file_set_comment	Commented a file	A commenté un fichier
+Act_file_set_executable	Marked a program	A marqué un programme
+Act_file_set_permissions	Changed the rights of a folder	A changé les droits d’un dossier
+Act_file_set_label	Labelled a file	A étiqueté un fichier
+Act_file_deleted	Deleted a file	A supprimé un fichier
+Act_file_created_directory	Created a folder	A créé un dossier
+Act_file_searched	Searched the files	A cherché dans les fichiers
+Act_file_previewed_file	Previewed a file	A regardé l’aperçu d’un fichier
+Act_account_changed_password	Changed their password	A changé son mot de passe
+Act_account_listed_users	Listed the accounts	A listé les comptes
+Act_account_listed_groups	Listed the groups	A listé les groupes
+Act_account_read_user	Looked at an account	A regardé un compte
+Act_account_read_group	Looked at a group	A regardé un groupe
+Act_account_created_user	Created an account	A créé un compte
+Act_account_created_group	Created a group	A créé un groupe
+Act_account_edited_user	Changed an account	A modifié un compte
+Act_account_edited_group	Changed a group	A modifié un groupe
+Act_account_deleted_user	Deleted an account	A supprimé un compte
+Act_account_deleted_group	Deleted a group	A supprimé un groupe
+Act_message_sent	Sent a private message	A envoyé un message privé
+Act_message_broadcasted	Sent an announcement	A envoyé une annonce
+Act_board_got_boards	Opened the boards	A ouvert les forums
+Act_board_got_threads	Opened a board	A ouvert un forum
+Act_board_got_thread	Read a thread	A lu une discussion
+Act_board_added_board	Created a board	A créé un forum
+Act_board_renamed_board	Renamed a board	A renommé un forum
+Act_board_moved_board	Moved a board	A déplacé un forum
+Act_board_deleted_board	Deleted a board	A supprimé un forum
+Act_board_got_board_info	Looked at the rights of a board	A regardé les droits d’un forum
+Act_board_set_board_info	Changed the rights of a board	A changé les droits d’un forum
+Act_board_added_thread	Started a thread	A ouvert une discussion
+Act_board_edited_thread	Changed a thread	A modifié une discussion
+Act_board_moved_thread	Moved a thread	A déplacé une discussion
+Act_board_deleted_thread	Deleted a thread	A supprimé une discussion
+Act_board_added_post	Replied to a thread	A répondu à une discussion
+Act_board_edited_post	Changed a post	A modifié un message
+Act_board_deleted_post	Deleted a post	A supprimé un message
+Act_board_searched	Searched the boards	A cherché dans les forums
+Act_transfer_started_file_download	Started a download	A commencé un téléchargement
+Act_transfer_stopped_file_download	Stopped a download	A arrêté un téléchargement
+Act_transfer_completed_file_download	Finished a download	A terminé un téléchargement
+Act_transfer_started_file_upload	Started an upload	A commencé un envoi
+Act_transfer_stopped_file_upload	Stopped an upload	A arrêté un envoi
+Act_transfer_completed_file_upload	Finished an upload	A terminé un envoi
+Act_transfer_completed_directory_upload	Uploaded a folder	A envoyé un dossier
+Act_log_got_log	Opened the log	A ouvert le journal
+Act_events_got_events	Opened the history	A ouvert l’historique
+Act_settings_got_settings	Opened the settings	A ouvert les réglages
+Act_settings_set_settings	Changed the settings	A changé les réglages
+Act_banlist_got_bans	Opened the bans	A ouvert les bannissements
+Act_banlist_added_ban	Added a ban	A ajouté un bannissement
+Act_banlist_deleted_ban	Lifted a ban	A levé un bannissement
+Act_tracker_got_categories	Asked for the categories of the directory	A demandé les catégories de l’annuaire
+Act_tracker_got_servers	Asked for the servers of the directory	A demandé les serveurs de l’annuaire
+Act_tracker_registered_server	Added a server to the directory	A inscrit un serveur à l’annuaire
+Act_None	Nothing in the history of this server.	Rien dans l’historique de ce serveur.
+Account_None	No account.	Aucun compte.
+Account_Group	Group	Groupe
+Account_User	Account	Compte
+Account_LastLogin	last seen {0}	vu {0}
+Account_NeedsPassword	A new account needs a password.	Il faut un mot de passe à un nouveau compte.
+Account_NewUser	New account	Nouveau compte
+Account_NewGroup	New group	Nouveau groupe
+Account_Edit	{0}	{0}
+Account_DeleteTitle	Delete {0}?	Supprimer {0} ?
+Account_DeleteText	Whoever is using it is disconnected. This cannot be undone.	Qui l’utilise est déconnecté. C’est définitif.
+Account_PasswordKept	Empty: it stays the same	Vide : il ne change pas
+AccountColor_0	Black	Noir
+AccountColor_1	Red	Rouge
+AccountColor_2	Orange	Orange
+AccountColor_3	Green	Vert
+AccountColor_4	Blue	Bleu
+AccountColor_5	Purple	Violet
+Ban_None	Nobody is banned.	Personne n’est banni.
+Ban_Until	Until {0}	Jusqu’au {0}
+Ban_Endless	Without end	Sans fin
+Log_None	The log is empty.	Le journal est vide.
+Log_Error	Error	Erreur
+Log_Warning	Warning	Attention
+Admin_Accounts	Accounts	Comptes
+Admin_Bans	Bans	Bannissements
+Admin_Log	Log	Journal
+Admin_Acts	History	Historique
+Admin_Settings	Settings	Réglages
+Section_Administration.Content	Administration	Administration
+Admin_Parts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Parts of the administration	Parties de l’administration
+Admin_Search.PlaceholderText	Search	Chercher
+Admin_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in this list	Chercher dans cette liste
+Admin_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Read again	Relire
+Admin_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Read again	Relire
+Admin_NewUser.Content	New account…	Nouveau compte…
+Admin_NewGroup.Content	New group…	Nouveau groupe…
+Admin_NewBan.Content	New ban…	Nouveau bannissement…
+Admin_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	List	Liste
+AccountMenu_Edit	Change…	Modifier…
+AccountMenu_Delete	Delete…	Supprimer…
+BanMenu_Lift	Lift this ban	Lever ce bannissement
+Settings_Name.Header	Name of the server	Nom du serveur
+Settings_Description.Header	Description	Description
+Settings_Banner.Content	Choose a banner…	Choisir une bannière…
+Settings_BannerAbout.Text	A picture shown at the top, 200 by 32 points.	Une image montrée en haut, de 200 par 32 points.
+Settings_Downloads.Header	Downloads at once	Téléchargements à la fois
+Settings_Uploads.Header	Uploads at once	Envois à la fois
+Settings_DownloadSpeed.Header	Speed of downloads, in KB/s	Vitesse des téléchargements, en Ko/s
+Settings_UploadSpeed.Header	Speed of uploads, in KB/s	Vitesse des envois, en Ko/s
+Settings_Limits.Text	0 means without limit.	0 veut dire sans limite.
+Settings_Registers.Header	Make this server known to directories	Faire connaître ce serveur à des annuaires
+Settings_IsTracker.Header	This server is a directory itself	Ce serveur est lui-même un annuaire
+Settings_Categories.Header	Its categories, one on each line	Ses catégories, une par ligne
+Settings_Save.Content	Save	Enregistrer
+Settings_Saved	Saved. Those who are connected see it at once.	Enregistré. Ceux qui sont là le voient aussitôt.
+Account_Name.Header	Login	Identifiant
+Account_FullName.Header	Full name	Nom complet
+Account_Password.Header	Password	Mot de passe
+Account_Comment.Header	Comment	Commentaire
+Account_MainGroup.Header	Group	Groupe
+Account_Color.Header	Colour of the name	Couleur du nom
+BanDialog.Title	New ban	Nouveau bannissement
+BanDialog.PrimaryButtonText	Ban	Bannir
+BanDialog.CloseButtonText	Cancel	Annuler
+Ban_Address.Header	Address, or a part of the network (192.0.2.*)	Adresse, ou une partie du réseau (192.0.2.*)
+Rights_Owner.Header	Owner	Propriétaire
+Rights_Group.Header	Group	Groupe
+Rights_Read.Content	Reads	Lit
+Rights_Write.Content	Writes	Écrit
+Rights_ReadGroup.Content	Reads	Lit
+Rights_WriteGroup.Content	Writes	Écrit
+Rights_Everyone.Text	Everyone else	Tous les autres
+Rights_ReadAll.Content	Read	Lisent
+Rights_WriteAll.Content	Write	Écrivent
+BoardDialog.PrimaryButtonText	Save	Enregistrer
+BoardDialog.CloseButtonText	Cancel	Annuler
+BoardDialog_New	New board	Nouveau forum
+BoardDialog_Rights	Rights of “{0}”	Droits de « {0} »
+Board_Top	(at the top)	(à la racine)
+Board_Name.Header	Name	Nom
+Board_Parent.Header	Inside	Dans
+BoardMenu_New	New board…	Nouveau forum…
+BoardMenu_Rename	Rename…	Renommer…
+BoardMenu_Move	Move…	Déplacer…
+BoardMenu_Rights	Rights…	Droits…
+BoardMenu_Delete	Delete…	Supprimer…
+Board_DeleteTitle	Delete the board “{0}”?	Supprimer le forum « {0} » ?
+Board_DeleteText	All its threads disappear with it, for everyone. This cannot be undone.	Toutes ses discussions disparaissent avec lui, pour tout le monde. C’est définitif.
+ThreadMenu_Move	Move to another board…	Déplacer dans un autre forum…
+PlaceDialog.PrimaryButtonText	Move	Déplacer
+PlaceDialog.CloseButtonText	Cancel	Annuler
+PlaceDialog_Title	Move “{0}”	Déplacer « {0} »
+Place_List.Header	To	Vers
+Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Order of the threads	Ordre des discussions
+Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Order of the threads	Ordre des discussions
+Order_LastAnswer	Last answer first	Dernière réponse d’abord
+Order_Newest	Newest first	Les plus récentes d’abord
+Order_Subject	By subject	Par titre
+Order_MostAnswered	Most answered first	Les plus suivies d’abord
+Label_0	No label	Sans étiquette
+Label_1	Red	Rouge
+Label_2	Orange	Orange
+Label_3	Yellow	Jaune
+Label_4	Green	Vert
+Label_5	Blue	Bleu
+Label_6	Purple	Violet
+Label_7	Grey	Gris
+File_Comment.Header	Comment	Commentaire
+File_Label.Header	Label	Étiquette
+File_Kind.Header	Kind of folder	Type de dossier
+File_KindAbout.Text	An uploads folder takes files from those who may not send elsewhere. A drop box hides what is in it from those without the right to read it.	Un dossier de dépôt reçoit les fichiers de ceux qui ne peuvent pas envoyer ailleurs. Une boîte de dépôt cache son contenu à qui n’a pas le droit de le lire.
+Transfer_Paused	Paused. It goes on from there.	En pause. Il reprendra de là.
+Transfer_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Pause	Mettre en pause
+Transfer_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Pause	Mettre en pause
+Announcements_Title	Announcements	Annonces
+Announcements_Write	An announcement to everyone	Une annonce à tout le monde
+Announcements_Read	What those in charge tell everyone	Ce que les responsables disent à tous
+Messages_Announcements.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Announcements	Annonces
+Messages_Announcements.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Announcements	Annonces
+Chat_KeptFiles	Attached: {0}	Joint : {0}
+Transcript_Older.Content	Earlier messages	Messages précédents
+Preferences_Chats.Text	Chats	Salons
+Preferences_Smileys.Header	Turn :) into an emoji	Changer :) en emoji
+Preferences_Keeps.Header	Keep the public chats on this computer	Garder les salons publics sur cet ordinateur
+Preferences_KeepsAbout.Text	Encrypted for your Windows account. Those who speak there do not know that you keep it.	Chiffrés pour votre compte Windows. Ceux qui y parlent ne savent pas que vous les gardez.
+Preferences_ForgetChats.Content	Erase what is kept	Effacer ce qui est gardé
+Tracker_Detail	{0} people, {1} files, {2}	{0} personnes, {1} fichiers, {2}
+Tracker_Empty	This directory knows no server at the moment.	Cet annuaire ne connaît aucun serveur pour le moment.
+Tracker_NothingFits	No server contains “{0}”. Not shown: {1}.	Aucun serveur ne contient « {0} ». Non montrés : {1}.
+Tracker_Identity	This directory does not show the identity it had at your last visit. Wired asked it nothing. If its owner confirms the change, choose “Forget its identity” in its menu.	Cet annuaire ne présente pas l’identité de votre dernière visite. Wired ne lui a rien demandé. Si son propriétaire confirme le changement, choisissez « Oublier son identité » dans son menu.
+Tracker_About.Text	A directory is a server that knows others. Two clicks on a server connect to it, as a visitor.	Un annuaire est un serveur qui en connaît d’autres. Deux clics sur un serveur s’y connectent, en visiteur.
+Tracker_Search.PlaceholderText	Search in the list	Chercher dans la liste
+Tracker_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in the list	Chercher dans la liste
+Tracker_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Directories and their servers	Annuaires et leurs serveurs
+Rail_AddMenu_Server.Text	Add a server…	Ajouter un serveur…
+Rail_AddMenu_Find.Text	Find one in a directory…	En trouver un dans un annuaire…
+Empty_Find.Content	Find a server…	Trouver un serveur…
+Reason_board_exists	A board already has this name.	Un forum porte déjà ce nom.
+Reason_account_not_found	This account no longer exists.	Ce compte n’existe plus.
+Reason_account_exists	An account already has this name.	Un compte porte déjà ce nom.
+Reason_no_password	A new account needs a password.	Il faut un mot de passe à un nouveau compte.
+Reason_tracker_not_enabled	This server is not a directory.	Ce serveur n’est pas un annuaire.
+Reason_ban_exists	This address is already banned.	Cette adresse est déjà bannie.
+Reason_ban_not_found	This ban is already over.	Ce bannissement est déjà terminé.
+Boards_AllReadItem	Mark everything as read	Tout marquer comme lu
+Admin_Activity	Activity	Activité
+Activity_None	Nobody is connected.	Personne n’est connecté.
+Activity_Here	Connected	Connecté
+Activity_Idle	Away since {0}	Absent depuis {0}
+Activity_Receives	Receives {0}	Reçoit {0}
+Activity_Sends	Sends {0}	Envoie {0}
+Activity_Progress	{0} of {1}, {2}/s	{0} sur {1}, {2}/s
+Activity_Summary	Connected: {0}. Downloads: {1}, {2}/s. Uploads: {3}, {4}/s.	Connectés : {0}. Téléchargements : {1}, {2}/s. Envois : {3}, {4}/s.
+Activity_Only.Content	Transfers only	Transferts seulement
+ActivityMenu_CopyPath	Copy the path of the file	Copier le chemin du fichier
+Boards_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New board or smart board	Nouveau forum ou forum intelligent
+Boards_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	New board or smart board	Nouveau forum ou forum intelligent
+BoardMenu_NewSmart	New smart board…	Nouveau forum intelligent…
+BoardMenu_EditSmart	Change…	Modifier…
+BoardMenu_RemoveSmart	Remove this smart board	Retirer ce forum intelligent
+Board_SmartNeedsSearch	This smart board looks for words, and this account may not search the boards.	Ce forum intelligent cherche des mots, et ce compte ne peut pas chercher dans les forums.
+SmartBoardDialog.PrimaryButtonText	Save	Enregistrer
+SmartBoardDialog.CloseButtonText	Cancel	Annuler
+SmartBoard_New	New smart board	Nouveau forum intelligent
+SmartBoard_Edit	Change the smart board	Modifier le forum intelligent
+SmartBoard_Everywhere	All the boards	Tous les forums
+SmartBoard_Name.Header	Name	Nom
+SmartBoard_About.Text	A smart board is on this computer only, and looks in each of your servers.	Un forum intelligent n’existe que sur cet ordinateur, et cherche dans chacun de vos serveurs.
+SmartBoard_Where.Header	Look in	Chercher dans
+SmartBoard_Unread.Header	Only what is not read	Seulement ce qui n’est pas lu
+SmartBoard_Subject.Header	In the subject only	Dans le titre seulement
+SmartBoard_Words.Header	Contains	Contient
+SmartBoard_Nick.Header	Begun by	Commencé par
+Change_Bar.Title	Used at the next connection	Pris en compte à la prochaine connexion
+Change_Bar.Message	The address or the account of this server was changed. You are still connected with the former one.	L’adresse ou le compte de ce serveur a changé. Vous êtes encore connecté avec l’ancien.
+Change_Now.Content	Connect again now	Se reconnecter maintenant
+Transcript_DownNew	Go to the last message, {0} not seen	Aller au dernier message, {0} non vus
+Transcript_DownPlain	Go to the last message	Aller au dernier message
+Line_React.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	React	Réagir
+Line_React.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	React (R)	Réagir (R)
+LineMenu_ReactNot	React: this account may not	Réagir : ce compte n’en a pas le droit
+Sheet_Save.Content	Save	Enregistrer
+Sheet_Cancel.Content	Cancel	Annuler
+Sheet_Close.Content	Close	Fermer
+Sheet_LeaveTitle	Close without saving?	Fermer sans enregistrer ?
+Sheet_LeaveText	What was changed in this window will be lost.	Ce qui a été modifié dans cette fenêtre sera perdu.
+Sheet_LeaveButton	Do not save	Ne pas enregistrer
+Account_OwnBar.Title	Your own account	Votre propre compte
+Account_OwnBar.Message	It is the one you are using now: a right you take away here is lost at once.	C’est celui que vous utilisez : un droit retiré ici est perdu aussitôt.
+Account_Parts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Parts of the account	Parties du compte
+Account_IdentityPart.Text	Account	Compte
+Account_RightsPart.Text	Rights	Droits
+Account_NoGroup	None	Aucun
+Account_OtherGroups.Text	Also a member of	Fait aussi partie de
+Account_GroupsAbout.Text	An account has its own rights and those of all its groups.	Un compte a ses propres droits et ceux de tous ses groupes.
+Account_Search.PlaceholderText	Search among the rights	Chercher parmi les droits
+Account_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search among the rights	Chercher parmi les droits
+Account_Categories.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Kinds of rights	Genres de droits
+Account_Rights.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Rights	Droits
+Account_NothingFound.Text	No right is called so.	Aucun droit ne porte ce nom.
+Account_Changes.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	What will be saved	Ce qui sera enregistré
+Account_Undo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Put back as it was	Remettre comme avant
+Account_Undo.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Put back as it was	Remettre comme avant
+Transfers_Word	Transfers	Transferts
+Transfers_PauseAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Pause them all	Tout mettre en pause
+Transfers_PauseAll.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Pause them all	Tout mettre en pause
+Transfers_ResumeAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Resume them all	Tout reprendre
+Transfers_ResumeAll.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Resume them all	Tout reprendre
+Transfers_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Clear finished ones	Retirer ceux qui sont finis
+Transfers_Clear.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Clear finished ones	Retirer ceux qui sont finis
+Transfers_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Open the downloads folder	Ouvrir le dossier des téléchargements
+Transfers_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Open the downloads folder	Ouvrir le dossier des téléchargements
+Transfers_Apart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	In a window of its own	Dans une fenêtre à part
+Transfers_Apart.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	In a window of its own	Dans une fenêtre à part
+Transfer_Resume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Resume	Reprendre
+Transfer_Resume.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Resume	Reprendre
+TransferMenu_Pause	Pause	Mettre en pause
+TransferMenu_Resume	Resume	Reprendre
+TransferMenu_Folder	Show in its folder	Afficher dans le dossier
+TransferMenu_Cancel	Cancel for good	Abandonner
+TransferMenu_Remove	Remove from the list	Retirer de la liste
+Files_Transfers.Content	Show the transfers	Voir les transferts
+Preferences_Title	Settings	Réglages
+Preferences_PageYou.Content	You	Vous
+Preferences_PageNotices.Content	Notifications	Notifications
+Preferences_PageChats.Content	Chats	Discussion
+Preferences_PageDownloads.Content	Transfers	Transferts
+Preferences_PageAbout.Content	About	À propos
+Preferences_PageAboutTitle.Text	About Wired	À propos de Wired
+Preferences_FolderAbout.Text	What is downloaded goes to	Ce qui est téléchargé va dans
+Preferences_Version	Wired for Windows {0}	Wired pour Windows {0}
+Preferences_Parts	.NET {0}, {1}	.NET {0}, {1}
+Preferences_Licences.Content	Licences of the parts of others	Licences des composants des autres
+Draft_PartServer.Text	Server	Serveur
+Draft_PartAccount.Text	Account	Compte
+Draft_AccountAbout.Text	Leave empty to come as a visitor.	Laisser vide pour venir en visiteur.
+Draft_PartYou.Text	You, on this server	Vous, sur ce serveur
+Draft_Later.Text	Another address, login or password is used at the next connection: nothing is cut.	Une autre adresse, un autre identifiant ou mot de passe servent à la prochaine connexion : rien n’est coupé.
+File_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Parts	Parties
+File_TabGeneral.Text	General	Général
+File_TabRights.Text	Rights	Droits
+Thread_New	New thread	Nouveau sujet
+Thread_Publish	Publish	Publier
+Picture_Save.Content	Save in Downloads	Enregistrer dans Téléchargements
+Tracker_Title	Directories	Annuaires
+Tracker_Add.Content	Add to favourites…	Ajouter aux favoris…
+Settings_PartServer.Text	Server	Serveur
+Settings_PartTransfers.Text	Transfers	Transferts
+Settings_PartTrackers.Text	Directories	Annuaires
+PrivilegeGroup_basic	Basics	Essentiel
+PrivilegeGroup_chat	Chats	Salons
+PrivilegeGroup_files	Files	Fichiers
+PrivilegeGroup_messages	Messages	Messages
+PrivilegeGroup_transfers	Transfers	Transferts
+PrivilegeGroup_boards	Boards	Forums
+PrivilegeGroup_users	People	Personnes
+PrivilegeGroup_accounts	Accounts	Comptes
+PrivilegeGroup_administration	Administration	Administration
+PrivilegeGroup_tracker	Directory	Annuaire
+PrivilegeGroup_limits	Limits	Limites
+PrivilegeGroup_other	Other	Autres
+Risk_Power	Gives power over the accounts or the server	Donne du pouvoir sur les comptes ou le serveur
+Risk_Others	Changes or deletes what belongs to others	Change ou supprime ce qui est aux autres
+Risk_Private	Shows what is private	Montre ce qui est privé
+Account_Inherited	Already given by: {0}	Déjà donné par : {0}
+Account_ChangedWord	changed	modifié
+Account_GroupUnread	What these groups give could not be read: {0}	Ce que donnent ces groupes n’a pas pu être lu : {0}
+Change_Text	{0}: {1} → {2}	{0} : {1} → {2}
+Change_Given	Given: {0}	Donné : {0}
+Change_Taken	Taken away: {0}	Retiré : {0}
+Change_Name	Name	Nom
+Change_FullName	Full name	Nom complet
+Change_Comment	Comment	Commentaire
+Change_Group	Main group	Groupe principal
+Change_Color	Colour	Couleur
+Change_Joins	Joins the group {0}	Rejoint le groupe {0}
+Change_LeavesGroup	Leaves the group {0}	Quitte le groupe {0}
+Change_Password	New password	Nouveau mot de passe
+Change_None	Nothing was changed	Rien n’a été modifié
+Change_One	1 change to save	1 modification à enregistrer
+Change_Many	{0} changes to save	{0} modifications à enregistrer
+Transfers_Summary	{0} under way. Down {1}/s, up {2}/s	{0} en cours. Réception {1}/s, envoi {2}/s
+Transfers_Quiet	Nothing is moving	Rien ne bouge
+Transfers_None	Files that come and go will be shown here.	Les fichiers qui arrivent et partent seront ici.
+Activity_SendsSome	Sends a file	Envoie un fichier
+Activity_ReceivesSome	Receives a file	Reçoit un fichier
+Trouble_Text	Something went wrong on this page. Wired goes on. What happened was noted, without any content.	Quelque chose s’est mal passé dans cette page. Wired continue. L’incident a été noté, sans aucun contenu.
+Trouble_Cut	The last time, Wired ended without being closed. If it was not you, what it was doing was noted, without any content.	La dernière fois, Wired s’est arrêté sans être fermé. Si ce n’était pas vous, ce qu’il faisait a été noté, sans aucun contenu.
+Trouble_Folder	Open the log folder	Ouvrir le dossier du journal
+Trouble_Start	Wired could not start. What happened was noted in this folder:	Wired n’a pas pu démarrer. L’incident a été noté dans ce dossier :
+Trouble_About.Text	When something goes wrong, Wired notes the kind of error and where it was: never what is said, nor names, addresses or passwords.	Quand quelque chose se passe mal, Wired note le genre d’erreur et son endroit : jamais ce qui se dit, ni les noms, les adresses ou les mots de passe.
+Trouble_Open.Content	Open the log folder	Ouvrir le dossier du journal
+Files_Forward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Forward	Suivant
+Files_Forward.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Forward	Suivant
+Files_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Read again	Actualiser
+Files_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Read again	Actualiser
+Files_Unfold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Unfold or fold	Déplier ou replier
+Files_Unfold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Unfold or fold	Déplier ou replier
+Transfer_Server.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Show on the server	Montrer sur le serveur
+Transfer_Server.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show on the server	Montrer sur le serveur
+Picture_Before.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Previous	Précédent
+Picture_Before.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Previous	Précédent
+Picture_After.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Next	Suivant
+Picture_After.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Next	Suivant
+Picture_Which	{0} — {1} of {2}	{0} — {1} sur {2}
+Files_AsidePreview.Content	Look at it	Aperçu
+Files_AsideDownload.Content	Download	Télécharger
+Files_AsideAbout.Content	Information	Informations
+Files_AsList	Show as a list	Afficher en liste
+Files_AsColumns	Show as columns	Afficher en colonnes
+FileOrder_Name	Name	Nom
+FileOrder_Kind	Kind	Type
+FileOrder_Time	Changed	Modifié
+FileOrder_Size	Size	Taille
+FileOrder_Up	{0}, ascending	{0}, croissant
+FileOrder_Down	{0}, descending	{0}, décroissant
+File_Ending	{0} file	Fichier {0}
+File_FoundOne	1 result	1 résultat
+File_Found	{0} results	{0} résultats
+File_Exists	“{0}” was not sent: there is already one with this name in that folder.	« {0} » n’a pas été envoyé : il y en a déjà un de ce nom dans ce dossier.
+File_Gone	“{0}” is no longer in this folder.	« {0} » n’est plus dans ce dossier.
+File_FolderGone	The folder “{0}” is no longer on the server.	Le dossier « {0} » n’est plus sur le serveur.
+File_SomeRefused	{0} of {1} were refused: {2}	{0} sur {1} ont été refusés : {2}
+FileMenu_New	New folder…	Nouveau dossier…
+FileMenu_NewIn	New folder inside…	Nouveau dossier dedans…
+FileMenu_Send	Send files…	Envoyer des fichiers…
+FileMenu_SendIn	Send files into it…	Y envoyer des fichiers…
+FileMenu_Label	Label	Étiquette
+FileMenu_Reload	Read again	Actualiser
+Drag_Many	{0} items	{0} éléments
+Drop_Move	Move to {0}	Déplacer vers {0}
+Drop_Link	Make a link in {0}	Créer un lien dans {0}
+Drop_Send	Send to {0}	Envoyer dans {0}
+Drop_NoCopy	The server cannot copy: without Ctrl, it moves	Le serveur ne sait pas copier : sans Ctrl, il déplace
+Drop_There	It is already there	C’est déjà là
+Drop_Itself	A folder does not go in itself	Un dossier ne va pas en lui-même
+Drop_NoRight	You may not move this here	Vous ne pouvez pas déplacer ceci ici
+Drop_NoLink	You may not make a link here	Vous ne pouvez pas créer de lien ici
+Drop_NoSending	You may not send files here	Vous ne pouvez pas envoyer de fichiers ici
+Drop_NotFolder	This is not a folder	Ce n’est pas un dossier
+Drop_OtherServer	From one server to another, download it first	D’un serveur à l’autre, téléchargez d’abord
+TransferMenu_Server	Show on the server	Montrer sur le serveur
+SmartBoard_DeleteTitle	Remove the smart board “{0}”?	Retirer le forum intelligent « {0} » ?
+SmartBoard_DeleteText	Only this selection goes. The threads stay on the servers.	Seule cette sélection disparaît. Les fils restent sur les serveurs.
+Files_Layout.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Layout	Présentation
+Files_HeadName.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Name	Nom
+Files_HeadKind.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Kind	Type
+Files_HeadTime.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Changed	Modifié
+Files_HeadSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Size	Taille
+Web_Show	Show the picture of {0}	Afficher l’image de {0}
+Web_Picture	Picture of {0}	Image de {0}
+Web_Failed	The picture did not come. Its address is in the message.	L’image n’est pas venue. Son adresse est dans le message.
+Web_TooLarge	This picture is larger than 10 MB: open its address to see it.	Cette image dépasse 10 Mo : ouvrez son adresse pour la voir.
+Web_NotPicture	There is no picture that can be shown at this address.	Il n’y a pas d’image affichable à cette adresse.
+Web_Ask.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Show the picture	Afficher l’image
+Preferences_WebPictures.Header	Always show the pictures of web addresses	Toujours afficher les images des adresses web
+Preferences_WebPicturesAbout.Text	Off, an address stays a link, with a button to see its picture; nothing is asked to the site before you press it. On, as soon as a message comes on your screen, the site of the picture learns that someone is looking at it, when, and from which internet address. Whoever wrote the message may own that site.	Désactivé, une adresse reste un lien, avec un bouton pour voir son image ; rien n’est demandé au site avant que vous n’appuyiez. Activé, dès qu’un message arrive à l’écran, le site de l’image apprend que quelqu’un la regarde, quand, et depuis quelle adresse internet. Ce site peut appartenir à la personne qui a écrit le message.
+Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Fold or unfold	Replier ou déplier
+Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Fold or unfold	Replier ou déplier
+PostMenu_QuotePart	Quote what is selected	Citer la sélection
+BoardMenu_Read	Mark this board as read	Marquer ce forum comme lu
+BoardMenu_Unread	Mark this board as unread	Marquer ce forum comme non lu
+Order_Nick	By author	Par auteur
+Order_Unread	Unread first	Les non lues d’abord
+Boards_Reversed	The other way round	Dans l’autre sens
+ThreadMenu_Edit	Change…	Modifier…
+Drop_Join	Join to the message	Joindre au message
+Preferences_PageKeys.Content	Keyboard	Clavier
+Preferences_Keys.Text	Keyboard	Clavier
+Keys_Press	{0}	{0}
+Keys_Sections	Chats, messages, boards, files, administration, information	Discussions, messages, forums, fichiers, administration, informations
+Keys_Servers	Next server; with Shift, the one before	Serveur suivant ; avec Maj, le précédent
+Keys_Search	Search in the page on screen	Chercher dans la page à l’écran
+Keys_Add	Add a server	Ajouter un serveur
+Keys_Connect	Connect	Se connecter
+Keys_Disconnect	Disconnect	Se déconnecter
+Keys_Transfers	Transfers	Transferts
+Keys_Topic	Topic of the chat	Sujet du salon
+Keys_Announce	Announcements	Annonces
+Keys_Pane	Show or hide the sections	Montrer ou cacher les sections
+Keys_Settings	Settings	Réglages
+Keys_Recall	While writing: what you sent before	En écrivant : ce que vous avez déjà envoyé
+Keys_React	On a message: react	Sur un message : réagir
+Keys_Fold	On a board or a folder: unfold, fold, or go to the next column	Sur un forum ou un dossier : déplier, replier, ou changer de colonne
+Keys_Folders	Files: back, forward, enclosing folder	Fichiers : précédent, suivant, dossier parent
+Keys_Files	Files: rename, read again	Fichiers : renommer, actualiser
+SmartBoard_WordsAbout.Text	Looks in the subject and in every post of a thread. Several words: all of them, in any order.	Cherche dans le titre et dans tous les messages d’un sujet. Plusieurs mots : tous, dans n’importe quel ordre.
+SmartBoard_Refine.Text	To narrow it down	Pour préciser
+SmartBoard_OneReadWords	No unread thread contains “{0}”. One that contains it is read.	Aucun sujet non lu ne contient « {0} ». Un sujet qui le contient est lu.
+SmartBoard_ReadWords	No unread thread contains “{0}”. {1} threads that contain it are read.	Aucun sujet non lu ne contient « {0} ». {1} sujets qui le contiennent sont lus.
+SmartBoard_OneReadAll	No unread thread fits: {0}. One that fits is read.	Aucun sujet non lu ne correspond : {0}. Un sujet qui correspond est lu.
+SmartBoard_ReadAll	No unread thread fits: {0}. {1} that fit are read.	Aucun sujet non lu ne correspond : {0}. {1} qui correspondent sont lus.
+SmartBoard_NoneWords	No thread of this server contains “{0}”.	Aucun sujet de ce serveur ne contient « {0} ».
+SmartBoard_NoneAll	No thread of this server fits: {0}.	Aucun sujet de ce serveur ne correspond : {0}.
+SmartBoard_ShowRead	Show read ones too	Montrer aussi les lus
+SmartBoard_SaysWords	contains “{0}”	contient « {0} »
+SmartBoard_SaysSubject	subject: {0}	titre : {0}
+SmartBoard_SaysNick	begun by {0}	commencé par {0}
+SmartBoard_SaysBoard	in {0}	dans {0}
+SmartBoard_SaysUnread	unread only	non lus seulement
+Filter_Hides	Nothing here contains “{0}”. Not shown: {1}.	Rien ici ne contient « {0} ». Non montrés : {1}.
+Filter_ShowAll	Show everything	Tout montrer
+Activity_NoTransfer	Nobody is sending or receiving. Not shown: {0}.	Personne n’envoie ni ne reçoit. Non montrés : {0}.
+File_NotFoundFor	No file of this server is called “{0}”.	Aucun fichier de ce serveur ne s’appelle « {0} ».
+Board_NotFoundFor	No post of this server contains “{0}”.	Aucun message de ce serveur ne contient « {0} ».
+Settings_Trackers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Directories where this server is listed	Annuaires où ce serveur est inscrit
+Settings_TrackerHost.Header	Address of the directory	Adresse de l’annuaire
+Settings_TrackerPortField.Header	Port	Port
+Settings_TrackerLogin.Header	Login	Identifiant
+Settings_TrackerPassword.Header	Password	Mot de passe
+Settings_TrackerCategory.Header	Category	Catégorie
+Settings_TrackerRemove.Content	Remove this directory	Retirer cet annuaire
+Settings_TrackerAdd.Content	Add a directory	Ajouter un annuaire
+Settings_TrackerPort	A port is a number from 1 to 65535.	Un port est un nombre de 1 à 65535.
+Pick_Search	Search	Chercher
+Acts_Latest	What happened last	Les derniers événements
+Acts_Week	Week of {0}	Semaine du {0}
+Acts_Period	Period	Période
+Acts_Nick	Nickname	Pseudo
+ActsAll_Nick	All nicknames	Tous les pseudos
+Acts_Login	Account	Compte
+ActsAll_Login	All accounts	Tous les comptes
+Acts_Address	Address	Adresse
+ActsAll_Address	All addresses	Toutes les adresses
+Acts_Category	Category	Catégorie
+ActsAll_Category	All categories	Toutes les catégories
+Acts_Hidden	Nothing here fits what is chosen above. Not shown: {0}.	Rien ici ne correspond à ce qui est choisi plus haut. Non montrés : {0}.
+Acts_Truncated	So much happened that week that only the last 20,000 events are shown.	Il s’est passé tant de choses cette semaine-là que seuls les 20 000 derniers événements sont montrés.
+ActCategory_user	People	Personnes
+ActCategory_file	Files	Fichiers
+ActCategory_account	Accounts	Comptes
+ActCategory_message	Messages	Messages
+ActCategory_board	Boards	Forums
+ActCategory_transfer	Transfers	Transferts
+ActCategory_log	Log	Journal
+ActCategory_events	History	Historique
+ActCategory_settings	Settings	Réglages
+ActCategory_banlist	Bans	Bannissements
+ActCategory_tracker	Directory	Annuaire
+Log_Debug	Detail	Détail
+Log_Info	Information	Information
+Log_Level	Level	Niveau
+Log_AllLevels	All levels	Tous les niveaux
+Account_Kind	Kind	Genre
+Account_AllKinds	Accounts and groups	Comptes et groupes
+Account_OnlyUsers	Accounts alone	Comptes seulement
+Account_OnlyGroups	Groups alone	Groupes seulement
+Moderation_Until	Until a chosen moment	Jusqu’à un moment choisi
+Moderation_EndDay	Last day	Dernier jour
+Moderation_EndHour	Hour	Heure
+Moderation_NoMoment	Choose a day and an hour.	Choisissez un jour et une heure.
+Moderation_Past	This moment is already over: choose a later one.	Ce moment est déjà passé : choisissez-en un plus tard.
+Tracker_NoneKept	No directory yet. Add the address of one: whoever gave you the address of a server may know some.	Pas encore d’annuaire. Ajoutez l’adresse de l’un d’eux : qui vous a donné l’adresse d’un serveur en connaît peut-être.
+Tracker_Servers	servers: {0}	serveurs : {0}
+Tracker_New.Content	Add a directory…	Ajouter un annuaire…
+Tracker_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Ask again	Redemander
+Tracker_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Ask again (F5)	Redemander (F5)
+Tracker_Connect.Content	Connect	Se connecter
+Tracker_Unfold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Unfold or fold	Déplier ou replier
+Tracker_NewTitle	Add a directory	Ajouter un annuaire
+Tracker_EditTitle	Change the directory	Modifier l’annuaire
+Tracker_RemoveTitle	Remove {0}?	Retirer {0} ?
+Tracker_RemoveText	Its address and its password are forgotten. Nothing changes there.	Son adresse et son mot de passe sont oubliés. Rien ne change là-bas.
+Tracker_RemoveButton	Remove	Retirer
+TrackerDialog.PrimaryButtonText	Save	Enregistrer
+TrackerDialog.CloseButtonText	Cancel	Annuler
+TrackerDialog_Address.Header	Address	Adresse
+TrackerDialog_Name.Header	Name (optional)	Nom (facultatif)
+TrackerDialog_Login.Header	Login (optional)	Identifiant (facultatif)
+TrackerDialog_Password.Header	Password (optional)	Mot de passe (facultatif)
+TrackerMenu_Connect	Connect	Se connecter
+TrackerMenu_About	Information…	Informations…
+TrackerMenu_Add	Add to favourites…	Ajouter aux favoris…
+TrackerMenu_Keep	Add to directories	Ajouter aux annuaires
+TrackerMenu_Reload	Ask again	Redemander
+TrackerMenu_Edit	Change…	Modifier…
+TrackerMenu_Forget	Forget its identity…	Oublier son identité…
+TrackerMenu_Remove	Remove…	Retirer…
+Tracked_Description	Description	Description
+Tracked_Address	Address	Adresse
+Tracked_Category	Category	Catégorie
+Tracked_People	People	Personnes
+Tracked_Files	Files	Fichiers
+Tracked_Size	Size of the files	Taille des fichiers
+Tracked_Kind	Kind	Genre
+Tracked_IsTracker	It is a directory too	C’est aussi un annuaire
+Tree_Open	open	déplié
+Tree_Closed	closed	replié
+LinesDialog.CloseButtonText	Close	Fermer
+LinkDialog.CloseButtonText	Cancel	Annuler
+Link_TitleServer	Connect to this server?	Se connecter à ce serveur ?
+Link_TitleFile	Download this file?	Télécharger ce fichier ?
+Link_Server	Server	Serveur
+Link_Known	In your servers	Dans vos serveurs
+Link_Stranger	No: it is not one of them	Non : il n’en fait pas partie
+Link_Account	Account	Compte
+Link_Visitor	None: as a visitor	Aucun : en visiteur
+Link_Yours	Yours: {0}	Le vôtre : {0}
+Link_File	File	Fichier
+Link_Folder	Saved in	Enregistré dans
+Link_Beware	This address may have been written by anyone. Go on only if you know this server.	N’importe qui a pu écrire cette adresse. Ne continuez que si vous connaissez ce serveur.
+Link_More	This address also held an account or options: they are not used.	Cette adresse contenait aussi un compte ou des options : rien de cela n’est utilisé.
+Link_Connect	Connect	Se connecter
+Link_Fetch	Download	Télécharger
+Link_ConnectFetch	Connect and download	Se connecter et télécharger
+Link_Add	With an account…	Avec un compte…
+Link_Invalid	This wired:// address is not a valid one. Nothing was opened.	Cette adresse wired:// n’est pas valable. Rien n’a été ouvert.
+Link_Nowhere	This address points to a file without saying on which server. Connect to it first.	Cette adresse désigne un fichier sans dire sur quel serveur. Connectez-vous d’abord à ce serveur.
+Errors_Title	Errors	Erreurs
+Errors_None	Nothing went wrong lately.	Rien ne s’est mal passé ces derniers temps.
+Errors_Open	All the errors	Toutes les erreurs
+Errors_Search.PlaceholderText	Search	Chercher
+Errors_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in the errors	Chercher dans les erreurs
+Errors_Clear.Content	Forget them all	Tout oublier
+Errors_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Errors, the last first	Erreurs, la dernière en premier
+Errors_About.Text	What did not work with a server, with its date, is kept a month on this computer, closed for your Windows account.	Ce qui n’a pas marché avec un serveur est gardé un mois sur cet ordinateur, avec sa date, fermé pour votre compte Windows.
+Errors_Show.Content	Show the errors…	Montrer les erreurs…
+Keys_Errors	What did not work	Ce qui n’a pas marché
+Identity_Verified	Verified: this server proved that it holds this identity. To be sure that it is the right one, compare it with the one its owner gives you.	Vérifiée : ce serveur a prouvé que cette identité est la sienne. Pour être sûr que c’est la bonne, comparez-la à celle que donne son propriétaire.
+Identity_None	This server proves no identity.	Ce serveur ne prouve aucune identité.
+Identity_Forgotten	Forgotten: the next connection will record the identity shown then.	Oubliée : la prochaine connexion enregistrera l’identité montrée alors.
+Protocol_Bar.Title	Another version of Wired	Une autre version de Wired
+Protocol_Other	This server speaks Wired {0}, and this program Wired {1}. All goes on, but what only one of them knows is not available.	Ce serveur parle Wired {0}, et ce programme Wired {1}. Tout continue, mais ce qu’un seul des deux connaît n’est pas disponible.
+Protocol_Both	{0} (this program: {1})	{0} (ce programme : {1})
+Info_PartServer.Text	Server	Serveur
+Info_PartSafety.Text	Identity and protection	Identité et protection
+Info_System.Header	System	Système
+Info_Protocol.Header	Wired protocol	Protocole Wired
+Info_Fingerprint.Header	Identity	Identité
+Info_PostQuantum.Header	Post-quantum identity	Identité post-quantique
+Info_Forget.Content	Forget its identity…	Oublier son identité…
+Info_OlderKeys.Title	Older protection	Protection ancienne
+Info_OlderKeys.Message	This server runs an older version: the connection is less well protected. Its owner should update it.	Ce serveur est d’une version ancienne : la connexion est moins bien protégée. Son propriétaire devrait le mettre à jour.
+Info_Temporary.Title	Not one of your favourites	Pas dans vos favoris
+Info_Temporary.Message	This server leaves the list when Wired closes. Only the identity it showed is kept, to know it again.	Ce serveur quitte la liste à la fermeture de Wired. Seule l’identité qu’il a montrée est gardée, pour le reconnaître.
+Info_Keep.Content	Add to favourites	Ajouter aux favoris
+Menu_Keep.Text	Add to favourites	Ajouter aux favoris
+Server_Temporary	not one of the favourites	pas dans les favoris
+Forget_LaterText	The connection goes on. The next one will trust whatever server answers at this address. Do this only if the owner of the server told you that its identity changes.	La connexion continue. La prochaine fera confiance au serveur qui répondra à cette adresse, quel qu’il soit. Ne le faites que si le propriétaire du serveur vous a dit que son identité change.
+Forget_LaterButton	Forget	Oublier
+Draft_Add	Add to favourites	Ajouter aux favoris
+Draft_Once.Content	Connect only	Se connecter seulement
+Draft_OnceAbout.Text	“Connect only” does not add this server: when Wired closes, only the identity it showed is kept, to know it again.	« Se connecter seulement » n’ajoute pas ce serveur : à la fermeture de Wired, seule l’identité qu’il a montrée est gardée, pour le reconnaître.
+Preferences_OpensLinks.Header	Open wired:// addresses with Wired	Ouvrir les adresses wired:// avec Wired
+Preferences_OpensLinksAbout.Text	For your Windows account alone. Wired always asks before it connects or downloads anything. Turn this off before you delete Wired: what opened these addresses before gets them back.	Pour votre compte Windows seulement. Wired demande toujours avant de se connecter ou de télécharger. Désactivez-le avant de supprimer Wired : ce qui ouvrait ces adresses avant les retrouve.
+Watch_Title.Text	Words to be told of	Mots à signaler
+Watch_About.Text	You are told of a message that holds one of them, as if it held your name, and it takes the colour of the word.	Un message qui contient l’un d’eux vous est signalé, comme s’il contenait votre nom, et prend la couleur du mot.
+Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Words to be told of	Mots à signaler
+Watch_Add.Content	Add a word	Ajouter un mot
+Watch_Word	Word	Mot
+Watch_Remove	Remove this word	Retirer ce mot
+Watch_Sample	a word	un mot
+Watch_Blue	Blue	Bleu
+Watch_Green	Green	Vert
+Watch_Yellow	Yellow	Jaune
+Watch_Orange	Orange	Orange
+Watch_Red	Red	Rouge
+Watch_Pink	Pink	Rose
+Watch_Purple	Purple	Violet
+Watch_Gray	Grey	Gris
+Smiley_Title.Text	Signs that become emojis	Signes qui deviennent des emojis
+Smiley_About.Text	Replaced when the message is sent, and only when the sign stands alone between two spaces.	Remplacés quand le message part, et seulement si le signe est seul entre deux espaces.
+Smiley_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Signs and their emojis	Signes et leurs emojis
+Smiley_Add.Content	Add a sign	Ajouter un signe
+Smiley_Usual.Content	Back to the usual ones	Revenir aux signes habituels
+Smiley_Sign	Sign	Signe
+Smiley_Emoji	Emoji (Win + .)	Emoji (Win + .)
+Smiley_Remove	Remove this sign	Retirer ce signe
+Smiley_NoSpace	A sign holds no space.	Un signe ne contient pas d’espace.
+Smiley_NotThis	A sign cannot begin with “/” nor hold a “`”.	Un signe ne peut ni commencer par « / » ni contenir « ` ».
+Smiley_Twice	This sign is already in the list.	Ce signe est déjà dans la liste.
+Find_Looking	Looking in what was kept…	Recherche dans ce qui a été gardé…
+Find_NoMessage	No private message of this server contains “{0}”.	Aucun message privé de ce serveur ne contient « {0} ».
+Find_NoChat	Nothing that was said here, or kept on this computer, contains “{0}”.	Rien de ce qui a été dit ici, ou gardé sur cet ordinateur, ne contient « {0} ».
+Find_NoChatNotKept	Nothing said since you connected contains “{0}”. The chats of the former days are only kept if you ask for it in the settings.	Rien de ce qui a été dit depuis la connexion ne contient « {0} ». Les discussions des jours passés ne sont gardées que si vous le demandez dans les réglages.
+Find_One	One message	Un message
+Find_Many	{0} messages	{0} messages
+Find_Most	The last {0} messages	Les {0} derniers messages
+Attachment_Gone	No longer on the server	N’est plus sur le serveur
+Attachment_Again	Click to try again.	Cliquez pour réessayer.
+Find_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Messages found	Messages trouvés
+Chat_Find.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in the chats	Chercher dans les discussions
+Chat_Find.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Search in the chats (Ctrl+F)	Chercher dans les discussions (Ctrl+F)
+Chat_FindField.PlaceholderText	Search in the chats	Chercher dans les discussions
+Chat_FindField.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in the chats	Chercher dans les discussions
+Messages_Find.PlaceholderText	Search in the messages	Chercher dans les messages
+Messages_Find.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in the messages	Chercher dans les messages
+Attachment_SaveAs.Text	Save as…	Enregistrer sous…
+Attachment_TryAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Try again	Réessayer
+Attachment_TryAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Try again	Réessayer
+Preferences_Events.Text	What is told, and how	Ce qui est signalé, et comment
+Preferences_EventsAbout.Text	The sounds and the volume are those Windows gives to notifications.	Les sons et le volume sont ceux que Windows donne aux notifications.
+Happening_WayNotice	Notification	Notification
+Happening_WayFlash	Taskbar blinks	Barre des tâches clignote
+Happening_WayChat	Line in the chat	Ligne dans la discussion
+Happening_Private	Private message	Message privé
+Happening_Named	Message that names me, or holds a word I watch	Message qui me nomme, ou qui contient un mot surveillé
+Happening_Invited	Invitation to a private chat	Invitation à un salon privé
+Happening_Announced	Announcement	Annonce
+Happening_ChatSaid	Any message in a chat	Tout message d’un salon
+Happening_ChatReacted	Reaction in a chat	Réaction dans un salon
+Happening_Posted	New thread or answer in the boards	Nouveau sujet ou réponse dans les forums
+Happening_PostReacted	Reaction in the boards	Réaction dans les forums
+Happening_TransferDone	Transfer over	Transfert terminé
+Happening_TransferStarted	Transfer begun	Transfert commencé
+Happening_ServerLost	Server lost	Serveur coupé
+Happening_ServerOnline	Server connected	Serveur connecté
+Happening_Fault	Error, or removed from a chat	Erreur, ou exclusion d’un salon
+Happening_Arrived	Someone arrives	Quelqu’un arrive
+Happening_Left	Someone leaves	Quelqu’un part
+Happening_Renamed	Someone changes their name	Quelqu’un change de nom
+Happening_StatusChanged	Someone changes their status	Quelqu’un change de statut
+Told_Online	{0} is connected.	{0} est connecté.
+Told_Lost	{0}: the connection was lost.	{0} : la connexion est perdue.
+Told_Reacted	{0} reacted with {1}	{0} a réagi avec {1}
+Told_Status	{0}: {1}	{0} : {1}
+Told_TransferFailed	{0} did not arrive	{0} n’est pas arrivé
+Told_Fault	{0}: no connection	{0} : pas de connexion
+Told_PostReacted	{0} reacted with {1} to “{2}”	{0} a réagi avec {1} à « {2} »
+Told_Posted	{0} wrote in the boards: {1}	{0} a écrit dans les forums : {1}
+Told_TransferStarted	{0}: begun	{0} : commencé
+Told_TransferDone	{0}: over	{0} : terminé
+Taskbar_Unread	{0} not read	{0} non lus
+Emoji_Search.PlaceholderText	Search: heart, cat…	Chercher : cœur, chat…
+Emoji_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search an emoji	Chercher un emoji
+Emoji_Kinds.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Kinds	Catégories
+Emoji_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Emojis	Emojis
+Emoji_None.Text	No emoji answers to this word. Windows and the full stop open the panel of Windows.	Aucun emoji ne répond à ce mot. Windows et point ouvrent le panneau de Windows.
+Emoji_Kind_usual	Usual	Courants
+Emoji_Kind_smileys	Faces	Visages
+Emoji_Kind_people	People	Personnes
+Emoji_Kind_animals	Animals and nature	Animaux et nature
+Emoji_Kind_food	Food and drink	Nourriture et boissons
+Emoji_Kind_travel	Travel and weather	Voyages et temps
+Emoji_Kind_activities	Activities	Activités
+Emoji_Kind_objects	Objects	Objets
+Emoji_Kind_symbols	Symbols	Symboles
+Emoji_Kind_flags	Flags	Drapeaux
+Write_Bold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Bold (Ctrl+B)	Gras (Ctrl+B)
+Write_Bold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Bold (Ctrl+B)	Gras (Ctrl+B)
+Write_Italic.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Italic (Ctrl+I)	Italique (Ctrl+I)
+Write_Italic.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Italic (Ctrl+I)	Italique (Ctrl+I)
+Write_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Code	Code
+Write_Code.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Code	Code
+Write_Link.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Link (Ctrl+K)	Lien (Ctrl+K)
+Write_Link.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Link (Ctrl+K)	Lien (Ctrl+K)
+Write_Picture.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Picture from the web	Image du web
+Write_Picture.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Picture from the web	Image du web
+Write_Quote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Quote	Citation
+Write_Quote.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Quote	Citation
+Write_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	List	Liste
+Write_List.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	List	Liste
+Write_Emoji.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Emoji	Emoji
+Write_Emoji.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Emoji	Emoji
+Write_Preview.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	See the result	Voir le résultat
+Write_Preview.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	See the result	Voir le résultat
+Write_AWord	text	texte
+Write_AName	name of the link	nom du lien
+Write_APicture	picture	image
+Write_Nothing	Nothing is written yet.	Rien n’est encore écrit.
+Composer_Emoji.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Emoji	Emoji
+Composer_Emoji.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Emoji	Emoji
+People_Absent	Absent ({0})	Absents ({0})
+People_AbsentList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People who are not connected	Personnes qui ne sont pas connectées
+ChatMenu_AtStart	Join when connecting	Rejoindre à la connexion
+PersonMenu_Leave	Leave a message	Laisser un message
+Drop_Invite	Invite to {0}	Inviter dans {0}
+Drop_ThreadTo	Move to {0}	Déplacer dans {0}
+Drop_BoardTo	Put in {0}	Mettre dans {0}
+Drop_BoardRoot	Put at the top level	Mettre au premier niveau
+Drop_Before	Put here	Mettre ici
+Thread_Keep.Text	Files with this post	Fichiers de ce message
+Chat_AtStartItem.Text	Join when connecting	Rejoindre à la connexion
+Archive_Title	History of the chats	Historique des discussions
+Archive_Where.Header	Chat	Salon
+Archive_Search.PlaceholderText	Search in this chat	Chercher dans ce salon
+Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in this chat	Chercher dans ce salon
+Archive_Days.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Days	Jours
+Archive_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	What was said	Ce qui a été dit
+Archive_Looking	Reading what was kept…	Lecture de ce qui a été gardé…
+Archive_NotFound	No day of this chat contains “{0}”.	Aucun jour de ce salon ne contient « {0} ».
+Archive_None	Nothing was kept of this chat yet.	Rien n’a encore été gardé de ce salon.
+Archive_NotKept	The chats are not kept on this computer. The settings can change that, page “Chats”.	Les discussions ne sont pas gardées sur cet ordinateur. Cela se change dans les réglages, page « Discussions ».
+ChatMenu_History	History…	Historique…
+Keys_History	History of the chats	Historique des discussions
+Reason_files_not_changed	The text is changed, not its files: this server is older than 3.0 beta 28, and cannot do it.	Le texte est modifié, pas ses fichiers : ce serveur est antérieur à la 3.0 bêta 28, et ne sait pas le faire.
+Preview_MorePages	The first {0} pages of {1}	Les {0} premières pages sur {1}
+Picture_Player	Player	Lecteur
+Transfers_GiveUp	Give it up? What has come so far is thrown away.	Abandonner ? Ce qui est déjà arrivé est jeté.
+Transfers_GiveUpMany	Give up {0} transfers? What has come so far is thrown away.	Abandonner {0} transferts ? Ce qui est déjà arrivé est jeté.
+Transfers_GiveUpButton	Give up	Abandonner
+HitMenu_Open	Show it in its thread	Voir dans son sujet
+Server_Apart	in its own window	dans sa fenêtre
+Menu_Apart.Text	Open in its own window	Ouvrir dans sa fenêtre
+Menu_Back.Text	Back to the main window	Remettre dans la fenêtre principale
+Main_AllApart.Text	Your servers are in their own windows. A click on one of them brings its window here.	Vos serveurs sont dans leur propre fenêtre. Un clic sur l’un d’eux fait venir la sienne.
+ServerWindow_Title	{0} — Wired	{0} — Wired
+Closing_AllTitle	Quit Wired?	Quitter Wired ?
+Closing_AllButton	Quit	Quitter
+Closing_Window	The window of {0} closes too, and all the servers are disconnected. It comes back the next time.	La fenêtre de {0} se ferme aussi, et tous les serveurs sont déconnectés. Elle reviendra la prochaine fois.
+Closing_Windows	The windows of {0} close too, and all the servers are disconnected. They come back the next time.	Les fenêtres de {0} se ferment aussi, et tous les serveurs sont déconnectés. Elles reviendront la prochaine fois.
+Closing_Transfers	A transfer is under way.	Un transfert est en cours.
+Keys_Windows	Open the server in its own window; close that window	Ouvrir le serveur dans sa fenêtre ; fermer cette fenêtre
+Links_AskTitle	Open wired:// addresses with Wired?	Ouvrir les adresses wired:// avec Wired ?
+Links_AskText	A wired:// address on a page or in a message can bring you straight to a server. Wired always asks before it connects or downloads anything.	Une adresse wired:// sur une page ou dans un message peut vous mener droit à un serveur. Wired demande toujours avant de se connecter ou de télécharger.
+Links_AskOther	At the moment, {0} opens them. It would no longer do so, until you turn this off.	En ce moment, c’est {0} qui les ouvre. Il ne le ferait plus, jusqu’à ce que vous désactiviez ce réglage.
+Links_AskYes	Open them with Wired	Les ouvrir avec Wired
+Links_AskNo	No	Non
+Links_Refused	Windows refused: what opens the wired:// addresses did not change.	Windows a refusé : ce qui ouvre les adresses wired:// n’a pas changé.
+Preferences_LinksOther	At the moment, {0} opens them.	En ce moment, c’est {0} qui les ouvre.
+Links_AskWhere	This is only for your Windows account. The settings can change it at any time, page “About”.	Cela ne vaut que pour votre compte Windows. Les réglages permettent d’en changer à tout moment, page « À propos ».

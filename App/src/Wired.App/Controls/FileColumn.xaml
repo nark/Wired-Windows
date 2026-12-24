@@ -1,0 +1,34 @@
+<UserControl x:Class="Wired.Desktop.Controls.FileColumn"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+    <ListView x:Name="List" ItemsSource="{x:Bind Folder.Entries}" SelectionMode="Extended" CanDragItems="True" AllowDrop="True" Padding="4,4,4,8" Background="Transparent" AutomationProperties.Name="{x:Bind Folder.Name}">
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="MinHeight" Value="34" /><Setter Property="Padding" Value="8,0" /></Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:FileModel">
+          <Grid ColumnSpacing="8" Background="Transparent" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Ellipse Grid.Column="2" Width="9" Height="9" Fill="{x:Bind c:Filing.Mark(Label), Mode=OneWay}" Visibility="{x:Bind HasLabel, Mode=OneWay}" />
+            <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Visibility="{x:Bind IsFolder, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+      <ListView.Footer>
+        <TextBlock x:Uid="Files_Truncated" Style="{StaticResource QuietText}" TextWrapping="Wrap" Margin="8" Visibility="{x:Bind Folder.IsTruncated, Mode=OneWay}" />
+      </ListView.Footer>
+    </ListView>
+    <c:ShelfView Shelf="{x:Bind Folder.Shelf}" IsHitTestVisible="{x:Bind Folder.Shelf.CanRetry, Mode=OneWay}" />
+    <!-- Around the whole column: what is let go goes in this folder. -->
+    <Border x:Name="Mark" Margin="4" CornerRadius="6" BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed" />
+    <c:Grip x:Name="Edge" Grid.Column="1" />
+  </Grid>
+</UserControl>

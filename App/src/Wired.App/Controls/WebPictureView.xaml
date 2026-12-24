@@ -1,0 +1,17 @@
+<UserControl x:Class="Wired.Desktop.Controls.WebPictureView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <StackPanel Spacing="4" HorizontalAlignment="Left">
+    <Button x:Name="Ask" x:Uid="Web_Ask" Click="AskClicked" Visibility="Collapsed">
+      <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEB9F;" FontSize="14" /><TextBlock x:Name="Words" TextTrimming="CharacterEllipsis" MaxWidth="280" /></StackPanel>
+    </Button>
+    <ProgressRing x:Name="Coming" Width="24" Height="24" Margin="12" HorizontalAlignment="Left" IsActive="False" Visibility="Collapsed" />
+    <Button x:Name="Picture" Padding="0" BorderThickness="0" Background="Transparent" CornerRadius="12" Click="PictureClicked" Visibility="Collapsed">
+      <Image x:Name="Drawing" Stretch="Uniform" MaxWidth="320" MaxHeight="260" />
+    </Button>
+    <TextBlock x:Name="Problem" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,22 @@
+<UserControl x:Class="Wired.Desktop.Controls.ReactionsBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <ItemsControl x:Name="Chips" x:Uid="Reactions_List" IsTabStop="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ReactionChip">
+            <!-- One's own is pressed: said by the screen readers, and seen without its colour. -->
+            <ToggleButton Content="{x:Bind Text}" IsChecked="{x:Bind IsOwn, Mode=OneTime}" Tag="{x:Bind Emoji}" Click="ChipClicked" Padding="8,2,8,3" MinWidth="0" MinHeight="26" CornerRadius="13" FontSize="12"
+                          AutomationProperties.Name="{x:Bind AccessibleName}" ToolTipService.ToolTip="{x:Bind People}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button x:Name="More" x:Uid="Reactions_Add" Style="{StaticResource QuietButton}" MinWidth="28" MinHeight="26" Padding="6,2" CornerRadius="13" Click="MoreClicked"><FontIcon Glyph="&#xE76E;" FontSize="14" /></Button>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

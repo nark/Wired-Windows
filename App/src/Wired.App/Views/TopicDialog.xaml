@@ -1,0 +1,12 @@
+<ContentDialog x:Class="Wired.Desktop.Views.TopicDialog" x:Uid="TopicDialog" DefaultButton="Primary"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:app="using:Wired.Desktop"
+               xmlns:c="using:Wired.Desktop.Controls"
+               xmlns:vm="using:Wired.ViewModels"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <StackPanel Spacing="8" MinWidth="320">
+    <TextBox x:Name="Topic" x:Uid="Topic_Text" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MaxHeight="280" MaxLength="4000" />
+    <TextBlock x:Name="By" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+  </StackPanel>
+</ContentDialog>

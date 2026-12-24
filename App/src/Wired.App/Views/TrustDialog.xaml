@@ -1,0 +1,19 @@
+<ContentDialog x:Class="Wired.Desktop.Views.TrustDialog" x:Uid="Trust_Dialog" DefaultButton="Primary"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer>
+    <StackPanel Spacing="12">
+      <TextBlock Text="{x:Bind Question.Explanation}" TextWrapping="Wrap" />
+      <StackPanel Spacing="2">
+        <TextBlock x:Uid="Trust_Recorded" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <TextBlock Text="{x:Bind Question.Recorded}" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+      </StackPanel>
+      <StackPanel Spacing="2">
+        <TextBlock x:Uid="Trust_Shown" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <TextBlock Text="{x:Bind Question.Shown}" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+      </StackPanel>
+      <TextBlock x:Uid="Trust_PostQuantum" Style="{StaticResource QuietText}" Visibility="{x:Bind Question.IsPostQuantumChanged}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

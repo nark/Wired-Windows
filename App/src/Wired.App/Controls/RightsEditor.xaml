@@ -1,0 +1,15 @@
+<UserControl x:Class="Wired.Desktop.Controls.RightsEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <StackPanel Spacing="8">
+    <TextBox x:Name="Owner" x:Uid="Rights_Owner" MaxLength="200" IsSpellCheckEnabled="False" />
+    <StackPanel Orientation="Horizontal" Spacing="16"><CheckBox x:Name="OwnerReads" x:Uid="Rights_Read" /><CheckBox x:Name="OwnerWrites" x:Uid="Rights_Write" /></StackPanel>
+    <TextBox x:Name="Group" x:Uid="Rights_Group" MaxLength="200" IsSpellCheckEnabled="False" />
+    <StackPanel Orientation="Horizontal" Spacing="16"><CheckBox x:Name="GroupReads" x:Uid="Rights_ReadGroup" /><CheckBox x:Name="GroupWrites" x:Uid="Rights_WriteGroup" /></StackPanel>
+    <TextBlock x:Uid="Rights_Everyone" />
+    <StackPanel Orientation="Horizontal" Spacing="16"><CheckBox x:Name="AllRead" x:Uid="Rights_ReadAll" /><CheckBox x:Name="AllWrite" x:Uid="Rights_WriteAll" /></StackPanel>
+  </StackPanel>
+</UserControl>

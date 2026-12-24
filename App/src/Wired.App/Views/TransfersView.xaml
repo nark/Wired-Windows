@@ -1,0 +1,52 @@
+<UserControl x:Class="Wired.Desktop.Views.TransfersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <Grid x:Name="Head" Padding="16,4,8,8" ColumnSpacing="4">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Uid="Transfers_Title" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+        <TextBlock Text="{x:Bind Center.Summary, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="{x:Bind Center.HasAny, Mode=OneWay}" />
+      </StackPanel>
+      <Button x:Uid="Transfers_PauseAll" Grid.Column="1" Style="{StaticResource QuietButton}" Command="{x:Bind Center.PauseAll}"><FontIcon Glyph="&#xE769;" FontSize="14" /></Button>
+      <Button x:Uid="Transfers_ResumeAll" Grid.Column="2" Style="{StaticResource QuietButton}" Command="{x:Bind Center.ResumeAll}"><FontIcon Glyph="&#xE768;" FontSize="14" /></Button>
+      <Button x:Uid="Transfers_Clear" Grid.Column="3" Style="{StaticResource QuietButton}" Command="{x:Bind Center.ClearFinished}"><FontIcon Glyph="&#xE894;" FontSize="14" /></Button>
+      <Button x:Uid="Transfers_Folder" Grid.Column="4" Style="{StaticResource QuietButton}" Click="FolderClicked"><FontIcon Glyph="&#xE838;" FontSize="14" /></Button>
+      <Button x:Name="Apart" x:Uid="Transfers_Apart" Grid.Column="5" Style="{StaticResource QuietButton}" Click="ApartClicked"><FontIcon Glyph="&#xE8A7;" FontSize="14" /></Button>
+    </Grid>
+    <ListView x:Name="List" x:Uid="Transfers_List" Grid.Row="1" c:RowMenu.IsOn="True" c:TopList.IsOn="True" ItemsSource="{x:Bind Center.All}" SelectionMode="Extended" KeyDown="ListKeyDown" Padding="8,0,8,8">
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="8,0" /></Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:TransferModel">
+          <Grid ColumnSpacing="12" Padding="0,8" Background="Transparent" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
+            <Grid.ContextFlyout><MenuFlyout Opening="MenuOpening" /></Grid.ContextFlyout>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.AccessibilityView="Raw" />
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}" />
+              <ProgressBar Value="{x:Bind Percent, Mode=OneWay}" IsIndeterminate="{x:Bind IsUncertain, Mode=OneWay}" ShowError="{x:Bind HasFailed, Mode=OneWay}" ShowPaused="{x:Bind IsPaused, Mode=OneWay}" Visibility="{x:Bind app:Paint.HiddenIf(IsFinished), Mode=OneWay}" />
+              <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+              <TextBlock Text="{x:Bind ServerName, Mode=OneWay}" Style="{StaticResource QuietText}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Uid="Transfer_Pause" Style="{StaticResource QuietButton}" Command="{x:Bind Pause}" Visibility="{x:Bind app:Paint.HiddenIf(IsOver), Mode=OneWay}"><FontIcon Glyph="&#xE769;" FontSize="14" /></Button>
+              <Button x:Uid="Transfer_Resume" Style="{StaticResource QuietButton}" Command="{x:Bind Retry}" Visibility="{x:Bind CanResume, Mode=OneWay}"><FontIcon Glyph="&#xE768;" FontSize="14" /></Button>
+              <Button x:Uid="Transfer_Retry" Style="{StaticResource QuietButton}" Command="{x:Bind Retry}" Visibility="{x:Bind CanTryAgain, Mode=OneWay}"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button>
+              <Button x:Uid="Transfer_Server" Style="{StaticResource QuietButton}" Click="ServerClicked" Tag="{x:Bind}" Visibility="{x:Bind CanShowOnServer, Mode=OneWay}"><FontIcon Glyph="&#xE774;" FontSize="14" /></Button>
+              <Button x:Uid="Transfer_Folder" Style="{StaticResource QuietButton}" Click="ShowClicked" Tag="{x:Bind}" Visibility="{x:Bind CanShowFile, Mode=OneWay}"><FontIcon Glyph="&#xE838;" FontSize="14" /></Button>
+              <Button x:Uid="Transfer_Cancel" Style="{StaticResource QuietButton}" Click="CancelClicked" Tag="{x:Bind}" Visibility="{x:Bind CanGiveUp, Mode=OneWay}"><FontIcon Glyph="&#xE711;" FontSize="14" /></Button>
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+    <TextBlock Grid.Row="1" Text="{x:Bind Center.Summary, Mode=OneWay}" Visibility="{x:Bind Center.HasNone, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+  </Grid>
+</UserControl>

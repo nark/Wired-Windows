@@ -1,0 +1,1332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Strings/make.py from Strings/texts.tsv. Do not edit. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>Wired</value></data>
+  <data name="App_PasswordNotSaved" xml:space="preserve"><value>Windows could not save this password. Wired remembers it until you close it.</value></data>
+  <data name="State_Offline" xml:space="preserve"><value>Not connected</value></data>
+  <data name="State_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="State_Online" xml:space="preserve"><value>Connected</value></data>
+  <data name="State_Waiting" xml:space="preserve"><value>{0} Trying again in {1} s.</value></data>
+  <data name="Server_Accessible" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Server_AccessibleUnread" xml:space="preserve"><value>{0}, {1}, {2} unread</value></data>
+  <data name="Server_Encryption" xml:space="preserve"><value>Encrypted with {0}</value></data>
+  <data name="Server_EncryptionPostQuantum" xml:space="preserve"><value>Encrypted with {0}, post-quantum key exchange</value></data>
+  <data name="Chat_PeopleCount" xml:space="preserve"><value>People — {0}</value></data>
+  <data name="Chat_People" xml:space="preserve"><value>People</value></data>
+  <data name="Chat_UnknownPerson" xml:space="preserve"><value>Someone</value></data>
+  <data name="Chat_Renamed" xml:space="preserve"><value>{0} is now {1}</value></data>
+  <data name="Chat_joined" xml:space="preserve"><value>{0} joined the chat.</value></data>
+  <data name="Chat_left" xml:space="preserve"><value>{0} left the chat.</value></data>
+  <data name="Chat_kicked" xml:space="preserve"><value>{0} was removed from the chat</value></data>
+  <data name="Chat_banned" xml:space="preserve"><value>{0} was banned</value></data>
+  <data name="Chat_disconnected" xml:space="preserve"><value>{0} was disconnected</value></data>
+  <data name="Chat_kicked_by" xml:space="preserve"><value>{0} was removed from the chat by {1}</value></data>
+  <data name="Chat_banned_by" xml:space="preserve"><value>{0} was banned by {1}</value></data>
+  <data name="Chat_disconnected_by" xml:space="preserve"><value>{0} was disconnected by {1}</value></data>
+  <data name="Chat_Broadcast" xml:space="preserve"><value>Announcement from {0}: {1}</value></data>
+  <data name="Trust_None" xml:space="preserve"><value>none</value></data>
+  <data name="Trust_identity_changed" xml:space="preserve"><value>{0} does not show the identity it had at your last visit. Its owner may have installed it again. Someone may also be answering in its place, to get your password. If you do not know of a change, ask its owner before you accept.</value></data>
+  <data name="Trust_identity_strict" xml:space="preserve"><value>{0} does not show the identity it had, and asks that a change be refused. Wired does not connect. If its owner confirms the change, choose “Forget its identity” in the menu of the server.</value></data>
+  <data name="Trust_identity_missing" xml:space="preserve"><value>{0} no longer proves its identity, as it did before. Someone may be answering in its place. Wired does not connect. If its owner confirms the change, choose “Forget its identity” in the menu of the server.</value></data>
+  <data name="Reason_other" xml:space="preserve"><value>The server refused ({0}).</value></data>
+  <data name="Reason_failed" xml:space="preserve"><value>The connection failed.</value></data>
+  <data name="Reason_busy" xml:space="preserve"><value>Too much is waiting already. Try again in a moment.</value></data>
+  <data name="Reason_not_connected" xml:space="preserve"><value>Not connected: nothing was sent.</value></data>
+  <data name="Reason_unreachable" xml:space="preserve"><value>The network cannot reach this server.</value></data>
+  <data name="Reason_refused_by_host" xml:space="preserve"><value>Nothing answers at this address: the server may be stopped.</value></data>
+  <data name="Reason_name_not_found" xml:space="preserve"><value>This name is not known. Check the address, or your connection.</value></data>
+  <data name="Reason_timeout" xml:space="preserve"><value>The server does not answer.</value></data>
+  <data name="Reason_closed" xml:space="preserve"><value>The server closed the connection.</value></data>
+  <data name="Reason_lost" xml:space="preserve"><value>The connection was lost.</value></data>
+  <data name="Reason_silent" xml:space="preserve"><value>The server stopped answering.</value></data>
+  <data name="Reason_incompatible_server" xml:space="preserve"><value>What answers is not a server this version can talk to.</value></data>
+  <data name="Reason_login_refused" xml:space="preserve"><value>The server refused this account. Check the login and the password.</value></data>
+  <data name="Reason_credentials_suspected" xml:space="preserve"><value>The server closed while checking the password: this is what a wrong login or password looks like.</value></data>
+  <data name="Reason_banned" xml:space="preserve"><value>You are banned from this server.</value></data>
+  <data name="Reason_disconnected_by_server" xml:space="preserve"><value>Someone in charge of the server ended your session.</value></data>
+  <data name="Reason_identity_changed" xml:space="preserve"><value>The identity of the server changed.</value></data>
+  <data name="Reason_identity_strict" xml:space="preserve"><value>The identity of the server changed.</value></data>
+  <data name="Reason_identity_missing" xml:space="preserve"><value>The server no longer proves its identity.</value></data>
+  <data name="Reason_identity_refused" xml:space="preserve"><value>You refused the new identity of the server.</value></data>
+  <data name="Reason_identities_unreadable" xml:space="preserve"><value>The file of known servers is damaged: no server can be recognised.</value></data>
+  <data name="Reason_user" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Reason_permission_denied" xml:space="preserve"><value>Your account is not allowed to do this.</value></data>
+  <data name="Reason_not_supported" xml:space="preserve"><value>This server is too old for this.</value></data>
+  <data name="Reason_too_long" xml:space="preserve"><value>This is too long to be sent.</value></data>
+  <data name="Reason_empty" xml:space="preserve"><value>There is nothing to send.</value></data>
+  <data name="Reason_not_on_chat" xml:space="preserve"><value>You are not in this chat.</value></data>
+  <data name="Reason_chat_not_found" xml:space="preserve"><value>This chat no longer exists.</value></data>
+  <data name="Draft_InvalidAddress" xml:space="preserve"><value>This is not an address: example.org or example.org:4871</value></data>
+  <data name="Draft_TitleNew" xml:space="preserve"><value>Add a server</value></data>
+  <data name="Draft_TitleEdit" xml:space="preserve"><value>Change the server</value></data>
+  <data name="Draft_PasswordKept" xml:space="preserve"><value>Saved — type to change it</value></data>
+  <data name="Remove_Title" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Rail_Servers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Servers</value></data>
+  <data name="Rail_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add a server</value></data>
+  <data name="Rail_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add a server (Ctrl+N)</value></data>
+  <data name="Menu_Connect.Text" xml:space="preserve"><value>Connect</value></data>
+  <data name="Menu_Disconnect.Text" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Menu_Edit.Text" xml:space="preserve"><value>Change…</value></data>
+  <data name="Menu_Remove.Text" xml:space="preserve"><value>Remove…</value></data>
+  <data name="Section_Chat.Content" xml:space="preserve"><value>Chat</value></data>
+  <data name="Section_Messages.Content" xml:space="preserve"><value>Messages</value></data>
+  <data name="Section_Boards.Content" xml:space="preserve"><value>Boards</value></data>
+  <data name="Section_Info.Content" xml:space="preserve"><value>About</value></data>
+  <data name="Empty_Title.Text" xml:space="preserve"><value>Welcome to Wired</value></data>
+  <data name="Empty_Text.Text" xml:space="preserve"><value>Add the address of a server to join its chats, boards and files.</value></data>
+  <data name="Empty_Add.Content" xml:space="preserve"><value>Add a server</value></data>
+  <data name="Server_Connect.Content" xml:space="preserve"><value>Connect</value></data>
+  <data name="Server_Retry.Content" xml:space="preserve"><value>Try again now</value></data>
+  <data name="Server_FirstContact.Title" xml:space="preserve"><value>First visit</value></data>
+  <data name="Server_FirstContact.Message" xml:space="preserve"><value>The identity of this server was recorded: Wired will warn you if it changes.</value></data>
+  <data name="Question_Bar.Title" xml:space="preserve"><value>The identity of this server changed</value></data>
+  <data name="Question_Look.Content" xml:space="preserve"><value>Look at the change…</value></data>
+  <data name="Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chats</value></data>
+  <data name="Chat_Join.Content" xml:space="preserve"><value>Join this chat</value></data>
+  <data name="Info_Address.Header" xml:space="preserve"><value>Address</value></data>
+  <data name="Info_Version.Header" xml:space="preserve"><value>Version</value></data>
+  <data name="Info_Encryption.Header" xml:space="preserve"><value>Encryption</value></data>
+  <data name="Draft_Name.Header" xml:space="preserve"><value>Name</value></data>
+  <data name="Draft_Name.PlaceholderText" xml:space="preserve"><value>That of the address when empty</value></data>
+  <data name="Draft_Address.Header" xml:space="preserve"><value>Address</value></data>
+  <data name="Draft_Login.Header" xml:space="preserve"><value>Login</value></data>
+  <data name="Draft_Login.PlaceholderText" xml:space="preserve"><value>guest</value></data>
+  <data name="Draft_Password.Header" xml:space="preserve"><value>Password</value></data>
+  <data name="Draft_Nick.Header" xml:space="preserve"><value>Nickname</value></data>
+  <data name="Draft_Connects.Content" xml:space="preserve"><value>Connect when Wired starts</value></data>
+  <data name="Draft_Reconnects.Content" xml:space="preserve"><value>Connect again after a cut</value></data>
+  <data name="Trust_Dialog.Title" xml:space="preserve"><value>Is it still the same server?</value></data>
+  <data name="Trust_Dialog.PrimaryButtonText" xml:space="preserve"><value>Do not connect</value></data>
+  <data name="Trust_Dialog.SecondaryButtonText" xml:space="preserve"><value>Accept the new identity</value></data>
+  <data name="Trust_Recorded.Text" xml:space="preserve"><value>Identity at your last visit</value></data>
+  <data name="Trust_Shown.Text" xml:space="preserve"><value>Identity shown now</value></data>
+  <data name="Trust_PostQuantum.Text" xml:space="preserve"><value>Its post-quantum identity changed too.</value></data>
+  <data name="Remove_Dialog.PrimaryButtonText" xml:space="preserve"><value>Remove</value></data>
+  <data name="Remove_Dialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Remove_Text.Text" xml:space="preserve"><value>Its address and its password are forgotten. Nothing changes on the server.</value></data>
+  <data name="Menu_Forget.Text" xml:space="preserve"><value>Forget its identity…</value></data>
+  <data name="Forget_Title" xml:space="preserve"><value>Forget the identity of {0}?</value></data>
+  <data name="Forget_Dialog.PrimaryButtonText" xml:space="preserve"><value>Forget and connect</value></data>
+  <data name="Forget_Dialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Forget_Text.Text" xml:space="preserve"><value>Wired will trust the next server that answers at this address. Do this only if the owner of the server told you that it changed.</value></data>
+  <data name="Chat_joined_many" xml:space="preserve"><value>{0} joined the chat.</value></data>
+  <data name="Chat_left_many" xml:space="preserve"><value>{0} left the chat.</value></data>
+  <data name="List_And" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="List_Others" xml:space="preserve"><value>{0} others</value></data>
+  <data name="Day_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Day_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Line_Unread" xml:space="preserve"><value>New messages</value></data>
+  <data name="Line_You" xml:space="preserve"><value>You</value></data>
+  <data name="Line_Spoken" xml:space="preserve"><value>{0}, {1}: {2}</value></data>
+  <data name="Line_SpokenFiles" xml:space="preserve"><value>{0}, {1}: {2} Attached: {3}</value></data>
+  <data name="Talk_Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Talk_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Talk_CannotWrite" xml:space="preserve"><value>You cannot write here</value></data>
+  <data name="Talk_AccessibleUnread" xml:space="preserve"><value>{0}, {1} unread</value></data>
+  <data name="Person_Accessible" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Person_AccessibleIdle" xml:space="preserve"><value>{0}, away, {1}</value></data>
+  <data name="Person_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Person_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Chat_NotIn" xml:space="preserve"><value>You are not in this chat.</value></data>
+  <data name="Chat_Gone" xml:space="preserve"><value>This chat was deleted from the server. Its messages stay here until you close it.</value></data>
+  <data name="Chat_Joining" xml:space="preserve"><value>Joining the chat…</value></data>
+  <data name="Chat_Typing" xml:space="preserve"><value>{0} is typing…</value></data>
+  <data name="Chat_TypingTwo" xml:space="preserve"><value>{0} and {1} are typing…</value></data>
+  <data name="Chat_TypingMany" xml:space="preserve"><value>Several people are typing…</value></data>
+  <data name="Chat_TopicBy" xml:space="preserve"><value>Set by {0}</value></data>
+  <data name="Chat_TopicChanged" xml:space="preserve"><value>{0} changed the topic: {1}</value></data>
+  <data name="Chat_TopicRemoved" xml:space="preserve"><value>{0} removed the topic.</value></data>
+  <data name="Command_Title" xml:space="preserve"><value>Chat commands:</value></data>
+  <data name="Command_Unknown" xml:space="preserve"><value>“{0}” is not a command. Nothing was sent.</value></data>
+  <data name="Command_NeedsText" xml:space="preserve"><value>“{0}” needs a text after it.</value></data>
+  <data name="Command_me" xml:space="preserve"><value>Say what you are doing</value></data>
+  <data name="Command_nick" xml:space="preserve"><value>Change your nickname</value></data>
+  <data name="Command_status" xml:space="preserve"><value>Change your status</value></data>
+  <data name="Command_topic" xml:space="preserve"><value>Set the topic of the chat</value></data>
+  <data name="Command_broadcast" xml:space="preserve"><value>Send an announcement to everyone</value></data>
+  <data name="Command_stats" xml:space="preserve"><value>Show the statistics of the server</value></data>
+  <data name="Command_clear" xml:space="preserve"><value>Clear this chat on your screen</value></data>
+  <data name="Command_afk" xml:space="preserve"><value>Show yourself as away</value></data>
+  <data name="Command_help" xml:space="preserve"><value>Show these commands</value></data>
+  <data name="Stats_Up" xml:space="preserve"><value>Running for {0}</value></data>
+  <data name="Stats_Days" xml:space="preserve"><value>{0} d {1} h</value></data>
+  <data name="Stats_Hours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Stats_Files" xml:space="preserve"><value>Files: {0} ({1})</value></data>
+  <data name="Card_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Card_Login" xml:space="preserve"><value>Login</value></data>
+  <data name="Card_Application" xml:space="preserve"><value>Application</value></data>
+  <data name="Card_System" xml:space="preserve"><value>System</value></data>
+  <data name="Card_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Card_Cipher" xml:space="preserve"><value>Encryption</value></data>
+  <data name="Card_Since" xml:space="preserve"><value>Connected since</value></data>
+  <data name="Card_Active" xml:space="preserve"><value>Last active</value></data>
+  <data name="Shelf_Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Conversation_None" xml:space="preserve"><value>No private message yet. Those you send and receive on this server appear here.</value></data>
+  <data name="Conversation_Away" xml:space="preserve"><value>{0} is not connected. Your message waits on the server, encrypted, until they return.</value></data>
+  <data name="Conversation_Gone" xml:space="preserve"><value>{0} has left: no message can be left for them.</value></data>
+  <data name="Conversation_Left" xml:space="preserve"><value>Waiting on the server, encrypted</value></data>
+  <data name="Conversation_Unreadable" xml:space="preserve"><value>This message is encrypted for a key that this computer does not have. It stays on the server.</value></data>
+  <data name="App_MessageNotSaved" xml:space="preserve"><value>A message could not be saved on this computer. The server keeps it and will send it again.</value></data>
+  <data name="Board_None" xml:space="preserve"><value>This server has no boards you can read.</value></data>
+  <data name="Board_NoThread" xml:space="preserve"><value>No thread in this board yet.</value></data>
+  <data name="Board_NoPost" xml:space="preserve"><value>This thread is empty.</value></data>
+  <data name="Board_NoSubject" xml:space="preserve"><value>(no subject)</value></data>
+  <data name="Board_OneReply" xml:space="preserve"><value>1 reply</value></data>
+  <data name="Board_Replies" xml:space="preserve"><value>{0} replies</value></data>
+  <data name="Board_Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Board_Edited" xml:space="preserve"><value>(edited)</value></data>
+  <data name="Reason_board_not_found" xml:space="preserve"><value>This board no longer exists.</value></data>
+  <data name="Reason_thread_not_found" xml:space="preserve"><value>This thread no longer exists.</value></data>
+  <data name="Reason_user_not_found" xml:space="preserve"><value>This person has left.</value></data>
+  <data name="Reason_correspondent_gone" xml:space="preserve"><value>This person has left: no message can be left for them.</value></data>
+  <data name="Reason_no_offline_key" xml:space="preserve"><value>This person has not yet used a program that can receive messages while away.</value></data>
+  <data name="Reason_seems_connected" xml:space="preserve"><value>This person seems to be connected. Open a private message from the list of people.</value></data>
+  <data name="Reason_not_encrypted" xml:space="preserve"><value>The message could not be encrypted. It was not sent.</value></data>
+  <data name="Reason_conversation_not_found" xml:space="preserve"><value>This conversation is no longer open. Start it again.</value></data>
+  <data name="Reason_too_many" xml:space="preserve"><value>There are too many conversations.</value></data>
+  <data name="Reason_file_not_found" xml:space="preserve"><value>This file no longer exists.</value></data>
+  <data name="Transcript_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Messages</value></data>
+  <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Go to the last message</value></data>
+  <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Go to the last message</value></data>
+  <data name="Composer_Input.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Message</value></data>
+  <data name="Composer_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Send</value></data>
+  <data name="Composer_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Send (Enter)</value></data>
+  <data name="Composer_Commands.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Commands</value></data>
+  <data name="Shelf_Retry.Content" xml:space="preserve"><value>Try again</value></data>
+  <data name="People_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
+  <data name="View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
+  <data name="View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
+  <data name="Chat_JoinItem.Text" xml:space="preserve"><value>Join</value></data>
+  <data name="Chat_LeaveItem.Text" xml:space="preserve"><value>Leave this chat</value></data>
+  <data name="Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show the topic</value></data>
+  <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
+  <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show the people</value></data>
+  <data name="Chat_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More</value></data>
+  <data name="Chat_WelcomeText.Text" xml:space="preserve"><value>What is said from now on appears here.</value></data>
+  <data name="Chat_Close.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="Messages_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>New message</value></data>
+  <data name="Messages_NewText.Text" xml:space="preserve"><value>New message</value></data>
+  <data name="Messages_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Conversations</value></data>
+  <data name="Messages_Remove.Text" xml:space="preserve"><value>Delete this conversation…</value></data>
+  <data name="Messages_Choose.Text" xml:space="preserve"><value>Choose a conversation, or write to someone.</value></data>
+  <data name="Boards_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Boards</value></data>
+  <data name="Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Threads</value></data>
+  <data name="Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Posts</value></data>
+  <data name="Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>New thread</value></data>
+  <data name="Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>New thread</value></data>
+  <data name="Boards_ChooseBoard.Text" xml:space="preserve"><value>Choose a board.</value></data>
+  <data name="Boards_ChooseThread.Text" xml:space="preserve"><value>Choose a thread.</value></data>
+  <data name="Board_Reply" xml:space="preserve"><value>Reply to this thread</value></data>
+  <data name="RemoveTalk_Title" xml:space="preserve"><value>Delete the conversation with {0}?</value></data>
+  <data name="RemoveTalk_Dialog.PrimaryButtonText" xml:space="preserve"><value>Delete</value></data>
+  <data name="RemoveTalk_Dialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoveTalk_Text.Text" xml:space="preserve"><value>Its messages are erased from this computer. This cannot be undone.</value></data>
+  <data name="TopicDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
+  <data name="TopicDialog.CloseButtonText" xml:space="preserve"><value>Close</value></data>
+  <data name="Topic_Text.Header" xml:space="preserve"><value>Topic</value></data>
+  <data name="PersonDialog.Title" xml:space="preserve"><value>About this person</value></data>
+  <data name="PersonDialog.CloseButtonText" xml:space="preserve"><value>Close</value></data>
+  <data name="RecipientDialog.Title" xml:space="preserve"><value>New message</value></data>
+  <data name="RecipientDialog.PrimaryButtonText" xml:space="preserve"><value>Write</value></data>
+  <data name="RecipientDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Recipient_Search.PlaceholderText" xml:space="preserve"><value>Search for someone</value></data>
+  <data name="Recipient_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search for someone</value></data>
+  <data name="Recipient_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
+  <data name="Recipient_Nobody.Text" xml:space="preserve"><value>Nobody</value></data>
+  <data name="Thread_Subject.Header" xml:space="preserve"><value>Subject</value></data>
+  <data name="Thread_Body.Header" xml:space="preserve"><value>Message</value></data>
+  <data name="Attachment_NoName" xml:space="preserve"><value>file</value></data>
+  <data name="Attachment_Saved" xml:space="preserve"><value>Saved as {0}</value></data>
+  <data name="Files_TooMany" xml:space="preserve"><value>At most {0} files go with one message.</value></data>
+  <data name="Files_NotReadable" xml:space="preserve"><value>{0} is empty or cannot be read.</value></data>
+  <data name="Files_TooLarge" xml:space="preserve"><value>{0} is too large: {1} at most for one file.</value></data>
+  <data name="Command_NoFiles" xml:space="preserve"><value>Files do not go with a command.</value></data>
+  <data name="File_folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="File_uploads" xml:space="preserve"><value>Uploads folder</value></data>
+  <data name="File_dropbox" xml:space="preserve"><value>Drop box</value></data>
+  <data name="File_sync" xml:space="preserve"><value>Synchronised folder</value></data>
+  <data name="File_file" xml:space="preserve"><value>File</value></data>
+  <data name="File_OneItem" xml:space="preserve"><value>1 item</value></data>
+  <data name="File_Items" xml:space="preserve"><value>{0} items</value></data>
+  <data name="File_Empty" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="File_Room" xml:space="preserve"><value>{0} free on the server</value></data>
+  <data name="File_NameEmpty" xml:space="preserve"><value>Give it a name.</value></data>
+  <data name="File_NameWrong" xml:space="preserve"><value>This name cannot be used.</value></data>
+  <data name="FileCard_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="FileCard_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="FileCard_Place" xml:space="preserve"><value>Folder</value></data>
+  <data name="FileCard_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="FileCard_Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Transfer_Waiting" xml:space="preserve"><value>Waiting for its turn</value></data>
+  <data name="Transfer_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Transfer_Queued" xml:space="preserve"><value>Number {0} in the queue of the server</value></data>
+  <data name="Transfer_Running" xml:space="preserve"><value>{0} of {1}, {2}/s, {3}</value></data>
+  <data name="Transfer_Started" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Transfer_Sent" xml:space="preserve"><value>Sent, {0}</value></data>
+  <data name="Transfer_Received" xml:space="preserve"><value>Received, {0}</value></data>
+  <data name="Transfer_Cancelled" xml:space="preserve"><value>Cancelled. What came is kept to go on later.</value></data>
+  <data name="Transfer_LessThanAMinute" xml:space="preserve"><value>less than a minute left</value></data>
+  <data name="Transfer_Minutes" xml:space="preserve"><value>{0} min left</value></data>
+  <data name="Transfer_Hours" xml:space="preserve"><value>{0} h left</value></data>
+  <data name="Reason_file_exists" xml:space="preserve"><value>Something already has this name.</value></data>
+  <data name="Reason_no_files_offline" xml:space="preserve"><value>Files cannot wait for someone who is away. Send the text alone.</value></data>
+  <data name="Reason_too_many_files" xml:space="preserve"><value>Too many files for one message.</value></data>
+  <data name="Reason_file_too_large" xml:space="preserve"><value>This file is too large for a message.</value></data>
+  <data name="Reason_empty_file" xml:space="preserve"><value>This file is empty.</value></data>
+  <data name="Reason_cannot_read" xml:space="preserve"><value>This file cannot be read.</value></data>
+  <data name="Reason_cannot_write" xml:space="preserve"><value>The file could not be written: check the folder and the room left.</value></data>
+  <data name="Reason_disk_full" xml:space="preserve"><value>There is not enough room on this computer.</value></data>
+  <data name="Reason_folder_missing" xml:space="preserve"><value>The folder of the downloads no longer exists.</value></data>
+  <data name="Reason_interrupted" xml:space="preserve"><value>The transfer was interrupted. Try again: it goes on where it was.</value></data>
+  <data name="Reason_invalid_answer" xml:space="preserve"><value>What the server sent is not what it announced.</value></data>
+  <data name="Reason_already_running" xml:space="preserve"><value>This transfer is already under way.</value></data>
+  <data name="Reason_internal_error" xml:space="preserve"><value>The server met a problem.</value></data>
+  <data name="Section_Files.Content" xml:space="preserve"><value>Files</value></data>
+  <data name="Attachment_Save.Text" xml:space="preserve"><value>Save in Downloads</value></data>
+  <data name="Attachment_SaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Save in Downloads</value></data>
+  <data name="Attachment_SaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Save in Downloads</value></data>
+  <data name="Attachment_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="Attachment_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="Composer_Files.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Files of this message</value></data>
+  <data name="Composer_RemoveFile.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Take this file away</value></data>
+  <data name="Composer_RemoveFile.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Take this file away</value></data>
+  <data name="Composer_Attach.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add pictures or files</value></data>
+  <data name="Composer_Attach.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add pictures or files</value></data>
+  <data name="Files_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
+  <data name="Files_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
+  <data name="Files_Up.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Enclosing folder</value></data>
+  <data name="Files_Up.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Enclosing folder</value></data>
+  <data name="Files_Way.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Folders</value></data>
+  <data name="Files_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>New folder</value></data>
+  <data name="Files_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>New folder</value></data>
+  <data name="Files_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Send files</value></data>
+  <data name="Files_SendText.Text" xml:space="preserve"><value>Send</value></data>
+  <data name="Files_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Files</value></data>
+  <data name="Files_Truncated.Text" xml:space="preserve"><value>This folder holds more files than Wired can show.</value></data>
+  <data name="Transfers_Title.Text" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Transfers_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Transfer_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Transfer_Cancel.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Transfer_Retry.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Try again</value></data>
+  <data name="Transfer_Retry.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Try again</value></data>
+  <data name="Transfer_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="Transfer_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="FileMenu_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="FileMenu_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="FileMenu_Rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="FileMenu_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="FileMenu_About" xml:space="preserve"><value>Information</value></data>
+  <data name="FileName_New" xml:space="preserve"><value>New folder</value></data>
+  <data name="FileName_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="FileName_Text.Header" xml:space="preserve"><value>Name</value></data>
+  <data name="FileNameDialog.PrimaryButtonText" xml:space="preserve"><value>OK</value></data>
+  <data name="FileNameDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DeleteFiles_One" xml:space="preserve"><value>Delete “{0}” from the server?</value></data>
+  <data name="DeleteFiles_Many" xml:space="preserve"><value>Delete {0} items from the server?</value></data>
+  <data name="DeleteFiles_File" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="DeleteFiles_Folder" xml:space="preserve"><value>Everything the folders contain is deleted too. This cannot be undone.</value></data>
+  <data name="DeleteFilesDialog.PrimaryButtonText" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeleteFilesDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="App_PreferencesNotSaved" xml:space="preserve"><value>These choices could not be saved. They last until Wired closes.</value></data>
+  <data name="Place_One" xml:space="preserve"><value>Wired could not remove the place from {0}, or could not check that there is none. Its reader may learn where it was taken.</value></data>
+  <data name="Place_Many" xml:space="preserve"><value>Wired could not remove the place from these files, or could not check that there is none: {0}. Their readers may learn where they were taken.</value></data>
+  <data name="Place_Warning" xml:space="preserve"><value>May tell where it was taken</value></data>
+  <data name="Place_Bar.Title" xml:space="preserve"><value>Where it was taken</value></data>
+  <data name="Place_LeaveOut.Content" xml:space="preserve"><value>Leave out</value></data>
+  <data name="Place_JoinAnyway.Content" xml:space="preserve"><value>Attach anyway</value></data>
+  <data name="Thread_Attach.Content" xml:space="preserve"><value>Add pictures or files…</value></data>
+  <data name="Notice_One" xml:space="preserve"><value>New message</value></data>
+  <data name="Notice_Many" xml:space="preserve"><value>{0} new messages</value></data>
+  <data name="Transfer_Listing" xml:space="preserve"><value>Looking at what the folder contains…</value></data>
+  <data name="Transfer_Whole" xml:space="preserve"><value>Received, {0} files, {1}</value></data>
+  <data name="Transfer_WholePart" xml:space="preserve"><value>Received, {0} files, {1}. The server did not give {2} items.</value></data>
+  <data name="Reason_folder_too_large" xml:space="preserve"><value>This folder contains too many files to be downloaded at once.</value></data>
+  <data name="Rail_Preferences.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Settings</value></data>
+  <data name="Rail_Preferences.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
+  <data name="Preferences_Notifies.Header" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Preferences_ShowsText.Header" xml:space="preserve"><value>Show the text of the messages</value></data>
+  <data name="Preferences_HasSound.Header" xml:space="preserve"><value>Play a sound</value></data>
+  <data name="App_Demonstration" xml:space="preserve"><value>Demonstration — invented servers and people</value></data>
+  <data name="Obstacle_Title.Text" xml:space="preserve"><value>This copy of Wired is not complete</value></data>
+  <data name="Obstacle_Missing" xml:space="preserve"><value>The part of Wired that talks to the servers is not in this folder. This copy cannot connect to any server. It is not your computer, nor your connection.</value></data>
+  <data name="Obstacle_OtherVersion" xml:space="preserve"><value>The part of Wired that talks to the servers does not fit this version, or is damaged. Install Wired again with all its files.</value></data>
+  <data name="Obstacle_Servers.Text" xml:space="preserve"><value>Your servers and your messages are kept, and will be there in a complete copy.</value></data>
+  <data name="Obstacle_Demonstration.Text" xml:space="preserve"><value>You can still look around: the demonstration shows invented servers and people. It uses no network and keeps nothing.</value></data>
+  <data name="Obstacle_Open.Content" xml:space="preserve"><value>Open the demonstration</value></data>
+  <data name="Obstacle_Detail" xml:space="preserve"><value>For someone who could help: {0}</value></data>
+  <data name="Reaction_Accessible" xml:space="preserve"><value>{0}, {1}, {2}</value></data>
+  <data name="Reaction_AccessibleOwn" xml:space="preserve"><value>{0}, {1} with yours, {2}</value></data>
+  <data name="Reactions_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Reactions</value></data>
+  <data name="Reactions_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add a reaction</value></data>
+  <data name="Reactions_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add a reaction</value></data>
+  <data name="LineMenu_React" xml:space="preserve"><value>React…</value></data>
+  <data name="LineMenu_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="PersonMenu_Write" xml:space="preserve"><value>Send a message</value></data>
+  <data name="PersonMenu_About" xml:space="preserve"><value>About this person</value></data>
+  <data name="PersonMenu_Invite" xml:space="preserve"><value>Invite to a private chat</value></data>
+  <data name="PersonMenu_Kick" xml:space="preserve"><value>Remove from this chat…</value></data>
+  <data name="PersonMenu_Disconnect" xml:space="preserve"><value>Disconnect…</value></data>
+  <data name="PersonMenu_Ban" xml:space="preserve"><value>Ban…</value></data>
+  <data name="Moderation_Kick" xml:space="preserve"><value>Remove {0} from the chat?</value></data>
+  <data name="Moderation_KickButton" xml:space="preserve"><value>Remove</value></data>
+  <data name="Moderation_KickText" xml:space="preserve"><value>{0} leaves the chat “{1}”, and stays connected to the server.</value></data>
+  <data name="Moderation_Disconnect" xml:space="preserve"><value>Disconnect {0}?</value></data>
+  <data name="Moderation_DisconnectButton" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Moderation_DisconnectText" xml:space="preserve"><value>The connection of {0} to {1} is closed. They can come back at once.</value></data>
+  <data name="Moderation_Ban" xml:space="preserve"><value>Ban {0}?</value></data>
+  <data name="Moderation_BanButton" xml:space="preserve"><value>Ban</value></data>
+  <data name="Moderation_BanText" xml:space="preserve"><value>{1} refuses the address of {0} until the end of the ban. Others who share this address are refused too.</value></data>
+  <data name="Moderation_Hour" xml:space="preserve"><value>One hour</value></data>
+  <data name="Moderation_Day" xml:space="preserve"><value>One day</value></data>
+  <data name="Moderation_Week" xml:space="preserve"><value>One week</value></data>
+  <data name="Moderation_Endless" xml:space="preserve"><value>Without end</value></data>
+  <data name="Moderation_Length.Header" xml:space="preserve"><value>For</value></data>
+  <data name="Moderation_Reason.Header" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Moderation_Seen.Text" xml:space="preserve"><value>This person and those present see the reason.</value></data>
+  <data name="ModerationDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Invitation_Bar.Title" xml:space="preserve"><value>Private chat</value></data>
+  <data name="Invitation_Text" xml:space="preserve"><value>{0} invites you to a private chat.</value></data>
+  <data name="Invitation_Declined" xml:space="preserve"><value>{0} declined the invitation.</value></data>
+  <data name="Invitation_Join.Content" xml:space="preserve"><value>Join</value></data>
+  <data name="Invitation_Decline.Content" xml:space="preserve"><value>Decline</value></data>
+  <data name="Chat_Private" xml:space="preserve"><value>Private chat</value></data>
+  <data name="Chat_PrivateWith" xml:space="preserve"><value>Private — {0}</value></data>
+  <data name="Chat_PrivateGone" xml:space="preserve"><value>This private chat is over. Its messages stay here until you close it.</value></data>
+  <data name="ChatMenu_Topic" xml:space="preserve"><value>Topic…</value></data>
+  <data name="ChatMenu_Invite" xml:space="preserve"><value>Invite someone…</value></data>
+  <data name="ChatMenu_Leave" xml:space="preserve"><value>Leave this chat</value></data>
+  <data name="ChatMenu_Delete" xml:space="preserve"><value>Delete this chat…</value></data>
+  <data name="ChatMenu_NewPrivate" xml:space="preserve"><value>New private chat</value></data>
+  <data name="ChatMenu_NewPublic" xml:space="preserve"><value>New public chat…</value></data>
+  <data name="ChatNameDialog.Title" xml:space="preserve"><value>New public chat</value></data>
+  <data name="ChatNameDialog.PrimaryButtonText" xml:space="preserve"><value>Create</value></data>
+  <data name="ChatNameDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChatName_About.Text" xml:space="preserve"><value>Everyone on the server sees it and can join it.</value></data>
+  <data name="Guest_Title" xml:space="preserve"><value>Invite to this chat</value></data>
+  <data name="Guest_Button" xml:space="preserve"><value>Invite</value></data>
+  <data name="DeleteChat_Title" xml:space="preserve"><value>Delete the chat “{0}”?</value></data>
+  <data name="DeleteChat_Text" xml:space="preserve"><value>It disappears for everyone.</value></data>
+  <data name="Delete_Button" xml:space="preserve"><value>Delete</value></data>
+  <data name="ConfirmDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Password_Bar.Title" xml:space="preserve"><value>A new password is needed</value></data>
+  <data name="Password_Bar.Message" xml:space="preserve"><value>Your account comes from an older version of the server. Choose a new password to go on.</value></data>
+  <data name="Password_Choose.Content" xml:space="preserve"><value>Choose it…</value></data>
+  <data name="Password_Must" xml:space="preserve"><value>Your account on {0} comes from an older version of the server: it needs a new password.</value></data>
+  <data name="Password_May" xml:space="preserve"><value>The password of your account on {0}. Your other devices will ask for it.</value></data>
+  <data name="Password_First.Header" xml:space="preserve"><value>New password</value></data>
+  <data name="Password_Second.Header" xml:space="preserve"><value>The same again</value></data>
+  <data name="Password_Differ" xml:space="preserve"><value>The two are not the same.</value></data>
+  <data name="PasswordDialog.Title" xml:space="preserve"><value>New password</value></data>
+  <data name="PasswordDialog.PrimaryButtonText" xml:space="preserve"><value>Change</value></data>
+  <data name="PasswordDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Info_Password.Content" xml:space="preserve"><value>Change the password…</value></data>
+  <data name="PostMenu_Quote" xml:space="preserve"><value>Quote in a reply</value></data>
+  <data name="PostMenu_React" xml:space="preserve"><value>React…</value></data>
+  <data name="PostMenu_Edit" xml:space="preserve"><value>Change…</value></data>
+  <data name="PostMenu_Delete" xml:space="preserve"><value>Delete this post…</value></data>
+  <data name="PostMenu_DeleteThread" xml:space="preserve"><value>Delete the thread…</value></data>
+  <data name="ThreadMenu_Read" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="ThreadMenu_Unread" xml:space="preserve"><value>Mark as unread</value></data>
+  <data name="Boards_PostMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions on this post</value></data>
+  <data name="Boards_AllRead.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mark everything as read</value></data>
+  <data name="Boards_AllRead.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Mark everything as read</value></data>
+  <data name="PostDialog_Thread" xml:space="preserve"><value>Change the thread</value></data>
+  <data name="PostDialog_Post" xml:space="preserve"><value>Change the post</value></data>
+  <data name="DeletePost_Title" xml:space="preserve"><value>Delete this post?</value></data>
+  <data name="DeletePost_Text" xml:space="preserve"><value>It disappears for everyone. This cannot be undone.</value></data>
+  <data name="DeleteThread_Title" xml:space="preserve"><value>Delete this thread?</value></data>
+  <data name="DeleteThread_Text" xml:space="preserve"><value>All its replies disappear with it, for everyone. This cannot be undone.</value></data>
+  <data name="Files_SendFiles.Text" xml:space="preserve"><value>Files…</value></data>
+  <data name="Files_SendFolder.Text" xml:space="preserve"><value>A folder…</value></data>
+  <data name="Transfer_Preparing" xml:space="preserve"><value>Making the folders on the server…</value></data>
+  <data name="Transfer_WholeSent" xml:space="preserve"><value>Sent, {0} files, {1}</value></data>
+  <data name="Transfer_WholeSentPart" xml:space="preserve"><value>Sent, {0} files, {1}. {2} items were left out: already there in another version, or refused.</value></data>
+  <data name="Menu_Up.Text" xml:space="preserve"><value>Move up</value></data>
+  <data name="Menu_Down.Text" xml:space="preserve"><value>Move down</value></data>
+  <data name="Draft_UsualNick" xml:space="preserve"><value>{0}, from the settings</value></data>
+  <data name="Draft_FirstNick" xml:space="preserve"><value>The name others will see</value></data>
+  <data name="Draft_Status.Header" xml:space="preserve"><value>Status (optional)</value></data>
+  <data name="Preferences_You.Text" xml:space="preserve"><value>You</value></data>
+  <data name="Preferences_Picture.Content" xml:space="preserve"><value>Choose a picture…</value></data>
+  <data name="Preferences_NoPicture.Content" xml:space="preserve"><value>Remove it</value></data>
+  <data name="Preferences_PictureAbout.Text" xml:space="preserve"><value>Everyone on your servers sees it, reduced and without the place where it was taken.</value></data>
+  <data name="Preferences_Nick.Header" xml:space="preserve"><value>Nickname</value></data>
+  <data name="Preferences_Status.Header" xml:space="preserve"><value>Status</value></data>
+  <data name="Preferences_YouAbout.Text" xml:space="preserve"><value>For all your servers, except those that have their own.</value></data>
+  <data name="Preferences_Notices.Text" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Preferences_Downloads.Text" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Preferences_Folder.Content" xml:space="preserve"><value>Choose a folder…</value></data>
+  <data name="Preferences_UsualFolder.Content" xml:space="preserve"><value>That of Windows</value></data>
+  <data name="Reason_post_not_found" xml:space="preserve"><value>This post no longer exists.</value></data>
+  <data name="Reason_already_on_chat" xml:space="preserve"><value>This person is already in the chat.</value></data>
+  <data name="Reason_invalid_message" xml:space="preserve"><value>The server did not accept this. A reaction to an old message may no longer be possible.</value></data>
+  <data name="Reason_cannot_be_disconnected" xml:space="preserve"><value>This person cannot be disconnected.</value></data>
+  <data name="Preferences_About.Text" xml:space="preserve"><value>Announcements and invitations count too. Nothing comes up while Wired is in front.</value></data>
+  <data name="File_NotFound" xml:space="preserve"><value>Nothing found on this server.</value></data>
+  <data name="Board_NotFound" xml:space="preserve"><value>Nothing found in the boards.</value></data>
+  <data name="Files_Search.PlaceholderText" xml:space="preserve"><value>Search the server</value></data>
+  <data name="Files_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search the files of the server</value></data>
+  <data name="Boards_Search.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="Boards_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search the boards</value></data>
+  <data name="Boards_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Posts found</value></data>
+  <data name="FileMenu_Preview" xml:space="preserve"><value>Look at it</value></data>
+  <data name="FileMenu_Place" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="Preview_None" xml:space="preserve"><value>This file cannot be shown here.</value></data>
+  <data name="Closing_Title" xml:space="preserve"><value>Close during a transfer?</value></data>
+  <data name="Closing_Text" xml:space="preserve"><value>What came so far is kept. Asked for again another day, the transfer goes on from there.</value></data>
+  <data name="Closing_Button" xml:space="preserve"><value>Close</value></data>
+  <data name="Privilege_account_change_password" xml:space="preserve"><value>Change their own password</value></data>
+  <data name="Privilege_account_create_groups" xml:space="preserve"><value>Create groups</value></data>
+  <data name="Privilege_account_create_users" xml:space="preserve"><value>Create accounts</value></data>
+  <data name="Privilege_account_delete_groups" xml:space="preserve"><value>Delete groups</value></data>
+  <data name="Privilege_account_delete_users" xml:space="preserve"><value>Delete accounts</value></data>
+  <data name="Privilege_account_edit_groups" xml:space="preserve"><value>Change groups</value></data>
+  <data name="Privilege_account_edit_users" xml:space="preserve"><value>Change accounts</value></data>
+  <data name="Privilege_account_list_accounts" xml:space="preserve"><value>See the list of accounts</value></data>
+  <data name="Privilege_account_raise_account_privileges" xml:space="preserve"><value>Give rights they do not have themselves</value></data>
+  <data name="Privilege_account_read_accounts" xml:space="preserve"><value>See the details of accounts</value></data>
+  <data name="Privilege_attachment_upload" xml:space="preserve"><value>Attach files to messages</value></data>
+  <data name="Privilege_banlist_add_bans" xml:space="preserve"><value>Add bans</value></data>
+  <data name="Privilege_banlist_delete_bans" xml:space="preserve"><value>Lift bans</value></data>
+  <data name="Privilege_banlist_get_bans" xml:space="preserve"><value>See the bans</value></data>
+  <data name="Privilege_board_add_boards" xml:space="preserve"><value>Create boards</value></data>
+  <data name="Privilege_board_add_posts" xml:space="preserve"><value>Reply to threads</value></data>
+  <data name="Privilege_board_add_reactions" xml:space="preserve"><value>React to posts</value></data>
+  <data name="Privilege_board_add_threads" xml:space="preserve"><value>Start threads</value></data>
+  <data name="Privilege_board_delete_all_threads_and_posts" xml:space="preserve"><value>Delete the posts of anyone</value></data>
+  <data name="Privilege_board_delete_boards" xml:space="preserve"><value>Delete boards</value></data>
+  <data name="Privilege_board_delete_own_threads_and_posts" xml:space="preserve"><value>Delete their own posts</value></data>
+  <data name="Privilege_board_edit_all_threads_and_posts" xml:space="preserve"><value>Change the posts of anyone</value></data>
+  <data name="Privilege_board_edit_own_threads_and_posts" xml:space="preserve"><value>Change their own posts</value></data>
+  <data name="Privilege_board_get_board_info" xml:space="preserve"><value>See the rights of boards</value></data>
+  <data name="Privilege_board_move_boards" xml:space="preserve"><value>Move boards</value></data>
+  <data name="Privilege_board_move_threads" xml:space="preserve"><value>Move threads</value></data>
+  <data name="Privilege_board_read_boards" xml:space="preserve"><value>Read the boards</value></data>
+  <data name="Privilege_board_rename_boards" xml:space="preserve"><value>Rename boards</value></data>
+  <data name="Privilege_board_search_boards" xml:space="preserve"><value>Search the boards</value></data>
+  <data name="Privilege_board_set_board_info" xml:space="preserve"><value>Change the rights of boards</value></data>
+  <data name="Privilege_chat_add_reactions" xml:space="preserve"><value>React to messages</value></data>
+  <data name="Privilege_chat_create_chats" xml:space="preserve"><value>Open private chats</value></data>
+  <data name="Privilege_chat_create_public_chats" xml:space="preserve"><value>Create public chats</value></data>
+  <data name="Privilege_chat_delete_public_chats" xml:space="preserve"><value>Delete public chats</value></data>
+  <data name="Privilege_chat_kick_users" xml:space="preserve"><value>Remove people from a chat</value></data>
+  <data name="Privilege_chat_set_topic" xml:space="preserve"><value>Set the topic</value></data>
+  <data name="Privilege_events_view_events" xml:space="preserve"><value>See the history of the server</value></data>
+  <data name="Privilege_file_access_all_dropboxes" xml:space="preserve"><value>Open all the drop boxes</value></data>
+  <data name="Privilege_file_create_directories" xml:space="preserve"><value>Create folders</value></data>
+  <data name="Privilege_file_create_links" xml:space="preserve"><value>Create links</value></data>
+  <data name="Privilege_file_delete_files" xml:space="preserve"><value>Delete files</value></data>
+  <data name="Privilege_file_get_info" xml:space="preserve"><value>See the details of files</value></data>
+  <data name="Privilege_file_list_files" xml:space="preserve"><value>See the files</value></data>
+  <data name="Privilege_file_move_files" xml:space="preserve"><value>Move files</value></data>
+  <data name="Privilege_file_rename_files" xml:space="preserve"><value>Rename files</value></data>
+  <data name="Privilege_file_search_files" xml:space="preserve"><value>Search the files</value></data>
+  <data name="Privilege_file_set_comment" xml:space="preserve"><value>Comment files</value></data>
+  <data name="Privilege_file_set_executable" xml:space="preserve"><value>Mark files as programs</value></data>
+  <data name="Privilege_file_set_label" xml:space="preserve"><value>Label files</value></data>
+  <data name="Privilege_file_set_permissions" xml:space="preserve"><value>Change the rights of drop boxes</value></data>
+  <data name="Privilege_file_set_type" xml:space="preserve"><value>Change the kind of folders</value></data>
+  <data name="Privilege_log_view_log" xml:space="preserve"><value>See the log</value></data>
+  <data name="Privilege_message_broadcast" xml:space="preserve"><value>Send announcements</value></data>
+  <data name="Privilege_message_send_messages" xml:space="preserve"><value>Send private messages</value></data>
+  <data name="Privilege_message_send_offline_messages" xml:space="preserve"><value>Leave messages for those who are away</value></data>
+  <data name="Privilege_settings_get_settings" xml:space="preserve"><value>See the settings</value></data>
+  <data name="Privilege_settings_set_settings" xml:space="preserve"><value>Change the settings</value></data>
+  <data name="Privilege_tracker_list_servers" xml:space="preserve"><value>See the servers of the directory</value></data>
+  <data name="Privilege_tracker_register_servers" xml:space="preserve"><value>Add their server to the directory</value></data>
+  <data name="Privilege_transfer_download_files" xml:space="preserve"><value>Download files</value></data>
+  <data name="Privilege_transfer_upload_anywhere" xml:space="preserve"><value>Upload to any folder</value></data>
+  <data name="Privilege_transfer_upload_directories" xml:space="preserve"><value>Upload folders</value></data>
+  <data name="Privilege_transfer_upload_files" xml:space="preserve"><value>Upload files</value></data>
+  <data name="Privilege_user_ban_users" xml:space="preserve"><value>Ban people</value></data>
+  <data name="Privilege_user_cannot_be_disconnected" xml:space="preserve"><value>Cannot be disconnected</value></data>
+  <data name="Privilege_user_cannot_set_nick" xml:space="preserve"><value>Cannot change their nickname</value></data>
+  <data name="Privilege_user_disconnect_users" xml:space="preserve"><value>Disconnect people</value></data>
+  <data name="Privilege_user_get_info" xml:space="preserve"><value>See the details of people</value></data>
+  <data name="Privilege_user_get_users" xml:space="preserve"><value>Follow the activity of everyone</value></data>
+  <data name="Privilege_user_list_offline_users" xml:space="preserve"><value>See who is away</value></data>
+  <data name="Act_user_logged_in" xml:space="preserve"><value>Logged in</value></data>
+  <data name="Act_user_login_failed" xml:space="preserve"><value>Refused at login</value></data>
+  <data name="Act_user_logged_out" xml:space="preserve"><value>Logged out</value></data>
+  <data name="Act_user_changed_nick" xml:space="preserve"><value>Changed nickname</value></data>
+  <data name="Act_user_got_info" xml:space="preserve"><value>Looked at someone</value></data>
+  <data name="Act_user_disconnected_user" xml:space="preserve"><value>Disconnected someone</value></data>
+  <data name="Act_user_banned_user" xml:space="preserve"><value>Banned someone</value></data>
+  <data name="Act_user_got_users" xml:space="preserve"><value>Looked at the activity</value></data>
+  <data name="Act_file_listed_directory" xml:space="preserve"><value>Opened a folder</value></data>
+  <data name="Act_file_got_info" xml:space="preserve"><value>Looked at a file</value></data>
+  <data name="Act_file_moved" xml:space="preserve"><value>Moved a file</value></data>
+  <data name="Act_file_linked" xml:space="preserve"><value>Made a link</value></data>
+  <data name="Act_file_set_type" xml:space="preserve"><value>Changed the kind of a folder</value></data>
+  <data name="Act_file_set_comment" xml:space="preserve"><value>Commented a file</value></data>
+  <data name="Act_file_set_executable" xml:space="preserve"><value>Marked a program</value></data>
+  <data name="Act_file_set_permissions" xml:space="preserve"><value>Changed the rights of a folder</value></data>
+  <data name="Act_file_set_label" xml:space="preserve"><value>Labelled a file</value></data>
+  <data name="Act_file_deleted" xml:space="preserve"><value>Deleted a file</value></data>
+  <data name="Act_file_created_directory" xml:space="preserve"><value>Created a folder</value></data>
+  <data name="Act_file_searched" xml:space="preserve"><value>Searched the files</value></data>
+  <data name="Act_file_previewed_file" xml:space="preserve"><value>Previewed a file</value></data>
+  <data name="Act_account_changed_password" xml:space="preserve"><value>Changed their password</value></data>
+  <data name="Act_account_listed_users" xml:space="preserve"><value>Listed the accounts</value></data>
+  <data name="Act_account_listed_groups" xml:space="preserve"><value>Listed the groups</value></data>
+  <data name="Act_account_read_user" xml:space="preserve"><value>Looked at an account</value></data>
+  <data name="Act_account_read_group" xml:space="preserve"><value>Looked at a group</value></data>
+  <data name="Act_account_created_user" xml:space="preserve"><value>Created an account</value></data>
+  <data name="Act_account_created_group" xml:space="preserve"><value>Created a group</value></data>
+  <data name="Act_account_edited_user" xml:space="preserve"><value>Changed an account</value></data>
+  <data name="Act_account_edited_group" xml:space="preserve"><value>Changed a group</value></data>
+  <data name="Act_account_deleted_user" xml:space="preserve"><value>Deleted an account</value></data>
+  <data name="Act_account_deleted_group" xml:space="preserve"><value>Deleted a group</value></data>
+  <data name="Act_message_sent" xml:space="preserve"><value>Sent a private message</value></data>
+  <data name="Act_message_broadcasted" xml:space="preserve"><value>Sent an announcement</value></data>
+  <data name="Act_board_got_boards" xml:space="preserve"><value>Opened the boards</value></data>
+  <data name="Act_board_got_threads" xml:space="preserve"><value>Opened a board</value></data>
+  <data name="Act_board_got_thread" xml:space="preserve"><value>Read a thread</value></data>
+  <data name="Act_board_added_board" xml:space="preserve"><value>Created a board</value></data>
+  <data name="Act_board_renamed_board" xml:space="preserve"><value>Renamed a board</value></data>
+  <data name="Act_board_moved_board" xml:space="preserve"><value>Moved a board</value></data>
+  <data name="Act_board_deleted_board" xml:space="preserve"><value>Deleted a board</value></data>
+  <data name="Act_board_got_board_info" xml:space="preserve"><value>Looked at the rights of a board</value></data>
+  <data name="Act_board_set_board_info" xml:space="preserve"><value>Changed the rights of a board</value></data>
+  <data name="Act_board_added_thread" xml:space="preserve"><value>Started a thread</value></data>
+  <data name="Act_board_edited_thread" xml:space="preserve"><value>Changed a thread</value></data>
+  <data name="Act_board_moved_thread" xml:space="preserve"><value>Moved a thread</value></data>
+  <data name="Act_board_deleted_thread" xml:space="preserve"><value>Deleted a thread</value></data>
+  <data name="Act_board_added_post" xml:space="preserve"><value>Replied to a thread</value></data>
+  <data name="Act_board_edited_post" xml:space="preserve"><value>Changed a post</value></data>
+  <data name="Act_board_deleted_post" xml:space="preserve"><value>Deleted a post</value></data>
+  <data name="Act_board_searched" xml:space="preserve"><value>Searched the boards</value></data>
+  <data name="Act_transfer_started_file_download" xml:space="preserve"><value>Started a download</value></data>
+  <data name="Act_transfer_stopped_file_download" xml:space="preserve"><value>Stopped a download</value></data>
+  <data name="Act_transfer_completed_file_download" xml:space="preserve"><value>Finished a download</value></data>
+  <data name="Act_transfer_started_file_upload" xml:space="preserve"><value>Started an upload</value></data>
+  <data name="Act_transfer_stopped_file_upload" xml:space="preserve"><value>Stopped an upload</value></data>
+  <data name="Act_transfer_completed_file_upload" xml:space="preserve"><value>Finished an upload</value></data>
+  <data name="Act_transfer_completed_directory_upload" xml:space="preserve"><value>Uploaded a folder</value></data>
+  <data name="Act_log_got_log" xml:space="preserve"><value>Opened the log</value></data>
+  <data name="Act_events_got_events" xml:space="preserve"><value>Opened the history</value></data>
+  <data name="Act_settings_got_settings" xml:space="preserve"><value>Opened the settings</value></data>
+  <data name="Act_settings_set_settings" xml:space="preserve"><value>Changed the settings</value></data>
+  <data name="Act_banlist_got_bans" xml:space="preserve"><value>Opened the bans</value></data>
+  <data name="Act_banlist_added_ban" xml:space="preserve"><value>Added a ban</value></data>
+  <data name="Act_banlist_deleted_ban" xml:space="preserve"><value>Lifted a ban</value></data>
+  <data name="Act_tracker_got_categories" xml:space="preserve"><value>Asked for the categories of the directory</value></data>
+  <data name="Act_tracker_got_servers" xml:space="preserve"><value>Asked for the servers of the directory</value></data>
+  <data name="Act_tracker_registered_server" xml:space="preserve"><value>Added a server to the directory</value></data>
+  <data name="Act_None" xml:space="preserve"><value>Nothing in the history of this server.</value></data>
+  <data name="Account_None" xml:space="preserve"><value>No account.</value></data>
+  <data name="Account_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Account_User" xml:space="preserve"><value>Account</value></data>
+  <data name="Account_LastLogin" xml:space="preserve"><value>last seen {0}</value></data>
+  <data name="Account_NeedsPassword" xml:space="preserve"><value>A new account needs a password.</value></data>
+  <data name="Account_NewUser" xml:space="preserve"><value>New account</value></data>
+  <data name="Account_NewGroup" xml:space="preserve"><value>New group</value></data>
+  <data name="Account_Edit" xml:space="preserve"><value>{0}</value></data>
+  <data name="Account_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Account_DeleteText" xml:space="preserve"><value>Whoever is using it is disconnected. This cannot be undone.</value></data>
+  <data name="Account_PasswordKept" xml:space="preserve"><value>Empty: it stays the same</value></data>
+  <data name="AccountColor_0" xml:space="preserve"><value>Black</value></data>
+  <data name="AccountColor_1" xml:space="preserve"><value>Red</value></data>
+  <data name="AccountColor_2" xml:space="preserve"><value>Orange</value></data>
+  <data name="AccountColor_3" xml:space="preserve"><value>Green</value></data>
+  <data name="AccountColor_4" xml:space="preserve"><value>Blue</value></data>
+  <data name="AccountColor_5" xml:space="preserve"><value>Purple</value></data>
+  <data name="Ban_None" xml:space="preserve"><value>Nobody is banned.</value></data>
+  <data name="Ban_Until" xml:space="preserve"><value>Until {0}</value></data>
+  <data name="Ban_Endless" xml:space="preserve"><value>Without end</value></data>
+  <data name="Log_None" xml:space="preserve"><value>The log is empty.</value></data>
+  <data name="Log_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Log_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Admin_Accounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Admin_Bans" xml:space="preserve"><value>Bans</value></data>
+  <data name="Admin_Log" xml:space="preserve"><value>Log</value></data>
+  <data name="Admin_Acts" xml:space="preserve"><value>History</value></data>
+  <data name="Admin_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Section_Administration.Content" xml:space="preserve"><value>Administration</value></data>
+  <data name="Admin_Parts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Parts of the administration</value></data>
+  <data name="Admin_Search.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in this list</value></data>
+  <data name="Admin_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Read again</value></data>
+  <data name="Admin_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Read again</value></data>
+  <data name="Admin_NewUser.Content" xml:space="preserve"><value>New account…</value></data>
+  <data name="Admin_NewGroup.Content" xml:space="preserve"><value>New group…</value></data>
+  <data name="Admin_NewBan.Content" xml:space="preserve"><value>New ban…</value></data>
+  <data name="Admin_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>List</value></data>
+  <data name="AccountMenu_Edit" xml:space="preserve"><value>Change…</value></data>
+  <data name="AccountMenu_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="BanMenu_Lift" xml:space="preserve"><value>Lift this ban</value></data>
+  <data name="Settings_Name.Header" xml:space="preserve"><value>Name of the server</value></data>
+  <data name="Settings_Description.Header" xml:space="preserve"><value>Description</value></data>
+  <data name="Settings_Banner.Content" xml:space="preserve"><value>Choose a banner…</value></data>
+  <data name="Settings_BannerAbout.Text" xml:space="preserve"><value>A picture shown at the top, 200 by 32 points.</value></data>
+  <data name="Settings_Downloads.Header" xml:space="preserve"><value>Downloads at once</value></data>
+  <data name="Settings_Uploads.Header" xml:space="preserve"><value>Uploads at once</value></data>
+  <data name="Settings_DownloadSpeed.Header" xml:space="preserve"><value>Speed of downloads, in KB/s</value></data>
+  <data name="Settings_UploadSpeed.Header" xml:space="preserve"><value>Speed of uploads, in KB/s</value></data>
+  <data name="Settings_Limits.Text" xml:space="preserve"><value>0 means without limit.</value></data>
+  <data name="Settings_Registers.Header" xml:space="preserve"><value>Make this server known to directories</value></data>
+  <data name="Settings_IsTracker.Header" xml:space="preserve"><value>This server is a directory itself</value></data>
+  <data name="Settings_Categories.Header" xml:space="preserve"><value>Its categories, one on each line</value></data>
+  <data name="Settings_Save.Content" xml:space="preserve"><value>Save</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>Saved. Those who are connected see it at once.</value></data>
+  <data name="Account_Name.Header" xml:space="preserve"><value>Login</value></data>
+  <data name="Account_FullName.Header" xml:space="preserve"><value>Full name</value></data>
+  <data name="Account_Password.Header" xml:space="preserve"><value>Password</value></data>
+  <data name="Account_Comment.Header" xml:space="preserve"><value>Comment</value></data>
+  <data name="Account_MainGroup.Header" xml:space="preserve"><value>Group</value></data>
+  <data name="Account_Color.Header" xml:space="preserve"><value>Colour of the name</value></data>
+  <data name="BanDialog.Title" xml:space="preserve"><value>New ban</value></data>
+  <data name="BanDialog.PrimaryButtonText" xml:space="preserve"><value>Ban</value></data>
+  <data name="BanDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Ban_Address.Header" xml:space="preserve"><value>Address, or a part of the network (192.0.2.*)</value></data>
+  <data name="Rights_Owner.Header" xml:space="preserve"><value>Owner</value></data>
+  <data name="Rights_Group.Header" xml:space="preserve"><value>Group</value></data>
+  <data name="Rights_Read.Content" xml:space="preserve"><value>Reads</value></data>
+  <data name="Rights_Write.Content" xml:space="preserve"><value>Writes</value></data>
+  <data name="Rights_ReadGroup.Content" xml:space="preserve"><value>Reads</value></data>
+  <data name="Rights_WriteGroup.Content" xml:space="preserve"><value>Writes</value></data>
+  <data name="Rights_Everyone.Text" xml:space="preserve"><value>Everyone else</value></data>
+  <data name="Rights_ReadAll.Content" xml:space="preserve"><value>Read</value></data>
+  <data name="Rights_WriteAll.Content" xml:space="preserve"><value>Write</value></data>
+  <data name="BoardDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
+  <data name="BoardDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="BoardDialog_New" xml:space="preserve"><value>New board</value></data>
+  <data name="BoardDialog_Rights" xml:space="preserve"><value>Rights of “{0}”</value></data>
+  <data name="Board_Top" xml:space="preserve"><value>(at the top)</value></data>
+  <data name="Board_Name.Header" xml:space="preserve"><value>Name</value></data>
+  <data name="Board_Parent.Header" xml:space="preserve"><value>Inside</value></data>
+  <data name="BoardMenu_New" xml:space="preserve"><value>New board…</value></data>
+  <data name="BoardMenu_Rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="BoardMenu_Move" xml:space="preserve"><value>Move…</value></data>
+  <data name="BoardMenu_Rights" xml:space="preserve"><value>Rights…</value></data>
+  <data name="BoardMenu_Delete" xml:space="preserve"><value>Delete…</value></data>
+  <data name="Board_DeleteTitle" xml:space="preserve"><value>Delete the board “{0}”?</value></data>
+  <data name="Board_DeleteText" xml:space="preserve"><value>All its threads disappear with it, for everyone. This cannot be undone.</value></data>
+  <data name="ThreadMenu_Move" xml:space="preserve"><value>Move to another board…</value></data>
+  <data name="PlaceDialog.PrimaryButtonText" xml:space="preserve"><value>Move</value></data>
+  <data name="PlaceDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PlaceDialog_Title" xml:space="preserve"><value>Move “{0}”</value></data>
+  <data name="Place_List.Header" xml:space="preserve"><value>To</value></data>
+  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Order of the threads</value></data>
+  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Order of the threads</value></data>
+  <data name="Order_LastAnswer" xml:space="preserve"><value>Last answer first</value></data>
+  <data name="Order_Newest" xml:space="preserve"><value>Newest first</value></data>
+  <data name="Order_Subject" xml:space="preserve"><value>By subject</value></data>
+  <data name="Order_MostAnswered" xml:space="preserve"><value>Most answered first</value></data>
+  <data name="Label_0" xml:space="preserve"><value>No label</value></data>
+  <data name="Label_1" xml:space="preserve"><value>Red</value></data>
+  <data name="Label_2" xml:space="preserve"><value>Orange</value></data>
+  <data name="Label_3" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Label_4" xml:space="preserve"><value>Green</value></data>
+  <data name="Label_5" xml:space="preserve"><value>Blue</value></data>
+  <data name="Label_6" xml:space="preserve"><value>Purple</value></data>
+  <data name="Label_7" xml:space="preserve"><value>Grey</value></data>
+  <data name="File_Comment.Header" xml:space="preserve"><value>Comment</value></data>
+  <data name="File_Label.Header" xml:space="preserve"><value>Label</value></data>
+  <data name="File_Kind.Header" xml:space="preserve"><value>Kind of folder</value></data>
+  <data name="File_KindAbout.Text" xml:space="preserve"><value>An uploads folder takes files from those who may not send elsewhere. A drop box hides what is in it from those without the right to read it.</value></data>
+  <data name="Transfer_Paused" xml:space="preserve"><value>Paused. It goes on from there.</value></data>
+  <data name="Transfer_Pause.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Pause</value></data>
+  <data name="Transfer_Pause.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Pause</value></data>
+  <data name="Announcements_Title" xml:space="preserve"><value>Announcements</value></data>
+  <data name="Announcements_Write" xml:space="preserve"><value>An announcement to everyone</value></data>
+  <data name="Announcements_Read" xml:space="preserve"><value>What those in charge tell everyone</value></data>
+  <data name="Messages_Announcements.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Announcements</value></data>
+  <data name="Messages_Announcements.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Announcements</value></data>
+  <data name="Chat_KeptFiles" xml:space="preserve"><value>Attached: {0}</value></data>
+  <data name="Transcript_Older.Content" xml:space="preserve"><value>Earlier messages</value></data>
+  <data name="Preferences_Chats.Text" xml:space="preserve"><value>Chats</value></data>
+  <data name="Preferences_Smileys.Header" xml:space="preserve"><value>Turn :) into an emoji</value></data>
+  <data name="Preferences_Keeps.Header" xml:space="preserve"><value>Keep the public chats on this computer</value></data>
+  <data name="Preferences_KeepsAbout.Text" xml:space="preserve"><value>Encrypted for your Windows account. Those who speak there do not know that you keep it.</value></data>
+  <data name="Preferences_ForgetChats.Content" xml:space="preserve"><value>Erase what is kept</value></data>
+  <data name="Tracker_Detail" xml:space="preserve"><value>{0} people, {1} files, {2}</value></data>
+  <data name="Tracker_Empty" xml:space="preserve"><value>This directory knows no server at the moment.</value></data>
+  <data name="Tracker_NothingFits" xml:space="preserve"><value>No server contains “{0}”. Not shown: {1}.</value></data>
+  <data name="Tracker_Identity" xml:space="preserve"><value>This directory does not show the identity it had at your last visit. Wired asked it nothing. If its owner confirms the change, choose “Forget its identity” in its menu.</value></data>
+  <data name="Tracker_About.Text" xml:space="preserve"><value>A directory is a server that knows others. Two clicks on a server connect to it, as a visitor.</value></data>
+  <data name="Tracker_Search.PlaceholderText" xml:space="preserve"><value>Search in the list</value></data>
+  <data name="Tracker_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in the list</value></data>
+  <data name="Tracker_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Directories and their servers</value></data>
+  <data name="Rail_AddMenu_Server.Text" xml:space="preserve"><value>Add a server…</value></data>
+  <data name="Rail_AddMenu_Find.Text" xml:space="preserve"><value>Find one in a directory…</value></data>
+  <data name="Empty_Find.Content" xml:space="preserve"><value>Find a server…</value></data>
+  <data name="Reason_board_exists" xml:space="preserve"><value>A board already has this name.</value></data>
+  <data name="Reason_account_not_found" xml:space="preserve"><value>This account no longer exists.</value></data>
+  <data name="Reason_account_exists" xml:space="preserve"><value>An account already has this name.</value></data>
+  <data name="Reason_no_password" xml:space="preserve"><value>A new account needs a password.</value></data>
+  <data name="Reason_tracker_not_enabled" xml:space="preserve"><value>This server is not a directory.</value></data>
+  <data name="Reason_ban_exists" xml:space="preserve"><value>This address is already banned.</value></data>
+  <data name="Reason_ban_not_found" xml:space="preserve"><value>This ban is already over.</value></data>
+  <data name="Boards_AllReadItem" xml:space="preserve"><value>Mark everything as read</value></data>
+  <data name="Admin_Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Activity_None" xml:space="preserve"><value>Nobody is connected.</value></data>
+  <data name="Activity_Here" xml:space="preserve"><value>Connected</value></data>
+  <data name="Activity_Idle" xml:space="preserve"><value>Away since {0}</value></data>
+  <data name="Activity_Receives" xml:space="preserve"><value>Receives {0}</value></data>
+  <data name="Activity_Sends" xml:space="preserve"><value>Sends {0}</value></data>
+  <data name="Activity_Progress" xml:space="preserve"><value>{0} of {1}, {2}/s</value></data>
+  <data name="Activity_Summary" xml:space="preserve"><value>Connected: {0}. Downloads: {1}, {2}/s. Uploads: {3}, {4}/s.</value></data>
+  <data name="Activity_Only.Content" xml:space="preserve"><value>Transfers only</value></data>
+  <data name="ActivityMenu_CopyPath" xml:space="preserve"><value>Copy the path of the file</value></data>
+  <data name="Boards_Add.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>New board or smart board</value></data>
+  <data name="Boards_Add.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>New board or smart board</value></data>
+  <data name="BoardMenu_NewSmart" xml:space="preserve"><value>New smart board…</value></data>
+  <data name="BoardMenu_EditSmart" xml:space="preserve"><value>Change…</value></data>
+  <data name="BoardMenu_RemoveSmart" xml:space="preserve"><value>Remove this smart board</value></data>
+  <data name="Board_SmartNeedsSearch" xml:space="preserve"><value>This smart board looks for words, and this account may not search the boards.</value></data>
+  <data name="SmartBoardDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
+  <data name="SmartBoardDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SmartBoard_New" xml:space="preserve"><value>New smart board</value></data>
+  <data name="SmartBoard_Edit" xml:space="preserve"><value>Change the smart board</value></data>
+  <data name="SmartBoard_Everywhere" xml:space="preserve"><value>All the boards</value></data>
+  <data name="SmartBoard_Name.Header" xml:space="preserve"><value>Name</value></data>
+  <data name="SmartBoard_About.Text" xml:space="preserve"><value>A smart board is on this computer only, and looks in each of your servers.</value></data>
+  <data name="SmartBoard_Where.Header" xml:space="preserve"><value>Look in</value></data>
+  <data name="SmartBoard_Unread.Header" xml:space="preserve"><value>Only what is not read</value></data>
+  <data name="SmartBoard_Subject.Header" xml:space="preserve"><value>In the subject only</value></data>
+  <data name="SmartBoard_Words.Header" xml:space="preserve"><value>Contains</value></data>
+  <data name="SmartBoard_Nick.Header" xml:space="preserve"><value>Begun by</value></data>
+  <data name="Change_Bar.Title" xml:space="preserve"><value>Used at the next connection</value></data>
+  <data name="Change_Bar.Message" xml:space="preserve"><value>The address or the account of this server was changed. You are still connected with the former one.</value></data>
+  <data name="Change_Now.Content" xml:space="preserve"><value>Connect again now</value></data>
+  <data name="Transcript_DownNew" xml:space="preserve"><value>Go to the last message, {0} not seen</value></data>
+  <data name="Transcript_DownPlain" xml:space="preserve"><value>Go to the last message</value></data>
+  <data name="Line_React.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>React</value></data>
+  <data name="Line_React.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>React (R)</value></data>
+  <data name="LineMenu_ReactNot" xml:space="preserve"><value>React: this account may not</value></data>
+  <data name="Sheet_Save.Content" xml:space="preserve"><value>Save</value></data>
+  <data name="Sheet_Cancel.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Sheet_Close.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="Sheet_LeaveTitle" xml:space="preserve"><value>Close without saving?</value></data>
+  <data name="Sheet_LeaveText" xml:space="preserve"><value>What was changed in this window will be lost.</value></data>
+  <data name="Sheet_LeaveButton" xml:space="preserve"><value>Do not save</value></data>
+  <data name="Account_OwnBar.Title" xml:space="preserve"><value>Your own account</value></data>
+  <data name="Account_OwnBar.Message" xml:space="preserve"><value>It is the one you are using now: a right you take away here is lost at once.</value></data>
+  <data name="Account_Parts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Parts of the account</value></data>
+  <data name="Account_IdentityPart.Text" xml:space="preserve"><value>Account</value></data>
+  <data name="Account_RightsPart.Text" xml:space="preserve"><value>Rights</value></data>
+  <data name="Account_NoGroup" xml:space="preserve"><value>None</value></data>
+  <data name="Account_OtherGroups.Text" xml:space="preserve"><value>Also a member of</value></data>
+  <data name="Account_GroupsAbout.Text" xml:space="preserve"><value>An account has its own rights and those of all its groups.</value></data>
+  <data name="Account_Search.PlaceholderText" xml:space="preserve"><value>Search among the rights</value></data>
+  <data name="Account_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search among the rights</value></data>
+  <data name="Account_Categories.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kinds of rights</value></data>
+  <data name="Account_Rights.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Rights</value></data>
+  <data name="Account_NothingFound.Text" xml:space="preserve"><value>No right is called so.</value></data>
+  <data name="Account_Changes.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>What will be saved</value></data>
+  <data name="Account_Undo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Put back as it was</value></data>
+  <data name="Account_Undo.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Put back as it was</value></data>
+  <data name="Transfers_Word" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Transfers_PauseAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Pause them all</value></data>
+  <data name="Transfers_PauseAll.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Pause them all</value></data>
+  <data name="Transfers_ResumeAll.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Resume them all</value></data>
+  <data name="Transfers_ResumeAll.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Resume them all</value></data>
+  <data name="Transfers_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear finished ones</value></data>
+  <data name="Transfers_Clear.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Clear finished ones</value></data>
+  <data name="Transfers_Folder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Open the downloads folder</value></data>
+  <data name="Transfers_Folder.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Open the downloads folder</value></data>
+  <data name="Transfers_Apart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>In a window of its own</value></data>
+  <data name="Transfers_Apart.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>In a window of its own</value></data>
+  <data name="Transfer_Resume.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Resume</value></data>
+  <data name="Transfer_Resume.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Resume</value></data>
+  <data name="TransferMenu_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="TransferMenu_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="TransferMenu_Folder" xml:space="preserve"><value>Show in its folder</value></data>
+  <data name="TransferMenu_Cancel" xml:space="preserve"><value>Cancel for good</value></data>
+  <data name="TransferMenu_Remove" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="Files_Transfers.Content" xml:space="preserve"><value>Show the transfers</value></data>
+  <data name="Preferences_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Preferences_PageYou.Content" xml:space="preserve"><value>You</value></data>
+  <data name="Preferences_PageNotices.Content" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Preferences_PageChats.Content" xml:space="preserve"><value>Chats</value></data>
+  <data name="Preferences_PageDownloads.Content" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Preferences_PageAbout.Content" xml:space="preserve"><value>About</value></data>
+  <data name="Preferences_PageAboutTitle.Text" xml:space="preserve"><value>About Wired</value></data>
+  <data name="Preferences_FolderAbout.Text" xml:space="preserve"><value>What is downloaded goes to</value></data>
+  <data name="Preferences_Version" xml:space="preserve"><value>Wired for Windows {0}</value></data>
+  <data name="Preferences_Parts" xml:space="preserve"><value>.NET {0}, {1}</value></data>
+  <data name="Preferences_Licences.Content" xml:space="preserve"><value>Licences of the parts of others</value></data>
+  <data name="Draft_PartServer.Text" xml:space="preserve"><value>Server</value></data>
+  <data name="Draft_PartAccount.Text" xml:space="preserve"><value>Account</value></data>
+  <data name="Draft_AccountAbout.Text" xml:space="preserve"><value>Leave empty to come as a visitor.</value></data>
+  <data name="Draft_PartYou.Text" xml:space="preserve"><value>You, on this server</value></data>
+  <data name="Draft_Later.Text" xml:space="preserve"><value>Another address, login or password is used at the next connection: nothing is cut.</value></data>
+  <data name="File_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Parts</value></data>
+  <data name="File_TabGeneral.Text" xml:space="preserve"><value>General</value></data>
+  <data name="File_TabRights.Text" xml:space="preserve"><value>Rights</value></data>
+  <data name="Thread_New" xml:space="preserve"><value>New thread</value></data>
+  <data name="Thread_Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Picture_Save.Content" xml:space="preserve"><value>Save in Downloads</value></data>
+  <data name="Tracker_Title" xml:space="preserve"><value>Directories</value></data>
+  <data name="Tracker_Add.Content" xml:space="preserve"><value>Add to favourites…</value></data>
+  <data name="Settings_PartServer.Text" xml:space="preserve"><value>Server</value></data>
+  <data name="Settings_PartTransfers.Text" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Settings_PartTrackers.Text" xml:space="preserve"><value>Directories</value></data>
+  <data name="PrivilegeGroup_basic" xml:space="preserve"><value>Basics</value></data>
+  <data name="PrivilegeGroup_chat" xml:space="preserve"><value>Chats</value></data>
+  <data name="PrivilegeGroup_files" xml:space="preserve"><value>Files</value></data>
+  <data name="PrivilegeGroup_messages" xml:space="preserve"><value>Messages</value></data>
+  <data name="PrivilegeGroup_transfers" xml:space="preserve"><value>Transfers</value></data>
+  <data name="PrivilegeGroup_boards" xml:space="preserve"><value>Boards</value></data>
+  <data name="PrivilegeGroup_users" xml:space="preserve"><value>People</value></data>
+  <data name="PrivilegeGroup_accounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="PrivilegeGroup_administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="PrivilegeGroup_tracker" xml:space="preserve"><value>Directory</value></data>
+  <data name="PrivilegeGroup_limits" xml:space="preserve"><value>Limits</value></data>
+  <data name="PrivilegeGroup_other" xml:space="preserve"><value>Other</value></data>
+  <data name="Risk_Power" xml:space="preserve"><value>Gives power over the accounts or the server</value></data>
+  <data name="Risk_Others" xml:space="preserve"><value>Changes or deletes what belongs to others</value></data>
+  <data name="Risk_Private" xml:space="preserve"><value>Shows what is private</value></data>
+  <data name="Account_Inherited" xml:space="preserve"><value>Already given by: {0}</value></data>
+  <data name="Account_ChangedWord" xml:space="preserve"><value>changed</value></data>
+  <data name="Account_GroupUnread" xml:space="preserve"><value>What these groups give could not be read: {0}</value></data>
+  <data name="Change_Text" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
+  <data name="Change_Given" xml:space="preserve"><value>Given: {0}</value></data>
+  <data name="Change_Taken" xml:space="preserve"><value>Taken away: {0}</value></data>
+  <data name="Change_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Change_FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Change_Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="Change_Group" xml:space="preserve"><value>Main group</value></data>
+  <data name="Change_Color" xml:space="preserve"><value>Colour</value></data>
+  <data name="Change_Joins" xml:space="preserve"><value>Joins the group {0}</value></data>
+  <data name="Change_LeavesGroup" xml:space="preserve"><value>Leaves the group {0}</value></data>
+  <data name="Change_Password" xml:space="preserve"><value>New password</value></data>
+  <data name="Change_None" xml:space="preserve"><value>Nothing was changed</value></data>
+  <data name="Change_One" xml:space="preserve"><value>1 change to save</value></data>
+  <data name="Change_Many" xml:space="preserve"><value>{0} changes to save</value></data>
+  <data name="Transfers_Summary" xml:space="preserve"><value>{0} under way. Down {1}/s, up {2}/s</value></data>
+  <data name="Transfers_Quiet" xml:space="preserve"><value>Nothing is moving</value></data>
+  <data name="Transfers_None" xml:space="preserve"><value>Files that come and go will be shown here.</value></data>
+  <data name="Activity_SendsSome" xml:space="preserve"><value>Sends a file</value></data>
+  <data name="Activity_ReceivesSome" xml:space="preserve"><value>Receives a file</value></data>
+  <data name="Trouble_Text" xml:space="preserve"><value>Something went wrong on this page. Wired goes on. What happened was noted, without any content.</value></data>
+  <data name="Trouble_Cut" xml:space="preserve"><value>The last time, Wired ended without being closed. If it was not you, what it was doing was noted, without any content.</value></data>
+  <data name="Trouble_Folder" xml:space="preserve"><value>Open the log folder</value></data>
+  <data name="Trouble_Start" xml:space="preserve"><value>Wired could not start. What happened was noted in this folder:</value></data>
+  <data name="Trouble_About.Text" xml:space="preserve"><value>When something goes wrong, Wired notes the kind of error and where it was: never what is said, nor names, addresses or passwords.</value></data>
+  <data name="Trouble_Open.Content" xml:space="preserve"><value>Open the log folder</value></data>
+  <data name="Files_Forward.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Forward</value></data>
+  <data name="Files_Forward.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Forward</value></data>
+  <data name="Files_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Read again</value></data>
+  <data name="Files_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Read again</value></data>
+  <data name="Files_Unfold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Unfold or fold</value></data>
+  <data name="Files_Unfold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Unfold or fold</value></data>
+  <data name="Transfer_Server.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show on the server</value></data>
+  <data name="Transfer_Server.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show on the server</value></data>
+  <data name="Picture_Before.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Previous</value></data>
+  <data name="Picture_Before.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Previous</value></data>
+  <data name="Picture_After.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Next</value></data>
+  <data name="Picture_After.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
+  <data name="Picture_Which" xml:space="preserve"><value>{0} — {1} of {2}</value></data>
+  <data name="Files_AsidePreview.Content" xml:space="preserve"><value>Look at it</value></data>
+  <data name="Files_AsideDownload.Content" xml:space="preserve"><value>Download</value></data>
+  <data name="Files_AsideAbout.Content" xml:space="preserve"><value>Information</value></data>
+  <data name="Files_AsList" xml:space="preserve"><value>Show as a list</value></data>
+  <data name="Files_AsColumns" xml:space="preserve"><value>Show as columns</value></data>
+  <data name="FileOrder_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="FileOrder_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="FileOrder_Time" xml:space="preserve"><value>Changed</value></data>
+  <data name="FileOrder_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="FileOrder_Up" xml:space="preserve"><value>{0}, ascending</value></data>
+  <data name="FileOrder_Down" xml:space="preserve"><value>{0}, descending</value></data>
+  <data name="File_Ending" xml:space="preserve"><value>{0} file</value></data>
+  <data name="File_FoundOne" xml:space="preserve"><value>1 result</value></data>
+  <data name="File_Found" xml:space="preserve"><value>{0} results</value></data>
+  <data name="File_Exists" xml:space="preserve"><value>“{0}” was not sent: there is already one with this name in that folder.</value></data>
+  <data name="File_Gone" xml:space="preserve"><value>“{0}” is no longer in this folder.</value></data>
+  <data name="File_FolderGone" xml:space="preserve"><value>The folder “{0}” is no longer on the server.</value></data>
+  <data name="File_SomeRefused" xml:space="preserve"><value>{0} of {1} were refused: {2}</value></data>
+  <data name="FileMenu_New" xml:space="preserve"><value>New folder…</value></data>
+  <data name="FileMenu_NewIn" xml:space="preserve"><value>New folder inside…</value></data>
+  <data name="FileMenu_Send" xml:space="preserve"><value>Send files…</value></data>
+  <data name="FileMenu_SendIn" xml:space="preserve"><value>Send files into it…</value></data>
+  <data name="FileMenu_Label" xml:space="preserve"><value>Label</value></data>
+  <data name="FileMenu_Reload" xml:space="preserve"><value>Read again</value></data>
+  <data name="Drag_Many" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Drop_Move" xml:space="preserve"><value>Move to {0}</value></data>
+  <data name="Drop_Link" xml:space="preserve"><value>Make a link in {0}</value></data>
+  <data name="Drop_Send" xml:space="preserve"><value>Send to {0}</value></data>
+  <data name="Drop_NoCopy" xml:space="preserve"><value>The server cannot copy: without Ctrl, it moves</value></data>
+  <data name="Drop_There" xml:space="preserve"><value>It is already there</value></data>
+  <data name="Drop_Itself" xml:space="preserve"><value>A folder does not go in itself</value></data>
+  <data name="Drop_NoRight" xml:space="preserve"><value>You may not move this here</value></data>
+  <data name="Drop_NoLink" xml:space="preserve"><value>You may not make a link here</value></data>
+  <data name="Drop_NoSending" xml:space="preserve"><value>You may not send files here</value></data>
+  <data name="Drop_NotFolder" xml:space="preserve"><value>This is not a folder</value></data>
+  <data name="Drop_OtherServer" xml:space="preserve"><value>From one server to another, download it first</value></data>
+  <data name="TransferMenu_Server" xml:space="preserve"><value>Show on the server</value></data>
+  <data name="SmartBoard_DeleteTitle" xml:space="preserve"><value>Remove the smart board “{0}”?</value></data>
+  <data name="SmartBoard_DeleteText" xml:space="preserve"><value>Only this selection goes. The threads stay on the servers.</value></data>
+  <data name="Files_Layout.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Layout</value></data>
+  <data name="Files_HeadName.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Files_HeadKind.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kind</value></data>
+  <data name="Files_HeadTime.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Changed</value></data>
+  <data name="Files_HeadSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Size</value></data>
+  <data name="Web_Show" xml:space="preserve"><value>Show the picture of {0}</value></data>
+  <data name="Web_Picture" xml:space="preserve"><value>Picture of {0}</value></data>
+  <data name="Web_Failed" xml:space="preserve"><value>The picture did not come. Its address is in the message.</value></data>
+  <data name="Web_TooLarge" xml:space="preserve"><value>This picture is larger than 10 MB: open its address to see it.</value></data>
+  <data name="Web_NotPicture" xml:space="preserve"><value>There is no picture that can be shown at this address.</value></data>
+  <data name="Web_Ask.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show the picture</value></data>
+  <data name="Preferences_WebPictures.Header" xml:space="preserve"><value>Always show the pictures of web addresses</value></data>
+  <data name="Preferences_WebPicturesAbout.Text" xml:space="preserve"><value>Off, an address stays a link, with a button to see its picture; nothing is asked to the site before you press it. On, as soon as a message comes on your screen, the site of the picture learns that someone is looking at it, when, and from which internet address. Whoever wrote the message may own that site.</value></data>
+  <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fold or unfold</value></data>
+  <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Fold or unfold</value></data>
+  <data name="PostMenu_QuotePart" xml:space="preserve"><value>Quote what is selected</value></data>
+  <data name="BoardMenu_Read" xml:space="preserve"><value>Mark this board as read</value></data>
+  <data name="BoardMenu_Unread" xml:space="preserve"><value>Mark this board as unread</value></data>
+  <data name="Order_Nick" xml:space="preserve"><value>By author</value></data>
+  <data name="Order_Unread" xml:space="preserve"><value>Unread first</value></data>
+  <data name="Boards_Reversed" xml:space="preserve"><value>The other way round</value></data>
+  <data name="ThreadMenu_Edit" xml:space="preserve"><value>Change…</value></data>
+  <data name="Drop_Join" xml:space="preserve"><value>Join to the message</value></data>
+  <data name="Preferences_PageKeys.Content" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="Preferences_Keys.Text" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="Keys_Press" xml:space="preserve"><value>{0}</value></data>
+  <data name="Keys_Sections" xml:space="preserve"><value>Chats, messages, boards, files, administration, information</value></data>
+  <data name="Keys_Servers" xml:space="preserve"><value>Next server; with Shift, the one before</value></data>
+  <data name="Keys_Search" xml:space="preserve"><value>Search in the page on screen</value></data>
+  <data name="Keys_Add" xml:space="preserve"><value>Add a server</value></data>
+  <data name="Keys_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Keys_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Keys_Transfers" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Keys_Topic" xml:space="preserve"><value>Topic of the chat</value></data>
+  <data name="Keys_Announce" xml:space="preserve"><value>Announcements</value></data>
+  <data name="Keys_Pane" xml:space="preserve"><value>Show or hide the sections</value></data>
+  <data name="Keys_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Keys_Recall" xml:space="preserve"><value>While writing: what you sent before</value></data>
+  <data name="Keys_React" xml:space="preserve"><value>On a message: react</value></data>
+  <data name="Keys_Fold" xml:space="preserve"><value>On a board or a folder: unfold, fold, or go to the next column</value></data>
+  <data name="Keys_Folders" xml:space="preserve"><value>Files: back, forward, enclosing folder</value></data>
+  <data name="Keys_Files" xml:space="preserve"><value>Files: rename, read again</value></data>
+  <data name="SmartBoard_WordsAbout.Text" xml:space="preserve"><value>Looks in the subject and in every post of a thread. Several words: all of them, in any order.</value></data>
+  <data name="SmartBoard_Refine.Text" xml:space="preserve"><value>To narrow it down</value></data>
+  <data name="SmartBoard_OneReadWords" xml:space="preserve"><value>No unread thread contains “{0}”. One that contains it is read.</value></data>
+  <data name="SmartBoard_ReadWords" xml:space="preserve"><value>No unread thread contains “{0}”. {1} threads that contain it are read.</value></data>
+  <data name="SmartBoard_OneReadAll" xml:space="preserve"><value>No unread thread fits: {0}. One that fits is read.</value></data>
+  <data name="SmartBoard_ReadAll" xml:space="preserve"><value>No unread thread fits: {0}. {1} that fit are read.</value></data>
+  <data name="SmartBoard_NoneWords" xml:space="preserve"><value>No thread of this server contains “{0}”.</value></data>
+  <data name="SmartBoard_NoneAll" xml:space="preserve"><value>No thread of this server fits: {0}.</value></data>
+  <data name="SmartBoard_ShowRead" xml:space="preserve"><value>Show read ones too</value></data>
+  <data name="SmartBoard_SaysWords" xml:space="preserve"><value>contains “{0}”</value></data>
+  <data name="SmartBoard_SaysSubject" xml:space="preserve"><value>subject: {0}</value></data>
+  <data name="SmartBoard_SaysNick" xml:space="preserve"><value>begun by {0}</value></data>
+  <data name="SmartBoard_SaysBoard" xml:space="preserve"><value>in {0}</value></data>
+  <data name="SmartBoard_SaysUnread" xml:space="preserve"><value>unread only</value></data>
+  <data name="Filter_Hides" xml:space="preserve"><value>Nothing here contains “{0}”. Not shown: {1}.</value></data>
+  <data name="Filter_ShowAll" xml:space="preserve"><value>Show everything</value></data>
+  <data name="Activity_NoTransfer" xml:space="preserve"><value>Nobody is sending or receiving. Not shown: {0}.</value></data>
+  <data name="File_NotFoundFor" xml:space="preserve"><value>No file of this server is called “{0}”.</value></data>
+  <data name="Board_NotFoundFor" xml:space="preserve"><value>No post of this server contains “{0}”.</value></data>
+  <data name="Settings_Trackers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Directories where this server is listed</value></data>
+  <data name="Settings_TrackerHost.Header" xml:space="preserve"><value>Address of the directory</value></data>
+  <data name="Settings_TrackerPortField.Header" xml:space="preserve"><value>Port</value></data>
+  <data name="Settings_TrackerLogin.Header" xml:space="preserve"><value>Login</value></data>
+  <data name="Settings_TrackerPassword.Header" xml:space="preserve"><value>Password</value></data>
+  <data name="Settings_TrackerCategory.Header" xml:space="preserve"><value>Category</value></data>
+  <data name="Settings_TrackerRemove.Content" xml:space="preserve"><value>Remove this directory</value></data>
+  <data name="Settings_TrackerAdd.Content" xml:space="preserve"><value>Add a directory</value></data>
+  <data name="Settings_TrackerPort" xml:space="preserve"><value>A port is a number from 1 to 65535.</value></data>
+  <data name="Pick_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Acts_Latest" xml:space="preserve"><value>What happened last</value></data>
+  <data name="Acts_Week" xml:space="preserve"><value>Week of {0}</value></data>
+  <data name="Acts_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Acts_Nick" xml:space="preserve"><value>Nickname</value></data>
+  <data name="ActsAll_Nick" xml:space="preserve"><value>All nicknames</value></data>
+  <data name="Acts_Login" xml:space="preserve"><value>Account</value></data>
+  <data name="ActsAll_Login" xml:space="preserve"><value>All accounts</value></data>
+  <data name="Acts_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="ActsAll_Address" xml:space="preserve"><value>All addresses</value></data>
+  <data name="Acts_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="ActsAll_Category" xml:space="preserve"><value>All categories</value></data>
+  <data name="Acts_Hidden" xml:space="preserve"><value>Nothing here fits what is chosen above. Not shown: {0}.</value></data>
+  <data name="Acts_Truncated" xml:space="preserve"><value>So much happened that week that only the last 20,000 events are shown.</value></data>
+  <data name="ActCategory_user" xml:space="preserve"><value>People</value></data>
+  <data name="ActCategory_file" xml:space="preserve"><value>Files</value></data>
+  <data name="ActCategory_account" xml:space="preserve"><value>Accounts</value></data>
+  <data name="ActCategory_message" xml:space="preserve"><value>Messages</value></data>
+  <data name="ActCategory_board" xml:space="preserve"><value>Boards</value></data>
+  <data name="ActCategory_transfer" xml:space="preserve"><value>Transfers</value></data>
+  <data name="ActCategory_log" xml:space="preserve"><value>Log</value></data>
+  <data name="ActCategory_events" xml:space="preserve"><value>History</value></data>
+  <data name="ActCategory_settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ActCategory_banlist" xml:space="preserve"><value>Bans</value></data>
+  <data name="ActCategory_tracker" xml:space="preserve"><value>Directory</value></data>
+  <data name="Log_Debug" xml:space="preserve"><value>Detail</value></data>
+  <data name="Log_Info" xml:space="preserve"><value>Information</value></data>
+  <data name="Log_Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Log_AllLevels" xml:space="preserve"><value>All levels</value></data>
+  <data name="Account_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Account_AllKinds" xml:space="preserve"><value>Accounts and groups</value></data>
+  <data name="Account_OnlyUsers" xml:space="preserve"><value>Accounts alone</value></data>
+  <data name="Account_OnlyGroups" xml:space="preserve"><value>Groups alone</value></data>
+  <data name="Moderation_Until" xml:space="preserve"><value>Until a chosen moment</value></data>
+  <data name="Moderation_EndDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="Moderation_EndHour" xml:space="preserve"><value>Hour</value></data>
+  <data name="Moderation_NoMoment" xml:space="preserve"><value>Choose a day and an hour.</value></data>
+  <data name="Moderation_Past" xml:space="preserve"><value>This moment is already over: choose a later one.</value></data>
+  <data name="Tracker_NoneKept" xml:space="preserve"><value>No directory yet. Add the address of one: whoever gave you the address of a server may know some.</value></data>
+  <data name="Tracker_Servers" xml:space="preserve"><value>servers: {0}</value></data>
+  <data name="Tracker_New.Content" xml:space="preserve"><value>Add a directory…</value></data>
+  <data name="Tracker_Reload.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ask again</value></data>
+  <data name="Tracker_Reload.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ask again (F5)</value></data>
+  <data name="Tracker_Connect.Content" xml:space="preserve"><value>Connect</value></data>
+  <data name="Tracker_Unfold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Unfold or fold</value></data>
+  <data name="Tracker_NewTitle" xml:space="preserve"><value>Add a directory</value></data>
+  <data name="Tracker_EditTitle" xml:space="preserve"><value>Change the directory</value></data>
+  <data name="Tracker_RemoveTitle" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Tracker_RemoveText" xml:space="preserve"><value>Its address and its password are forgotten. Nothing changes there.</value></data>
+  <data name="Tracker_RemoveButton" xml:space="preserve"><value>Remove</value></data>
+  <data name="TrackerDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
+  <data name="TrackerDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TrackerDialog_Address.Header" xml:space="preserve"><value>Address</value></data>
+  <data name="TrackerDialog_Name.Header" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="TrackerDialog_Login.Header" xml:space="preserve"><value>Login (optional)</value></data>
+  <data name="TrackerDialog_Password.Header" xml:space="preserve"><value>Password (optional)</value></data>
+  <data name="TrackerMenu_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="TrackerMenu_About" xml:space="preserve"><value>Information…</value></data>
+  <data name="TrackerMenu_Add" xml:space="preserve"><value>Add to favourites…</value></data>
+  <data name="TrackerMenu_Keep" xml:space="preserve"><value>Add to directories</value></data>
+  <data name="TrackerMenu_Reload" xml:space="preserve"><value>Ask again</value></data>
+  <data name="TrackerMenu_Edit" xml:space="preserve"><value>Change…</value></data>
+  <data name="TrackerMenu_Forget" xml:space="preserve"><value>Forget its identity…</value></data>
+  <data name="TrackerMenu_Remove" xml:space="preserve"><value>Remove…</value></data>
+  <data name="Tracked_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Tracked_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Tracked_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Tracked_People" xml:space="preserve"><value>People</value></data>
+  <data name="Tracked_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Tracked_Size" xml:space="preserve"><value>Size of the files</value></data>
+  <data name="Tracked_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Tracked_IsTracker" xml:space="preserve"><value>It is a directory too</value></data>
+  <data name="Tree_Open" xml:space="preserve"><value>open</value></data>
+  <data name="Tree_Closed" xml:space="preserve"><value>closed</value></data>
+  <data name="LinesDialog.CloseButtonText" xml:space="preserve"><value>Close</value></data>
+  <data name="LinkDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Link_TitleServer" xml:space="preserve"><value>Connect to this server?</value></data>
+  <data name="Link_TitleFile" xml:space="preserve"><value>Download this file?</value></data>
+  <data name="Link_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Link_Known" xml:space="preserve"><value>In your servers</value></data>
+  <data name="Link_Stranger" xml:space="preserve"><value>No: it is not one of them</value></data>
+  <data name="Link_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Link_Visitor" xml:space="preserve"><value>None: as a visitor</value></data>
+  <data name="Link_Yours" xml:space="preserve"><value>Yours: {0}</value></data>
+  <data name="Link_File" xml:space="preserve"><value>File</value></data>
+  <data name="Link_Folder" xml:space="preserve"><value>Saved in</value></data>
+  <data name="Link_Beware" xml:space="preserve"><value>This address may have been written by anyone. Go on only if you know this server.</value></data>
+  <data name="Link_More" xml:space="preserve"><value>This address also held an account or options: they are not used.</value></data>
+  <data name="Link_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Link_Fetch" xml:space="preserve"><value>Download</value></data>
+  <data name="Link_ConnectFetch" xml:space="preserve"><value>Connect and download</value></data>
+  <data name="Link_Add" xml:space="preserve"><value>With an account…</value></data>
+  <data name="Link_Invalid" xml:space="preserve"><value>This wired:// address is not a valid one. Nothing was opened.</value></data>
+  <data name="Link_Nowhere" xml:space="preserve"><value>This address points to a file without saying on which server. Connect to it first.</value></data>
+  <data name="Errors_Title" xml:space="preserve"><value>Errors</value></data>
+  <data name="Errors_None" xml:space="preserve"><value>Nothing went wrong lately.</value></data>
+  <data name="Errors_Open" xml:space="preserve"><value>All the errors</value></data>
+  <data name="Errors_Search.PlaceholderText" xml:space="preserve"><value>Search</value></data>
+  <data name="Errors_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in the errors</value></data>
+  <data name="Errors_Clear.Content" xml:space="preserve"><value>Forget them all</value></data>
+  <data name="Errors_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Errors, the last first</value></data>
+  <data name="Errors_About.Text" xml:space="preserve"><value>What did not work with a server, with its date, is kept a month on this computer, closed for your Windows account.</value></data>
+  <data name="Errors_Show.Content" xml:space="preserve"><value>Show the errors…</value></data>
+  <data name="Keys_Errors" xml:space="preserve"><value>What did not work</value></data>
+  <data name="Identity_Verified" xml:space="preserve"><value>Verified: this server proved that it holds this identity. To be sure that it is the right one, compare it with the one its owner gives you.</value></data>
+  <data name="Identity_None" xml:space="preserve"><value>This server proves no identity.</value></data>
+  <data name="Identity_Forgotten" xml:space="preserve"><value>Forgotten: the next connection will record the identity shown then.</value></data>
+  <data name="Protocol_Bar.Title" xml:space="preserve"><value>Another version of Wired</value></data>
+  <data name="Protocol_Other" xml:space="preserve"><value>This server speaks Wired {0}, and this program Wired {1}. All goes on, but what only one of them knows is not available.</value></data>
+  <data name="Protocol_Both" xml:space="preserve"><value>{0} (this program: {1})</value></data>
+  <data name="Info_PartServer.Text" xml:space="preserve"><value>Server</value></data>
+  <data name="Info_PartSafety.Text" xml:space="preserve"><value>Identity and protection</value></data>
+  <data name="Info_System.Header" xml:space="preserve"><value>System</value></data>
+  <data name="Info_Protocol.Header" xml:space="preserve"><value>Wired protocol</value></data>
+  <data name="Info_Fingerprint.Header" xml:space="preserve"><value>Identity</value></data>
+  <data name="Info_PostQuantum.Header" xml:space="preserve"><value>Post-quantum identity</value></data>
+  <data name="Info_Forget.Content" xml:space="preserve"><value>Forget its identity…</value></data>
+  <data name="Info_OlderKeys.Title" xml:space="preserve"><value>Older protection</value></data>
+  <data name="Info_OlderKeys.Message" xml:space="preserve"><value>This server runs an older version: the connection is less well protected. Its owner should update it.</value></data>
+  <data name="Info_Temporary.Title" xml:space="preserve"><value>Not one of your favourites</value></data>
+  <data name="Info_Temporary.Message" xml:space="preserve"><value>This server leaves the list when Wired closes. Only the identity it showed is kept, to know it again.</value></data>
+  <data name="Info_Keep.Content" xml:space="preserve"><value>Add to favourites</value></data>
+  <data name="Menu_Keep.Text" xml:space="preserve"><value>Add to favourites</value></data>
+  <data name="Server_Temporary" xml:space="preserve"><value>not one of the favourites</value></data>
+  <data name="Forget_LaterText" xml:space="preserve"><value>The connection goes on. The next one will trust whatever server answers at this address. Do this only if the owner of the server told you that its identity changes.</value></data>
+  <data name="Forget_LaterButton" xml:space="preserve"><value>Forget</value></data>
+  <data name="Draft_Add" xml:space="preserve"><value>Add to favourites</value></data>
+  <data name="Draft_Once.Content" xml:space="preserve"><value>Connect only</value></data>
+  <data name="Draft_OnceAbout.Text" xml:space="preserve"><value>“Connect only” does not add this server: when Wired closes, only the identity it showed is kept, to know it again.</value></data>
+  <data name="Preferences_OpensLinks.Header" xml:space="preserve"><value>Open wired:// addresses with Wired</value></data>
+  <data name="Preferences_OpensLinksAbout.Text" xml:space="preserve"><value>For your Windows account alone. Wired always asks before it connects or downloads anything. Turn this off before you delete Wired: what opened these addresses before gets them back.</value></data>
+  <data name="Watch_Title.Text" xml:space="preserve"><value>Words to be told of</value></data>
+  <data name="Watch_About.Text" xml:space="preserve"><value>You are told of a message that holds one of them, as if it held your name, and it takes the colour of the word.</value></data>
+  <data name="Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Words to be told of</value></data>
+  <data name="Watch_Add.Content" xml:space="preserve"><value>Add a word</value></data>
+  <data name="Watch_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="Watch_Remove" xml:space="preserve"><value>Remove this word</value></data>
+  <data name="Watch_Sample" xml:space="preserve"><value>a word</value></data>
+  <data name="Watch_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Watch_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Watch_Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Watch_Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Watch_Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Watch_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Watch_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Watch_Gray" xml:space="preserve"><value>Grey</value></data>
+  <data name="Smiley_Title.Text" xml:space="preserve"><value>Signs that become emojis</value></data>
+  <data name="Smiley_About.Text" xml:space="preserve"><value>Replaced when the message is sent, and only when the sign stands alone between two spaces.</value></data>
+  <data name="Smiley_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Signs and their emojis</value></data>
+  <data name="Smiley_Add.Content" xml:space="preserve"><value>Add a sign</value></data>
+  <data name="Smiley_Usual.Content" xml:space="preserve"><value>Back to the usual ones</value></data>
+  <data name="Smiley_Sign" xml:space="preserve"><value>Sign</value></data>
+  <data name="Smiley_Emoji" xml:space="preserve"><value>Emoji (Win + .)</value></data>
+  <data name="Smiley_Remove" xml:space="preserve"><value>Remove this sign</value></data>
+  <data name="Smiley_NoSpace" xml:space="preserve"><value>A sign holds no space.</value></data>
+  <data name="Smiley_NotThis" xml:space="preserve"><value>A sign cannot begin with “/” nor hold a “`”.</value></data>
+  <data name="Smiley_Twice" xml:space="preserve"><value>This sign is already in the list.</value></data>
+  <data name="Find_Looking" xml:space="preserve"><value>Looking in what was kept…</value></data>
+  <data name="Find_NoMessage" xml:space="preserve"><value>No private message of this server contains “{0}”.</value></data>
+  <data name="Find_NoChat" xml:space="preserve"><value>Nothing that was said here, or kept on this computer, contains “{0}”.</value></data>
+  <data name="Find_NoChatNotKept" xml:space="preserve"><value>Nothing said since you connected contains “{0}”. The chats of the former days are only kept if you ask for it in the settings.</value></data>
+  <data name="Find_One" xml:space="preserve"><value>One message</value></data>
+  <data name="Find_Many" xml:space="preserve"><value>{0} messages</value></data>
+  <data name="Find_Most" xml:space="preserve"><value>The last {0} messages</value></data>
+  <data name="Attachment_Gone" xml:space="preserve"><value>No longer on the server</value></data>
+  <data name="Attachment_Again" xml:space="preserve"><value>Click to try again.</value></data>
+  <data name="Find_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Messages found</value></data>
+  <data name="Chat_Find.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in the chats</value></data>
+  <data name="Chat_Find.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Search in the chats (Ctrl+F)</value></data>
+  <data name="Chat_FindField.PlaceholderText" xml:space="preserve"><value>Search in the chats</value></data>
+  <data name="Chat_FindField.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in the chats</value></data>
+  <data name="Messages_Find.PlaceholderText" xml:space="preserve"><value>Search in the messages</value></data>
+  <data name="Messages_Find.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in the messages</value></data>
+  <data name="Attachment_SaveAs.Text" xml:space="preserve"><value>Save as…</value></data>
+  <data name="Attachment_TryAgain.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Try again</value></data>
+  <data name="Attachment_TryAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Try again</value></data>
+  <data name="Preferences_Events.Text" xml:space="preserve"><value>What is told, and how</value></data>
+  <data name="Preferences_EventsAbout.Text" xml:space="preserve"><value>The sounds and the volume are those Windows gives to notifications.</value></data>
+  <data name="Happening_WayNotice" xml:space="preserve"><value>Notification</value></data>
+  <data name="Happening_WayFlash" xml:space="preserve"><value>Taskbar blinks</value></data>
+  <data name="Happening_WayChat" xml:space="preserve"><value>Line in the chat</value></data>
+  <data name="Happening_Private" xml:space="preserve"><value>Private message</value></data>
+  <data name="Happening_Named" xml:space="preserve"><value>Message that names me, or holds a word I watch</value></data>
+  <data name="Happening_Invited" xml:space="preserve"><value>Invitation to a private chat</value></data>
+  <data name="Happening_Announced" xml:space="preserve"><value>Announcement</value></data>
+  <data name="Happening_ChatSaid" xml:space="preserve"><value>Any message in a chat</value></data>
+  <data name="Happening_ChatReacted" xml:space="preserve"><value>Reaction in a chat</value></data>
+  <data name="Happening_Posted" xml:space="preserve"><value>New thread or answer in the boards</value></data>
+  <data name="Happening_PostReacted" xml:space="preserve"><value>Reaction in the boards</value></data>
+  <data name="Happening_TransferDone" xml:space="preserve"><value>Transfer over</value></data>
+  <data name="Happening_TransferStarted" xml:space="preserve"><value>Transfer begun</value></data>
+  <data name="Happening_ServerLost" xml:space="preserve"><value>Server lost</value></data>
+  <data name="Happening_ServerOnline" xml:space="preserve"><value>Server connected</value></data>
+  <data name="Happening_Fault" xml:space="preserve"><value>Error, or removed from a chat</value></data>
+  <data name="Happening_Arrived" xml:space="preserve"><value>Someone arrives</value></data>
+  <data name="Happening_Left" xml:space="preserve"><value>Someone leaves</value></data>
+  <data name="Happening_Renamed" xml:space="preserve"><value>Someone changes their name</value></data>
+  <data name="Happening_StatusChanged" xml:space="preserve"><value>Someone changes their status</value></data>
+  <data name="Told_Online" xml:space="preserve"><value>{0} is connected.</value></data>
+  <data name="Told_Lost" xml:space="preserve"><value>{0}: the connection was lost.</value></data>
+  <data name="Told_Reacted" xml:space="preserve"><value>{0} reacted with {1}</value></data>
+  <data name="Told_Status" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Told_TransferFailed" xml:space="preserve"><value>{0} did not arrive</value></data>
+  <data name="Told_Fault" xml:space="preserve"><value>{0}: no connection</value></data>
+  <data name="Told_PostReacted" xml:space="preserve"><value>{0} reacted with {1} to “{2}”</value></data>
+  <data name="Told_Posted" xml:space="preserve"><value>{0} wrote in the boards: {1}</value></data>
+  <data name="Told_TransferStarted" xml:space="preserve"><value>{0}: begun</value></data>
+  <data name="Told_TransferDone" xml:space="preserve"><value>{0}: over</value></data>
+  <data name="Taskbar_Unread" xml:space="preserve"><value>{0} not read</value></data>
+  <data name="Emoji_Search.PlaceholderText" xml:space="preserve"><value>Search: heart, cat…</value></data>
+  <data name="Emoji_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search an emoji</value></data>
+  <data name="Emoji_Kinds.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kinds</value></data>
+  <data name="Emoji_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Emojis</value></data>
+  <data name="Emoji_None.Text" xml:space="preserve"><value>No emoji answers to this word. Windows and the full stop open the panel of Windows.</value></data>
+  <data name="Emoji_Kind_usual" xml:space="preserve"><value>Usual</value></data>
+  <data name="Emoji_Kind_smileys" xml:space="preserve"><value>Faces</value></data>
+  <data name="Emoji_Kind_people" xml:space="preserve"><value>People</value></data>
+  <data name="Emoji_Kind_animals" xml:space="preserve"><value>Animals and nature</value></data>
+  <data name="Emoji_Kind_food" xml:space="preserve"><value>Food and drink</value></data>
+  <data name="Emoji_Kind_travel" xml:space="preserve"><value>Travel and weather</value></data>
+  <data name="Emoji_Kind_activities" xml:space="preserve"><value>Activities</value></data>
+  <data name="Emoji_Kind_objects" xml:space="preserve"><value>Objects</value></data>
+  <data name="Emoji_Kind_symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="Emoji_Kind_flags" xml:space="preserve"><value>Flags</value></data>
+  <data name="Write_Bold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Bold (Ctrl+B)</value></data>
+  <data name="Write_Bold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Bold (Ctrl+B)</value></data>
+  <data name="Write_Italic.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Italic (Ctrl+I)</value></data>
+  <data name="Write_Italic.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Italic (Ctrl+I)</value></data>
+  <data name="Write_Code.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Code</value></data>
+  <data name="Write_Code.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Code</value></data>
+  <data name="Write_Link.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Link (Ctrl+K)</value></data>
+  <data name="Write_Link.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Link (Ctrl+K)</value></data>
+  <data name="Write_Picture.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Picture from the web</value></data>
+  <data name="Write_Picture.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Picture from the web</value></data>
+  <data name="Write_Quote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Quote</value></data>
+  <data name="Write_Quote.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Quote</value></data>
+  <data name="Write_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>List</value></data>
+  <data name="Write_List.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>List</value></data>
+  <data name="Write_Emoji.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Emoji</value></data>
+  <data name="Write_Emoji.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Emoji</value></data>
+  <data name="Write_Preview.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>See the result</value></data>
+  <data name="Write_Preview.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>See the result</value></data>
+  <data name="Write_AWord" xml:space="preserve"><value>text</value></data>
+  <data name="Write_AName" xml:space="preserve"><value>name of the link</value></data>
+  <data name="Write_APicture" xml:space="preserve"><value>picture</value></data>
+  <data name="Write_Nothing" xml:space="preserve"><value>Nothing is written yet.</value></data>
+  <data name="Composer_Emoji.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Emoji</value></data>
+  <data name="Composer_Emoji.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Emoji</value></data>
+  <data name="People_Absent" xml:space="preserve"><value>Absent ({0})</value></data>
+  <data name="People_AbsentList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People who are not connected</value></data>
+  <data name="ChatMenu_AtStart" xml:space="preserve"><value>Join when connecting</value></data>
+  <data name="PersonMenu_Leave" xml:space="preserve"><value>Leave a message</value></data>
+  <data name="Drop_Invite" xml:space="preserve"><value>Invite to {0}</value></data>
+  <data name="Drop_ThreadTo" xml:space="preserve"><value>Move to {0}</value></data>
+  <data name="Drop_BoardTo" xml:space="preserve"><value>Put in {0}</value></data>
+  <data name="Drop_BoardRoot" xml:space="preserve"><value>Put at the top level</value></data>
+  <data name="Drop_Before" xml:space="preserve"><value>Put here</value></data>
+  <data name="Thread_Keep.Text" xml:space="preserve"><value>Files with this post</value></data>
+  <data name="Chat_AtStartItem.Text" xml:space="preserve"><value>Join when connecting</value></data>
+  <data name="Archive_Title" xml:space="preserve"><value>History of the chats</value></data>
+  <data name="Archive_Where.Header" xml:space="preserve"><value>Chat</value></data>
+  <data name="Archive_Search.PlaceholderText" xml:space="preserve"><value>Search in this chat</value></data>
+  <data name="Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search in this chat</value></data>
+  <data name="Archive_Days.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Days</value></data>
+  <data name="Archive_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>What was said</value></data>
+  <data name="Archive_Looking" xml:space="preserve"><value>Reading what was kept…</value></data>
+  <data name="Archive_NotFound" xml:space="preserve"><value>No day of this chat contains “{0}”.</value></data>
+  <data name="Archive_None" xml:space="preserve"><value>Nothing was kept of this chat yet.</value></data>
+  <data name="Archive_NotKept" xml:space="preserve"><value>The chats are not kept on this computer. The settings can change that, page “Chats”.</value></data>
+  <data name="ChatMenu_History" xml:space="preserve"><value>History…</value></data>
+  <data name="Keys_History" xml:space="preserve"><value>History of the chats</value></data>
+  <data name="Reason_files_not_changed" xml:space="preserve"><value>The text is changed, not its files: this server is older than 3.0 beta 28, and cannot do it.</value></data>
+  <data name="Preview_MorePages" xml:space="preserve"><value>The first {0} pages of {1}</value></data>
+  <data name="Picture_Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Transfers_GiveUp" xml:space="preserve"><value>Give it up? What has come so far is thrown away.</value></data>
+  <data name="Transfers_GiveUpMany" xml:space="preserve"><value>Give up {0} transfers? What has come so far is thrown away.</value></data>
+  <data name="Transfers_GiveUpButton" xml:space="preserve"><value>Give up</value></data>
+  <data name="HitMenu_Open" xml:space="preserve"><value>Show it in its thread</value></data>
+  <data name="Server_Apart" xml:space="preserve"><value>in its own window</value></data>
+  <data name="Menu_Apart.Text" xml:space="preserve"><value>Open in its own window</value></data>
+  <data name="Menu_Back.Text" xml:space="preserve"><value>Back to the main window</value></data>
+  <data name="Main_AllApart.Text" xml:space="preserve"><value>Your servers are in their own windows. A click on one of them brings its window here.</value></data>
+  <data name="ServerWindow_Title" xml:space="preserve"><value>{0} — Wired</value></data>
+  <data name="Closing_AllTitle" xml:space="preserve"><value>Quit Wired?</value></data>
+  <data name="Closing_AllButton" xml:space="preserve"><value>Quit</value></data>
+  <data name="Closing_Window" xml:space="preserve"><value>The window of {0} closes too, and all the servers are disconnected. It comes back the next time.</value></data>
+  <data name="Closing_Windows" xml:space="preserve"><value>The windows of {0} close too, and all the servers are disconnected. They come back the next time.</value></data>
+  <data name="Closing_Transfers" xml:space="preserve"><value>A transfer is under way.</value></data>
+  <data name="Keys_Windows" xml:space="preserve"><value>Open the server in its own window; close that window</value></data>
+  <data name="Links_AskTitle" xml:space="preserve"><value>Open wired:// addresses with Wired?</value></data>
+  <data name="Links_AskText" xml:space="preserve"><value>A wired:// address on a page or in a message can bring you straight to a server. Wired always asks before it connects or downloads anything.</value></data>
+  <data name="Links_AskOther" xml:space="preserve"><value>At the moment, {0} opens them. It would no longer do so, until you turn this off.</value></data>
+  <data name="Links_AskYes" xml:space="preserve"><value>Open them with Wired</value></data>
+  <data name="Links_AskNo" xml:space="preserve"><value>No</value></data>
+  <data name="Links_Refused" xml:space="preserve"><value>Windows refused: what opens the wired:// addresses did not change.</value></data>
+  <data name="Preferences_LinksOther" xml:space="preserve"><value>At the moment, {0} opens them.</value></data>
+  <data name="Links_AskWhere" xml:space="preserve"><value>This is only for your Windows account. The settings can change it at any time, page “About”.</value></data>
+</root>

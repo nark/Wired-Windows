@@ -1,0 +1,13 @@
+<ContentDialog x:Class="Wired.Desktop.Views.ModerationDialog" x:Uid="ModerationDialog" DefaultButton="Close" PrimaryButtonClick="DoClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:c="using:Wired.Desktop.Controls"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <StackPanel Spacing="12" MinWidth="360">
+    <TextBlock x:Name="Explanation" TextWrapping="Wrap" />
+    <c:Ending x:Name="End" x:Uid="Moderation_Length" HorizontalAlignment="Stretch" />
+    <TextBox x:Name="Reason" x:Uid="Moderation_Reason" MaxLength="500" TextWrapping="Wrap" />
+    <TextBlock x:Uid="Moderation_Seen" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+    <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+  </StackPanel>
+</ContentDialog>

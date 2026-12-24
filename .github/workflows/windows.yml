@@ -1,0 +1,185 @@
+# https://github.com/nark/Wired-Windows
+name: Windows
+
+# Tests, then the packages for arm64 and x64. A release is made from a tag only, and stays a draft until
+# a maintainer publishes it. No secret is needed: the token of GitHub is used for the draft alone.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A release is never cut short.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  generated:
+    name: Generated files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The types of the contract and the texts are up to date
+        run: |
+          python3 Contract/generate.py --check
+          python3 App/src/Wired.App/Strings/make.py --check
+      # Known at once, rather than after an hour of building.
+      - name: The tag is the version of the program
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 Scripts/release-name.py --tag "$TAG"
+
+  library:
+    name: Library, with a real server
+    # The server does not run on Windows: the whole library is tried with one here.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The versions of Package.resolved, and in addition what WiredSwift asks for on macOS alone.
+      - name: Resolve dependencies
+        run: swift package --package-path Bridge resolve
+      - name: Build the server
+        run: swift build --package-path Bridge/.build/checkouts/WiredSwift --product wired3
+      - name: Test
+        run: |
+          export WIRED3_SERVER="$PWD/Bridge/.build/checkouts/WiredSwift/.build/debug/wired3"
+          swift test --package-path Bridge
+
+  package:
+    name: Tests and package (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: windows-11-arm
+            swift: windows10-arm64
+            # The Visual C++ of this machine is newer than the clang of Swift 6.2 expects.
+            newer_cxx: true
+          - arch: x64
+            runner: windows-2022
+            swift: windows10
+            newer_cxx: false
+    env:
+      SWIFT_VERSION: 6.2.4
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      # The sources of BoringSSL have long paths.
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: App/global.json
+
+      - name: Test the application
+        run: '& .\Scripts\windows-tests.ps1 -Native'
+
+      - name: Install Swift
+        run: |
+          $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+          $release = "swift-$env:SWIFT_VERSION-RELEASE"
+          $url = "https://download.swift.org/swift-$env:SWIFT_VERSION-release/${{ matrix.swift }}/$release/$release-${{ matrix.swift }}.exe"
+          $installer = Join-Path $env:RUNNER_TEMP 'swift.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw "The installer is not signed: $($signature.Status)" }
+          "Signed by $($signature.SignerCertificate.Subject)"
+          $process = Start-Process -FilePath $installer -ArgumentList '/quiet', '/norestart' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "The installer failed: $($process.ExitCode)" }
+          # The installer changes the environment of the next sessions, not of this one. Written without the mark that
+          # PowerShell 5.1 puts at the start of a file: GitHub would read it as a part of the first line.
+          $utf8 = New-Object Text.UTF8Encoding $false
+          foreach ($scope in 'Machine', 'User') {
+            foreach ($folder in [Environment]::GetEnvironmentVariable('Path', $scope) -split ';' | Where-Object { $_ -match 'Swift' }) {
+              [IO.File]::AppendAllText($env:GITHUB_PATH, "$folder`n", $utf8)
+            }
+            $sdk = [Environment]::GetEnvironmentVariable('SDKROOT', $scope)
+            if ($sdk) { [IO.File]::AppendAllText($env:GITHUB_ENV, "SDKROOT=$sdk`n", $utf8) }
+          }
+
+      - name: Build the library
+        run: '& .\Scripts\windows-library.ps1 -Jobs 4 -AllowNewerCxx:$${{ matrix.newer_cxx }}'
+
+      # The same program with its checks inside: every screen is opened, from the zip as a user extracts it.
+      - name: Check the screens
+        run: |
+          & .\Scripts\windows-package.ps1 -Out "$env:RUNNER_TEMP\checked" -Checked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\Scripts\windows-package-check.ps1 -Package "$env:RUNNER_TEMP\checked" -At "$env:RUNNER_TEMP\opened checked"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Nothing of it may stay in the package for users, which windows-package.ps1 verifies.
+          Remove-Item App\src\*\bin, App\src\*\obj -Recurse -Force
+
+      - name: Make the package
+        run: |
+          & .\Scripts\windows-package.ps1 -Out "$env:RUNNER_TEMP\package" -Commit ("${{ github.sha }}".Substring(0, 7))
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\Scripts\windows-package-check.ps1 -Package "$env:RUNNER_TEMP\package" -At "$env:RUNNER_TEMP\opened"
+
+      - name: Keep what was built the same as what was written
+        run: git diff --exit-code
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Wired-windows-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/package/*.zip
+            ${{ runner.temp }}/package/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Draft of the release
+    if: github.repository == 'nark/Wired-Windows' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [generated, library, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Wired-windows-*
+          merge-multiple: true
+          path: packages
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd packages
+          # v3.0-beta.28+55 gives Wired-3.0-beta.28-55-windows-arm64.zip and "3.0 beta 28".
+          name="${TAG#v}"; name="${name/+/-}"
+          shown="${TAG#v}"; shown="${shown%%+*}"; shown="${shown/-beta./ beta }"
+          stage=(); [[ "$TAG" == *-beta.* ]] && stage=(--prerelease)
+          for arch in arm64 x64; do
+            test -f "Wired-$name-windows-$arch.zip" || { echo "::error::no package Wired-$name-windows-$arch.zip"; ls; exit 1; }
+            sha256sum --check "Wired-$name-windows-$arch.zip.sha256"
+          done
+          gh release create "$TAG" --draft "${stage[@]}" --verify-tag --title "Wired for Windows $shown" \
+            --notes "Extract the zip and open Wired.exe. Not signed: Windows may warn. The SHA-256 sums are beside the packages." \
+            *.zip *.sha256

@@ -1,0 +1,411 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+
+namespace Wired.ViewModels;
+
+public enum LineKind { Day, Unread, Message, Action, Notice }
+
+/// <summary>Who a line, a person or a post is from: the picture they chose, or their initial.</summary>
+public sealed record Portrait(string Nick, byte[]? Picture)
+{
+    public string Initial => PersonModel.InitialOf(Nick);
+}
+
+/// <summary>What is known of a message, wherever it comes from.</summary>
+public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, bool IsMarked = false, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null);
+
+/// <summary>
+/// A line of a chat or of a conversation. Its text does not change; how it touches its neighbours
+/// does, and people who come one after the other share one line.
+/// </summary>
+public sealed class Line : Observable
+{
+    private readonly ITexts texts;
+    private bool joinsAbove, joinsBelow;
+    private string text;
+    private IReadOnlyList<TextPiece>? pieces;
+
+    internal Line(ITexts texts, LineKind kind, DateTimeOffset time, string text, Said? said = null) => (this.texts, Kind, Time, this.text, Said) = (texts, kind, time, text, said);
+
+    public LineKind Kind { get; }
+    public DateTimeOffset Time { get; }
+    public Said? Said { get; }
+    internal List<string>? Nicks { get; init; }
+    internal bool IsArrival { get; init; }
+
+    public string Text { get => text; internal set { if (Set(ref text, value)) { pieces = null; Changed(nameof(Pieces)); } } }
+    /// <summary>Those that were looked for, and are shown where they are.</summary>
+    public string Words { get; internal set { if (!Set(ref field, value)) return; pieces = null; Changed(nameof(Pieces)); } } = "";
+    public string Nick => Said?.Nick ?? "";
+    public bool IsOwn => Said?.IsOwn ?? false;
+    /// <summary>It names the user, or holds a word they watch.</summary>
+    public bool IsMarked => Said?.IsMarked ?? false;
+    /// <summary>Zero for none, otherwise that of the watched word it holds, from 1.</summary>
+    public int Tint => Said?.Color is { } color ? (int)color + 1 : 0;
+    /// <summary>That colour, or -1 for one that names the user.</summary>
+    public int Mark => Tint > 0 ? Tint : IsMarked ? -1 : 0;
+    public Portrait? Portrait => Said is null ? null : new(Said.Nick, Said.Picture);
+    public string TimeText => Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
+    public IReadOnlyList<TextPiece> Pieces => pieces ??= Kind == LineKind.Message || Kind == LineKind.Action ? Words.Length > 0 ? MessageText.Mark([new(false, MessageText.Pieces(text))], Words)[0].Pieces : MessageText.Pieces(text) : [new(text)];
+    public bool IsLargeEmoji => Kind == LineKind.Message && MessageText.IsShortEmoji(text);
+    public bool HasText => text.Length > 0;
+    /// <summary>Null where nobody can react: a notice, a private message.</summary>
+    public ReactionsModel? Reactions => Said?.Reactions;
+    public IReadOnlyList<AttachmentModel> Attachments => Said?.Attachments ?? [];
+    public string AttachmentText => Said is null ? "" : string.Join(", ", Said.Attachments);
+    /// <summary>Those whose address is in the text. They wait to be asked for.</summary>
+    public IReadOnlyList<WebPicture> Web => Said?.Web ?? [];
+    public bool HasWeb => Said is { Web.Count: > 0 };
+    public bool HasAttachments => Said is { Attachments.Count: > 0 };
+    /// <summary>"Left on the server, encrypted", or that it could not be read.</summary>
+    public string? Note => Said?.Note;
+    public bool HasNote => Note is not null;
+
+    /// <summary>It goes on what the same person was saying: the name and the time are written once.</summary>
+    public bool JoinsAbove { get => joinsAbove; internal set { if (Set(ref joinsAbove, value)) Changed(nameof(ShowsHeading)); } }
+    public bool JoinsBelow { get => joinsBelow; internal set { if (Set(ref joinsBelow, value)) Changed(nameof(ShowsPortrait)); } }
+    public bool ShowsHeading => Kind == LineKind.Message && !joinsAbove;
+    /// <summary>The picture stands once, at the foot of what one person said.</summary>
+    public bool ShowsPortrait => Kind == LineKind.Message && !IsOwn && !joinsBelow;
+
+    /// <summary>What a screen reader says: who, when and what, even where the name is not written.</summary>
+    public string Spoken => Kind switch
+    {
+        LineKind.Message => texts.Format(HasAttachments ? "Line_SpokenFiles" : "Line_Spoken", IsOwn ? texts["Line_You"] : Nick, TimeText, Text, AttachmentText),
+        LineKind.Action => $"{Nick} {Text}",
+        _ => Text,
+    };
+
+    public override string ToString() => Spoken;
+
+    internal bool Continues(Line? previous) => previous is { Kind: LineKind.Message, Said: { } before } && Kind == LineKind.Message && Said is { } now
+        && before.Nick == now.Nick && before.Person == now.Person && before.IsOwn == now.IsOwn && Time - previous.Time < TimeSpan.FromMinutes(5) && Time >= previous.Time;
+}
+
+/// <summary>
+/// What was said, day by day. Only the last page is given to the list on screen; the rest waits in memory,
+/// and before it on the disk, until someone goes up to read it.
+/// </summary>
+public sealed class Transcript(ITexts texts, TimeProvider clock)
+{
+    /// <summary>What stays in memory. A chat lasts for days; its history is another matter.</summary>
+    public const int Maximum = 1_000;
+    /// <summary>What is shown at first, and added each time one comes to the top.</summary>
+    public const int Page = 60;
+    /// <summary>What the list holds while one stays at its end.</summary>
+    private const int ShownAtMost = Page * 4;
+
+    public LongList<Line> Lines { get; } = [];
+    /// <summary>What comes before the lines on screen.</summary>
+    private readonly List<Line> before = [];
+    /// <summary>The messages in memory, on screen or not.</summary>
+    internal IEnumerable<Said> Everything() => before.Concat(Lines).Select(line => line.Said).OfType<Said>();
+
+    /// <summary>One to be brought into view, until the view has done it.</summary>
+    public Line? Wanted { get; set; }
+    public event Action? WantedChanged;
+
+    /// <summary>A message found by a search: what comes before it is read again as far as needed, and it is on screen with some of that.</summary>
+    public void GoTo(DateTimeOffset time, string text, string words)
+    {
+        bool Is(Line line) => line.Said is { } said && said.Time.ToUnixTimeMilliseconds() == time.ToUnixTimeMilliseconds() && (said.Text == text || said.Text.Length == 0);
+        while (!Lines.Concat(before).Any(Is))
+        {
+            // Those of the former days, up to that one.
+            if (!HasFormer || before.Concat(Lines).FirstOrDefault(line => line.Kind != LineKind.Day) is { } first && first.Time < time.AddDays(-1) || !ReadFormer()) return;
+        }
+        if (before.FindIndex(Is) is >= 0 and var at)
+        {
+            var from = Math.Max(0, at - Page / 2);
+            var page = before.GetRange(from, before.Count - from);
+            before.RemoveRange(from, page.Count);
+            if (borrowed is not null && Lines.Count > 0 && Lines[0] == borrowed) Lines.RemoveAt(0);
+            borrowed = null;
+            if (page.Count > 0 && Lines.Count > 0 && Lines[0].Kind == LineKind.Day && Day(Lines[0].Time) == Day(page[^1].Time)) Lines.RemoveAt(0);
+            if (page.Count > 0 && Lines.Count > 0) Touch(page[^1], Lines[0]);
+            Lines.Replace([.. page, .. Lines]);
+            Head();
+        }
+        if (Lines.FirstOrDefault(Is) is not { } found) return;
+        foreach (var line in Lines) if (line.Words.Length > 0) line.Words = "";
+        found.Words = words;
+        (IsReadingBack, Wanted) = (true, found);
+        WantedChanged?.Invoke();
+    }
+
+    /// <summary>The heading of a day that goes on above what is shown: it goes when the rest of that day comes.</summary>
+    private Line? borrowed;
+
+    /// <summary>After a line is added: whether the user wrote it brings the end into view.</summary>
+    public event Action<Line>? Added;
+    public bool IsEmpty => Lines.Count == 0;
+    /// <summary>Those that are known, on screen or not.</summary>
+    internal int Count => before.Count + Lines.Count;
+    public Line? LastSaid => Lines.LastOrDefault(line => line.Said is not null) ?? before.FindLast(line => line.Said is not null);
+    /// <summary>Someone reads back: nothing is taken from under their eyes.</summary>
+    public bool IsReadingBack { get; set; }
+
+    public void Add(Said said) => Append(new(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said));
+
+    public void Notice(string text) => Append(new(texts, LineKind.Notice, clock.GetUtcNow(), text));
+
+    /// <summary>
+    /// People who come, or who leave, one after the other share one line: on a busy server these
+    /// would otherwise bury what is said.
+    /// </summary>
+    public void CameOrLeft(string nick, bool isArrival)
+    {
+        var now = clock.GetUtcNow();
+        if (Lines.LastOrDefault() is { Nicks: { } nicks } last && last.IsArrival == isArrival && Day(last.Time) == Day(now))
+        {
+            nicks.Remove(nick);
+            nicks.Add(nick);
+            last.Text = Crowd(nicks, isArrival);
+            return;
+        }
+        Append(new(texts, LineKind.Notice, now, Crowd([nick], isArrival)) { Nicks = [nick], IsArrival = isArrival });
+    }
+
+    private string Crowd(List<string> nicks, bool isArrival)
+    {
+        var key = isArrival ? "Chat_joined" : "Chat_left";
+        if (nicks.Count == 1) return texts.Format(key, nicks[0]);
+        var shown = nicks.Count > 4 ? [.. nicks.Take(3), texts.Format("List_Others", nicks.Count - 3)] : nicks;
+        return texts.Format(key + "_many", texts.Format("List_And", string.Join(", ", shown.Take(shown.Count - 1)), shown[^1]));
+    }
+
+    /// <summary>Where the reading stopped. There is one mark at most, and it goes with one's own next message.</summary>
+    public void MarkUnread()
+    {
+        RemoveMark();
+        Append(new(texts, LineKind.Unread, clock.GetUtcNow(), texts["Line_Unread"]));
+    }
+
+    private void RemoveMark()
+    {
+        before.RemoveAll(line => line.Kind == LineKind.Unread);
+        for (var index = Lines.Count - 1; index >= 0; index--)
+        {
+            if (Lines[index].Kind != LineKind.Unread) continue;
+            Lines.RemoveAt(index);
+            if (index < Lines.Count) Join(index);
+            return;
+        }
+    }
+
+    public void Clear()
+    {
+        Lines.Clear();
+        before.Clear();
+        (older, borrowed, FillsItself) = (0, null, false);
+    }
+
+    /// <summary>A window taller than the page asks for more by itself. Not after "/clear": one has just put it away.</summary>
+    public bool FillsItself { get; private set; } = true;
+
+    // What comes before
+
+    /// <summary>The lines of the day before those that are known, or null. Asked for only when they are needed.</summary>
+    internal Func<IReadOnlyList<Said>?>? Former { get; set; }
+    /// <summary>There may be more there: known without reading it.</summary>
+    internal bool HasFormer { get; set; }
+    public bool CanLoadOlder => before.Count > 0 || HasFormer;
+
+    /// <summary>How many lines of former days were read again: they are not counted, or the next message would take them away.</summary>
+    private int older;
+
+    /// <summary>One day more, in memory. False when there is none.</summary>
+    private bool ReadFormer()
+    {
+        if (Former?.Invoke() is not { } day) return HasFormer = false;
+        var made = Made(day);
+        // Read back in the day that is under way: it has one heading, not two.
+        if (made.Count > 0)
+        {
+            if (before.Count > 0 && before[0].Kind == LineKind.Day && Day(before[0].Time) == Day(made[^1].Time)) before.RemoveAt(0);
+            if (before.Count > 0) Touch(made[^1], before[0]);
+        }
+        older += made.Count;
+        before.InsertRange(0, made);
+        return true;
+    }
+
+    /// <summary>One page more, above. The list stays where it is.</summary>
+    public void LoadOlder()
+    {
+        while (before.Count < Page && HasFormer) if (!ReadFormer()) break;
+        if (before.Count == 0) return;
+        var page = before.GetRange(Math.Max(0, before.Count - Page), Math.Min(Page, before.Count));
+        before.RemoveRange(before.Count - page.Count, page.Count);
+        if (borrowed is not null && Lines.Count > 0 && Lines[0] == borrowed) Lines.RemoveAt(0);
+        borrowed = null;
+        // The day of the first line on screen may have its heading in what comes now.
+        if (Lines.Count > 0 && Lines[0].Kind == LineKind.Day && Day(Lines[0].Time) == Day(page[^1].Time)) Lines.RemoveAt(0);
+        for (var index = 0; index < page.Count; index++) Lines.Insert(index, page[index]);
+        Join(page.Count);
+        Head();
+    }
+
+    /// <summary>The first line on screen is always that of a day.</summary>
+    private void Head()
+    {
+        if (Lines.Count == 0 || Lines[0].Kind == LineKind.Day) return;
+        Lines.Insert(0, borrowed = DayOf(Lines[0]));
+        Lines[1].JoinsAbove = false;
+    }
+
+    /// <summary>Another chat is on screen: this one goes back to its last page, and will open at its end at once.</summary>
+    public void Rest()
+    {
+        (IsReadingBack, Wanted) = (false, null);
+        if (Lines.Count > Page + Page / 2) PutAway(Lines.Count - Page, atOnce: true);
+    }
+
+    /// <summary>The first lines wait in memory again.</summary>
+    private void PutAway(int count, bool atOnce)
+    {
+        var away = Lines.Take(count).ToList();
+        if (atOnce) Lines.Replace(Lines.Skip(count).ToList()); else for (var index = 0; index < count; index++) Lines.RemoveAt(0);
+        if (away.Count > 0 && away[0] == borrowed) { away.RemoveAt(0); borrowed = null; }
+        before.AddRange(away);
+        if (before.Count > 1 && away.Count > 0 && before.Count > away.Count) Touch(before[^(away.Count + 1)], away[0]);
+        Head();
+    }
+
+    /// <summary>From the beginning: messages kept from another day, or one that came late.</summary>
+    public void Replace(IEnumerable<Said> all)
+    {
+        var made = Made([.. all.OrderBy(said => said.Time).TakeLast(Maximum)]);
+        before.Clear();
+        borrowed = null;
+        var from = Math.Max(0, made.Count - Page);
+        before.AddRange(made.Take(from));
+        Lines.Replace(made.Skip(from).ToList());
+        Head();
+    }
+
+    /// <summary>With the heading of each day. The first line is always one.</summary>
+    private List<Line> Made(IReadOnlyList<Said> all)
+    {
+        var made = new List<Line>();
+        foreach (var said in all)
+        {
+            var line = new Line(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said);
+            if (made.Count == 0 || Day(made[^1].Time) != Day(line.Time)) made.Add(DayOf(line));
+            Touch(made[^1], line);
+            made.Add(line);
+        }
+        return made;
+    }
+
+    private static DateOnly Day(DateTimeOffset time) => DateOnly.FromDateTime(time.LocalDateTime);
+
+    private void Append(Line line)
+    {
+        if (line.IsOwn) RemoveMark();
+        // A few at a time: the list on screen moves at each removal.
+        if (Lines.Count >= ShownAtMost + Page && !IsReadingBack) PutAway(Lines.Count - ShownAtMost, atOnce: false);
+        // What is beyond the memory goes, the oldest first.
+        if (before.Count + Lines.Count >= Maximum + older + Maximum / 10)
+        {
+            var much = before.Count + Lines.Count - Maximum - older;
+            var first = Math.Min(much, before.Count);
+            before.RemoveRange(0, first);
+            for (var index = first; index < much; index++) Lines.RemoveAt(0);
+            // The rest of a day that lost its heading.
+            if (before.Count > 0 && before[0].Kind != LineKind.Day) before.Insert(0, DayOf(before[0]));
+            Head();
+        }
+        if (Lines.Count == 0 || Day(Lines[^1].Time) != Day(line.Time)) Lines.Add(DayOf(line));
+        Lines.Add(line);
+        Join(Lines.Count - 1);
+        Added?.Invoke(line);
+    }
+
+    /// <summary>How a line and the one above it touch.</summary>
+    private void Join(int index) { if (index > 0 && index < Lines.Count) Touch(Lines[index - 1], Lines[index]); }
+
+    private static void Touch(Line above, Line line)
+    {
+        var joins = line.Continues(above);
+        (line.JoinsAbove, above.JoinsBelow) = (joins, joins);
+    }
+
+    private Line DayOf(Line line) => new(texts, LineKind.Day, line.Time, DayText(line.Time));
+
+    /// <summary>"Today", "Yesterday", then the date.</summary>
+    internal string DayText(DateTimeOffset time)
+    {
+        var (day, today) = (Day(time), Day(clock.GetUtcNow()));
+        if (day == today) return texts["Day_Today"];
+        if (day == today.AddDays(-1)) return texts["Day_Yesterday"];
+        return day.Year == today.Year ? $"{day.ToString("dddd", CultureInfo.CurrentCulture)} {day.ToString("M", CultureInfo.CurrentCulture)}" : day.ToString("D", CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>Midnight: what was today is yesterday.</summary>
+    internal void DayChanged()
+    {
+        foreach (var line in Lines.Concat(before)) if (line.Kind == LineKind.Day) line.Text = DayText(line.Time);
+    }
+}
+
+/// <summary>
+/// Whether a list keeps to its end. Only the user's hand changes this. A list tells its height before
+/// its rows are measured, then corrects it: asked once to go to the end, it stops short of it, and
+/// taking that for a wish to read back would leave one's own message out of
+/// sight. So the end is asked for again after each measure, until it is there.
+/// </summary>
+public sealed class EndFollower
+{
+    private const double Near = 12;
+    private int tries;
+    private double former;
+
+    public bool IsFollowing { get; private set; } = true;
+    /// <summary>What came while one was reading back.</summary>
+    public int Unseen { get; private set; }
+    public bool HasNews => Unseen > 0;
+
+    /// <summary>After each measure or movement. True when the list must go to its end.</summary>
+    /// <param name="offset">Where the list is.</param>
+    /// <param name="end">Where it can go, as far as it knows now.</param>
+    /// <param name="isTouched">The wheel, a finger, a key or the scroll bar was used just now.</param>
+    public bool Moved(double offset, double end, bool isTouched)
+    {
+        var distanceToEnd = end - offset;
+        var isGoingUp = offset < former - 0.5;
+        former = offset;
+        // A hand that goes up. A message that arrives under a hand at rest is not a wish to read back.
+        if (isTouched && isGoingUp && distanceToEnd > Near)
+        {
+            (IsFollowing, tries) = (false, 0);
+            return false;
+        }
+        if (distanceToEnd <= 1)
+        {
+            tries = 0;
+            // The end came to someone who was reading back: the lines below are gone, or the window grew.
+            (IsFollowing, Unseen) = (true, 0);
+            return false;
+        }
+        if (isTouched && distanceToEnd <= Near) (IsFollowing, Unseen) = (true, 0);
+        // A list that never settles must not hold the window.
+        return IsFollowing && ++tries <= 60;
+    }
+
+    /// <summary>What the user says always brings them to the end. True when the list must go there.</summary>
+    /// <param name="isSaid">Someone came or left: worth a line, not a number on the button.</param>
+    public bool Added(bool isOwn, bool isSaid = true)
+    {
+        tries = 0;
+        if (isOwn) IsFollowing = true;
+        if (!IsFollowing && isSaid) Unseen++;
+        return IsFollowing;
+    }
+
+    /// <summary>To something that was found, above: the end no longer calls.</summary>
+    public void ReadBack() => (IsFollowing, tries) = (false, 0);
+
+    /// <summary>The button that goes down, or another chat on screen: where the former one was says nothing of this one.</summary>
+    public void GoToEnd() => (IsFollowing, Unseen, tries, former) = (true, 0, 0, 0);
+}

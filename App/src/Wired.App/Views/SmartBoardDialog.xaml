@@ -1,0 +1,19 @@
+<ContentDialog x:Class="Wired.Desktop.Views.SmartBoardDialog" x:Uid="SmartBoardDialog" DefaultButton="Primary" PrimaryButtonClick="SaveClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:c="using:Wired.Desktop.Controls"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <StackPanel Spacing="12" MinWidth="360">
+    <TextBox x:Name="Wanted" x:Uid="SmartBoard_Name" MaxLength="100" />
+    <StackPanel Spacing="4">
+      <TextBox x:Name="Words" x:Uid="SmartBoard_Words" MaxLength="200" />
+      <TextBlock x:Uid="SmartBoard_WordsAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+    </StackPanel>
+    <TextBlock x:Uid="SmartBoard_Refine" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" AutomationProperties.HeadingLevel="Level2" />
+    <c:Choice x:Name="Where" x:Uid="SmartBoard_Where" HorizontalAlignment="Stretch" />
+    <TextBox x:Name="Subject" x:Uid="SmartBoard_Subject" MaxLength="200" />
+    <TextBox x:Name="Nick" x:Uid="SmartBoard_Nick" MaxLength="100" />
+    <ToggleSwitch x:Name="Unread" x:Uid="SmartBoard_Unread" />
+    <TextBlock x:Uid="SmartBoard_About" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+  </StackPanel>
+</ContentDialog>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- No "-windows": a type of WinUI here would not compile, and the tests need no window. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Both, so that packages.lock.json is the same whichever is built. -->
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Wired.Bridge\Wired.Bridge.csproj" />
+    <InternalsVisibleTo Include="Wired.Tests" />
+    <!-- For Pictures.cs, which is never published. -->
+    <InternalsVisibleTo Include="Wired" Condition="'$(Pictures)' == 'true'" />
+  </ItemGroup>
+</Project>

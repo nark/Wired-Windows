@@ -1,0 +1,18 @@
+<UserControl x:Class="Wired.Desktop.Controls.WritingBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The keyboard stays in the text: what is selected there is what a button acts on. -->
+  <StackPanel Orientation="Horizontal" Spacing="2">
+    <StackPanel x:Name="Tools" Orientation="Horizontal" Spacing="2">
+      <Button x:Uid="Write_Bold" Tag="bold" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE8DD;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Italic" Tag="italic" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE8DB;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Code" Tag="code" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE943;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Link" Tag="link" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE71B;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Picture" Tag="picture" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE8B9;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Quote" Tag="quote" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE9B2;" FontSize="14" /></Button>
+      <Button x:Uid="Write_List" Tag="list" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE8FD;" FontSize="14" /></Button>
+      <Button x:Uid="Write_Emoji" Tag="emoji" Style="{StaticResource QuietButton}" AllowFocusOnInteraction="False" Click="ToolClicked"><FontIcon Glyph="&#xE76E;" FontSize="14" /></Button>
+    </StackPanel>
+    <ToggleButton x:Name="Seeing" x:Uid="Write_Preview" Background="Transparent" BorderThickness="0" Click="PreviewClicked"><FontIcon Glyph="&#xE890;" FontSize="14" /></ToggleButton>
+  </StackPanel>
+</UserControl>

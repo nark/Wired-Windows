@@ -1,0 +1,18 @@
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI.Text;
+
+namespace Wired.Desktop.Controls;
+
+/// <summary>Small choices of the boards that the XAML asks for.</summary>
+public static class Boarding
+{
+    public static Thickness Indent(int level) => new(Math.Min(level, 6) * 18, 0, 0, 0);
+    public static float Turn(bool isFolded) => isFolded ? -90 : 0;
+    public static Brush Tile(string path) => Paint.Portrait(path);
+    public static Brush TileInk() => Paint.PortraitInk();
+    public static FontWeight Weight(bool isUnread) => isUnread ? FontWeights.SemiBold : FontWeights.Normal;
+    public static Visibility Neither(bool first, bool second) => first || second ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility Between(bool hasFirst, bool hasSecond) => hasFirst && !hasSecond ? Visibility.Visible : Visibility.Collapsed;
+}

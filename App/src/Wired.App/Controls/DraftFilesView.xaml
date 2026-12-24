@@ -1,0 +1,34 @@
+<UserControl x:Class="Wired.Desktop.Controls.DraftFilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <StackPanel Spacing="6">
+    <!-- Nothing leaves before the answer. The first button, which Enter presses, leaves them out. -->
+    <InfoBar x:Uid="Place_Bar" IsOpen="{x:Bind Files.HasQuestion, Mode=OneWay}" Severity="Warning" IsClosable="False" Message="{x:Bind Files.Question.Text, Mode=OneWay}">
+      <InfoBar.Content>
+        <StackPanel Orientation="Horizontal" Spacing="8" Padding="0,0,0,12">
+          <Button x:Uid="Place_LeaveOut" Click="RefuseClicked" />
+          <Button x:Uid="Place_JoinAnyway" Click="AcceptClicked" />
+        </StackPanel>
+      </InfoBar.Content>
+    </InfoBar>
+    <ItemsControl x:Name="Joined" x:Uid="Composer_Files" ItemsSource="{x:Bind Files.All, Mode=OneWay}" Visibility="{x:Bind Files.HasAny, Mode=OneWay}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:DraftFile">
+          <Grid Style="{StaticResource NotePanel}" Padding="12,2,2,2" HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Text}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind Warning}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="{x:Bind HasWarning}" />
+            </StackPanel>
+            <Button x:Uid="Composer_RemoveFile" Grid.Column="1" Style="{StaticResource QuietButton}" Click="RemoveFileClicked" Tag="{x:Bind}"><FontIcon Glyph="&#xE711;" FontSize="12" /></Button>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <ProgressBar IsIndeterminate="{x:Bind Files.IsReading, Mode=OneWay}" Visibility="{x:Bind Files.IsReading, Mode=OneWay}" />
+  </StackPanel>
+</UserControl>

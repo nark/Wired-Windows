@@ -1,0 +1,29 @@
+<UserControl x:Class="Wired.Desktop.Views.ErrorsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <Grid Padding="20,8,20,8" ColumnSpacing="8">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <TextBox x:Name="Search" x:Uid="Errors_Search" MaxWidth="360" HorizontalAlignment="Stretch" TextChanged="SearchChanged" />
+      <Button x:Name="Clear" x:Uid="Errors_Clear" Grid.Column="1" Click="ClearClicked" />
+    </Grid>
+    <ListView x:Name="List" x:Uid="Errors_List" Grid.Row="1" c:RowMenu.IsOn="True" c:TopList.IsOn="True" ItemsSource="{x:Bind Errors.Shown}" SelectionMode="Single" Padding="8,0,8,8">
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemContainerStyle><Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style></ListView.ItemContainerStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:ErrorLine">
+          <StackPanel Padding="0,8" Spacing="2" Background="Transparent">
+            <StackPanel.ContextFlyout><MenuFlyout Opening="MenuOpening" /></StackPanel.ContextFlyout>
+            <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Text="{x:Bind Time}" Style="{StaticResource QuietText}" /><TextBlock Text="{x:Bind Server}" Style="{StaticResource QuietText}" FontWeight="SemiBold" Visibility="{x:Bind HasServer}" /></StackPanel>
+            <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+    <TextBlock Grid.Row="1" Text="{x:Bind Errors.Text, Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Errors.Text), Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+  </Grid>
+</UserControl>

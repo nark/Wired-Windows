@@ -1,0 +1,35 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- On GitHub, the packages of the lock files and no others. -->
+    <RestoreLockedMode Condition="'$(GITHUB_ACTIONS)' == 'true'">true</RestoreLockedMode>
+    <Deterministic>true</Deterministic>
+    <!-- The version of all the Wired applications, and the build number that comes with it: 0 until it is known.
+         These two lines are the only place to change. A tag is v<WiredVersion>+<WiredBuild>. -->
+    <WiredVersion>3.0-beta.28</WiredVersion>
+    <WiredBuild>0</WiredBuild>
+    <Version>$(WiredVersion)</Version>
+    <!-- What the program shows and tells. windows-package.ps1 adds the commit. -->
+    <InformationalVersion>$(WiredVersion)+$(WiredBuild)</InformationalVersion>
+    <InformationalVersion Condition="'$(Commit)' != ''">$(InformationalVersion).$(Commit)</InformationalVersion>
+    <!-- Windows wants four numbers, and they must always grow: see "Version numbers" in docs/architecture.md. -->
+    <WiredStage>$([System.Text.RegularExpressions.Regex]::Match('$(WiredVersion)', '(?&lt;=^[0-9.]+-beta\.)[0-9]+$').Value)</WiredStage>
+    <WiredStage Condition="!$(WiredVersion.Contains('-'))">999</WiredStage>
+    <WiredPatch>$([System.Text.RegularExpressions.Regex]::Match('$(WiredVersion)', '(?&lt;=^[0-9]+\.[0-9]+\.)[0-9]+').Value)</WiredPatch>
+    <FileVersion>$([System.Text.RegularExpressions.Regex]::Match('$(WiredVersion)', '^[0-9]+\.[0-9]+').Value).$([MSBuild]::Add($([MSBuild]::Multiply(0$(WiredPatch), 1000)), $(WiredStage))).$(WiredBuild)</FileVersion>
+    <AssemblyVersion>$(FileVersion)</AssemblyVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>Read-Write</Company>
+    <Product>Wired</Product>
+    <!-- Lines the analysers ask for that would only add noise here: names with underscores are those of the C header. -->
+    <NoWarn>$(NoWarn);CA1707;CA1716;CA1711;CA1720;CA1724;CA1848;CA1873;CA5392</NoWarn>
+  </PropertyGroup>
+</Project>

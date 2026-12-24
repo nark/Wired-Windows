@@ -1,0 +1,33 @@
+<UserControl x:Class="Wired.Desktop.Views.FileSheet"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <SelectorBar x:Name="Tabs" x:Uid="File_Tabs" Margin="8,0,20,0" SelectionChanged="TabChosen">
+      <SelectorBarItem x:Name="GeneralTab" x:Uid="File_TabGeneral" IsSelected="True" />
+      <SelectorBarItem x:Name="RightsTab" x:Uid="File_TabRights" />
+    </SelectorBar>
+    <ScrollViewer Grid.Row="1">
+      <Grid Padding="20,12,20,24">
+        <StackPanel x:Name="General" Spacing="16">
+          <TextBlock x:Name="FileName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+          <StackPanel x:Name="Lines" Style="{StaticResource CardStack}" Spacing="8" />
+          <TextBox x:Name="Comment" x:Uid="File_Comment" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" MinHeight="90" />
+          <c:Choice x:Name="Label" x:Uid="File_Label" MinWidth="240" HorizontalAlignment="Left" />
+          <c:Choice x:Name="Kind" x:Uid="File_Kind" MinWidth="240" HorizontalAlignment="Left" />
+          <TextBlock x:Name="KindAbout" x:Uid="File_KindAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        </StackPanel>
+        <c:RightsEditor x:Name="Editor" Visibility="Collapsed" />
+      </Grid>
+    </ScrollViewer>
+    <Grid Grid.Row="2" Style="{StaticResource SheetFoot}">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+      <Button x:Name="Cancel" x:Uid="Sheet_Cancel" Grid.Column="1" Click="CancelClicked" />
+      <Button x:Name="Save" x:Uid="Sheet_Save" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" Click="SaveClicked" />
+    </Grid>
+  </Grid>
+</UserControl>
