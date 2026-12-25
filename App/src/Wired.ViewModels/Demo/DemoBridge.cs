@@ -659,7 +659,7 @@ public sealed class DemoStore : IServerStore, ISecretStore, IHistoryStore, IPref
         long Ago(double hours) => (clock ?? TimeProvider.System).GetUtcNow().ToUnixTimeMilliseconds() - (long)(hours * 3_600_000);
         var garden = DemoBridge.Servers[0].Id;
         foreach (var server in DemoBridge.Servers) SaveMarks(server.Id, new(server.Id == garden ? Ago(24) : Ago(0), []));
-        Preferences = Preferences with { SmartBoards = [new("demo-unread", DemoBridge.T("Non lus", "Not read"), UnreadOnly: true)] };
+        Preferences = Preferences with { SmartBoards = [new("demo-unread", DemoBridge.T("Non lus", "Unread"), UnreadOnly: true)] };
         Save(garden, new StoredConversation("demo-garden.example-demo2", "Camille", "demo2", 1,
         [
             new("a", "Camille", DemoBridge.T("Tu as encore la clé de la cabane ?", "Do you still have the key of the shed?"), false, Ago(50), false, true, []), new("b", "Rose", DemoBridge.T("Oui, elle est chez moi.", "Yes, it is at my place."), true, Ago(49.9), false, true, []),

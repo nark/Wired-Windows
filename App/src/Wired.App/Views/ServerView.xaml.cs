@@ -82,11 +82,11 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     private async void ShowBanner()
     {
         var shown = server;
-        Banner.Source = null;
+        (Banner.Source, Banner.Visibility) = (null, Visibility.Collapsed);
         if (shown?.Banner is not { } data) return;
         var picture = await Paint.Picture(data);
         // Another server may have been chosen meanwhile.
-        if (server == shown) Banner.Source = picture;
+        if (server == shown) (Banner.Source, Banner.Visibility) = (picture, Paint.ShownIf(picture is not null));
     }
 
     private void SectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs e)

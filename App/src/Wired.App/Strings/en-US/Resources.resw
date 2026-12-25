@@ -473,7 +473,7 @@
   <data name="Boards_Search.PlaceholderText" xml:space="preserve"><value>Search</value></data>
   <data name="Boards_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search the boards</value></data>
   <data name="Boards_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Posts found</value></data>
-  <data name="FileMenu_Preview" xml:space="preserve"><value>Look at it</value></data>
+  <data name="FileMenu_Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="FileMenu_Place" xml:space="preserve"><value>Show in its folder</value></data>
   <data name="Preview_None" xml:space="preserve"><value>This file cannot be shown here.</value></data>
   <data name="Closing_Title" xml:space="preserve"><value>Close during a transfer?</value></data>
@@ -923,7 +923,7 @@
   <data name="Picture_After.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Next</value></data>
   <data name="Picture_After.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Next</value></data>
   <data name="Picture_Which" xml:space="preserve"><value>{0} — {1} of {2}</value></data>
-  <data name="Files_AsidePreview.Content" xml:space="preserve"><value>Look at it</value></data>
+  <data name="Files_AsidePreview.Content" xml:space="preserve"><value>Preview</value></data>
   <data name="Files_AsideDownload.Content" xml:space="preserve"><value>Download</value></data>
   <data name="Files_AsideAbout.Content" xml:space="preserve"><value>Information</value></data>
   <data name="Files_AsList" xml:space="preserve"><value>Show as a list</value></data>

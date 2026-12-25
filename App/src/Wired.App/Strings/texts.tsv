@@ -467,7 +467,7 @@ Files_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Searc
 Boards_Search.PlaceholderText	Search	Chercher
 Boards_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search the boards	Chercher dans les forums
 Boards_Hits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Posts found	Messages trouvés
-FileMenu_Preview	Look at it	Aperçu
+FileMenu_Preview	Preview	Aperçu
 FileMenu_Place	Show in its folder	Montrer dans son dossier
 Preview_None	This file cannot be shown here.	Ce fichier ne peut pas être montré ici.
 Closing_Title	Close during a transfer?	Fermer pendant un transfert ?
@@ -917,7 +917,7 @@ Picture_Before.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Previous
 Picture_After.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Next	Suivant
 Picture_After.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Next	Suivant
 Picture_Which	{0} — {1} of {2}	{0} — {1} sur {2}
-Files_AsidePreview.Content	Look at it	Aperçu
+Files_AsidePreview.Content	Preview	Aperçu
 Files_AsideDownload.Content	Download	Télécharger
 Files_AsideAbout.Content	Information	Informations
 Files_AsList	Show as a list	Afficher en liste

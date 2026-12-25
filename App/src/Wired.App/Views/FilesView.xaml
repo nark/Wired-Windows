@@ -19,7 +19,7 @@
           </DataTemplate>
         </BreadcrumbBar.ItemTemplate>
       </BreadcrumbBar>
-      <AutoSuggestBox x:Name="Search" x:Uid="Files_Search" Grid.Column="5" Width="180" VerticalAlignment="Center" QueryIcon="Find" QuerySubmitted="SearchSubmitted" TextChanged="SearchChanged" Visibility="{x:Bind Files.CanSearch, Mode=OneWay}" />
+      <AutoSuggestBox x:Name="Search" x:Uid="Files_Search" Grid.Column="5" Width="224" VerticalAlignment="Center" QueryIcon="Find" QuerySubmitted="SearchSubmitted" TextChanged="SearchChanged" Visibility="{x:Bind Files.CanSearch, Mode=OneWay}" />
       <Button x:Name="LayoutButton" x:Uid="Files_Layout" Grid.Column="6" Style="{StaticResource QuietButton}" Margin="4,0,0,0" Click="LayoutClicked"><FontIcon x:Name="LayoutIcon" Glyph="&#xE8FD;" FontSize="16" /></Button>
       <Button x:Uid="Files_New" Grid.Column="7" Style="{StaticResource QuietButton}" Click="NewClicked" IsEnabled="{x:Bind Files.CanCreate, Mode=OneWay}"><FontIcon Glyph="&#xE8F4;" FontSize="16" /></Button>
       <DropDownButton x:Uid="Files_Send" Grid.Column="8" IsEnabled="{x:Bind Files.CanUpload, Mode=OneWay}">

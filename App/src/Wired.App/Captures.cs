@@ -26,7 +26,6 @@ internal static class Captures
     private static string? After(string word) => Environment.GetCommandLineArgs().SkipWhile(argument => argument != word).Skip(1).FirstOrDefault();
     private static string? Folder => After("--captures");
     public static bool AreAsked => Folder is not null;
-    private static int number;
 
     /// <summary>Before the first text is read.</summary>
     public static void Prepare()
@@ -52,26 +51,33 @@ internal static class Captures
             // Not the folder of whoever makes the pictures.
             if (Environment.GetEnvironmentVariable("PUBLIC") is { } common && Path.Combine(common, "Downloads") is var shared && Directory.Exists(shared))
                 model.Preferences = model.Preferences with { DownloadFolder = Desk.ChosenDownloads = shared };
+            model.Preferences = model.Preferences with { Nick = "Rose", Status = After("--language") == "fr" ? "Au jardin" : "In the garden" };
             window.AppWindow.Move(new(0, 0));
             Size(window, Width, Height);
             await Task.Delay(3_000);
             await Take(window, model);
             Note("end");
+            // As a program that is closed, or the next one would say that this one was not.
+            Trouble.End();
             Environment.Exit(0);
         }
         catch (Exception error) { Note($"FAULT {error}"); Environment.Exit(3); }
 #pragma warning restore CA1031
     }
 
+    /// <summary>The names are those of the pictures of the Mac client on the website, for those that have one there.</summary>
     private static async Task Take(MainWindow window, AppModel model)
     {
         var garden = model.Servers[0];
         model.Selected = garden;
-        await Shoot(window, "chat", 1_500);
+        // Said once, at a first visit.
+        foreach (var server in model.Servers) server.IsIdentityNew = false;
+        await Shoot(window, "public-chat", 1_500);
+        await Menu(window, garden.Chats[0].People.First(person => person.Nick == "Oskar"));
 
         garden.Section = Section.Messages;
         garden.Messages.Selected = garden.Messages.All.First(talk => talk.Nick == "Camille");
-        await Shoot(window, "messages");
+        await Shoot(window, "private-messages");
 
         garden.Section = Section.Boards;
         await Task.Delay(600);
@@ -79,6 +85,7 @@ internal static class Captures
         await Task.Delay(400);
         garden.Boards.SelectedThread = garden.Boards.Threads.First(thread => thread.HasReplies);
         await Shoot(window, "boards", 1_500);
+        await Ask(window, new Views.BoardDialog(garden.Boards, null, garden.Boards.NewRights), "new-board", isAlone: false);
 
         garden.Section = Section.Files;
         await Task.Delay(800);
@@ -91,11 +98,16 @@ internal static class Captures
         garden.Files.Go("/");
         await Task.Delay(300);
         var there = garden.Files.Entries;
+        FileCard? card = null;
+        garden.Files.Look(there.First(file => file.Name.EndsWith(".pdf", StringComparison.Ordinal)), found => card = found);
+        await Task.Delay(500);
+        if (card is not null) await Apart("file-info", 520, 640, () => new Views.FileSheet(card));
         garden.Files.Download([there.First(file => file.Name.EndsWith(".pdf", StringComparison.Ordinal))], Desk.Downloads);
         await Task.Delay(9_500);
         garden.Files.Download([there.First(file => file.Name.EndsWith(".mp4", StringComparison.Ordinal)), there.First(file => file.Name == "Photos")], Desk.Downloads);
-        await Apart("transfers", 620, 520, () => new Views.TransfersView(model.Transfers, isApart: true), 1_800);
+        await Apart("transfers", 620, 420, () => new Views.TransfersView(model.Transfers, isApart: true), 1_800);
         await Shoot(window, "files-transfers", 100);
+        await Task.Delay(8_000);
 
         garden.Section = Section.Administration;
         garden.Administration.Part = AdministrationPart.Accounts;
@@ -103,53 +115,132 @@ internal static class Captures
         AccountDraft? account = null;
         garden.Administration.Edit(garden.Administration.Accounts.First(one => one.Name == "camille"), (found, _) => account = found);
         await Task.Delay(700);
-        if (account is not null) await Apart("account", 820, 680, () => new Views.AccountEditor(account));
+        if (account is not null)
+        {
+            await Apart("account", 820, 680, () => new Views.AccountEditor(account));
+            await Apart("accounts-permissions", 820, 680, () => new Views.AccountEditor(account), prepare: view => view.ShowRightsForPicture());
+        }
         garden.Administration.Part = AdministrationPart.Settings;
-        await Shoot(window, "server-settings", 1_200);
+        await Shoot(window, "administration", 1_200);
 
         garden.Section = Section.About;
-        await Shoot(window, "server-about");
+        await Shoot(window, "server-info");
 
         await Apart("preferences", 780, 620, () => new Views.PreferencesView(model));
-        model.Preferences = model.Preferences with { Directories = [new(Guid.NewGuid(), "", "tracker.example", ServerDraft.DefaultPort, "guest")] };
+        await Apart("settings-events", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowForPicture("Notices"));
+        await Apart("about", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowForPicture("About"));
+        model.Preferences = model.Preferences with { Directories = [new(Guid.NewGuid(), "Green Tracker", "tracker.example", ServerDraft.DefaultPort, "guest")] };
         await Apart("trackers", 560, 640, () =>
         {
             var browser = new TrackerBrowser(model);
             browser.Look();
-            if (browser.Rows.FirstOrDefault() is { } first) browser.Fold(first, true);
             return new Views.TrackerView(browser, _ => { });
         });
-        await Apart("add-server", 560, 700, () => new Views.ServerEditor(model.NewDraft(), _ => true));
+        await Apart("favorite-edit", 560, 700, () => new Views.ServerEditor(model.DraftOf(garden), _ => true));
+        await Apart("new-connection", 560, 700, () =>
+        {
+            var draft = model.NewDraft();
+            (draft.Address, draft.Name, draft.Login, draft.Password) = ("library.example", "Old Library", "rose", "not a real one");
+            return new Views.ServerEditor(draft, _ => true);
+        });
 
         garden.Section = Section.Chat;
         model.TakeApart(garden);
         await Task.Delay(1_200);
         if (window.Openings.Shown.FirstOrDefault() is { } alone)
         {
+            alone.AppWindow.Move(new(0, 0));
             Size(alone, 900, 700);
             await Shoot(alone, "chat-apart", 1_000);
         }
         model.BringBack(garden);
         await Task.Delay(500);
+        model.Selected = garden;
+        var (address, old, other) = ("workshop.example:4871", string.Concat(Enumerable.Repeat("3f9a51c7e2084bd6", 4)), string.Concat(Enumerable.Repeat("b07c94e15d3f28a6", 4)));
+        await Ask(window, new Views.TrustDialog(new(garden, new("picture", address, true, "identity_changed", old, other, old, other))), "identity-changed", isAlone: true);
+        await Ask(window, new Views.TrustDialog(new(garden, new("picture", address, false, "identity_strict", old, other, old, other))), "identity-refused", isAlone: true);
         model.Selected = model.Servers[2];
         if (model.Servers[2].State == ServerState.Offline) model.Servers[2].Connect.Execute(null);
-        await Shoot(window, "identity-changed", 1_200);
+        await Shoot(window, "identity-question", 1_200);
+    }
+
+    /// <summary>The menu of a person. Kept in the window: beside it, it would be another one.</summary>
+    private static async Task Menu(MainWindow window, PersonModel person)
+    {
+        if (Within(window.Content, element => element is ListView list && list.Items.Contains(person)) is not ListView people || people.ContainerFromItem(person) is not ListViewItem { ContentTemplateRoot: FrameworkElement { ContextFlyout: { } menu } row })
+        {
+            Note("no list of people for user-menu");
+            return;
+        }
+        menu.ShouldConstrainToRootBounds = true;
+        menu.ShowAt(row);
+        await Shoot(window, "user-menu");
+        menu.Hide();
+        await Task.Delay(300);
+    }
+
+    private static async Task Ask(MainWindow window, ContentDialog dialog, string name, bool isAlone)
+    {
+        var root = (FrameworkElement)window.Content;
+        dialog.XamlRoot = root.XamlRoot;
+        var shown = dialog.ShowAsync();
+        await Task.Delay(900);
+        Windows.Foundation.Rect? place = null;
+        if (isAlone)
+        {
+            foreach (var popup in Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot))
+            {
+                if (popup.Child is { } child && Within(child, element => element is FrameworkElement { Name: "BackgroundElement" }) is FrameworkElement card)
+                    place = card.TransformToVisual(null).TransformBounds(new(0, 0, card.ActualWidth, card.ActualHeight));
+            }
+            if (place is null) Note($"no place for {name}");
+        }
+        await Shoot(window, name, 200, place);
+        dialog.Hide();
+        await shown;
+        await Task.Delay(300);
+    }
+
+    private static DependencyObject? Within(DependencyObject parent, Func<DependencyObject, bool> isWanted)
+    {
+        if (isWanted(parent)) return parent;
+        for (var index = 0; index < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent); index++)
+            if (Within(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, index), isWanted) is { } found) return found;
+        return null;
     }
 
     /// <summary>A window beside the main one, as it opens for a user.</summary>
-    private static async Task Apart<T>(string name, int width, int height, Func<T> make, int wait = 1_200) where T : UserControl, ISheet
+    private static async Task Apart<T>(string name, int width, int height, Func<T> make, int wait = 1_200, Action<T>? prepare = null) where T : UserControl, ISheet
     {
-        Sheet.Show(name, width, height, make);
-        if (Sheet.WindowOf(name) is { } sheet) await Shoot(sheet, name, wait);
+        T? made = null;
+        Sheet.Show(name, width, height, () => made = make());
+        if (Sheet.WindowOf(name) is { } sheet)
+        {
+            sheet.AppWindow.Move(new(0, 0));
+            Size(sheet, width, height);
+            if (prepare is not null && made is not null) { await Task.Delay(700); prepare(made); }
+            await Shoot(sheet, name, wait);
+        }
         Sheet.CloseAll();
         await Task.Delay(300);
     }
+
+    private delegate nint Procedure(nint window, uint message, nint first, nint second, nuint number, nuint data);
+    private static readonly Procedure Unlimited = (window, message, first, second, _, _) =>
+    {
+        var answer = DefSubclassProc(window, message, first, second);
+        // WM_GETMINMAXINFO: the largest size, two numbers after eight others.
+        if (message == 0x24) { Marshal.WriteInt32(second, 32, 10_000); Marshal.WriteInt32(second, 36, 10_000); }
+        return answer;
+    };
 
     private static nint Handle(Window window) => WinRT.Interop.WindowNative.GetWindowHandle(window);
 
     /// <summary>In points, as it is seen: Windows counts an invisible border around a window.</summary>
     private static void Size(Window window, int width, int height)
     {
+        // Larger than the screen if need be: what Windows composes for a window is whole all the same.
+        SetWindowSubclass(Handle(window), Unlimited, 1, 0);
         var scale = GetDpiForWindow(Handle(window)) / 96.0;
         var (wide, high) = ((int)(width * scale), (int)(height * scale));
         window.AppWindow.Resize(new(wide, high));
@@ -157,12 +248,12 @@ internal static class Captures
         window.AppWindow.Resize(new(2 * wide - (seen.Right - seen.Left), 2 * high - (seen.Bottom - seen.Top)));
     }
 
-    private static async Task Shoot(Window window, string name, int wait = 900)
+    private static async Task Shoot(Window window, string name, int wait = 900, Windows.Foundation.Rect? part = null)
     {
         window.Activate();
         SetForegroundWindow(Handle(window));
         await Task.Delay(wait);
-        var path = Path.Combine(Folder!, $"{++number:00}-{name}.png");
+        var path = Path.Combine(Folder!, $"{name}.png");
         var how = "window capture";
         SoftwareBitmap? picture = null;
 #pragma warning disable CA1031 // The other way is tried, and which one served is written.
@@ -174,6 +265,11 @@ internal static class Captures
         {
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, file.AsRandomAccessStream());
             encoder.SetSoftwareBitmap(picture);
+            if (part is { } wanted)
+            {
+                var scale = GetDpiForWindow(Handle(window)) / 96.0;
+                encoder.BitmapTransform.Bounds = new BitmapBounds { X = (uint)Math.Round(wanted.X * scale), Y = (uint)Math.Round(wanted.Y * scale), Width = (uint)Math.Round(wanted.Width * scale), Height = (uint)Math.Round(wanted.Height * scale) };
+            }
             await encoder.FlushAsync();
             Note($"ok {Path.GetFileName(path)}: {picture.PixelWidth} x {picture.PixelHeight}, scale {GetDpiForWindow(Handle(window)) / 96.0:0.00}, {how}");
         }
@@ -261,6 +357,9 @@ internal static class Captures
     [DllImport("gdi32.dll")] private static extern nint SelectObject(nint paper, nint what);
     [DllImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DeleteObject(nint what);
     [DllImport("gdi32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool DeleteDC(nint paper);
+    // By number, which every version of this library has.
+    [DllImport("comctl32.dll", EntryPoint = "#410")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetWindowSubclass(nint window, Procedure procedure, nuint number, nuint data);
+    [DllImport("comctl32.dll", EntryPoint = "#413")] private static extern nint DefSubclassProc(nint window, uint message, nint first, nint second);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(nint window, int what, out Rect rect, int size);
     [DllImport("d3d11.dll")] private static extern int D3D11CreateDevice(nint adapter, int kind, nint software, uint flags, nint levels, uint count, uint version, out nint device, out int level, out nint context);
     [DllImport("d3d11.dll")] private static extern int CreateDirect3D11DeviceFromDXGIDevice(nint shared, out nint device);

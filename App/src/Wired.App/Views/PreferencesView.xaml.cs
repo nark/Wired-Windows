@@ -106,6 +106,9 @@ public sealed partial class PreferencesView : UserControl, ISheet
         Scroller.ChangeView(null, 0, null, disableAnimation: true);
     }
 
+    /// <summary>For the pictures: "Notices", "About"...</summary>
+    internal void ShowForPicture(string page) => Pages.SelectedItem = Pages.MenuItems.OfType<NavigationViewItem>().First(item => item.Tag as string == page);
+
     private static string LicencesPath => Path.Combine(AppContext.BaseDirectory, "licenses");
 #pragma warning disable CA1822 // The code made from the XAML calls it on the view.
     private void ErrorsClicked(object sender, RoutedEventArgs e) => Desk.ShowErrors();

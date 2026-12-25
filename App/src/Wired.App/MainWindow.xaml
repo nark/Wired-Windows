@@ -43,6 +43,8 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="MinHeight" Value="60" />
+            <!-- The usual 88 are more than this column: the circles would stand to its right. -->
+            <Setter Property="MinWidth" Value="0" />
           </Style>
         </ListView.ItemContainerStyle>
         <ListView.ItemTemplate>

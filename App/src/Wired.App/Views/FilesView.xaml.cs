@@ -73,7 +73,7 @@ public sealed partial class FilesView : UserControl
     private void GroundSizeChanged(object sender, SizeChangedEventArgs e)
     {
         isNarrow = e.NewSize.Width < 700;
-        Search.Width = isNarrow ? 110 : 180;
+        Search.Width = isNarrow ? 110 : 224;
         SendWord.Visibility = UpButton.Visibility = AgainButton.Visibility = Paint.HiddenIf(isNarrow);
         Aside.Visibility = Paint.HiddenIf(e.NewSize.Width < 760);
         KindHead.Visibility = TimeHead.Visibility = Paint.HiddenIf(isNarrow);

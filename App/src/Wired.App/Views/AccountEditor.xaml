@@ -35,7 +35,10 @@
     <Grid x:Name="Rights" Grid.Row="1" Padding="20,12,8,0" ColumnSpacing="12" RowSpacing="8" Visibility="Collapsed">
       <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
       <Grid.ColumnDefinitions><ColumnDefinition Width="190" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <AutoSuggestBox x:Name="Search" x:Uid="Account_Search" Grid.ColumnSpan="2" MaxWidth="420" Margin="0,0,12,0" HorizontalAlignment="Stretch" QueryIcon="Find" TextChanged="SearchChanged" />
+      <Grid Grid.ColumnSpan="2" Margin="0,0,12,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="1000*" MaxWidth="420" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <AutoSuggestBox x:Name="Search" x:Uid="Account_Search" QueryIcon="Find" TextChanged="SearchChanged" />
+      </Grid>
       <TextBlock Text="{x:Bind Draft.GroupsProblem, Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Draft.GroupsProblem), Mode=OneWay}" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
       <ListView x:Name="Categories" x:Uid="Account_Categories" Grid.Row="2" ItemsSource="{x:Bind Draft.Privileges}" SelectionChanged="CategoryChosen">
         <ListView.ItemTemplate>

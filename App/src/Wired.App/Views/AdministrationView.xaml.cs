@@ -188,6 +188,7 @@ public sealed partial class AdministrationView : UserControl
         (Downloads.Value, Uploads.Value, DownloadSpeed.Value, UploadSpeed.Value) = (settings.Downloads, settings.Uploads, settings.DownloadSpeed, settings.UploadSpeed);
         (Registers.IsOn, IsTracker.IsOn) = (settings.Registers, settings.IsTracker);
         Banner.Source = settings.Banner is { } data ? await Paint.Picture(data) : null;
+        Banner.Visibility = Paint.ShownIf(Banner.Source is not null);
     }
 
     private async void BannerClicked(object sender, RoutedEventArgs e)
@@ -195,6 +196,7 @@ public sealed partial class AdministrationView : UserControl
         if (shown is not { } settings || await Desk.PickPicture() is not { } path || await Paint.BannerFrom(path) is not { } banner) return;
         settings.Banner = banner;
         Banner.Source = await Paint.Picture(banner);
+        Banner.Visibility = Paint.ShownIf(Banner.Source is not null);
     }
 
     private void AddTrackerClicked(object sender, RoutedEventArgs e) => shown?.Trackers.AddOne();

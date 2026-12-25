@@ -23,6 +23,7 @@ internal sealed partial class ServerWindow : Window
         ExtendsContentIntoTitleBar = true;
         Content = page = new(model, this, () => Hands.ComeForward(this), () => { KeepPlace(); Close(); });
         SetTitleBar(page.Head);
+        page.Head.IconSource = Desk.TitleIcon;
         Desk.Mark(AppWindow);
         if (AppWindow.Presenter is OverlappedPresenter presenter) (presenter.PreferredMinimumWidth, presenter.PreferredMinimumHeight) = (420, 420);
         Name();

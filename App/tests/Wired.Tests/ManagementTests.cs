@@ -4,7 +4,7 @@ using Wired.ViewModels.Demo;
 
 namespace Wired.Tests;
 
-internal sealed class DemonstrationTests
+internal sealed class DemonstrationLanguageTests
 {
     /// <summary>Whichever the language, the same servers, boards and files.</summary>
     public void InBothLanguages()

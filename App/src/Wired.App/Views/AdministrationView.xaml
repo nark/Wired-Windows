@@ -56,13 +56,14 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
     <SelectorBar x:Name="Parts" x:Uid="Admin_Parts" Margin="12,4,12,0" SelectionChanged="PartChosen" />
     <Grid x:Name="Tools" Grid.Row="1" Padding="16,4,12,4" ColumnSpacing="8">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-      <TextBox x:Name="Search" x:Uid="Admin_Search" MaxWidth="280" HorizontalAlignment="Stretch" TextChanged="SearchChanged" />
-      <CheckBox x:Name="OnlyTransfers" x:Uid="Activity_Only" Grid.Column="1" Click="OnlyTransfersClicked" />
-      <Button x:Name="NewUser" x:Uid="Admin_NewUser" Grid.Column="1" Click="NewUserClicked" />
-      <Button x:Name="NewGroup" x:Uid="Admin_NewGroup" Grid.Column="2" Click="NewGroupClicked" />
-      <Button x:Name="NewBan" x:Uid="Admin_NewBan" Grid.Column="3" Click="NewBanClicked" />
-      <Button x:Uid="Admin_Reload" Grid.Column="4" Style="{StaticResource QuietButton}" Click="ReloadClicked"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1000*" MaxWidth="280" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <!-- The first column rather than the box is limited: a box that cannot fill its place stands in the middle of it. -->
+      <TextBox x:Name="Search" x:Uid="Admin_Search" VerticalAlignment="Center" TextChanged="SearchChanged" />
+      <CheckBox x:Name="OnlyTransfers" x:Uid="Activity_Only" Grid.Column="2" Click="OnlyTransfersClicked" />
+      <Button x:Name="NewUser" x:Uid="Admin_NewUser" Grid.Column="2" Click="NewUserClicked" />
+      <Button x:Name="NewGroup" x:Uid="Admin_NewGroup" Grid.Column="3" Click="NewGroupClicked" />
+      <Button x:Name="NewBan" x:Uid="Admin_NewBan" Grid.Column="4" Click="NewBanClicked" />
+      <Button x:Uid="Admin_Reload" Grid.Column="5" Style="{StaticResource QuietButton}" Click="ReloadClicked"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button>
     </Grid>
     <!-- One after the other, and further on when the window is narrow. -->
     <ScrollViewer x:Name="Filters" Grid.Row="2" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Padding="16,0,12,8">
@@ -82,7 +83,7 @@
           <TextBlock x:Uid="Settings_PartServer" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
           <TextBox x:Name="ServerName" x:Uid="Settings_Name" MaxLength="200" MinWidth="320" />
           <TextBox x:Name="About" x:Uid="Settings_Description" MaxLength="2000" AcceptsReturn="True" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="12"><Image x:Name="Banner" Height="32" /><Button x:Uid="Settings_Banner" Click="BannerClicked" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="12"><Image x:Name="Banner" Height="32" Visibility="Collapsed" /><Button x:Uid="Settings_Banner" Click="BannerClicked" /></StackPanel>
           <TextBlock x:Uid="Settings_BannerAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
         </StackPanel>
         <!-- The numbers are typed: the wheel over them does nothing. -->
