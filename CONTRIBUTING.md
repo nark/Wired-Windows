@@ -43,6 +43,10 @@ application, and Swift adds them to the file by itself: never commit that (`git 
 `wiredswift` in `Bridge/Package.resolved`. If the packages that WiredSwift asks for have changed too, run
 `swift package --package-path Bridge resolve` on Windows instead of writing the second one. Commit both together.
 
+The other packages are at the versions of the `Package.resolved` that WiredSwift was released with, those it was tested with.
+The script of the releases compares them, and stops if one differs. After a change, update
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) too.
+
 **To work on both at once**, give the path of your own copy:
 
 ```sh

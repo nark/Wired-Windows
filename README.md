@@ -5,8 +5,8 @@ and transfers, trackers and the administration of servers. The interface is writ
 protocol and its cryptography are those of the other Wired programs: the
 [WiredSwift](https://github.com/nark/WiredSwift) library, in Swift, behind a small C interface.
 
-**State: 3.0 beta 28, the first public beta.** It covers most of what the macOS client does; folder synchronization is not there. The interface is in
-English and in French. There is no automatic update.
+**State: beta.** It covers most of what the macOS client does; folder synchronization is not there. The interface is in English
+and in French. There is no automatic update.
 
 ## Requirements
 
@@ -16,7 +16,9 @@ English and in French. There is no automatic update.
 
 ## Installing
 
-Download the zip for your processor from the [releases](https://github.com/nark/Wired-Windows/releases), extract it where you like and open `Wired.exe`. No administrator right is asked for.
+Download a zip from the [releases](https://github.com/nark/Wired-Windows/releases): `x64` for a computer with an Intel or AMD
+processor, which is most of them, `arm64` for one with a Snapdragon processor. Extract it where you like and open `Wired.exe`.
+No administrator right is asked for.
 
 **The first time**, Windows shows "Windows protected your PC": it does not know the program, which is not signed yet. Choose
 **More info**, then **Run anyway**. Where Smart App Control is on, Windows refuses to start it, and only turning Smart App
