@@ -4,6 +4,35 @@ using Wired.ViewModels.Demo;
 
 namespace Wired.Tests;
 
+internal sealed class DemonstrationTests
+{
+    /// <summary>Whichever the language, the same servers, boards and files.</summary>
+    public void InBothLanguages()
+    {
+        try
+        {
+            foreach (var isInEnglish in new[] { false, true })
+            {
+                DemoBridge.IsInEnglish = isInEnglish;
+                using var stage = new Stage(answers: true);
+                stage.Model.Start();
+                stage.Thread.Run();
+                var server = stage.Server;
+                Check.Same(isInEnglish ? "Shared Garden Lounge" : "Jardin partagé Salon", $"{server.Name} {server.Chats[0].Name}");
+                server.Section = Section.Boards;
+                stage.Thread.Run();
+                server.Boards.SelectedBoard = server.Boards.Boards.First(board => board.Name == (isInEnglish ? "Garden" : "Jardin"));
+                stage.Thread.Run();
+                Check.Same(2, server.Boards.Threads.Count);
+                server.Section = Section.Files;
+                stage.Thread.Run();
+                Check.That(server.Files.Entries.Any(file => file.Name == (isInEnglish ? "Read me.txt" : "Lisez-moi.txt")));
+            }
+        }
+        finally { DemoBridge.IsInEnglish = false; }
+    }
+}
+
 internal sealed class HistoryTests
 {
     private static readonly long Noon = new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds();

@@ -44,6 +44,7 @@ internal sealed partial class Sheet : Window
 
     /// <summary>For the pictures of the screens.</summary>
     internal static UIElement? Shown(string key) => Open.GetValueOrDefault(key)?.root;
+    internal static Window? WindowOf(string key) => Open.GetValueOrDefault(key);
 
     /// <summary>The main window closes. False when one of them holds something that is not saved: it comes in front.</summary>
     public static bool MayCloseAll()

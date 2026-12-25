@@ -8,6 +8,13 @@ namespace Wired.ViewModels.Demo;
 /// </summary>
 public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
 {
+    /// <summary>What the invented people write, and the names of their boards and files. Some speak another language anyway, as they do.</summary>
+    public static bool IsInEnglish { get; set; }
+    internal static string T(string french, string english) => IsInEnglish ? english : french;
+
+    /// <summary>For the pictures: nobody comes in the middle of one.</summary>
+    public bool IsQuiet { get; init; }
+
     private sealed class Session(ulong id, SessionConfiguration configuration)
     {
         public ulong Id { get; } = id;
@@ -22,25 +29,25 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         public HashSet<ulong> Cancelled { get; } = [];
         /// <summary>By message or by post: who answered with what. One each, as on a real server.</summary>
         public Dictionary<string, Dictionary<string, string>> Reactions { get; } = [];
-        public List<Chat> Chats { get; } = [new(1, "Salon", true, false, false), new(2, "Atelier", false, false, false)];
+        public List<Chat> Chats { get; } = [new(1, T("Salon", "Lounge"), true, false, false), new(2, T("Atelier", "Workshop"), false, false, false)];
         public uint LastChat { get; set; } = 2;
         public Dictionary<string, string> Comments { get; } = [];
         public Dictionary<string, uint> Labels { get; } = [];
         public Dictionary<string, Rights> Rights { get; } = [];
-        public List<Board> Boards { get; } = [new("Annonces", true, false), new("Jardin", true, true), new("Jardin/Semis", true, true)];
+        public List<Board> Boards { get; } = [new(T("Annonces", "Announcements"), true, false), new(T("Jardin", "Garden"), true, true), new(T("Jardin/Semis", "Garden/Seeds"), true, true)];
         public List<Ban> Bans { get; } = [new("203.0.113.9", DateTimeOffset.UtcNow.AddDays(2).ToUnixTimeMilliseconds()), new("198.51.100.*", null)];
         public List<Account> Accounts { get; } =
         [
-            new("admin", false, "Administrateur", "", "", [], 1, 0, 0, 0, "", 0, 0, 0, 0, Privileges, Privileges), new("camille", false, "Camille", "Tient le jardin", "jardiniers", [], 3, 0, 0, DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeMilliseconds(), "admin", 12, 40, 81_000_000, 912_000_000, [.. Privileges.Take(12)], Privileges),
-            new("guest", false, "Invité", "", "", [], 0, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(6)], Privileges), new("jardiniers", true, "", "Ceux qui viennent le samedi", "", [], 3, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(9)], Privileges),
+            new("admin", false, T("Administrateur", "Administrator"), "", "", [], 1, 0, 0, 0, "", 0, 0, 0, 0, Privileges, Privileges), new("camille", false, "Camille", T("Tient le jardin", "Looks after the garden"), T("jardiniers", "gardeners"), [], 3, 0, 0, DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeMilliseconds(), "admin", 12, 40, 81_000_000, 912_000_000, [.. Privileges.Take(12)], Privileges),
+            new("guest", false, T("Invité", "Guest"), "", "", [], 0, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(6)], Privileges), new(T("jardiniers", "gardeners"), true, "", T("Ceux qui viennent le samedi", "Those who come on Saturdays"), "", [], 3, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(9)], Privileges),
         ];
-        public SettingsEvent Settings { get; set; } = new("Jardin partagé", "Un serveur inventé.", 10, 5, 0, 2_000_000, true, ["wired://tracker.example/Jardins"], false, []);
+        public SettingsEvent Settings { get; set; } = new(T("Jardin partagé", "Shared Garden"), T("Un serveur inventé.", "An invented server."), 10, 5, 0, 2_000_000, true, [T("wired://tracker.example/Jardins", "wired://tracker.example/Gardens")], false, []);
         public Person Self => new(1, Nick, Status, false, 0);
     }
 
-    private static readonly Person[] Troupe =
+    private static Person[] Troupe =>
     [
-        new(2, "Camille", "Au jardin", false, 0), new(3, "Oskar", "", false, 0), new(4, "Mirabelle", "Back at four", true, 0),
+        new(2, "Camille", T("Au jardin", "In the garden"), false, 0), new(3, "Oskar", "", false, 0), new(4, "Mirabelle", "Back at four", true, 0),
         new(5, "Théo", "", false, 1), new(6, "佐藤", "お茶", true, 0),
     ];
 
@@ -116,34 +123,34 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         var (id, address) = (session.Id, $"{session.Configuration.Host}:{session.Configuration.Port}");
         Tell(id, new TrustRecordedEvent(address, Fingerprint("b07c"), Fingerprint("e8e4"), true));
         Tell(id, new ConnectionEvent("online", address, 0, 0));
-        Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? "Jardin partagé" : session.Configuration.Host, "A demonstration, with nobody behind it.",
+        Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Une démonstration, avec personne derrière.", "A demonstration, with nobody behind it."),
                                  "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : "3.4", "3.4", false, Fingerprint("b07c"), Fingerprint("e8e4")));
         Tell(id, new PrivilegesEvent(Privileges));
         TellChats(session);
         Tell(id, new ChatPeopleEvent(1, [session.Self, .. Troupe]));
-        Tell(id, new ChatTopicChangedEvent(1, "Camille", "Rencontre samedi, 14 h — apportez vos graines", Now));
+        Tell(id, new ChatTopicChangedEvent(1, "Camille", T("Rencontre samedi, 14 h — apportez vos graines", "We meet on Saturday at 2 pm — bring your seeds"), Now));
         // Two days of a chat: grouping, an action, a link, marks, an emoji alone, one's own messages.
-        Say(id, 0, "Bonjour tout le monde !", hours: 26);
-        Say(id, 0, "Qui vient au jardin partagé **samedi** ?", hours: 25.99);
+        Say(id, 0, T("Bonjour tout le monde !", "Hello everyone!"), hours: 26);
+        Say(id, 0, T("Qui vient au jardin partagé **samedi** ?", "Who is coming to the shared garden **on Saturday**?"), hours: 25.99);
         Say(id, 1, "Me. I bring the seeds, and the long list of what we forgot last time: string, labels, gloves, water, bread.", hours: 25.9);
-        Tell(id, new ChatMessageEvent(1, false, session.Self, "J’y serai, avec du pain", true, Ago(25.8), []));
-        Say(id, 3, "Le plan est là : https://example.org/jardin/plan (la partie *nord* est à refaire)", hours: 2);
-        Tell(id, new ChatMessageEvent(1, false, Troupe[3], "", false, Ago(1.9), [Picture("cabane.png", 1), new("22222222-2222-2222-2222-222222222222", "Liste des semis.pdf", "application/pdf", 184_320, "", false)]));
-        Say(id, 2, "arrose les tomates", hours: 1.5, isAction: true);
+        Tell(id, new ChatMessageEvent(1, false, session.Self, T("J’y serai, avec du pain", "I will be there, with bread"), true, Ago(25.8), []));
+        Say(id, 3, T("Le plan est là : https://example.org/jardin/plan (la partie *nord* est à refaire)", "The plan is here: https://example.org/garden/plan (the *north* side has to be done again)"), hours: 2);
+        Tell(id, new ChatMessageEvent(1, false, Troupe[3], "", false, Ago(1.9), [Picture(T("cabane.png", "shed.png"), 1), new("22222222-2222-2222-2222-222222222222", T("Liste des semis.pdf", "List of seeds.pdf"), "application/pdf", 184_320, "", false)]));
+        Say(id, 2, T("arrose les tomates", "waters the tomatoes"), hours: 1.5, isAction: true);
         Say(id, 4, "お茶を持っていきます", hours: 1);
         session.Reactions["1-お茶を持っていきます"] = new() { ["Camille"] = "🍵", ["Oskar"] = "🍵", ["Théo"] = "❤️" };
         Tell(id, new ChatReactionsEvent(1, "1-お茶を持っていきます", ReactionsOf(session, "1-お茶を持っていきます")));
         Say(id, 4, "🍵", hours: 0.99);
-        Tell(id, new ChatMessageEvent(1, false, session.Self, "Parfait.", true, Ago(0.5), []));
-        Tell(id, new ChatMessageEvent(1, false, session.Self, "Je note pour la prochaine fois : `ficelle`, étiquettes, et de quoi réparer la porte de la cabane, qui ne ferme plus depuis l’orage.", true, Ago(0.49), []));
+        Tell(id, new ChatMessageEvent(1, false, session.Self, T("Parfait.", "Perfect."), true, Ago(0.5), []));
+        Tell(id, new ChatMessageEvent(1, false, session.Self, T("Je note pour la prochaine fois : `ficelle`, étiquettes, et de quoi réparer la porte de la cabane, qui ne ferme plus depuis l’orage.", "Noted for the next time: `string`, labels, and something to repair the door of the shed, which has not closed since the storm."), true, Ago(0.49), []));
         Say(id, 1, "👍", hours: 0.4);
-        if (session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal))
+        if (!IsQuiet && session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal))
         {
             // For someone who put the window away: what a notification looks like.
-            After(session, 20, () => { Open(session, "Camille", "demo2", 2); Whisper(session, "Camille", "Tu passes au jardin ce soir ?"); });
-            After(session, 22, () => Whisper(session, "Camille", "J’ai retrouvé la clé 🙂"));
+            After(session, 20, () => { Open(session, "Camille", "demo2", 2); Whisper(session, "Camille", T("Tu passes au jardin ce soir ?", "Are you coming to the garden tonight?")); });
+            After(session, 22, () => Whisper(session, "Camille", T("J’ai retrouvé la clé 🙂", "I found the key 🙂")));
             After(session, 32, () => Tell(id, new ChatInvitationEvent(40, 5, "Théo")));
-            After(session, 45, () => Say(id, 1, $"{session.Nick}, tu gardes les graines jusqu’à samedi ?"));
+            After(session, 45, () => Say(id, 1, T($"{session.Nick}, tu gardes les graines jusqu’à samedi ?", $"{session.Nick}, will you keep the seeds until Saturday?")));
         }
         Tell(id, new AbsentEvent([new("lou", "Lou"), new("ines", "Inès")]));
     }
@@ -199,7 +206,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         if (isOpen) action();
     });
 
-    private static readonly string[] Replies = ["Bonne idée !", "Je m’en occupe ce soir.", "Tu peux compter sur moi 🙂", "On en reparle samedi ?", "Oh, *merci* !"];
+    private static string[] Replies => [T("Bonne idée !", "Good idea!"), T("Je m’en occupe ce soir.", "I will see to it tonight."), T("Tu peux compter sur moi 🙂", "You can count on me 🙂"), T("On en reparle samedi ?", "Shall we talk about it on Saturday?"), T("Oh, *merci* !", "Oh, *thank you*!")];
 
     private string? Answer(Session session, BridgeCommand command)
     {
@@ -231,7 +238,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             case ChatJoinCommand c:
                 SetChat(session, c.Chat, chat => chat with { Joined = true });
                 Tell(id, new ChatPeopleEvent(c.Chat, c.Chat == 2 ? [session.Self, Troupe[1], Troupe[3]] : [session.Self]));
-                if (c.Chat == 2) After(session, 1, () => Say(id, 3, "On répare quoi aujourd’hui ?", chat: 2));
+                if (c.Chat == 2) After(session, 1, () => Say(id, 3, T("On répare quoi aujourd’hui ?", "What do we repair today?"), chat: 2));
                 break;
             case ChatLeaveCommand c:
                 if (session.Chats.RemoveAll(chat => chat.Id == c.Chat && chat.PrivateChat == true) > 0) TellChats(session); else SetChat(session, c.Chat, chat => chat with { Joined = false });
@@ -244,14 +251,14 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             case ChatDeleteCommand c: session.Chats.RemoveAll(chat => chat.Id == c.Chat); TellChats(session); break;
             case ChatInviteCommand c when Troupe.FirstOrDefault(person => person.Id == c.User) is { } guest:
                 After(session, 1.5, () => Tell(id, new ChatPersonEvent(c.Chat, "joined", guest, false)));
-                After(session, 3, () => Say(id, Array.IndexOf(Troupe, guest), "Me voilà. De quoi s’agit-il ?", chat: c.Chat));
+                After(session, 3, () => Say(id, Array.IndexOf(Troupe, guest), T("Me voilà. De quoi s’agit-il ?", "Here I am. What is it about?"), chat: c.Chat));
                 break;
             case ChatAnswerCommand { Accept: true } c:
                 session.Chats.Add(new(c.Chat, "", true, false, false, null, true));
                 session.LastChat = Math.Max(session.LastChat, c.Chat);
                 TellChats(session);
                 Tell(id, new ChatPeopleEvent(c.Chat, [session.Self, .. Troupe.Where(person => person.Id == c.User)]));
-                After(session, 1.5, () => Say(id, 3, "On prépare une surprise pour Mirabelle, tu en es ?", chat: c.Chat));
+                After(session, 1.5, () => Say(id, 3, T("On prépare une surprise pour Mirabelle, tu en es ?", "We are preparing a surprise for Mirabelle, will you join us?"), chat: c.Chat));
                 break;
             case ChatReactionsCommand c: Tell(id, new ChatReactionsEvent(c.Chat, c.Message, ReactionsOf(session, c.Message))); break;
             case ChatReactCommand c:
@@ -291,14 +298,14 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             case FilesSearchCommand c:
                 Tell(id, new FilesFoundEvent(c.Text, [.. Folders(session).Values.SelectMany(files => files).Where(file => file.Name.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase))], true, true, false));
                 break;
-            case FilesPreviewCommand c: Tell(id, new FilesPreviewedEvent(c.Path, c.Path.EndsWith(".txt", StringComparison.Ordinal) ? System.Text.Encoding.UTF8.GetBytes("Bienvenue au jardin partagé.\n\nLes photos vont dans « Photos », le reste dans « À trier ».\nMerci de ne rien laisser au soleil.") : Drawing(800, c.Path.Length * 31))); break;
+            case FilesPreviewCommand c: Tell(id, new FilesPreviewedEvent(c.Path, c.Path.EndsWith(".txt", StringComparison.Ordinal) ? System.Text.Encoding.UTF8.GetBytes(T("Bienvenue au jardin partagé.\n\nLes photos vont dans « Photos », le reste dans « À trier ».\nMerci de ne rien laisser au soleil.", "Welcome to the shared garden.\n\nPhotos go in “Photos”, the rest in “To sort”.\nPlease leave nothing in the sun.")) : Drawing(800, c.Path.Length * 31))); break;
             case BoardsSearchCommand c:
                 Tell(id, new BoardsFoundEvent(c.Text, [.. session.Threads.Values.SelectMany(threads => threads).SelectMany(thread => session.Posts[thread.Id].Where(post => post.Text.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase) || post.Id.Length == 0 && thread.Subject.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase))
                     .Select(post => new BoardHit(thread.Board, thread.Id, thread.Subject, post.Id.Length == 0 ? thread.Nick : post.Nick, post.Id.Length == 0 ? thread.Time : post.Time, post.Text.Length > 120 ? post.Text[..120] + "…" : post.Text, post.Id.Length == 0 ? null : post.Id)))]));
                 break;
             case FilesListCommand c: return List(session, c.Path);
             case FilesDetailsCommand c when Find(session, c.Path) is { } file:
-                Tell(id, new FilesInfoEvent(file, session.Comments.GetValueOrDefault(c.Path, "Rangé par Camille."), "admin", "", Ago(900), session.Labels.GetValueOrDefault(c.Path), file.Kind == "dropbox" ? session.Rights.GetValueOrDefault(c.Path) ?? BoardsModel.UsualRights("camille") : null));
+                Tell(id, new FilesInfoEvent(file, session.Comments.GetValueOrDefault(c.Path, T("Rangé par Camille.", "Put there by Camille.")), "admin", "", Ago(900), session.Labels.GetValueOrDefault(c.Path), file.Kind == "dropbox" ? session.Rights.GetValueOrDefault(c.Path) ?? BoardsModel.UsualRights("camille") : null));
                 break;
             case FilesCommentCommand c: session.Comments[c.Path] = c.Text; break;
             case FilesLabelCommand c when Find(session, c.Path) is { } file:
@@ -327,10 +334,10 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             case BroadcastSendCommand c: Tell(id, new BroadcastEvent(session.Self, c.Text, Now)); break;
             case TrackerListCommand when Tracked is { } tracked: Tell(id, tracked); break;
             case TrackerListCommand:
-                Tell(id, new TrackerServersEvent(["Jardins", "Musique"],
+                Tell(id, new TrackerServersEvent([T("Jardins", "Gardens"), T("Musique", "Music")],
                 [
-                    new("Jardins", "wired://garden.example/", "Jardin partagé", "Graines, outils et rendez-vous", 6, 1_204, 48_318_382_080, false), new("Musique", "wired://radio.example/", "Night Radio", "Late sets, live", 12, 8_410, 912_000_000_000, false),
-                    new("Musique", "wired://harbour.example:4900/", "Harbour Tapes", "Field recordings", 3, 640, 73_000_000_000, false),
+                    new(T("Jardins", "Gardens"), "wired://garden.example/", T("Jardin partagé", "Shared Garden"), T("Graines, outils et rendez-vous", "Seeds, tools and meetings"), 6, 1_204, 48_318_382_080, false), new(T("Musique", "Music"), "wired://radio.example/", "Night Radio", "Late sets, live", 12, 8_410, 912_000_000_000, false),
+                    new(T("Musique", "Music"), "wired://harbour.example:4900/", "Harbour Tapes", "Field recordings", 3, 640, 73_000_000_000, false),
                 ]));
                 break;
             case AccountsListCommand: Tell(id, new AccountsEvent([.. session.Accounts.Where(account => !account.IsGroup)], [.. session.Accounts.Where(account => account.IsGroup)])); break;
@@ -346,8 +353,8 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 var arrived = (ulong)(Environment.TickCount64 / 4) % 90_000_000;
                 Tell(id, new ActivityEvent([
                     new(session.Self, Now), .. Troupe.Select(person => new Active(person, Ago(0.3))),
-                    new(new(900, "Oskar", "", false, 0), Ago(0.1), "download", "/Photos/Récolte d’août.zip", arrived, 90_000_000, 4_000_000, 0),
-                    new(new(901, "Lou", "", false, 0), Ago(0.1), "upload", "/À trier/Visite du jardin.mp4", 0, 310_000_000, 0, 2)]));
+                    new(new(900, "Oskar", "", false, 0), Ago(0.1), "download", T("/Photos/Récolte d’août.zip", "/Photos/August harvest.zip"), arrived, 90_000_000, 4_000_000, 0),
+                    new(new(901, "Lou", "", false, 0), Ago(0.1), "upload", T("/À trier/Visite du jardin.mp4", "/To sort/Visit of the garden.mp4"), 0, 310_000_000, 0, 2)]));
                 break;
             case BansListCommand: Tell(id, new BansEvent([.. session.Bans])); break;
             case BanAddCommand c: session.Bans.Add(new(c.Address, c.Until)); break;
@@ -358,11 +365,11 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 break;
             case ActsFirstCommand: Tell(id, new ActsFirstEvent(Ago(24 * 40))); break;
             case ActsListCommand c:
-                IReadOnlyList<ServerAct> acts = [new(Ago(0.5), "board.added_thread", "Théo", "theo", "192.0.2.21", ["La porte de la cabane", "Jardin"]), new(Ago(1), "user.login_failed", "", "admin", "203.0.113.9", []), new(Ago(1.5), "file.created_directory", "Camille", "camille", "192.0.2.17", ["/Photos"]), new(Ago(2), "user.logged_in", "Camille", "camille", "192.0.2.17", [])];
+                IReadOnlyList<ServerAct> acts = [new(Ago(0.5), "board.added_thread", "Théo", "theo", "192.0.2.21", [T("La porte de la cabane", "The door of the shed"), T("Jardin", "Garden")]), new(Ago(1), "user.login_failed", "", "admin", "203.0.113.9", []), new(Ago(1.5), "file.created_directory", "Camille", "camille", "192.0.2.17", ["/Photos"]), new(Ago(2), "user.logged_in", "Camille", "camille", "192.0.2.17", [])];
                 // The servers tell those of a period from the first to the last.
-                if (c.From is { } begins) acts = [new(begins + 3_600_000, "user.logged_in", "Oskar", "oskar", "192.0.2.30", []), new(begins + 90_000_000, "transfer.completed_file_upload", "Oskar", "oskar", "192.0.2.30", ["/Photos/Semis.jpg"])];
+                if (c.From is { } begins) acts = [new(begins + 3_600_000, "user.logged_in", "Oskar", "oskar", "192.0.2.30", []), new(begins + 90_000_000, "transfer.completed_file_upload", "Oskar", "oskar", "192.0.2.30", [T("/Photos/Semis.jpg", "/Photos/Seeds.jpg")])];
                 Tell(id, new ActsEvent(acts, c.From));
-                if (c.From is null) After(session, 6, () => Tell(id, new ActEvent(new(Now, "file.previewed_file", "Oskar", "oskar", "192.0.2.30", ["/Photos/Semis.jpg"]))));
+                if (c.From is null) After(session, 6, () => Tell(id, new ActEvent(new(Now, "file.previewed_file", "Oskar", "oskar", "192.0.2.30", [T("/Photos/Semis.jpg", "/Photos/Seeds.jpg")]))));
                 break;
             case SettingsReadCommand: Tell(id, session.Settings); break;
             case SettingsSaveCommand c:
@@ -492,14 +499,14 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
     {
         var all = session.Folders;
         if (all.Count > 0) return all;
-        all["/"] = [Entry("/Photos", "folder", items: 12), Entry("/À trier", "uploads", items: 0), Entry("/Boîte de Camille", "dropbox", items: 0, isWritable: true), Entry("/Lisez-moi.txt", "file", 1_830, hours: 900), Entry("/Plan du jardin.pdf", "file", 2_460_000, hours: 40), Entry("/Conférence.mp4", "file", 1_830_000_000, hours: 300)];
-        all["/Photos"] = [.. Enumerable.Range(1, 12).Select(number => Entry($"/Photos/Jardin {number}.jpg", "file", 2_100_000 + (ulong)number * 97_000, hours: 24 * number))];
-        (all["/À trier"], all["/Boîte de Camille"]) = ([], []);
+        all["/"] = [Entry("/Photos", "folder", items: 12), Entry(T("/À trier", "/To sort"), "uploads", items: 0), Entry(T("/Boîte de Camille", "/Camille’s box"), "dropbox", items: 0, isWritable: true), Entry(T("/Lisez-moi.txt", "/Read me.txt"), "file", 1_830, hours: 900), Entry(T("/Plan du jardin.pdf", "/Plan of the garden.pdf"), "file", 2_460_000, hours: 40), Entry(T("/Conférence.mp4", "/Conference.mp4"), "file", 1_830_000_000, hours: 300)];
+        all["/Photos"] = [.. Enumerable.Range(1, 12).Select(number => Entry(T($"/Photos/Jardin {number}.jpg", $"/Photos/Garden {number}.jpg"), "file", 2_100_000 + (ulong)number * 97_000, hours: 24 * number))];
+        (all[T("/À trier", "/To sort")], all[T("/Boîte de Camille", "/Camille’s box")]) = ([], []);
         // Deep enough to see the columns go by.
         all["/"].Insert(1, Entry("/Archives", "folder", items: 2) with { Label = 3 });
         all["/Archives"] = [Entry("/Archives/2025", "folder", items: 1), Entry("/Archives/2026", "folder", items: 0)];
-        all["/Archives/2025"] = [Entry("/Archives/2025/Potager", "folder", items: 2)];
-        all["/Archives/2025/Potager"] = [Entry("/Archives/2025/Potager/Semis.txt", "file", 2_300, hours: 5_000), Entry("/Archives/2025/Potager/Récoltes.csv", "file", 18_000, hours: 4_000) with { Label = 4 }];
+        all["/Archives/2025"] = [Entry(T("/Archives/2025/Potager", "/Archives/2025/Vegetables"), "folder", items: 2)];
+        all[T("/Archives/2025/Potager", "/Archives/2025/Vegetables")] = [Entry(T("/Archives/2025/Potager/Semis.txt", "/Archives/2025/Vegetables/Seeds.txt"), "file", 2_300, hours: 5_000), Entry(T("/Archives/2025/Potager/Récoltes.csv", "/Archives/2025/Vegetables/Harvests.csv"), "file", 18_000, hours: 4_000) with { Label = 4 }];
         all["/Archives/2026"] = [];
         return all;
     }
@@ -555,16 +562,16 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
     {
         if (session.Threads.Count == 0)
         {
-            (session.Threads["Jardin"], session.Threads["Jardin/Semis"], session.Threads["Annonces"]) = ([], [], []);
-            AddThread(session, "Jardin", "Que planter en janvier ?", "Camille", 72, false,
-                "On me demande souvent par quoi commencer. Voici ce qui marche chez nous :\n\n**Sous abri** : fèves, pois, laitues d’hiver.\n**Dehors** : l’ail, s’il ne gèle pas à cœur.\n\nLe calendrier complet : https://example.org/semis",
-                ("Oskar", 70, "> Dehors : l’ail, s’il ne gèle pas à cœur.\n\nHere it always does. I start it in pots and move it in March."),
-                ("Théo", 20, "Et les oignons ? J’en ai trop, *servez-vous*."));
-            session.Reactions[$"{session.Threads["Jardin"][0].Id}/"] = new() { ["Mirabelle"] = "🌱", ["Oskar"] = "🌱", ["Théo"] = "👏" };
-            var first = session.Posts[session.Threads["Jardin"][0].Id];
-            first[2] = first[2] with { Attachments = [Picture("oignons.png", 2)] };
-            AddThread(session, "Jardin", "La porte de la cabane", "Théo", 30, false, "Elle ne ferme plus depuis l’orage. Quelqu’un a une charnière ?", ("Mirabelle", 28, "J’en ai deux, je les apporte samedi."));
-            AddThread(session, "Jardin/Semis", "Échange de graines", "佐藤", 200, false, "紫蘇の種があります。\nI have shiso seeds to share.");
+            (session.Threads[T("Jardin", "Garden")], session.Threads[T("Jardin/Semis", "Garden/Seeds")], session.Threads[T("Annonces", "Announcements")]) = ([], [], []);
+            AddThread(session, T("Jardin", "Garden"), T("Que planter en janvier ?", "What to plant in January?"), "Camille", 72, false,
+                T("On me demande souvent par quoi commencer. Voici ce qui marche chez nous :\n\n**Sous abri** : fèves, pois, laitues d’hiver.\n**Dehors** : l’ail, s’il ne gèle pas à cœur.\n\nLe calendrier complet : https://example.org/semis", "People often ask me where to begin. Here is what works for us:\n\n**Under cover**: broad beans, peas, winter lettuce.\n**Outside**: garlic, if it does not freeze hard.\n\nThe whole calendar: https://example.org/seeds"),
+                ("Oskar", 70, T("> Dehors : l’ail, s’il ne gèle pas à cœur.\n\nHere it always does. I start it in pots and move it in March.", "> Outside: garlic, if it does not freeze hard.\n\nHere it always does. I start it in pots and move it in March.")),
+                ("Théo", 20, T("Et les oignons ? J’en ai trop, *servez-vous*.", "What about onions? I have too many, *help yourselves*.")));
+            session.Reactions[$"{session.Threads[T("Jardin", "Garden")][0].Id}/"] = new() { ["Mirabelle"] = "🌱", ["Oskar"] = "🌱", ["Théo"] = "👏" };
+            var first = session.Posts[session.Threads[T("Jardin", "Garden")][0].Id];
+            first[2] = first[2] with { Attachments = [Picture(T("oignons.png", "onions.png"), 2)] };
+            AddThread(session, T("Jardin", "Garden"), T("La porte de la cabane", "The door of the shed"), "Théo", 30, false, T("Elle ne ferme plus depuis l’orage. Quelqu’un a une charnière ?", "It has not closed since the storm. Has anyone got a hinge?"), ("Mirabelle", 28, T("J’en ai deux, je les apporte samedi.", "I have two, I will bring them on Saturday.")));
+            AddThread(session, T("Jardin/Semis", "Garden/Seeds"), T("Échange de graines", "Swapping seeds"), "佐藤", 200, false, "紫蘇の種があります。\nI have shiso seeds to share.");
         }
         TellBoards(session);
     }
@@ -595,10 +602,10 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
     public void Dispose() { lock (gate) sessions.Clear(); }
 
     /// <summary>The servers of the demonstration.</summary>
-    public static IReadOnlyList<SavedServer> Servers { get; } =
+    public static IReadOnlyList<SavedServer> Servers =>
     [
-        Server(1, "Jardin partagé", "garden.example", true), Server(2, "Night Radio", "radio.example", true),
-        Server(3, "Atelier", "changed.example", false), Server(4, "Old Library", "away.example", true),
+        Server(1, T("Jardin partagé", "Shared Garden"), "garden.example", true), Server(2, "Night Radio", "radio.example", true),
+        Server(3, T("Atelier", "Workshop"), "changed.example", false), Server(4, "Old Library", "away.example", true),
     ];
 
     private static SavedServer Server(byte number, string name, string host, bool connects) =>
@@ -652,15 +659,15 @@ public sealed class DemoStore : IServerStore, ISecretStore, IHistoryStore, IPref
         long Ago(double hours) => (clock ?? TimeProvider.System).GetUtcNow().ToUnixTimeMilliseconds() - (long)(hours * 3_600_000);
         var garden = DemoBridge.Servers[0].Id;
         foreach (var server in DemoBridge.Servers) SaveMarks(server.Id, new(server.Id == garden ? Ago(24) : Ago(0), []));
-        Preferences = Preferences with { SmartBoards = [new("demo-unread", "Non lus", UnreadOnly: true)] };
+        Preferences = Preferences with { SmartBoards = [new("demo-unread", DemoBridge.T("Non lus", "Not read"), UnreadOnly: true)] };
         Save(garden, new StoredConversation("demo-garden.example-demo2", "Camille", "demo2", 1,
         [
-            new("a", "Camille", "Tu as encore la clé de la cabane ?", false, Ago(50), false, true, []), new("b", "Rose", "Oui, elle est chez moi.", true, Ago(49.9), false, true, []),
-            new("c", "Camille", "Super. Tu peux la laisser sous le pot *bleu* ?", false, Ago(0.3), false, true, []),
+            new("a", "Camille", DemoBridge.T("Tu as encore la clé de la cabane ?", "Do you still have the key of the shed?"), false, Ago(50), false, true, []), new("b", "Rose", DemoBridge.T("Oui, elle est chez moi.", "Yes, it is at my place."), true, Ago(49.9), false, true, []),
+            new("c", "Camille", DemoBridge.T("Super. Tu peux la laisser sous le pot *bleu* ?", "Great. Can you leave it under the *blue* pot?"), false, Ago(0.3), false, true, []),
         ]));
         Save(garden, new StoredConversation("demo-garden.example-lou", "Lou", "lou", 0,
         [
-            new("d", "Lou", "Je pars une semaine, tu arroses ?", false, Ago(30), false, true, []), new("e", "Rose", "Promis. Raconte-moi au retour !", true, Ago(5), true, true, []),
+            new("d", "Lou", DemoBridge.T("Je pars une semaine, tu arroses ?", "I am away for a week, will you do the watering?"), false, Ago(30), false, true, []), new("e", "Rose", DemoBridge.T("Promis. Raconte-moi au retour !", "I promise. Tell me about it when you are back!"), true, Ago(5), true, true, []),
         ]));
         return this;
     }

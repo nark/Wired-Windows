@@ -91,6 +91,7 @@ internal sealed class Openings
 
     internal int Count => apart.Count;
     internal IEnumerable<ServerModel> Servers => apart.Keys;
+    internal IEnumerable<ServerWindow> Shown => apart.Values;
     internal Hands Of(ServerModel? server) => server is not null && apart.TryGetValue(server, out var window) ? window.Hands : main;
 
     private void Open(ServerModel server)

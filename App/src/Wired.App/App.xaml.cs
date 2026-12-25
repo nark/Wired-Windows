@@ -14,6 +14,9 @@ public sealed partial class App : Application
 
     public App()
     {
+#if PICTURES
+        Captures.Prepare();
+#endif
         // Before anything else: the Wired that is there takes the address, and this one leaves without having touched its files nor its log.
         if (IsForLink && Door.Give(LinkProgram.AddressIn(Arguments) ?? "", LetComeForward)) Environment.Exit(0);
         // Two at once would write over each other's servers and messages. One that does not answer is not waited for.
@@ -92,8 +95,15 @@ public sealed partial class App : Application
         Desk.Texts = texts;
         if (isDemonstration)
         {
+            DemoBridge.IsInEnglish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "fr";
             var store = new DemoStore().WithMessages();
-            model = new(new DemoBridge { Later = thread.PostAfter }, store, store, store, store, texts, thread);
+            model = new(new DemoBridge
+            {
+                Later = thread.PostAfter,
+#if PICTURES
+                IsQuiet = Captures.AreAsked,
+#endif
+            }, store, store, store, store, texts, thread);
         }
         else
         {
@@ -131,6 +141,7 @@ public sealed partial class App : Application
         if (address is not null) thread.Post(() => model.Follow(address));
 #if PICTURES
         Pictures.Start(window, model);
+        Captures.Start(window, model);
 #endif
     }
 

@@ -27,6 +27,9 @@ WIRED3_SERVER=$PWD/Bridge/.build/checkouts/WiredSwift/.build/debug/wired3 swift 
 
 Never write a test that reaches a server you do not run.
 
+**To see the windows**, `Scripts/captures.sh <folder>` makes pictures of them on GitHub and fetches them: light and dark, in
+English and in French, with the invented servers of the demonstration. It needs `gh` and the right to start a workflow.
+
 ## The version of WiredSwift
 
 `Bridge/Package.swift` names one commit of the public WiredSwift repository, and `Bridge/Package.resolved` the exact
