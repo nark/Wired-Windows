@@ -1,22 +1,35 @@
 # https://github.com/nark/Wired-Windows
 name: Windows
 
-# Tests, then the packages for arm64 and x64. A release is made from a tag only, and stays a draft until
-# a maintainer publishes it. No secret is needed: the token of GitHub is used for the draft alone.
+# Tests, then the packages for arm64 and x64. A release is made by the script that releases all the Wired
+# applications: it starts this workflow with the three values below, takes the packages and publishes them.
+# Nothing is published from here, and no secret is needed.
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit to build (empty: the end of the branch)"
+        required: false
+        default: ""
+      version:
+        description: "Version it must have, such as 3.0-beta.28 (empty: any)"
+        required: false
+        default: ""
+      build_number:
+        description: "Build number it must have (with the version)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   # A release is never cut short.
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   generated:
@@ -26,26 +39,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       - name: The types of the contract and the texts are up to date
         run: |
           python3 Contract/generate.py --check
           python3 App/src/Wired.App/Strings/make.py --check
       # Known at once, rather than after an hour of building.
-      - name: The tag is the version of the program
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: The version asked for is that of the program
+        if: inputs.version != '' || inputs.build_number != ''
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: v${{ inputs.version }}+${{ inputs.build_number }}
         run: python3 Scripts/release-name.py --tag "$TAG"
 
   library:
     name: Library, with a real server
-    # The server does not run on Windows: the whole library is tried with one here.
+    # The server does not run on Windows: the whole library is tried with one here. Not for a release: GitHub often has no
+    # Mac to lend, which fails the whole run, and the script that releases does the same tests on its own Mac first.
+    if: github.event_name != 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       # The versions of Package.resolved, and in addition what WiredSwift asks for on macOS alone.
       - name: Resolve dependencies
@@ -88,6 +105,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -135,9 +153,22 @@ jobs:
 
       - name: Make the package
         run: |
-          & .\Scripts\windows-package.ps1 -Out "$env:RUNNER_TEMP\package" -Commit ("${{ github.sha }}".Substring(0, 7))
+          & .\Scripts\windows-package.ps1 -Out "$env:RUNNER_TEMP\package" -Commit ((git rev-parse HEAD).Substring(0, 7))
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\Scripts\windows-package-check.ps1 -Package "$env:RUNNER_TEMP\package" -At "$env:RUNNER_TEMP\opened"
+
+      - name: The package is the version asked for
+        if: inputs.version != '' || inputs.build_number != ''
+        env:
+          ASKED_VERSION: ${{ inputs.version }}
+          ASKED_BUILD: ${{ inputs.build_number }}
+        run: |
+          $zip = "$env:RUNNER_TEMP\package\Wired-$env:ASKED_VERSION-$env:ASKED_BUILD-windows-${{ matrix.arch }}.zip"
+          if (-not (Test-Path -LiteralPath $zip)) { throw "There is no $zip" }
+          $expected = "$env:ASKED_VERSION+$env:ASKED_BUILD.$((git rev-parse HEAD).Substring(0, 7))"
+          $said = (Get-Item -LiteralPath "$env:RUNNER_TEMP\package\Wired\Wired.exe").VersionInfo.ProductVersion
+          if ($said -ne $expected) { throw "Wired.exe says $said, and $expected was asked for" }
+          "Wired.exe says $said"
 
       - name: Keep what was built the same as what was written
         run: git diff --exit-code
@@ -150,36 +181,3 @@ jobs:
             ${{ runner.temp }}/package/*.sha256
           if-no-files-found: error
           retention-days: 30
-
-  release:
-    name: Draft of the release
-    if: github.repository == 'nark/Wired-Windows' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [generated, library, package]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: Wired-windows-*
-          merge-multiple: true
-          path: packages
-      - name: Make the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          cd packages
-          # v3.0-beta.28+55 gives Wired-3.0-beta.28-55-windows-arm64.zip and "3.0 beta 28".
-          name="${TAG#v}"; name="${name/+/-}"
-          shown="${TAG#v}"; shown="${shown%%+*}"; shown="${shown/-beta./ beta }"
-          stage=(); [[ "$TAG" == *-beta.* ]] && stage=(--prerelease)
-          for arch in arm64 x64; do
-            test -f "Wired-$name-windows-$arch.zip" || { echo "::error::no package Wired-$name-windows-$arch.zip"; ls; exit 1; }
-            sha256sum --check "Wired-$name-windows-$arch.zip.sha256"
-          done
-          gh release create "$TAG" --draft "${stage[@]}" --verify-tag --title "Wired for Windows $shown" \
-            --notes "Extract the zip and open Wired.exe. Not signed: Windows may warn. The SHA-256 sums are beside the packages." \
-            *.zip *.sha256

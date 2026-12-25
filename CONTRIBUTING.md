@@ -101,5 +101,10 @@ The version and the build number are the same as those of the other Wired applic
 first properties of `App/Directory.Build.props`: `WiredVersion`, such as `3.0-beta.28`, and `WiredBuild`. `WiredBuild` is 0
 until the number of the release is known, and nothing can be released with 0.
 
-A tag `v<WiredVersion>+<WiredBuild>` (`python3 Scripts/release-name.py` prints it) builds both packages and prepares a
-**draft** release with their SHA-256 sums. Another tag is refused. Nothing is public until a maintainer publishes the draft.
+The script that releases all the Wired applications, `distribute.sh`, writes both, tests the library with
+a real server, starts the workflow of this repository on that commit, checks the two packages and their SHA-256 sums, and
+publishes them under the tag `v<WiredVersion>+<WiredBuild>` (`python3 Scripts/release-name.py` prints it). The workflow stops
+if the program says another version than the one asked for. It publishes nothing itself, and a tag pushed by hand starts nothing.
+
+`CHANGELOG.md` is made from the messages of the commits by git-cliff (`cliff.toml`). What people must know before installing
+a version goes in `ReleaseNotes/<WiredVersion>.md`.
