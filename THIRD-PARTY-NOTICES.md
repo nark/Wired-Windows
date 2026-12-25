@@ -42,9 +42,9 @@ The program only names the fonts of Windows (Segoe, Cascadia, Consolas). It carr
 | [SocketSwift](https://github.com/BiAtoms/Socket.swift), in WiredSwift | modified copy | MIT |
 | [swift-crypto](https://github.com/apple/swift-crypto) | 3.15.1 | Apache 2.0 |
 | [BoringSSL](https://boringssl.googlesource.com/boringssl/), in swift-crypto | | Apache 2.0, and older notices |
-| [swift-asn1](https://github.com/apple/swift-asn1) | 1.8.1 | Apache 2.0 |
-| [CryptoSwift](https://github.com/krzyzanowskim/CryptoSwift) | 1.10.0 | Its own, zlib-like: a program that uses it says so |
-| [AEXML](https://github.com/tadija/AEXML) | 4.8.0 | MIT |
+| [swift-asn1](https://github.com/apple/swift-asn1) | 1.5.1 | Apache 2.0 |
+| [CryptoSwift](https://github.com/krzyzanowskim/CryptoSwift) | 1.9.0 | Its own, zlib-like: a program that uses it says so |
+| [AEXML](https://github.com/tadija/AEXML) | 4.5.0 | MIT |
 | [Queuer](https://github.com/FabrizioBrancati/Queuer) | 2.1.1 | MIT |
 | [mlkem-native](https://github.com/pq-code-package/mlkem-native), in WiredSwift | | Apache 2.0, ISC or MIT |
 | [mldsa-native](https://github.com/pq-code-package/mldsa-native), in WiredSwift | | Apache 2.0, ISC or MIT |
