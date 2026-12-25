@@ -90,7 +90,8 @@ public sealed partial class FileSheet : UserControl, ISheet
 
     private void Show()
     {
-        RightsTab.Visibility = Paint.ShownIf(HasRights);
+        // One tab alone is nothing to choose from.
+        RightsTab.Visibility = Tabs.Visibility = Paint.ShownIf(HasRights);
         if (!HasRights) Tabs.SelectedItem = GeneralTab;
         Editor.IsEnabled = details.CanChangeRights || details.CanChangeKind;
     }

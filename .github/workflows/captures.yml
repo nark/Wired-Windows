@@ -41,6 +41,8 @@ jobs:
         run: |
           $program = Get-ChildItem App\src\Wired.App\bin\ARM64\Release -Recurse -Filter Wired.exe | Select-Object -First 1
           & .\Scripts\captures.ps1 -Program $program.FullName -Out "$env:RUNNER_TEMP\captures" -ChangeThisComputer
+      - name: Those of the website
+        run: python Scripts\captures-site.py "$env:RUNNER_TEMP\captures\en-light" "$env:RUNNER_TEMP\captures\site"
       # Those of a run that failed too: they show where it stopped.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

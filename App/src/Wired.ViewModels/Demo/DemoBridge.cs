@@ -41,7 +41,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             new("admin", false, T("Administrateur", "Administrator"), "", "", [], 1, 0, 0, 0, "", 0, 0, 0, 0, Privileges, Privileges), new("camille", false, "Camille", T("Tient le jardin", "Looks after the garden"), T("jardiniers", "gardeners"), [], 3, 0, 0, DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeMilliseconds(), "admin", 12, 40, 81_000_000, 912_000_000, [.. Privileges.Take(12)], Privileges),
             new("guest", false, T("Invité", "Guest"), "", "", [], 0, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(6)], Privileges), new(T("jardiniers", "gardeners"), true, "", T("Ceux qui viennent le samedi", "Those who come on Saturdays"), "", [], 3, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(9)], Privileges),
         ];
-        public SettingsEvent Settings { get; set; } = new(T("Jardin partagé", "Shared Garden"), T("Un serveur inventé.", "An invented server."), 10, 5, 0, 2_000_000, true, [T("wired://tracker.example/Jardins", "wired://tracker.example/Gardens")], false, []);
+        public SettingsEvent Settings { get; set; } = new(T("Jardin partagé", "Shared Garden"), T("Graines, outils et rendez-vous", "Seeds, tools and meetings"), 10, 5, 0, 2_000_000, true, [T("wired://tracker.example/Jardins", "wired://tracker.example/Gardens")], false, []);
         public Person Self => new(1, Nick, Status, false, 0);
     }
 
@@ -123,7 +123,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         var (id, address) = (session.Id, $"{session.Configuration.Host}:{session.Configuration.Port}");
         Tell(id, new TrustRecordedEvent(address, Fingerprint("b07c"), Fingerprint("e8e4"), true));
         Tell(id, new ConnectionEvent("online", address, 0, 0));
-        Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Une démonstration, avec personne derrière.", "A demonstration, with nobody behind it."),
+        Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Graines, outils et rendez-vous. Un serveur inventé.", "Seeds, tools and meetings. An invented server."),
                                  "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : "3.4", "3.4", false, Fingerprint("b07c"), Fingerprint("e8e4")));
         Tell(id, new PrivilegesEvent(Privileges));
         TellChats(session);
@@ -293,7 +293,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 break;
             case ConversationFindCommand c: TellConversation(session, c.Conversation); break;
             case ConversationSendCommand c: return Converse(session, c);
-            case AttachmentShowCommand c: Tell(id, new AttachmentShownEvent(c.Attachment, own.GetValueOrDefault(c.Attachment) ?? Drawing(c.Whole ? 960 : 320, c.Attachment.GetHashCode(StringComparison.Ordinal)))); break;
+            case AttachmentShowCommand c: Tell(id, new AttachmentShownEvent(c.Attachment, own.GetValueOrDefault(c.Attachment) ?? Drawing(c.Whole ? 1280 : 640, c.Attachment.Sum(letter => (int)letter)))); break;
             case AttachmentSaveCommand c: Tell(id, new AttachmentSavedEvent(c.Attachment, Path.Combine(c.Folder, c.Name))); break;
             case FilesSearchCommand c:
                 Tell(id, new FilesFoundEvent(c.Text, [.. Folders(session).Values.SelectMany(files => files).Where(file => file.Name.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase))], true, true, false));
@@ -468,7 +468,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         return new Attachment(id, Path.GetFileName(path), isPicture ? "image/png" : "application/octet-stream", (ulong)data.Length, "", isPicture);
     })];
 
-    /// <summary>A landscape made of three colours, in the simplest format there is (BMP).</summary>
+    /// <summary>A garden under the sun, in the simplest format there is (BMP).</summary>
     private static byte[] Drawing(int width, int seed)
     {
         var (height, row) = (width * 5 / 8, (width * 3 + 3) / 4 * 4);
@@ -476,14 +476,24 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         "BM"u8.CopyTo(file);
         void Number(int at, int value) => System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(file.AsSpan(at), value);
         Number(2, file.Length); Number(10, 54); Number(14, 40); Number(18, width); Number(22, height); Number(26, 1 | 24 << 16);
-        var sky = new Shade(0.82, 0.07, 200 + seed % 60).Rgb;
-        var (far, near) = (new Shade(0.62, 0.10, 150).Rgb, new Shade(0.45, 0.11, 135).Rgb);
+        static Rgb Mix(Rgb from, Rgb to, double part) { var share = Math.Clamp(part, 0, 1); return new(from.Red + (to.Red - from.Red) * share, from.Green + (to.Green - from.Green) * share, from.Blue + (to.Blue - from.Blue) * share); }
+        var (high, low, sun) = (new Shade(0.74, 0.10, 235 + seed % 3 * 12).Rgb, new Shade(0.95, 0.04, 80).Rgb, new Shade(0.93, 0.12, 95).Rgb);
+        var (far, near, earth) = (new Shade(0.68, 0.09, 150).Rgb, new Shade(0.56, 0.13, 140).Rgb, new Shade(0.44, 0.10, 135).Rgb);
+        var (middle, shift) = (0.25 + seed % 5 * 0.125, seed % 7 * 0.9);
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
             {
                 var (across, up) = ((double)x / width, (double)y / height);
-                var color = up < 0.28 + 0.07 * Math.Sin(across * 7) ? near : up < 0.48 + 0.10 * Math.Sin(across * 4 + 1) ? far : sky;
+                var color = Mix(low, high, (up - 0.45) / 0.55);
+                // The edges cover a part of a point: no steps.
+                var away = Math.Sqrt(Math.Pow((across - middle) * 1.6, 2) + Math.Pow(up - 0.74, 2));
+                color = Mix(color, sun, (0.075 - away) * height + 0.5);
+                color = Mix(color, far, (0.50 + 0.08 * Math.Sin(across * 5 + shift) - up) * height + 0.5);
+                var hill = 0.36 + 0.06 * Math.Sin(across * 4 + 1 + shift);
+                // Rows that meet far away.
+                var line = Math.Sin((across - 0.5) / (0.62 - up) * 34);
+                color = Mix(color, Mix(near, earth, 0.5 + line * Math.Clamp((hill - up) * 9, 0, 1)), (hill - up) * height + 0.5);
                 var at = 54 + y * row + x * 3;
                 (file[at], file[at + 1], file[at + 2]) = (color.B, color.G, color.R);
             }

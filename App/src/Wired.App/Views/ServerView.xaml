@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:Wired.Desktop"
              xmlns:local="using:Wired.Desktop.Views">
+  <UserControl.Resources>
+    <!-- The title of a field whose content alone is in letters of the same width. -->
+    <DataTemplate x:Key="PlainHeader"><TextBlock Text="{Binding}" FontFamily="{ThemeResource ContentControlThemeFontFamily}" /></DataTemplate>
+  </UserControl.Resources>
   <Grid Visibility="{x:Bind HasServer, Mode=OneWay}">
     <!-- The colour of the server, under the pane and the head of the content, lost in Mica before the messages. -->
     <Border Height="220" VerticalAlignment="Top" CornerRadius="8,0,0,0" IsHitTestVisible="False"
@@ -114,8 +118,8 @@
                 <InfoBar x:Uid="Info_OlderKeys" IsOpen="{x:Bind Server.HasOlderKeys, Mode=OneWay}" Severity="Warning" IsClosable="False" />
                 <TextBox x:Uid="Info_Encryption" Text="{x:Bind Server.Encryption, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
                 <TextBlock Text="{x:Bind Server.IdentityText, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                <TextBox x:Uid="Info_Fingerprint" Text="{x:Bind Server.Fingerprint, Mode=OneWay}" Visibility="{x:Bind Server.HasFingerprint, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" />
-                <TextBox x:Uid="Info_PostQuantum" Text="{x:Bind Server.PostQuantumFingerprint, Mode=OneWay}" Visibility="{x:Bind Server.HasPostQuantumFingerprint, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" />
+                <TextBox x:Uid="Info_Fingerprint" Text="{x:Bind Server.Fingerprint, Mode=OneWay}" Visibility="{x:Bind Server.HasFingerprint, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" HeaderTemplate="{StaticResource PlainHeader}" />
+                <TextBox x:Uid="Info_PostQuantum" Text="{x:Bind Server.PostQuantumFingerprint, Mode=OneWay}" Visibility="{x:Bind Server.HasPostQuantumFingerprint, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" HeaderTemplate="{StaticResource PlainHeader}" />
                 <Button x:Uid="Info_Forget" Click="ForgetClicked" IsEnabled="{x:Bind Server.CanForgetIdentity, Mode=OneWay}" />
               </StackPanel>
               <Button x:Uid="Info_Password" Click="PasswordClicked" Visibility="{x:Bind Server.CanChangePassword, Mode=OneWay}" />

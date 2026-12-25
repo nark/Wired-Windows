@@ -73,7 +73,12 @@ public sealed partial class AccountEditor : UserControl, ISheet
         (Identity.Visibility, Rights.Visibility) = (Paint.HiddenIf(isRights), Paint.ShownIf(isRights));
     }
 
-    internal void ShowRightsForPicture() => Parts.SelectedItem = RightsPart;
+    internal void ShowRightsForPicture()
+    {
+        Parts.SelectedItem = RightsPart;
+        // One with many of them.
+        Categories.SelectedIndex = 2;
+    }
 
     private void CategoryChosen(object sender, SelectionChangedEventArgs e)
     {

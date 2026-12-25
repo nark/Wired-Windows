@@ -75,12 +75,16 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <InfoBadge VerticalAlignment="Top" Margin="0,6,0,0" Visibility="{x:Bind IsUnread, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                  <TextBlock Text="{x:Bind Subject, Mode=OneWay}" FontWeight="{x:Bind c:Boarding.Weight(IsUnread), Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <!-- The reactions beside the subject: after the date and the replies, they were cut in a column of the usual width. -->
+                  <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind Subject, Mode=OneWay}" FontWeight="{x:Bind c:Boarding.Weight(IsUnread), Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind Emojis, Mode=OneWay}" FontSize="12" Margin="0,2,0,0" Visibility="{x:Bind HasEmojis, Mode=OneWay}" />
+                  </Grid>
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Nick="{x:Bind Nick, Mode=OneWay}" FontSize="12" />
                     <TextBlock Text="{x:Bind LastTimeText, Mode=OneWay}" Style="{StaticResource QuietText}" />
                     <TextBlock Text="{x:Bind RepliesText, Mode=OneWay}" Style="{StaticResource QuietText}" />
-                    <TextBlock Text="{x:Bind Emojis, Mode=OneWay}" FontSize="12" Visibility="{x:Bind HasEmojis, Mode=OneWay}" />
                   </StackPanel>
                 </StackPanel>
               </Grid>

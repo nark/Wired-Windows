@@ -131,6 +131,7 @@ public sealed partial class MainWindow : Window
     private void TellTrouble(string text) => Hands.Tell(text, texts["Trouble_Folder"], () => Desk.OpenFolder(Trouble.Folder));
 
     internal ServerView ServerShown => Shown;
+    internal void ShowTitleAlone() => Bar.Subtitle = "";
 
     /// <summary>One that has its own window is not shown here: the choice stays where it was. The arrows pass over it; a click, or Enter, brings its window.</summary>
     private void RailSelectionChanged(object sender, SelectionChangedEventArgs e)

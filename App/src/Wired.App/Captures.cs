@@ -53,6 +53,7 @@ internal static class Captures
                 model.Preferences = model.Preferences with { DownloadFolder = Desk.ChosenDownloads = shared };
             model.Preferences = model.Preferences with { Nick = "Rose", Status = After("--language") == "fr" ? "Au jardin" : "In the garden" };
             window.AppWindow.Move(new(0, 0));
+            window.ShowTitleAlone();
             Size(window, Width, Height);
             await Task.Delay(3_000);
             await Take(window, model);
@@ -142,7 +143,7 @@ internal static class Captures
             var draft = model.NewDraft();
             (draft.Address, draft.Name, draft.Login, draft.Password) = ("library.example", "Old Library", "rose", "not a real one");
             return new Views.ServerEditor(draft, _ => true);
-        });
+        }, prepare: view => { if (Within(view, element => element is PasswordBox) is PasswordBox secret) secret.Password = "not a real one"; });
 
         garden.Section = Section.Chat;
         model.TakeApart(garden);
@@ -173,6 +174,12 @@ internal static class Captures
             return;
         }
         menu.ShouldConstrainToRootBounds = true;
+        // Windows blurs what is behind a menu of its own; one that stays in the window would show it as it is.
+        if (menu is MenuFlyout items)
+        {
+            items.MenuFlyoutPresenterStyle = new Style(typeof(MenuFlyoutPresenter));
+            items.MenuFlyoutPresenterStyle.Setters.Add(new Setter(Control.BackgroundProperty, Application.Current.Resources["SolidBackgroundFillColorQuarternaryBrush"]));
+        }
         menu.ShowAt(row);
         await Shoot(window, "user-menu");
         menu.Hide();
@@ -268,6 +275,11 @@ internal static class Captures
             if (part is { } wanted)
             {
                 var scale = GetDpiForWindow(Handle(window)) / 96.0;
+                // The picture begins at the frame, the places at what is inside of it.
+                var inside = new Spot();
+                ClientToScreen(Handle(window), ref inside);
+                if (DwmGetWindowAttribute(Handle(window), 9, out var frame, Marshal.SizeOf<Rect>()) == 0) (wanted.X, wanted.Y) = (wanted.X + (inside.X - frame.Left) / scale, wanted.Y + (inside.Y - frame.Top) / scale);
+                Note($"inside begins at {inside.X - frame.Left}, {inside.Y - frame.Top}");
                 encoder.BitmapTransform.Bounds = new BitmapBounds { X = (uint)Math.Round(wanted.X * scale), Y = (uint)Math.Round(wanted.Y * scale), Width = (uint)Math.Round(wanted.Width * scale), Height = (uint)Math.Round(wanted.Height * scale) };
             }
             await encoder.FlushAsync();
@@ -344,6 +356,8 @@ internal static class Captures
     }
 
     [StructLayout(LayoutKind.Sequential)] private struct Rect { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] private struct Spot { public int X, Y; }
+    [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ClientToScreen(nint window, ref Spot spot);
     [StructLayout(LayoutKind.Sequential)] private struct Head { public int Size, Width, Height; public short Planes, Bits; public int Compression, Image, X, Y, Used, Important, Colors; }
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint window);
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetForegroundWindow(nint window);

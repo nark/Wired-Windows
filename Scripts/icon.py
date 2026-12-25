@@ -27,12 +27,13 @@ def read(path):
         body = data[at + 8:at + 8 + length]
         if kind == b'IHDR':
             width, height, depth, colour, _, _, interlace = struct.unpack('>IIBBBBB', body)
-            if (depth, colour, interlace) != (8, 6, 0) or width != height: sys.exit(f'{path.name} is not a square PNG of 8 bits with transparency')
-            size = width
+            if (depth, colour, interlace) != (8, 6, 0): sys.exit(f'{path.name} is not a PNG of 8 bits with transparency')
+            size = (width, height)
         elif kind == b'IDAT': packed += body
         at += 12 + length
-    raw, stride, rows, above = zlib.decompress(packed), size * 4, [], bytearray(size * 4)
-    for number in range(size):
+    (width, height), rows = size, []
+    raw, stride, above = zlib.decompress(packed), width * 4, bytearray(width * 4)
+    for number in range(height):
         start = number * (stride + 1)
         how, row = raw[start], bytearray(raw[start + 1:start + 1 + stride])
         for index in range(stride):
@@ -48,10 +49,10 @@ def read(path):
                 row[index] = (row[index] + near) & 255
         rows.append(row)
         above = row
-    return size, rows
+    return width, height, rows
 
 
-def margin(size, rows):
+def margin(size, _, rows):
     """The width that is empty on the four sides, as a part of the whole."""
     seen = [(x, y) for y, row in enumerate(rows) for x in range(size) if row[x * 4 + 3] > SEEN]
     xs, ys = [x for x, _ in seen], [y for _, y in seen]
@@ -119,7 +120,7 @@ def main():
     cut = margin(*drawings[-1])
     images = {}
     for wanted in SIZES:
-        size, rows = next(drawing for drawing in drawings if drawing[0] * (1 - 2 * cut) >= wanted)
+        size, _, rows = next(drawing for drawing in drawings if drawing[0] * (1 - 2 * cut) >= wanted)
         images[wanted] = smaller(size, rows, cut, wanted)
         print(f'{wanted} px, from {size} px')
     entries, bodies = b'', b''
@@ -134,4 +135,4 @@ def main():
     if sys.argv[2:3] == ['--look']: look(pathlib.Path(sys.argv[3]), images)
 
 
-main()
+if __name__ == '__main__': main()
