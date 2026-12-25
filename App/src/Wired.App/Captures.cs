@@ -283,8 +283,8 @@ internal static class Captures
                 var edge = DwmGetWindowAttribute(Handle(window), 9, out var frame, Marshal.SizeOf<Rect>()) == 0 ? inside.X - frame.Left : 0;
                 encoder.BitmapTransform.Bounds = new BitmapBounds
                 {
-                    X = (uint)(Math.Round(wanted.X * scale) + edge + 1), Y = (uint)(Math.Round(wanted.Y * scale) + edge + 1),
-                    Width = (uint)Math.Round(wanted.Width * scale) - 2, Height = (uint)Math.Round(wanted.Height * scale) - 2,
+                    X = (uint)(Math.Round(wanted.X * scale) + edge + 2), Y = (uint)(Math.Round(wanted.Y * scale) + edge + 1),
+                    Width = (uint)(Math.Round(wanted.Width * scale) - 3 - edge), Height = (uint)(Math.Round(wanted.Height * scale) - 2 - edge),
                 };
             }
             await encoder.FlushAsync();
