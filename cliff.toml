@@ -2,7 +2,7 @@
 header = """
 # Changelog
 
-All notable changes to Wired for Windows are documented here.
+All notable changes to Wired Client for Windows are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 """
 body = """
@@ -31,16 +31,30 @@ split_commits = false
 
 commit_preprocessors = [
   { pattern = "(?s)\n.*", replace = "" },
+  { pattern = "^feat: the Windows client of Wired 3$", replace = "feat: the first public version of Wired Client for Windows" },
 ]
 
 commit_parsers = [
+  # Before the first release: corrections of what nobody had yet.
+  { sha = "0edc6773eb4c5b04e5403b70f62b22ae9b59797b", skip = true },
+  { sha = "52fdc39879ca411a1bb285dd4aa1965d57506d81", skip = true },
+  { sha = "a942f7cd3aa94f6a5df017432e88a95f95b27e93", skip = true },
+  { sha = "9d4ceedf948cf897d913c38713be398622d925c4", skip = true },
+  { sha = "b922714931f7bf8dffa177a28582f75091f21b05", skip = true },
+  { sha = "81eb8f143957f101176b947af047580c883ba925", skip = true },
+  { sha = "3c8c0e4a5dc40cde69ac717d15bad5e9fca46042", skip = true },
+  { sha = "ccf9addcffdd57ac3539ed500e99012e0b795dce", skip = true },
+  { sha = "e67d170aceae337222b062b220388fee1f9d60dd", skip = true },
+  { sha = "6ae9177f4cffd6893cad06fefe7d97d7701ea3c0", skip = true },
+  # What a user of the program does not see.
+  { message = "^[a-z]+\\((captures|bridge)\\)", skip = true },
   { message = "^feat",                       group = "Features" },
   { message = "^fix",                        group = "Bug Fixes" },
   { message = "^perf",                       group = "Performance" },
   { message = "^refactor",                   group = "Refactoring" },
-  { message = "^test",                       group = "Testing" },
+  { message = "^test",                       skip  = true },
   { message = "^docs",                       group = "Documentation" },
-  { message = "^ci",                         group = "CI" },
+  { message = "^ci",                         skip  = true },
   { message = "^build",                      skip  = true },
   { message = "^chore\\(release\\)",         skip  = true },
   { message = "^chore",                      skip  = true },

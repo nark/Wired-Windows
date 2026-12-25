@@ -110,5 +110,8 @@ a real server, starts the workflow of this repository on that commit, checks the
 publishes them under the tag `v<WiredVersion>+<WiredBuild>` (`python3 Scripts/release-name.py` prints it). The workflow stops
 if the program says another version than the one asked for. It publishes nothing itself, and a tag pushed by hand starts nothing.
 
+The changelog is for those who use the program: it leaves out `ci`, `test`, `build` and `chore`, and the scopes `captures` and
+`bridge`. A correction in the bridge that a user can notice takes the scope of what it changes for them: `fix(files): …`.
+
 `CHANGELOG.md` is made from the messages of the commits by git-cliff (`cliff.toml`). What people must know before installing
 a version goes in `ReleaseNotes/<WiredVersion>.md`.
