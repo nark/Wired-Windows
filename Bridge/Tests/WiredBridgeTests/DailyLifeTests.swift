@@ -133,7 +133,10 @@ final class DailyLifeTests: BridgeTestCase {
         XCTAssertNil(try bridge.outcome(boss, "person.kick", ["chat": 1, "user": bobNumber, "nick": "Bob", "reason": "trop de bruit"]))
         let kicked = try bridge.wait(alice, "chat.person") { $0.text("change") == "kicked" }
         XCTAssertEqual([kicked.text("by"), kicked.text("reason")], ["Boss", "trop de bruit"])
+        let gone = bridge.count
         XCTAssertNil(try bridge.outcome(bob, "chat.join", ["chat": 1]))
+        // One only acts on someone who is there: Boss may hear that Bob is back a little after Bob does.
+        try bridge.wait(boss, "chat.person", after: gone) { $0.text("change") == "joined" && $0.object("person")["nick"] as? String == "Bob" }
         XCTAssertNil(try bridge.outcome(boss, "person.disconnect", ["user": bobNumber, "nick": "Bob", "reason": ""]))
         XCTAssertEqual(try bridge.state(bob, "stopped").text("reason"), "disconnected_by_server")
         let until = Int(Date().timeIntervalSince1970 * 1000) + 3_600_000
