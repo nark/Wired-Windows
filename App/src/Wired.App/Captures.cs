@@ -278,9 +278,14 @@ internal static class Captures
                 // The picture begins at the frame, the places at what is inside of it.
                 var inside = new Spot();
                 ClientToScreen(Handle(window), ref inside);
-                if (DwmGetWindowAttribute(Handle(window), 9, out var frame, Marshal.SizeOf<Rect>()) == 0) (wanted.X, wanted.Y) = (wanted.X + (inside.X - frame.Left) / scale, wanted.Y + (inside.Y - frame.Top) / scale);
-                Note($"inside begins at {inside.X - frame.Left}, {inside.Y - frame.Top}");
-                encoder.BitmapTransform.Bounds = new BitmapBounds { X = (uint)Math.Round(wanted.X * scale), Y = (uint)Math.Round(wanted.Y * scale), Width = (uint)Math.Round(wanted.Width * scale), Height = (uint)Math.Round(wanted.Height * scale) };
+                // The same above as beside: Windows counts the line at the top as a part of the inside, WinUI draws below it. One
+                // point less on each side, or what is behind would show at the edge.
+                var edge = DwmGetWindowAttribute(Handle(window), 9, out var frame, Marshal.SizeOf<Rect>()) == 0 ? inside.X - frame.Left : 0;
+                encoder.BitmapTransform.Bounds = new BitmapBounds
+                {
+                    X = (uint)(Math.Round(wanted.X * scale) + edge + 1), Y = (uint)(Math.Round(wanted.Y * scale) + edge + 1),
+                    Width = (uint)Math.Round(wanted.Width * scale) - 2, Height = (uint)Math.Round(wanted.Height * scale) - 2,
+                };
             }
             await encoder.FlushAsync();
             Note($"ok {Path.GetFileName(path)}: {picture.PixelWidth} x {picture.PixelHeight}, scale {GetDpiForWindow(Handle(window)) / 96.0:0.00}, {how}");

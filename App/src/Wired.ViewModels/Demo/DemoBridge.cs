@@ -491,8 +491,8 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 color = Mix(color, sun, (0.075 - away) * height + 0.5);
                 color = Mix(color, far, (0.50 + 0.08 * Math.Sin(across * 5 + shift) - up) * height + 0.5);
                 var hill = 0.36 + 0.06 * Math.Sin(across * 4 + 1 + shift);
-                // Rows that meet far away.
-                var line = Math.Sin((across - 0.5) / (0.62 - up) * 34);
+                // Rows that meet far away, above what is seen of them.
+                var line = up < 0.5 ? Math.Sin((across - 0.5) / (0.62 - up) * 34) : 0;
                 color = Mix(color, Mix(near, earth, 0.5 + line * Math.Clamp((hill - up) * 9, 0, 1)), (hill - up) * height + 0.5);
                 var at = 54 + y * row + x * 3;
                 (file[at], file[at + 1], file[at + 2]) = (color.B, color.G, color.R);

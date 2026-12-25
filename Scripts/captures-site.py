@@ -29,6 +29,13 @@ def cover(x, y, width, height, corner):
     return seen / 16
 
 
+def farther(x, y, width, height):
+    """On the last point before the edge, or after it."""
+    across, down = min(x, width - 1 - x) + .5, min(y, height - 1 - y) + .5
+    if across > CORNER or down > CORNER: return False
+    return (CORNER - across) ** 2 + (CORNER - down) ** 2 > (CORNER - 1) ** 2
+
+
 def blurred(line, reach):
     total, result = sum(line[:reach]), []
     for index in range(len(line)):
@@ -46,7 +53,11 @@ def main():
         if not (source / f'{name}.png').exists(): print(f'missing: {name}'); continue
         width, height, rows = icon.read(source / f'{name}.png')
         for y in list(range(CORNER)) + list(range(height - CORNER, height)):
-            for x in list(range(CORNER)) + list(range(width - CORNER, width)): rows[y][x * 4 + 3] = round(255 * cover(x, y, width, height, CORNER))
+            # The line around the window goes round the corner too.
+            edge = rows[0 if y < CORNER else height - 1][CORNER * 4:CORNER * 4 + 4]
+            for x in list(range(CORNER)) + list(range(width - CORNER, width)):
+                if farther(x, y, width, height): rows[y][x * 4:x * 4 + 4] = edge
+                rows[y][x * 4 + 3] = round(rows[y][x * 4 + 3] * cover(x, y, width, height, CORNER))
         (target / f'windows-{name}.png').write_bytes(icon.png(width, height, b''.join(rows)))
         # The shadow of a rectangle is the product of those of its two sides.
         wide, high = width + 2 * SIDE, height + ABOVE + BELOW
