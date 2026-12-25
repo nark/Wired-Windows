@@ -76,6 +76,8 @@ jobs:
 
   package:
     name: Tests and package (${{ matrix.arch }})
+    # Nothing is built for long when the version is not the one asked for.
+    needs: generated
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -157,18 +159,20 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\Scripts\windows-package-check.ps1 -Package "$env:RUNNER_TEMP\package" -At "$env:RUNNER_TEMP\opened"
 
-      - name: The package is the version asked for
-        if: inputs.version != '' || inputs.build_number != ''
-        env:
-          ASKED_VERSION: ${{ inputs.version }}
-          ASKED_BUILD: ${{ inputs.build_number }}
+      # At each run, so that it does not run for the first time on the day of a release. The version asked for is that of
+      # Directory.Build.props: the first job has checked it.
+      - name: The package says its version
         run: |
-          $zip = "$env:RUNNER_TEMP\package\Wired-$env:ASKED_VERSION-$env:ASKED_BUILD-windows-${{ matrix.arch }}.zip"
-          if (-not (Test-Path -LiteralPath $zip)) { throw "There is no $zip" }
-          $expected = "$env:ASKED_VERSION+$env:ASKED_BUILD.$((git rev-parse HEAD).Substring(0, 7))"
+          [xml] $properties = Get-Content App\Directory.Build.props -Encoding UTF8
+          $version, $build = 'WiredVersion', 'WiredBuild' | ForEach-Object { $properties.SelectSingleNode("//$_").InnerText }
+          $name = "Wired-$version" + $(if ($build -ne '0') { "-$build" }) + '-windows-${{ matrix.arch }}.zip'
+          foreach ($file in $name, "$name.sha256") {
+            if (-not (Test-Path -LiteralPath "$env:RUNNER_TEMP\package\$file")) { throw "There is no $file" }
+          }
+          $expected = "$version+$build.$((git rev-parse HEAD).Substring(0, 7))"
           $said = (Get-Item -LiteralPath "$env:RUNNER_TEMP\package\Wired\Wired.exe").VersionInfo.ProductVersion
-          if ($said -ne $expected) { throw "Wired.exe says $said, and $expected was asked for" }
-          "Wired.exe says $said"
+          if ($said -ne $expected) { throw "Wired.exe says $said, and not $expected" }
+          "$name; Wired.exe says $said"
 
       - name: Keep what was built the same as what was written
         run: git diff --exit-code
