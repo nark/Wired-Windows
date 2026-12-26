@@ -123,6 +123,37 @@ internal sealed class PlaceTests
         foreach (var name in new[] { "a.mp3", "a.pdf", "a.txt", "a.zip" }) Check.Same((null, PlaceOutcome.Nothing), PlaceInFile.Remove(Text("GPS " + Place), name));
     }
 
+    /// <summary>Only what draws the picture is kept: a mark that is not known could tell anything.</summary>
+    public void AJpegWithMarksOfAllKinds()
+    {
+        static byte[] Part(byte mark, params byte[] content) => [0xFF, mark, (byte)(content.Length + 2 >> 8), (byte)(content.Length + 2), .. content];
+        byte[] start = [0xFF, 0xD8], end = [0xFF, 0xD9], picture = [.. Part(0xDA, 1, 1, 0, 0, 63, 0), .. "IMAGE"u8, 0xFF, 0x00, 1, 0xFF, 0xD0, 2];
+        byte[] jfif = Part(0xE0, [.. "JFIF\0"u8, 1, 2, 0, 0, 1, 0, 1, 0, 0]), adobe = Part(0xEE, [.. "Adobe"u8, 0, 100, 0, 0, 0, 0, 1]), colours = Part(0xE2, [.. "ICC_PROFILE\0"u8, 1, 1, 9, 9]);
+        byte[] tables = [.. Part(0xDB, 1, 2, 3), .. Part(0xC0, 8, 0, 1, 0, 1, 1), .. Part(0xC4, 1, 2), .. Part(0xDD, 0, 4)];
+        byte[] plain = [.. start, .. jfif, .. colours, .. adobe, .. tables, .. picture, .. end];
+        Check.Same((null, PlaceOutcome.Nothing), PlaceInFile.Remove(plain, "a.jpg"));
+        // The notes of the maker, of a program, comments, those kept for later, and one's own: whatever the number.
+        foreach (var mark in Enumerable.Range(0xE0, 16).Concat(Enumerable.Range(0xF0, 14)).Concat([0xFE, 0x02, 0x4F, 0xBF, 0xC8]).Select(mark => (byte)mark))
+        {
+            var (clean, outcome) = PlaceInFile.Remove([.. start, .. jfif, .. colours, .. adobe, .. Part(mark, Text(Place)), .. tables, .. picture, .. end], "a.jpg");
+            Check.That(outcome == PlaceOutcome.Removed && clean.AsSpan().SequenceEqual(plain), $"{mark:X}: {outcome}");
+        }
+        // The names of the harmless ones do not let anything else through.
+        foreach (var (mark, content) in new (byte, byte[])[] { (0xE0, [.. "JFXX\0"u8, 0x10, .. Text(Place)]), (0xE0, [.. "JFIF"u8, .. Text(Place)]), (0xE2, [.. "ICC_PROFILES"u8, .. Text(Place)]), (0xE2, [.. "MPF\0"u8, .. Text(Place)]), (0xEE, [.. "Adobe"u8, 1]) })
+            Check.That(PlaceInFile.Remove([.. start, .. jfif, .. colours, .. adobe, .. Part(mark, content), .. tables, .. picture, .. end], "a.jpg").Clean.AsSpan().SequenceEqual(plain), $"{mark:X}");
+        // A small copy, made before the picture was cut, in the first of them; and something behind the word of Adobe.
+        Check.That(PlaceInFile.Remove([.. start, .. Part(0xE0, [.. "JFIF\0"u8, 1, 2, 0, 0, 1, 0, 1, 1, 1, .. Text(Place)]), .. colours, .. Part(0xEE, [.. "Adobe"u8, 0, 100, 0, 0, 0, 0, 1, .. Text(Place)]), .. tables, .. picture, .. end, .. Text(Place)], "a.jpg").Clean.AsSpan().SequenceEqual(plain));
+        // Marks without a length, where none should be, and lengths that do not hold.
+        foreach (var odd in new byte[][] { [0xFF, 0x01], [0xFF, 0xD0], [0xFF, 0xD8], [0xFF, 0xE1, 0, 1], [0xFF, 0xE1, 0, 0], [0xFF, 0xE1, 0xFF, 0xFF] }) Doubtful([.. start, .. jfif, .. odd, .. Text(Place), .. tables, .. picture, .. end], "a.jpg");
+        var random = new Random(3);
+        for (var turn = 0; turn < 15_000; turn++)
+        {
+            byte[] broken = turn % 3 == 0 ? plain[..random.Next(1, plain.Length)] : [.. plain];
+            for (var count = 0; count < 3; count++) broken[random.Next(broken.Length)] = (byte)random.Next(256);
+            _ = PlaceInFile.Remove(broken, "a.jpg");
+        }
+    }
+
     public void AGifWithNotes()
     {
         byte[] start = [.. "GIF89a"u8, 1, 0, 1, 0, 0x80, 0, 0, 1, 1, 1, 2, 2, 2], image = [0x21, 0xF9, 4, 0, 0, 0, 0, 0, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0];
@@ -225,7 +256,7 @@ internal sealed class NoticeTests
         var nick = stage.Server.Saved.Nick;
         stage.Tell(Stage.Said($"dis, {nick.ToUpperInvariant()}: tu viens ?"));
         stage.Thread.Advance(2);
-        Check.That(raised.Single() is { IsQuiet: false, HasSound: false } first && first.Title.StartsWith("Bob — ", StringComparison.Ordinal));
+        Check.That(raised.Single() is { IsQuiet: false, HasSound: true, Title: "Notice_Mentioned(Bob)" } first && first.Place.StartsWith("Main · ", StringComparison.Ordinal));
         // Five in a second make one, which counts; soon after, it is changed without coming up again.
         for (var number = 0; number < 5; number++) stage.Tell(Private($"message {number}", number));
         stage.Thread.Advance(2);
@@ -250,7 +281,7 @@ internal sealed class NoticeTests
         Check.Same(4, raised.Count);
         stage.Model.Open("nonsense");
         stage.Model.Open($"{Guid.NewGuid():N}/chat/1");
-        stage.Model.Open(raised[0].Key);
+        stage.Model.Open(raised[0].Target);
         Check.That(stage.Server.Section == Section.Chat && stage.Server.SelectedChat == chat);
     }
 
@@ -275,11 +306,11 @@ internal sealed class NoticeTests
         Check.Same(2, raised.Count);
     }
 
-    public void NamesAreWords()
+    public void WatchedWordsAreWords()
     {
-        foreach (var text in new[] { "Rose", "rose !", "@Rose: oui", "la,rose", "roses puis Rose" }) Check.That(Notices.Names(text, "Rose"), text);
-        foreach (var text in new[] { "roses", "arrose", "", "ro se" }) Check.That(!Notices.Names(text, "Rose"), text);
-        Check.That(!Notices.Names("a b", "a"), "one letter is in every sentence");
+        foreach (var text in new[] { "Rose", "rose !", "@Rose: oui", "la,rose", "roses puis Rose" }) Check.That(new WatchedWord("Rose").IsIn(text), text);
+        foreach (var text in new[] { "roses", "arrose", "", "ro se" }) Check.That(!new WatchedWord("Rose").IsIn(text), text);
+        Check.That(!new WatchedWord("a").IsIn("a b"), "one letter is in every sentence");
     }
 
     public void TheChoicesAreKept()

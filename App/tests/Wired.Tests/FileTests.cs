@@ -116,13 +116,13 @@ internal sealed class AttachmentTests
         byte[] picture = [0xFF, 0xDA, 0, 2, 1, 2, 3, 0xFF, 0xD9];
         foreach (var isLittle in new[] { true, false })
         {
-            byte[] jpeg = [0xFF, 0xD8, .. Segment(0xE0, [.. "JFIF\0"u8]), .. Segment(0xE1, Exif(6, isLittle)), .. Segment(0xE1, [.. "http://ns.adobe.com/xap/ 48.85"u8]), .. Segment(0xDB, 9, 9), .. picture];
+            byte[] jpeg = [0xFF, 0xD8, .. Segment(0xE0, [.. "JFIF\0"u8, 1, 2, 0, 0, 1, 0, 1, 0, 0]), .. Segment(0xE1, Exif(6, isLittle)), .. Segment(0xE1, [.. "http://ns.adobe.com/xap/ 48.85"u8]), .. Segment(0xDB, 9, 9), .. picture];
             var cleaned = Cleaned(jpeg)!;
             Check.That(cleaned.AsSpan().IndexOf("48.85"u8) < 0 && cleaned.AsSpan().IndexOf("JFIF"u8) > 0 && cleaned.AsSpan().EndsWith(picture));
             // It stays the right way up, and there is nothing more to take away but that.
             Check.That(Cleaned(cleaned) is null && cleaned.AsSpan().IndexOf((ReadOnlySpan<byte>)[0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6]) > 0);
         }
-        Check.Same(null, Cleaned([0xFF, 0xD8, .. Segment(0xE0, 1), .. picture]));
+        Check.Same(null, Cleaned([0xFF, 0xD8, .. Segment(0xDB, 1), .. picture]));
 
         byte[] Chunk(string name, params byte[] content) { var size = new byte[4]; BinaryPrimitives.WriteUInt32BigEndian(size, (uint)content.Length); return [.. size, .. System.Text.Encoding.ASCII.GetBytes(name), .. content, 0, 0, 0, 0]; }
         byte[] png = [0x89, .. "PNG\r\n"u8, 26, 10, .. Chunk("IHDR", 1, 2), .. Chunk("eXIf", 5, 5), .. Chunk("tEXt", 6), .. Chunk("IDAT", 7), .. Chunk("IEND")];
@@ -137,7 +137,7 @@ internal sealed class AttachmentTests
     public void TheSecondPictureOfAPhoneStaysBehind()
     {
         // Two scans, a restart and a plain 0xFF inside: none of them is the end.
-        byte[] first = [0xFF, 0xD8, .. Segment(0xE0, 1), .. Segment(0xDA, 1), 5, 0xFF, 0, 6, 0xFF, 0xD3, 7, .. Segment(0xC4, 2), .. Segment(0xDA, 2), 8, 0xFF, 0xD9];
+        byte[] first = [0xFF, 0xD8, .. Segment(0xDB, 1), .. Segment(0xDA, 1), 5, 0xFF, 0, 6, 0xFF, 0xD3, 7, .. Segment(0xC4, 2), .. Segment(0xDA, 2), 8, 0xFF, 0xD9];
         Check.Same(null, Cleaned(first));
         byte[] second = [0xFF, 0xD8, .. Segment(0xE1, Exif(1, true)), 0xFF, 0xD9];
         Check.That(Cleaned([.. first, .. second])!.AsSpan().SequenceEqual(first));

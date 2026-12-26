@@ -77,15 +77,16 @@ public static partial class PlaceInFile
                 kept.AddRange(file.Slice(at, 2));
                 return isChanged || at + 2 < file.Length ? [.. kept] : null;
             }
+            // Without a length, outside of the picture: neither what follows nor where it ends is known.
+            if (marker is 0x00 or 0x01 or >= 0xD0 and <= 0xD8 or 0xDE or 0xDF) throw new NotSureException();
             var size = BinaryPrimitives.ReadUInt16BigEndian(file[(at + 2)..]) + 2;
+            if (size < 4) throw new NotSureException();
             var segment = file.Slice(at, size);
-            // Exif and XMP, the notes of the maker, IPTC, comments: of all these only the size, the colours and the way they are written stay.
-            if (marker is >= 0xE1 and <= 0xEF or 0xFE && marker != 0xEE && !(marker == 0xE2 && segment[4..].StartsWith("ICC_PROFILE"u8)))
-            {
-                isChanged = true;
-                if (marker == 0xE1 && Orientation(segment[4..]) is > 1 and <= 8 and var orientation) kept.AddRange([0xFF, 0xE1, 0, 34, .. "Exif\0\0"u8, .. OrientationAlone((byte)orientation)]);
-            }
-            else kept.AddRange(segment);
+            // Exif and XMP, the notes of the maker, IPTC, comments, and whatever is not known: only what draws the picture stays.
+            var harmless = Harmless(marker, segment);
+            isChanged |= harmless.Length != size;
+            kept.AddRange(harmless);
+            if (marker == 0xE1 && Orientation(segment[4..]) is > 1 and <= 8 and var orientation) kept.AddRange([0xFF, 0xE1, 0, 34, .. "Exif\0\0"u8, .. OrientationAlone((byte)orientation)]);
             at += size;
             if (marker != 0xDA) continue;
             hasPicture = true;
@@ -101,6 +102,24 @@ public static partial class PlaceInFile
         if (!isChanged) return null;
         kept.AddRange(file[at..]);
         return [.. kept];
+    }
+
+    /// <summary>What is kept of a segment: all of it, a part, or nothing. A mark that is not known tells something, for all one knows.</summary>
+    private static ReadOnlySpan<byte> Harmless(byte marker, ReadOnlySpan<byte> segment)
+    {
+        var content = segment[4..];
+        return marker switch
+        {
+            // The size and the way it is written, the tables, how often it restarts, its height, and the picture.
+            >= 0xC0 and <= 0xCF and not 0xC8 or 0xDA or 0xDB or 0xDC or 0xDD => segment,
+            // How dense the points are. A small copy of the picture may follow, made before it was cut: without it, or not at all.
+            0xE0 when content.Length >= 14 && content.StartsWith("JFIF\0"u8) => content.Length == 14 && content[12] == 0 && content[13] == 0 ? segment : (byte[])[0xFF, 0xE0, 0, 16, .. content[..12], 0, 0],
+            0xE2 when content.StartsWith("ICC_PROFILE\0"u8) => segment,
+            // Which colours the numbers stand for.
+            0xEE when content.Length == 12 && content.StartsWith("Adobe"u8) => segment,
+            0xEE when content.Length > 12 && content.StartsWith("Adobe"u8) => (byte[])[0xFF, 0xEE, 0, 14, .. content[..12]],
+            _ => [],
+        };
     }
 
     /// <summary>Which side of the picture is up, from the Exif block.</summary>
