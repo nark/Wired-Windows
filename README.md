@@ -6,7 +6,8 @@ protocol and its cryptography are those of the other Wired programs: the
 [WiredSwift](https://github.com/nark/WiredSwift) library, in Swift, behind a small C interface.
 
 **State: beta.** It covers most of what the macOS client does; folder synchronization is not there. The interface is in English
-and in French. There is no automatic update.
+and in French. There is no automatic update. It connects to every Wired 3 server; the search in a folder and the limits of the
+transfers need one of version 3.0 beta 29.
 
 ## Requirements
 
@@ -62,7 +63,7 @@ page About). The same page opens the folder of the log. It holds no name, addres
 
 | Folder | Content |
 |---|---|
-| `Contract/` | What goes between Swift and C#, described once; `generate.py` writes the types of both sides |
+| `Contract/` | What goes between Swift and the interface, described once; `generate.py` writes the types of each side |
 | `Bridge/` | The Swift library `WiredBridge.dll`, its C header, its tests and a small program in C that uses it |
 | `App/src/Wired.Bridge` | The calls to the library from C#, and the passwords sealed by Windows |
 | `App/src/Wired.ViewModels` | All the logic of the interface, without any type of WinUI |
