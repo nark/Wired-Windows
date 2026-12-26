@@ -612,6 +612,9 @@ struct ConnectionRetryCommand: Codable, Equatable {
 struct ConnectionDisconnectCommand: Codable, Equatable {
 }
 
+struct ConnectionSuspendCommand: Codable, Equatable {
+}
+
 struct ConnectionVerifyCommand: Codable, Equatable {
 }
 
@@ -1024,6 +1027,7 @@ struct TransferCancelCommand: Codable, Equatable {
 enum BridgeCommand: Equatable {
     case connectionRetry(ConnectionRetryCommand)
     case connectionDisconnect(ConnectionDisconnectCommand)
+    case connectionSuspend(ConnectionSuspendCommand)
     case connectionVerify(ConnectionVerifyCommand)
     case connectionReconnects(ConnectionReconnectsCommand)
     case trustAnswer(TrustAnswerCommand)
@@ -1116,6 +1120,7 @@ enum BridgeCommand: Equatable {
         switch name {
         case "connection.retry": self = .connectionRetry(try decoder.decode(ConnectionRetryCommand.self, from: json))
         case "connection.disconnect": self = .connectionDisconnect(try decoder.decode(ConnectionDisconnectCommand.self, from: json))
+        case "connection.suspend": self = .connectionSuspend(try decoder.decode(ConnectionSuspendCommand.self, from: json))
         case "connection.verify": self = .connectionVerify(try decoder.decode(ConnectionVerifyCommand.self, from: json))
         case "connection.reconnects": self = .connectionReconnects(try decoder.decode(ConnectionReconnectsCommand.self, from: json))
         case "trust.answer": self = .trustAnswer(try decoder.decode(TrustAnswerCommand.self, from: json))
