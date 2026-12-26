@@ -109,5 +109,5 @@ Please report vulnerabilities [privately](https://github.com/nark/Wired-Windows/
 
 ## Licence
 
-BSD: see [LICENSE](LICENSE). The packages also hold components of others, some of them proprietary to Microsoft:
+BSD 2-Clause, free for personal and commercial use: see [LICENSE](LICENSE). The packages also hold components of others, some of them proprietary to Microsoft:
 see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
