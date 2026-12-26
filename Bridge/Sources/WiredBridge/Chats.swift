@@ -404,10 +404,11 @@ extension Session {
         // What is not from a chat the user is in has no place to go.
         guard let known = chats.byID[chat], known.isJoined || known.isJoining else { return }
         let person = known.people[user] ?? chats.person(user) ?? WirePerson(id: user, nick: "", status: "", idle: false, color: 0)
+        let text = Clean.text(message.string(forField: name))
         emit(ChatMessageEvent(
             chat: chat, message: message.string(forField: "wired.chat.message.id").map { Clean.line($0) }, action: name == "wired.chat.me",
-            person: person, text: Clean.text(message.string(forField: name)), own: user == userID,
-            time: Date().milliseconds, attachments: Self.attachments(message)))
+            person: person, text: text, own: user == userID, time: Date().milliseconds, attachments: Self.attachments(message),
+            mention: user != userID && isNamed(in: text, by: person.nick, among: known.people) ? true : nil))
     }
 
     private func gone(_ user: UInt32, from chat: UInt32, _ change: String, _ message: P7Message) {

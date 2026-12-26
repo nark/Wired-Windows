@@ -87,6 +87,7 @@ struct WirePost: Codable, Equatable {
     var editTime: Int64?
     var icon: String?
     var attachments: [WireAttachment]
+    var mention: Bool?
 }
 
 struct WireAbsent: Codable, Equatable {
@@ -123,6 +124,12 @@ struct WireAccount: Codable, Equatable {
     var uploaded: UInt64
     var privileges: [String]
     var known: [String]
+    var limits: [WireLimit]?
+}
+
+struct WireLimit: Codable, Equatable {
+    var name: String
+    var value: UInt32
 }
 
 struct WireBan: Codable, Equatable {
@@ -187,6 +194,37 @@ struct WireFileEntry: Codable, Equatable {
     var readable: Bool
     var writable: Bool
     var label: UInt32?
+}
+
+struct WireTextPlace: Codable, Equatable {
+    var start: UInt32
+    var length: UInt32
+}
+
+struct WireMentionsQuestion: Codable, Equatable {
+    var text: String
+    var nick: String
+    var others: [String]?
+}
+
+struct WireMentionsAnswer: Codable, Equatable {
+    var places: [WireTextPlace]
+}
+
+struct WireCompletionQuestion: Codable, Equatable {
+    var text: String
+    var cursor: UInt32
+    var nicks: [String]
+    var asked: Bool
+    var chosen: String?
+}
+
+struct WireCompletionAnswer: Codable, Equatable {
+    var nicks: [String]
+    var start: UInt32
+    var length: UInt32
+    var text: String?
+    var cursor: UInt32?
 }
 
 protocol BridgeEvent: Encodable { static var name: String { get } }
@@ -292,6 +330,7 @@ struct ChatMessageEvent: BridgeEvent, Decodable, Equatable {
     var own: Bool
     var time: Int64
     var attachments: [WireAttachment]
+    var mention: Bool?
 }
 
 struct ChatTypingChangedEvent: BridgeEvent, Decodable, Equatable {
@@ -412,6 +451,9 @@ struct ThreadChangedEvent: BridgeEvent, Decodable, Equatable {
     var lastReplyTime: Int64?
     var own: Bool?
     var summary: WireThreadSummary?
+    var post: String?
+    var text: String?
+    var mention: Bool?
 }
 
 struct ThreadPostsEvent: BridgeEvent, Decodable, Equatable {
@@ -463,6 +505,8 @@ struct FilesFoundEvent: BridgeEvent, Decodable, Equatable {
     var first: Bool
     var last: Bool
     var truncated: Bool
+    var folder: String?
+    var limit: String?
 }
 
 struct FilesPreviewedEvent: BridgeEvent, Decodable, Equatable {
@@ -834,6 +878,7 @@ struct BoardsSearchCommand: Codable, Equatable {
 
 struct FilesSearchCommand: Codable, Equatable {
     var text: String
+    var folder: String?
 }
 
 struct FilesPreviewCommand: Codable, Equatable {
@@ -1206,6 +1251,22 @@ enum BridgeCommand: Equatable {
         case "transfer.download": self = .transferDownload(try decoder.decode(TransferDownloadCommand.self, from: json))
         case "transfer.upload": self = .transferUpload(try decoder.decode(TransferUploadCommand.self, from: json))
         case "transfer.cancel": self = .transferCancel(try decoder.decode(TransferCancelCommand.self, from: json))
+        default: return nil
+        }
+    }
+}
+
+/// What is asked with wired_ask, and answered at once.
+enum BridgeQuestion {
+    case mentionsFind(WireMentionsQuestion)
+    case mentionsComplete(WireCompletionQuestion)
+
+    /// nil for a name this version does not know.
+    init?(name: String, json: Data) throws {
+        let decoder = JSONDecoder()
+        switch name {
+        case "mentions.find": self = .mentionsFind(try decoder.decode(WireMentionsQuestion.self, from: json))
+        case "mentions.complete": self = .mentionsComplete(try decoder.decode(WireCompletionQuestion.self, from: json))
         default: return nil
         }
     }

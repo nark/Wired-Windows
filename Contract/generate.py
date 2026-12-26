@@ -14,6 +14,7 @@ KOTLIN = {"string": "String", "bool": "Boolean", "uint32": "UInt", "uint64": "UL
 
 
 def pascal(name): return "".join(p[0].upper() + p[1:] for p in name.split("."))
+def camel(name): return pascal(name)[0].lower() + pascal(name)[1:]
 def fields(spec): return [(k.rstrip("?"), v, k.endswith("?")) for k, v in spec.items()]
 
 
@@ -49,6 +50,12 @@ def swift():
     for name in contract["commands"]:
         p = pascal(name); out.append(f'        case "{name}": self = .{p[0].lower() + p[1:]}(try decoder.decode({p}Command.self, from: json))')
     out.extend(["        default: return nil", "        }", "    }", "}", ""])
+    out.extend(["/// What is asked with wired_ask, and answered at once.", "enum BridgeQuestion {"])
+    for name, (asked, _) in contract["questions"].items(): out.append(f"    case {camel(name)}(Wire{asked})")
+    out.extend(["", "    /// nil for a name this version does not know.", "    init?(name: String, json: Data) throws {",
+                "        let decoder = JSONDecoder()", "        switch name {"])
+    for name, (asked, _) in contract["questions"].items(): out.append(f'        case "{name}": self = .{camel(name)}(try decoder.decode(Wire{asked}.self, from: json))')
+    out.extend(["        default: return nil", "        }", "    }", "}", ""])
     return "\n".join(out)
 
 
@@ -82,7 +89,11 @@ def csharp():
     for name in contract["commands"]: out.append(f"        {pascal(name)}Command c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.{pascal(name)}Command),")
     out.extend(['        _ => throw new System.ArgumentOutOfRangeException(nameof(command)),', "    };", "",
                 "    public static byte[] Encode(SessionConfiguration configuration) =>",
-                "        JsonSerializer.SerializeToUtf8Bytes(configuration, ContractJson.Default.SessionConfiguration);", "}", ""])
+                "        JsonSerializer.SerializeToUtf8Bytes(configuration, ContractJson.Default.SessionConfiguration);"])
+    for name, (asked, answered) in contract["questions"].items():
+        out.extend(["", f'    public const string {pascal(name)} = "{name}";', f"    public static byte[] Encode({asked} question) => JsonSerializer.SerializeToUtf8Bytes(question, ContractJson.Default.{asked});",
+                    f"    public static {answered}? Decode{answered}(System.ReadOnlySpan<byte> json) => JsonSerializer.Deserialize(json, ContractJson.Default.{answered});"])
+    out.extend(["}", ""])
     return "\n".join(out)
 
 
@@ -109,7 +120,12 @@ def kotlin():
     for name in contract["events"]: out.append(f'        "{name}" -> json.decodeFromString<{pascal(name)}Event>(content)')
     out.extend(["        else -> null", "    }", "", "    fun encode(command: BridgeCommand): String = when (command) {"])
     for name in contract["commands"]: out.append(f"        is {pascal(name)}Command -> json.encodeToString(command)")
-    out.extend(["    }", "", "    fun encode(configuration: SessionConfiguration): String = json.encodeToString(configuration)", "}", ""])
+    out.extend(["    }", "", "    fun encode(configuration: SessionConfiguration): String = json.encodeToString(configuration)"])
+    for name, (asked, answered) in contract["questions"].items():
+        constant = name.replace(".", "_").upper()
+        out.extend(["", f'    const val {constant} = "{name}"', f"    fun encode(question: {asked}): String = json.encodeToString(question)",
+                    f"    fun decode{answered}(content: String): {answered} = json.decodeFromString(content)"])
+    out.extend(["}", ""])
     return "\n".join(out)
 
 

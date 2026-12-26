@@ -38,7 +38,7 @@ internal static unsafe partial class NativeMethods
 {
     public const string Library = "WiredBridge";
     public const uint VersionMajor = 2;
-    public const uint VersionMinor = 10;
+    public const uint VersionMinor = 11;
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -69,6 +69,11 @@ internal static unsafe partial class NativeMethods
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
     public static partial int wired_session_send(ulong session, byte* command, byte* json, nuint json_length, ulong* request);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial int wired_ask(byte* question, byte* json, nuint json_length, delegate* unmanaged[Cdecl]<void*, byte*, nuint, void> answer, void* context);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

@@ -11,6 +11,7 @@
  *   static native int closeSession(long session);
  *   static native long send(long session, byte[] command, byte[] json, int[] status);
  *   static native void counts(int[] three);
+ *   static native byte[] ask(byte[] question, byte[] json, int[] status);   since 2.11; may be left out
  *   void onEvent(long session, byte[] event, byte[] json);   called on a thread of the library
  */
 #include "wired_bridge.h"
@@ -211,6 +212,26 @@ static jlong JNICALL jni_send(JNIEnv *env, jclass type, jlong session, jbyteArra
     return (jlong)request;
 }
 
+typedef struct { JNIEnv *env; jbyteArray array; } answered;
+
+/* On the thread that asks. */
+static void on_answer(void *context, const uint8_t *json, size_t length) {
+    answered *to = context;
+    to->array = java_bytes(to->env, json, length);
+}
+
+static jbyteArray JNICALL jni_ask(JNIEnv *env, jclass type, jbyteArray question, jbyteArray json, jintArray status) {
+    (void)type;
+    copied name = copy(env, question), content = copy(env, json);
+    answered to = {env, NULL};
+    int32_t result = WIRED_INVALID_ARGUMENT;
+    if (is_text(name) && content.is_valid) result = wired_ask((const char *)name.bytes, content.bytes, content.length, on_answer, &to);
+    release(name);
+    release(content);
+    if (!(*env)->ExceptionCheck(env)) tell(env, status, result);
+    return to.array;
+}
+
 static void JNICALL jni_counts(JNIEnv *env, jclass type, jintArray three) {
     (void)type;
     uint32_t engines = 0, sessions = 0, connections = 0;
@@ -240,5 +261,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
         {"counts", "([I)V", (void *)jni_counts},
     };
     if ((*env)->RegisterNatives(env, type, methods, sizeof methods / sizeof *methods) != JNI_OK) return JNI_ERR;
+    /* Apart: a program written before it does not declare it. */
+    static const JNINativeMethod later[] = {{"ask", "([B[B[I)[B", (void *)jni_ask}};
+    if ((*env)->RegisterNatives(env, type, later, 1) != JNI_OK) (*env)->ExceptionClear(env);
     return JNI_VERSION_1_6;
 }

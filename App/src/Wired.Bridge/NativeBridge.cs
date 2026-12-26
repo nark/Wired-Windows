@@ -18,6 +18,11 @@ public interface IWiredBridge : IDisposable
 
     /// <summary>The number that <see cref="RequestDoneEvent"/> or <see cref="RequestFailedEvent"/> will carry; 0 when it could not be asked.</summary>
     ulong Send(ulong session, BridgeCommand command);
+
+    /// <summary>Where a text names someone, the "@" included. The rule is that of every Wired client, in the library. Answered at once.</summary>
+    IReadOnlyList<TextPlace> Find(MentionsQuestion question);
+    /// <summary>The nicknames that complete what is being typed; none when there is nothing to complete. Answered at once.</summary>
+    CompletionAnswer Complete(CompletionQuestion question);
 }
 
 public sealed class BridgeException(BridgeStatus status) : Exception($"The bridge answered {status}.")
@@ -122,6 +127,24 @@ public sealed unsafe class NativeBridge : IWiredBridge
         }
         return request;
     }
+
+    public IReadOnlyList<TextPlace> Find(MentionsQuestion question) => Contract.DecodeMentionsAnswer(Ask(Contract.MentionsFind, Contract.Encode(question)))?.Places ?? [];
+    public CompletionAnswer Complete(CompletionQuestion question) => Contract.DecodeCompletionAnswer(Ask(Contract.MentionsComplete, Contract.Encode(question))) ?? new([], 0, 0);
+
+    [ThreadStatic] private static byte[]? answer;
+
+    /// <summary>What needs neither an engine nor a server: the library answers before it returns, on this thread.</summary>
+    private static byte[] Ask(string question, byte[] json)
+    {
+        answer = null;
+        BridgeStatus status;
+        fixed (byte* name = Text(question), content = json) status = (BridgeStatus)NativeMethods.wired_ask(name, content, (nuint)json.Length, &OnAnswer, null);
+        // As for a command: a mistake to be seen at once.
+        return status == BridgeStatus.Ok && answer is { } given ? given : throw new BridgeException(status);
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnAnswer(void* context, byte* json, nuint length) => answer = new ReadOnlySpan<byte>(json, checked((int)length)).ToArray();
 
     /// <summary>Waits for the event under way, if any; none follows. Must not be called from <see cref="Received"/>.</summary>
     public void Dispose()

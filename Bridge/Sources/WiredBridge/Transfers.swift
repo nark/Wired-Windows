@@ -1,5 +1,8 @@
 import Foundation
 import WiredSwift
+#if os(Windows)
+import WinSDK
+#endif
 
 /// Downloads and uploads of a session: each has a connection and a thread of its own, as the
 /// protocol asks. Runs on the queue of the engine; the work itself is in `Transfer`.
@@ -162,6 +165,15 @@ final class Transfer: @unchecked Sendable {
     private let presentation: Presentation
 
     private static let silence: TimeInterval = 120
+    /// A server that limits uploads reads them slowly, and answers once it has read everything: nothing moves for a long
+    /// time, and all is well. The system notices by itself a server that is gone.
+    private static let slowServer: TimeInterval = 3_600
+    #if os(Windows)
+    /// How long a block may stay without progress. The library cannot tell there whether the server still answers.
+    private static let stall = slowServer
+    #else
+    private static let stall = silence
+    #endif
     private static let reportInterval: TimeInterval = 0.25
     /// Two transfers must not write in the same file.
     private static let destinations = Destinations()
@@ -208,6 +220,7 @@ final class Transfer: @unchecked Sendable {
             snapshot.state = isCancelled.isSet ? "cancelled" : "failed"
             if !isCancelled.isSet { snapshot.reason = (error as? Failure)?.reason ?? "interrupted" }
         }
+        if isCancelled.isSet, order.direction == .upload { dropWhatWaitsToLeave() }
         connection.disconnect()
         connection.deliveryQueue.sync {}
         // Only what this program was receiving, under the name it gave it.
@@ -216,6 +229,16 @@ final class Transfer: @unchecked Sendable {
         }
         snapshot.speed = 0
         tell(isOver: true)
+    }
+
+    /// What the system still holds of an upload given up is of no use, and a server that reads slowly would only see the end
+    /// after it: the place would stay taken for minutes. On the other systems, the library sees to it.
+    private func dropWhatWaitsToLeave() {
+        #if os(Windows)
+        guard let socket = connection.socket?.getNativeSocket() else { return }
+        var atOnce = linger(l_onoff: 1, l_linger: 0)
+        _ = withUnsafeBytes(of: &atOnce) { setsockopt(SOCKET(bitPattern: Int64(socket.fileDescriptor)), SOL_SOCKET, SO_LINGER, $0.bindMemory(to: CChar.self).baseAddress, Int32($0.count)) }
+        #endif
     }
 
     // MARK: Connection
@@ -251,14 +274,14 @@ final class Transfer: @unchecked Sendable {
 
     /// Reads until the message awaited. In the queue of the server, which can last hours, the
     /// server speaks from time to time; after a long silence it is taken for gone.
-    private func wait(for name: String) throws -> P7Message {
+    private func wait(for name: String, atMost longest: TimeInterval = Transfer.silence) throws -> P7Message {
         var heard = Date()
         let watch = DispatchSource.makeTimerSource(queue: .global())
         let lock = NSLock()
         watch.schedule(deadline: .now() + 5, repeating: 5)
         watch.setEventHandler { [weak connection] in
             lock.lock(); let silence = Date().timeIntervalSince(heard); lock.unlock()
-            if silence > Self.silence { connection?.abort() }
+            if silence > longest { connection?.abort() }
         }
         watch.resume()
         defer { watch.cancel() }
@@ -271,7 +294,8 @@ final class Transfer: @unchecked Sendable {
                 return message
             case "wired.transfer.queue":
                 snapshot.position = message.uint32(forField: "wired.transfer.queue_position") ?? 0
-                snapshot.state = "queued"
+                // At zero the place is ours, and the transfer is about to begin.
+                snapshot.state = snapshot.position > 0 ? "queued" : "connecting"
                 tell()
             case "wired.send_ping":
                 let reply = P7Message(withName: "wired.ping", spec: engine.spec)
@@ -410,7 +434,7 @@ final class Transfer: @unchecked Sendable {
             guard !isCancelled.isSet else { throw Failure(reason: "cancelled") }
             let count = try withPool { () -> Int in
                 guard let data = try? handle.read(upToCount: Int(min(remaining, UInt64(sizer.size)))), !data.isEmpty else { throw Failure(reason: "cannot_read") }
-                guard let socket = connection.socket, (try? socket.writeOOB(data: data, timeout: Self.silence)) != nil else { throw Failure(reason: "interrupted") }
+                guard let socket = connection.socket, (try? socket.writeOOB(data: data, timeout: Self.stall)) != nil else { throw Failure(reason: "interrupted") }
                 return data.count
             }
             sizer.sent(count)
@@ -422,8 +446,11 @@ final class Transfer: @unchecked Sendable {
 
     /// The server says nothing when it has everything: it answers a question once it is done.
     private func confirmUpload() throws {
+        // Nothing leaves this computer any more.
+        snapshot.speed = 0
+        tell()
         try ask("wired.send_ping", [:])
-        _ = try wait(for: "wired.ping")
+        _ = try wait(for: "wired.ping", atMost: Self.slowServer)
     }
 }
 

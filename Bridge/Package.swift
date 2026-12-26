@@ -13,7 +13,7 @@ let wiredSwift: Package.Dependency = if let path = Context.environment["WIRED_SW
 
 /// What the DLL shows. Named one by one: Swift would otherwise export every symbol of the library.
 let exported = ["wired_bridge_version", "wired_engine_open", "wired_engine_close", "wired_session_open",
-                "wired_session_close", "wired_session_send", "wired_bridge_counts"]
+                "wired_session_close", "wired_session_send", "wired_ask", "wired_bridge_counts"]
 
 /// WIRED_JNI=1: also the layer for Java and Kotlin, which Android uses. On a computer, WIRED_JNI_HEADERS names the
 /// folder of jni.h, with the one of its system after a comma; the NDK of Android has its own.

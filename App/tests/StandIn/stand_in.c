@@ -11,7 +11,7 @@
 
 #ifdef _MSC_VER
 /* The header does not say "exported", and this compiler wants both to agree: the linker is told. */
-#pragma comment(linker, "/EXPORT:wired_bridge_version /EXPORT:wired_engine_open /EXPORT:wired_engine_close /EXPORT:wired_session_open /EXPORT:wired_session_close /EXPORT:wired_session_send /EXPORT:wired_bridge_counts")
+#pragma comment(linker, "/EXPORT:wired_bridge_version /EXPORT:wired_engine_open /EXPORT:wired_engine_close /EXPORT:wired_session_open /EXPORT:wired_session_close /EXPORT:wired_session_send /EXPORT:wired_ask /EXPORT:wired_bridge_counts")
 #define EXPORT
 #else
 #define EXPORT __declspec(dllexport)
@@ -156,6 +156,17 @@ EXPORT int32_t WIRED_CALL wired_session_send(uint64_t session, const char *comma
     sprintf(text, "{\"request\":%llu}", (unsigned long long)*request);
     tell(session, "request.done", text);
     free(text);
+    return WIRED_OK;
+}
+
+/* Repeats as well: the place is the number of bytes that came, and the first of them. */
+EXPORT int32_t WIRED_CALL wired_ask(const char *question, const uint8_t *json, size_t json_length, wired_answer_callback answer, void *context) {
+    char text[200];
+    if (!strcmp(question, "mentions.find")) sprintf(text, "{\"places\":[{\"start\":%u,\"length\":%u}]}", (unsigned)json_length, (unsigned)json[0]);
+    else sprintf(text, "{\"nicks\":[\"%s\"],\"start\":%u,\"length\":0}", question, (unsigned)json_length);
+    size_t length = strlen(text);
+    text[length] = (char)0xFF;
+    answer(context, (const uint8_t *)text, length);
     return WIRED_OK;
 }
 

@@ -126,6 +126,21 @@ public func exportSessionSend(_ session: UInt64, _ command: UnsafePointer<CChar>
     return WIRED_OK
 }
 
+@_cdecl("wired_ask")
+public func exportAsk(_ question: UnsafePointer<CChar>?, _ json: UnsafePointer<UInt8>?, _ jsonLength: Int,
+                      _ answer: wired_answer_callback?, _ context: UnsafeMutableRawPointer?) -> Int32 {
+    guard let answer, let name = text(question), let content = bytes(json, jsonLength, limit: Bounds.command) else { return WIRED_INVALID_ARGUMENT }
+    let found: Data
+    do {
+        guard let known = try BridgeQuestion(name: name, json: content) else { return WIRED_UNKNOWN_COMMAND }
+        found = try known.answer()
+    } catch {
+        return WIRED_INVALID_JSON
+    }
+    found.withUnsafeBytes { answer(context, $0.bindMemory(to: UInt8.self).baseAddress, $0.count) }
+    return WIRED_OK
+}
+
 @_cdecl("wired_bridge_counts")
 public func exportBridgeCounts(_ engines: UnsafeMutablePointer<UInt32>?, _ sessions: UnsafeMutablePointer<UInt32>?,
                                 _ connections: UnsafeMutablePointer<UInt32>?) {

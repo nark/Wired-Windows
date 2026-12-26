@@ -153,7 +153,7 @@ if ($problems) { Remove-Item $Out -Recurse; Stop-Because ($problems -join '; ') 
 
 if (-not $Try) {
     Copy-Item (Join-Path $library 'Sources\WiredSwift\Resources\wired.xml') $Out
-    # The application asks for these seven functions, and nothing else may be shown.
+    # The application asks for these eight functions, and nothing else may be shown.
     $loaded = Add-Type -PassThru -Name Wired -Namespace Check -MemberDefinition ('[System.Runtime.InteropServices.DllImport(@"{0}")] public static extern uint wired_bridge_version();' -f (Join-Path $Out 'WiredBridge.dll'))
     $version = $loaded::wired_bridge_version()
     $wanted = Select-String -Path (Join-Path $root 'Bridge\Sources\CWiredBridge\include\wired_bridge.h') -Pattern 'define WIRED_BRIDGE_VERSION_(MAJOR|MINOR) (\d+)' | ForEach-Object { [int]$_.Matches[0].Groups[2].Value }

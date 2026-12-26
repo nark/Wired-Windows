@@ -93,8 +93,11 @@ extension Session {
             created: time("creation_time"), changed: time("modification_time"), lastLogin: time("login_time"), editedBy: text("edited_by"),
             downloads: message.uint32(forField: "wired.account.downloads") ?? 0, uploads: message.uint32(forField: "wired.account.uploads") ?? 0,
             downloaded: message.uint64(forField: "wired.account.download_transferred") ?? 0, uploaded: message.uint64(forField: "wired.account.upload_transferred") ?? 0,
-            privileges: known.filter { message.bool(forField: $0) == true }, known: known)
+            privileges: known.filter { message.bool(forField: $0) == true }, known: known, limits: Self.limits.compactMap { name in message.uint32(forField: name).map { WireLimit(name: name, value: $0) } })
     }
+
+    /// Of the transfers: how many at the same time, then how fast, in bytes per second. Zero for none.
+    private static let limits = ["download_limit", "upload_limit", "download_speed_limit", "upload_speed_limit"].map { "wired.account.transfer." + $0 }
 
     private func collect(_ name: String, _ item: String, isGroup: Bool, then: @escaping (Failure?, [WireAccount]) -> Void) {
         var found: [WireAccount] = []
@@ -153,6 +156,7 @@ extension Session {
             fields["wired.account.password"] = command.password.map { $0.isEmpty ? "" : $0.sha256() } ?? ""
         }
         for privilege in knownPrivileges { fields[privilege] = wanted.privileges.contains(privilege) }
+        for limit in wanted.limits ?? [] where Self.limits.contains(limit.name) && serverKnows(field: limit.name) { fields[limit.name] = limit.value }
         let act = command.former == nil ? "create" : "edit"
         ask("wired.account.\(act)_\(wanted.isGroup ? "group" : "user")", fields, request: request)
     }

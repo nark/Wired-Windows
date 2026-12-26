@@ -5,10 +5,10 @@
  * one that is closed, or that never existed, returns WIRED_INVALID_HANDLE and does nothing.
  *
  * MEMORY. What you pass is copied before the function returns: free it when you like. What the
- * callback receives belongs to the bridge and is only valid until the callback returns: copy it.
+ * callbacks receive belongs to the bridge and is only valid until they return: copy it.
  * The bridge never gives memory to free.
  *
- * TEXT is UTF-8. Lengths are in bytes. The JSON of commands and events is described in
+ * TEXT is UTF-8. Lengths are in bytes. The JSON of commands, events and questions is described in
  * Contract/contract.json.
  *
  * THREADS. One rule: every function may be called from any thread, and none waits for the network;
@@ -33,7 +33,7 @@ extern "C" {
 #endif
 
 #define WIRED_BRIDGE_VERSION_MAJOR 2
-#define WIRED_BRIDGE_VERSION_MINOR 10
+#define WIRED_BRIDGE_VERSION_MINOR 11
 
 #if defined(_WIN32)
 #define WIRED_CALL __cdecl
@@ -102,6 +102,14 @@ int32_t WIRED_CALL wired_session_close(uint64_t session);
    written in `request` (which may be NULL). */
 int32_t WIRED_CALL wired_session_send(uint64_t session, const char *command, const uint8_t *json,
                                       size_t json_length, uint64_t *request);
+
+/* `json` holds `json_length` bytes, is not followed by a zero, and is only valid until this returns. */
+typedef void (WIRED_CALL *wired_answer_callback)(void *context, const uint8_t *json, size_t json_length);
+
+/* Asks a question of the contract that needs neither an engine nor a server. `answer` is called once,
+   on this thread, before this returns; not at all when the result is not WIRED_OK. */
+int32_t WIRED_CALL wired_ask(const char *question, const uint8_t *json, size_t json_length,
+                             wired_answer_callback answer, void *context);
 
 /* How many engines, sessions and network connections are alive, for the tests that look for leaks. */
 void WIRED_CALL wired_bridge_counts(uint32_t *engines, uint32_t *sessions, uint32_t *connections);

@@ -23,13 +23,15 @@ public sealed record Board(string Path, bool Readable, bool Writable);
 
 public sealed record ThreadSummary(string Id, string Board, string Subject, string Nick, bool Own, uint Replies, long Time, long? LastReplyTime = null, string? LastReply = null, IReadOnlyList<string>? Emojis = null);
 
-public sealed record Post(string Id, string Nick, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, long? EditTime = null, string? Icon = null);
+public sealed record Post(string Id, string Nick, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, long? EditTime = null, string? Icon = null, bool? Mention = null);
 
 public sealed record Absent(string Login, string Nick);
 
 public sealed record Rights(string Owner, bool OwnerRead, bool OwnerWrite, string Group, bool GroupRead, bool GroupWrite, bool EveryoneRead, bool EveryoneWrite);
 
-public sealed record Account(string Name, bool IsGroup, string FullName, string Comment, string MainGroup, IReadOnlyList<string> Groups, uint Color, long Created, long Changed, long LastLogin, string EditedBy, uint Downloads, uint Uploads, ulong Downloaded, ulong Uploaded, IReadOnlyList<string> Privileges, IReadOnlyList<string> Known);
+public sealed record Account(string Name, bool IsGroup, string FullName, string Comment, string MainGroup, IReadOnlyList<string> Groups, uint Color, long Created, long Changed, long LastLogin, string EditedBy, uint Downloads, uint Uploads, ulong Downloaded, ulong Uploaded, IReadOnlyList<string> Privileges, IReadOnlyList<string> Known, IReadOnlyList<Limit>? Limits = null);
+
+public sealed record Limit(string Name, uint Value);
 
 public sealed record Ban(string Address, long? Until = null);
 
@@ -44,6 +46,16 @@ public sealed record Active(Person Person, long Since, string? Transfer = null, 
 public sealed record BoardHit(string Board, string Thread, string Subject, string Nick, long Time, string Snippet, string? Post = null);
 
 public sealed record FileEntry(string Path, string Name, string Kind, ulong Size, uint Items, bool Readable, bool Writable, long? Time = null, uint? Label = null);
+
+public sealed record TextPlace(uint Start, uint Length);
+
+public sealed record MentionsQuestion(string Text, string Nick, IReadOnlyList<string>? Others = null);
+
+public sealed record MentionsAnswer(IReadOnlyList<TextPlace> Places);
+
+public sealed record CompletionQuestion(string Text, uint Cursor, IReadOnlyList<string> Nicks, bool Asked, string? Chosen = null);
+
+public sealed record CompletionAnswer(IReadOnlyList<string> Nicks, uint Start, uint Length, string? Text = null, uint? Cursor = null);
 
 /// <summary>Something the bridge tells. Session is 0 for what concerns none.</summary>
 public abstract record BridgeEvent { [JsonIgnore] public ulong Session { get; init; } }
@@ -68,7 +80,7 @@ public sealed record ChatPersonEvent(uint Chat, string Change, Person Person, bo
 
 public sealed record ChatTopicChangedEvent(uint Chat, string Nick, string Text, long Time) : BridgeEvent;
 
-public sealed record ChatMessageEvent(uint Chat, bool Action, Person Person, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, string? Message = null) : BridgeEvent;
+public sealed record ChatMessageEvent(uint Chat, bool Action, Person Person, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, string? Message = null, bool? Mention = null) : BridgeEvent;
 
 public sealed record ChatTypingChangedEvent(uint Chat, uint User, string Nick, bool Typing) : BridgeEvent;
 
@@ -96,7 +108,7 @@ public sealed record BoardChangedEvent() : BridgeEvent;
 
 public sealed record ThreadsEvent(string Board, IReadOnlyList<ThreadSummary> Threads, bool First, bool Last, bool Truncated) : BridgeEvent;
 
-public sealed record ThreadChangedEvent(string Change, string Thread, string? Board = null, string? Subject = null, string? Nick = null, uint? Replies = null, string? LastReply = null, long? LastReplyTime = null, bool? Own = null, ThreadSummary? Summary = null) : BridgeEvent;
+public sealed record ThreadChangedEvent(string Change, string Thread, string? Board = null, string? Subject = null, string? Nick = null, uint? Replies = null, string? LastReply = null, long? LastReplyTime = null, bool? Own = null, ThreadSummary? Summary = null, string? Post = null, string? Text = null, bool? Mention = null) : BridgeEvent;
 
 public sealed record ThreadPostsEvent(string Thread, IReadOnlyList<Post> Posts, bool First, bool Last, bool Truncated) : BridgeEvent;
 
@@ -108,7 +120,7 @@ public sealed record FilesEvent(string Path, IReadOnlyList<FileEntry> Entries, b
 
 public sealed record BoardsFoundEvent(string Text, IReadOnlyList<BoardHit> Hits) : BridgeEvent;
 
-public sealed record FilesFoundEvent(string Text, IReadOnlyList<FileEntry> Entries, bool First, bool Last, bool Truncated) : BridgeEvent;
+public sealed record FilesFoundEvent(string Text, IReadOnlyList<FileEntry> Entries, bool First, bool Last, bool Truncated, string? Folder = null, string? Limit = null) : BridgeEvent;
 
 public sealed record FilesPreviewedEvent(string Path, byte[] Data) : BridgeEvent;
 
@@ -247,7 +259,7 @@ public sealed record ThreadReactionsCommand(string Thread, string? Post = null) 
 
 public sealed record BoardsSearchCommand(string Text) : BridgeCommand { [JsonIgnore] public override string CommandName => "boards.search"; }
 
-public sealed record FilesSearchCommand(string Text) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.search"; }
+public sealed record FilesSearchCommand(string Text, string? Folder = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.search"; }
 
 public sealed record FilesPreviewCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.preview"; }
 
@@ -343,6 +355,7 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(Absent))]
 [JsonSerializable(typeof(Rights))]
 [JsonSerializable(typeof(Account))]
+[JsonSerializable(typeof(Limit))]
 [JsonSerializable(typeof(Ban))]
 [JsonSerializable(typeof(LogLine))]
 [JsonSerializable(typeof(ServerAct))]
@@ -350,6 +363,11 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(Active))]
 [JsonSerializable(typeof(BoardHit))]
 [JsonSerializable(typeof(FileEntry))]
+[JsonSerializable(typeof(TextPlace))]
+[JsonSerializable(typeof(MentionsQuestion))]
+[JsonSerializable(typeof(MentionsAnswer))]
+[JsonSerializable(typeof(CompletionQuestion))]
+[JsonSerializable(typeof(CompletionAnswer))]
 [JsonSerializable(typeof(ConnectionEvent))]
 [JsonSerializable(typeof(TrustQuestionEvent))]
 [JsonSerializable(typeof(TrustRecordedEvent))]
@@ -646,4 +664,12 @@ public static class Contract
 
     public static byte[] Encode(SessionConfiguration configuration) =>
         JsonSerializer.SerializeToUtf8Bytes(configuration, ContractJson.Default.SessionConfiguration);
+
+    public const string MentionsFind = "mentions.find";
+    public static byte[] Encode(MentionsQuestion question) => JsonSerializer.SerializeToUtf8Bytes(question, ContractJson.Default.MentionsQuestion);
+    public static MentionsAnswer? DecodeMentionsAnswer(System.ReadOnlySpan<byte> json) => JsonSerializer.Deserialize(json, ContractJson.Default.MentionsAnswer);
+
+    public const string MentionsComplete = "mentions.complete";
+    public static byte[] Encode(CompletionQuestion question) => JsonSerializer.SerializeToUtf8Bytes(question, ContractJson.Default.CompletionQuestion);
+    public static CompletionAnswer? DecodeCompletionAnswer(System.ReadOnlySpan<byte> json) => JsonSerializer.Deserialize(json, ContractJson.Default.CompletionAnswer);
 }

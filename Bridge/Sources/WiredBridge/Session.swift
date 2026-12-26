@@ -79,6 +79,8 @@ final class Session: @unchecked Sendable {
     var lastActivity: [UInt32: String] = [:]
     /// The folder on screen, whose changes the server tells.
     var watchedFolders: Set<String> = []
+    /// Of the last search in the files.
+    var searchNumber = 0
     lazy var transfers = Transfers(session: self)
 
     init(engine: Engine, id: UInt64, account: Account, tuning: WireTuning?) {
@@ -503,7 +505,7 @@ final class Session: @unchecked Sendable {
         case .threadCreate(let c): createThread(c, request: request)
         case .threadReply(let c): reply(c, request: request)
         case .boardsSearch(let c): searchBoards(c.text, request: request)
-        case .filesSearch(let c): searchFiles(c.text, request: request)
+        case .filesSearch(let c): searchFiles(c, request: request)
         case .filesPreview(let c): previewFile(c.path, request: request)
         case .filesList(let c): listFiles(c.path, request: request)
         case .filesDetails(let c): fileDetails(c.path, request: request)

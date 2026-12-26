@@ -110,12 +110,13 @@ extension Session {
             guard let self, message.name == "wired.board.thread" || message.name == "wired.board.post_list" else { return .notMine }
             // The first message is that of the thread itself: its author and date are in the list.
             let post = message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) }
+            let (nick, text, isOwn) = (Clean.line(message.string(forField: "wired.user.nick")), Clean.text(message.string(forField: "wired.board.text"), Bounds.post), message.bool(forField: "wired.board.own_post") ?? false)
             posts.add(WirePost(
-                id: post ?? "", nick: Clean.line(message.string(forField: "wired.user.nick")),
-                text: Clean.text(message.string(forField: "wired.board.text"), Bounds.post), own: message.bool(forField: "wired.board.own_post") ?? false,
+                id: post ?? "", nick: nick, text: text, own: isOwn,
                 time: message.date(forField: "wired.board.post_date")?.milliseconds ?? 0,
                 editTime: message.date(forField: "wired.board.edit_date")?.milliseconds,
-                icon: self.iconName(message.data(forField: "wired.user.icon")), attachments: Self.attachments(message)))
+                icon: self.iconName(message.data(forField: "wired.user.icon")), attachments: Self.attachments(message),
+                mention: !isOwn && self.isNamedOnBoards(in: text, by: nick) ? true : nil))
             return .goingOn
         }, onEnd: { if $0 == nil { posts.give(last: true) } })
     }
@@ -233,15 +234,23 @@ extension Session {
             // Only a change that carries a post is a new reply.
             let isReply = message.uuid(forField: "wired.board.post") != nil
             let change = name == "wired.board.thread_changed" && isReply ? "replied" : String(name.dropFirst("wired.board.thread_".count))
+            let isNews = isReply || change == "added", isOwn = message.bool(forField: "wired.board.own_post") ?? message.bool(forField: "wired.board.own_thread")
+            let nick = Clean.line(message.string(forField: "wired.user.nick"))
+            // Said for a new thread since 3.5. Its subject may name somebody all the same.
+            let text = isNews ? Clean.text(message.string(forField: "wired.board.text"), Bounds.post) : ""
+            let subject = change == "added" ? Clean.line(message.string(forField: "wired.board.subject"), Bounds.status) + "\n" : ""
             emit(ThreadChangedEvent(
                 change: change, thread: Clean.line(id),
                 board: Clean.path(message.string(forField: "wired.board.new_board") ?? message.string(forField: "wired.board.board")),
                 subject: message.string(forField: "wired.board.subject").map { Clean.line($0, Bounds.status) },
-                nick: isReply || change == "added" ? message.string(forField: "wired.user.nick").map { Clean.line($0) } : nil,
+                nick: isNews ? nick : nil,
                 replies: message.uint32(forField: "wired.board.replies"), lastReply: message.uuid(forField: "wired.board.latest_reply").map { Clean.line($0, 64) },
                 lastReplyTime: message.date(forField: "wired.board.latest_reply_date")?.milliseconds,
-                own: message.bool(forField: "wired.board.own_post") ?? message.bool(forField: "wired.board.own_thread"),
-                summary: change == "added" ? thread(from: message) : nil))
+                own: isOwn, summary: change == "added" ? thread(from: message) : nil,
+                post: isReply ? message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) } : nil,
+                // For a notification: its beginning, without what it quotes.
+                text: text.isEmpty ? nil : Clean.text(Self.withoutQuotes(text).trimmingCharacters(in: .whitespacesAndNewlines), Bounds.status),
+                mention: isNews && isOwn != true && isNamedOnBoards(in: subject + text, by: nick) ? true : nil))
         default:
             break
         }
@@ -291,14 +300,33 @@ extension Session {
         }, onEnd: { if $0 == nil { files.give(last: true) } })
     }
 
-    func searchFiles(_ text: String, request: UInt64) {
+    /// In a folder and all that is under it, or in the whole server. Only the last search asked for is told: a slow
+    /// one never takes the place of the one that came after it.
+    func searchFiles(_ command: FilesSearchCommand, request: UInt64) {
+        let text = command.text
         if let failure = Self.problem(with: text, Bounds.status) { return finish(request, failure) }
-        var files = Batches<WireFileEntry>(limit: Bounds.files) { [weak self] in self?.emit(FilesFoundEvent(text: text, entries: $0, first: $1, last: $2, truncated: $3)) }
-        ask("wired.file.search", ["wired.file.query": text], request: request, onMessage: { [weak self] message in
+        guard command.folder == nil || Clean.path(command.folder) != nil else { return finish(request, .init(code: "file_not_found")) }
+        let folder = FileSearch.prefix(ofFolder: command.folder) == nil ? nil : command.folder
+        searchNumber += 1
+        let number = searchNumber
+        var received = 0, kept = 0
+        var files = Batches<WireFileEntry>(limit: Bounds.files) { [weak self] in
+            // The server gives as many as it can: there are more, here or elsewhere.
+            let limit = $2 && received >= FileSearch.maximumResults ? received == kept ? "reached" : "elsewhere" : nil
+            self?.emit(FilesFoundEvent(text: text, entries: $0, first: $1, last: $2, truncated: $3, folder: command.folder, limit: limit))
+        }
+        // Known since 3.5. The earlier servers read the message without it, search everywhere, and what is elsewhere is left out here.
+        let fields = ["wired.file.query": text].merging(folder.map { ["wired.file.path": $0] } ?? [:]) { $1 }
+        ask("wired.file.search", fields, request: request, onMessage: { [weak self] message in
             guard let self, message.name == "wired.file.search_list" else { return .notMine }
-            if let entry = self.entry(from: message) { files.add(entry) }
+            guard number == self.searchNumber else { return .goingOn }
+            received += 1
+            if let entry = self.entry(from: message), FileSearch.keeps(entry.path, query: text, in: folder) {
+                kept += 1
+                files.add(entry)
+            }
             return .goingOn
-        }, onEnd: { if $0 == nil { files.give(last: true) } })
+        }, onEnd: { [weak self] in if $0 == nil, number == self?.searchNumber { files.give(last: true) } })
     }
 
     func previewFile(_ path: String, request: UInt64) {

@@ -16,14 +16,14 @@ The price is a larger package, with two runtimes, and a boundary between them. T
 Wired.App          screens, windows, notifications: WinUI types only here
 Wired.ViewModels   everything a screen decides; tested without a window
 Wired.Bridge       calls to the library, types of the messages (generated)
-─────────────────  seven C functions, JSON
+─────────────────  eight C functions, JSON
 WiredBridge.dll    sessions, chats, boards, files, transfers, offline messages (Swift)
 WiredSwift         the protocol, the cryptography, the sockets
 ```
 
 ## The boundary
 
-Seven C functions (`Bridge/Sources/CWiredBridge/include/wired_bridge.h`), and JSON for commands and events.
+Eight C functions (`Bridge/Sources/CWiredBridge/include/wired_bridge.h`), and JSON for commands and events.
 
 - **Numbers, not pointers.** A closed or invented number gives an error, never a crash.
 - **No memory to free.** What is given is copied; what is received is valid during the call only.
@@ -31,8 +31,10 @@ Seven C functions (`Bridge/Sources/CWiredBridge/include/wired_bridge.h`), and JS
   and in order.
 - **A slow program slows the server down rather than filling the memory**: 256 events wait at most.
 - **What comes from a server is bounded** (`Bounds.swift`) and cleaned of the characters that disguise a name.
-- **One description** of the exchanges, `Contract/contract.json`: the Swift and C# types are generated from it. The program
-  refuses a library of another major version.
+- **One description** of the exchanges, `Contract/contract.json`: the Swift, C# and Kotlin types are generated from it. The
+  program refuses a library of another major version.
+- **Questions are answered at once.** `wired_ask` says where a text names someone and which nicknames complete a word: the rule
+  is that of every Wired application, in the library, and no session is needed.
 
 The session lives on the Swift side: connection and coming back after a cut, identity of the server, chats, people,
 private and offline messages, boards, files, transfers. After a cut, the chats joined by hand are joined again, a
@@ -48,6 +50,9 @@ gives each connection a queue of its own (`Connection.deliveryQueue`).
 | Commands, events, their versions | `Contract/contract.json` |
 | Limits on what a server may send | `Bridge/Sources/WiredBridge/Bounds.swift` |
 | Passwords and history sealed by Windows (DPAPI) | `App/src/Wired.Bridge/Dpapi.cs` |
+| Who is mentioned, seen from a session | `Bridge/Sources/WiredBridge/Naming.swift` |
+| The list of nicknames while writing | `App/src/Wired.ViewModels/Naming.cs` |
+| Limits of speed, to the byte | `App/src/Wired.ViewModels/Limits.cs` |
 | `wired://` addresses | `App/src/Wired.ViewModels/Links.cs` |
 | Colours of a server, from its banner | `App/src/Wired.ViewModels/Palette.cs` |
 | Pictures behind web addresses | `App/src/Wired.ViewModels/WebPictures.cs` |

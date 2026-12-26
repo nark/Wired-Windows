@@ -24,7 +24,7 @@ internal sealed partial class HeaderTests
         var kind = words[0] switch
         {
             "uint64_t" => "UInt64", "uint32_t" => "UInt32", "int32_t" => "Int32", "size_t" => "UIntPtr", "uint8_t" or "char" => "Byte", "void" => "Void",
-            "wired_engine_options" => "EngineOptions", "wired_event_callback" => "callback", var other => throw new InvalidOperationException($"unknown kind {other}"),
+            "wired_engine_options" => "EngineOptions", "wired_event_callback" or "wired_answer_callback" => "callback", var other => throw new InvalidOperationException($"unknown kind {other}"),
         };
         return (kind + (words.Contains("*") ? "*" : ""), words[^1]);
     }
@@ -33,7 +33,7 @@ internal sealed partial class HeaderTests
     {
         var declared = FunctionPattern().Matches(Header).ToDictionary(match => match.Groups[2].Value, match => match);
         var known = typeof(NativeMethods).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly).ToDictionary(method => method.Name);
-        Check.Same(7, declared.Count);
+        Check.Same(8, declared.Count);
         Check.Same(string.Join(' ', declared.Keys.Order()), string.Join(' ', known.Keys.Order()));
         foreach (var (name, function) in declared)
         {
@@ -152,6 +152,15 @@ internal sealed class NativeTests
         // The unknown one is left out, the two wrong ones are told apart, and the next one arrives.
         Check.Same(request, Next<RequestDoneEvent>(events).Request);
         Check.Same("chat.topicChanged chat.topicChanged", string.Join(' ', failures.Select(failure => failure.Name)));
+    }
+
+    public void QuestionsAreAnsweredAtOnce()
+    {
+        using var bridge = Open();
+        Check.Same(new TextPlace((uint)Contract.Encode(new MentionsQuestion("é🍵", "x")).Length, '{'), bridge.Find(new("é🍵", "x")).Single());
+        // From several threads: each has its own answer.
+        Parallel.For(0, 200, number => Check.Same((uint)Contract.Encode(new CompletionQuestion(new('a', number), 0, [], false)).Length, bridge.Complete(new(new('a', number), 0, [], false)).Start));
+        Check.Same("mentions.complete", bridge.Complete(new("", 0, [], false)).Nicks.Single());
     }
 
     public void AnExceptionOfTheProgramStaysThere()

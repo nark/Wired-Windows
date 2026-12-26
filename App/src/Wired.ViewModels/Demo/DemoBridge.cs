@@ -38,8 +38,8 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         public List<Ban> Bans { get; } = [new("203.0.113.9", DateTimeOffset.UtcNow.AddDays(2).ToUnixTimeMilliseconds()), new("198.51.100.*", null)];
         public List<Account> Accounts { get; } =
         [
-            new("admin", false, T("Administrateur", "Administrator"), "", "", [], 1, 0, 0, 0, "", 0, 0, 0, 0, Privileges, Privileges), new("camille", false, "Camille", T("Tient le jardin", "Looks after the garden"), T("jardiniers", "gardeners"), [], 3, 0, 0, DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeMilliseconds(), "admin", 12, 40, 81_000_000, 912_000_000, [.. Privileges.Take(12)], Privileges),
-            new("guest", false, T("Invité", "Guest"), "", "", [], 0, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(6)], Privileges), new(T("jardiniers", "gardeners"), true, "", T("Ceux qui viennent le samedi", "Those who come on Saturdays"), "", [], 3, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(9)], Privileges),
+            new("admin", false, T("Administrateur", "Administrator"), "", "", [], 1, 0, 0, 0, "", 0, 0, 0, 0, Privileges, Privileges, Limits()), new("camille", false, "Camille", T("Tient le jardin", "Looks after the garden"), T("jardiniers", "gardeners"), [], 3, 0, 0, DateTimeOffset.UtcNow.AddHours(-2).ToUnixTimeMilliseconds(), "admin", 12, 40, 81_000_000, 912_000_000, [.. Privileges.Take(12)], Privileges, Limits(2, 1, 500_000)),
+            new("guest", false, T("Invité", "Guest"), "", "", [], 0, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(6)], Privileges, Limits(1, 1, 100_000, 50_000)), new(T("jardiniers", "gardeners"), true, "", T("Ceux qui viennent le samedi", "Those who come on Saturdays"), "", [], 3, 0, 0, 0, "admin", 0, 0, 0, 0, [.. Privileges.Take(9)], Privileges, Limits(3)),
         ];
         public SettingsEvent Settings { get; set; } = new(T("Jardin partagé", "Shared Garden"), T("Graines, outils et rendez-vous", "Seeds, tools and meetings"), 10, 5, 0, 2_000_000, true, [T("wired://tracker.example/Jardins", "wired://tracker.example/Gardens")], false, []);
         public Person Self => new(1, Nick, Status, false, 0);
@@ -50,6 +50,9 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         new(2, "Camille", T("Au jardin", "In the garden"), false, 0), new(3, "Oskar", "", false, 0), new(4, "Mirabelle", "Back at four", true, 0),
         new(5, "Théo", "", false, 1), new(6, "佐藤", "お茶", true, 0),
     ];
+
+    private static IReadOnlyList<Limit> Limits(uint downloads = 0, uint uploads = 0, uint downloadSpeed = 0, uint uploadSpeed = 0) =>
+        [new("wired.account.transfer.download_limit", downloads), new("wired.account.transfer.upload_limit", uploads), new("wired.account.transfer.download_speed_limit", downloadSpeed), new("wired.account.transfer.upload_speed_limit", uploadSpeed)];
 
     private static readonly string[] Privileges =
     [
@@ -88,7 +91,51 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
     private long Now => clock.GetUtcNow().ToUnixTimeMilliseconds();
     private long Ago(double hours) => Now - (long)(hours * 3_600_000);
 
-    public void Tell(ulong session, BridgeEvent told) => Received?.Invoke(told with { Session = session });
+    public void Tell(ulong session, BridgeEvent told) => Received?.Invoke(WithMention(session, told) with { Session = session });
+
+    // Who is named. The rule itself is in the library, and needs it: here a word that is the name, whatever the case.
+
+    private BridgeEvent WithMention(ulong session, BridgeEvent told)
+    {
+        string? nick;
+        lock (gate) nick = sessions.GetValueOrDefault(session)?.Nick;
+        bool? Names(string text, string? by) => nick is not null && by != nick && Find(new(text, nick)).Count > 0 ? true : null;
+        return told switch
+        {
+            ChatMessageEvent { Own: false, Mention: null } said => said with { Mention = Names(said.Text, said.Person.Nick) },
+            ThreadChangedEvent { Mention: null, Own: not true, Text: { } text } changed => changed with { Mention = Names(text, changed.Nick) },
+            ThreadPostsEvent posts => posts with { Posts = [.. posts.Posts.Select(post => post.Own || post.Mention is not null ? post : post with { Mention = Names(post.Text, post.Nick) })] },
+            _ => told,
+        };
+    }
+
+    public IReadOnlyList<TextPlace> Find(MentionsQuestion question)
+    {
+        List<TextPlace> found = [];
+        var (text, nick) = (question.Text, question.Nick);
+        for (var at = 0; nick.Length > 1 && (at = text.IndexOf(nick, at, StringComparison.CurrentCultureIgnoreCase)) >= 0; at += nick.Length)
+        {
+            var (start, end) = (at, at + nick.Length);
+            if (start > 0 && char.IsLetterOrDigit(text[start - 1]) || end < text.Length && char.IsLetterOrDigit(text[end])) continue;
+            if (start > 0 && text[start - 1] == '@') start--;
+            found.Add(new((uint)start, (uint)(end - start)));
+        }
+        return found;
+    }
+
+    public CompletionAnswer Complete(CompletionQuestion question)
+    {
+        var typed = question.Text[..(int)question.Cursor];
+        var start = Math.Max(0, typed.LastIndexOfAny([' ', '\n']) + 1);
+        var word = typed[start..];
+        var hasAt = word.StartsWith('@');
+        if (word.Length == 0 || !hasAt && !question.Asked) return new([], 0, 0);
+        string[] nicks = [.. question.Nicks.Where(nick => nick.StartsWith(hasAt ? word[1..] : word, StringComparison.CurrentCultureIgnoreCase))];
+        if (question.Chosen is not { } chosen) return new(nicks, (uint)start, (uint)word.Length);
+        var rest = question.Text[(int)question.Cursor..];
+        var made = $"{(hasAt ? "@" : "")}{chosen}{(rest.StartsWith(' ') ? "" : " ")}";
+        return new(nicks, (uint)start, (uint)word.Length, question.Text[..start] + made + rest, (uint)(start + made.Length + (rest.StartsWith(' ') ? 1 : 0)));
+    }
 
     public ulong OpenSession(SessionConfiguration configuration, ReadOnlySpan<byte> password)
     {
@@ -124,7 +171,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         Tell(id, new TrustRecordedEvent(address, Fingerprint("b07c"), Fingerprint("e8e4"), true));
         Tell(id, new ConnectionEvent("online", address, 0, 0));
         Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Graines, outils et rendez-vous. Un serveur inventé.", "Seeds, tools and meetings. An invented server."),
-                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : "3.4", "3.4", false, Fingerprint("b07c"), Fingerprint("e8e4")));
+                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : "3.5", "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4")));
         Tell(id, new PrivilegesEvent(Privileges));
         TellChats(session);
         Tell(id, new ChatPeopleEvent(1, [session.Self, .. Troupe]));
@@ -150,7 +197,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             After(session, 20, () => { Open(session, "Camille", "demo2", 2); Whisper(session, "Camille", T("Tu passes au jardin ce soir ?", "Are you coming to the garden tonight?")); });
             After(session, 22, () => Whisper(session, "Camille", T("J’ai retrouvé la clé 🙂", "I found the key 🙂")));
             After(session, 32, () => Tell(id, new ChatInvitationEvent(40, 5, "Théo")));
-            After(session, 45, () => Say(id, 1, T($"{session.Nick}, tu gardes les graines jusqu’à samedi ?", $"{session.Nick}, will you keep the seeds until Saturday?")));
+            After(session, 45, () => Say(id, 1, T($"@{session.Nick}, tu gardes les graines jusqu’à samedi ?", $"@{session.Nick}, will you keep the seeds until Saturday?")));
         }
         Tell(id, new AbsentEvent([new("lou", "Lou"), new("ines", "Inès")]));
     }
@@ -296,7 +343,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             case AttachmentShowCommand c: Tell(id, new AttachmentShownEvent(c.Attachment, own.GetValueOrDefault(c.Attachment) ?? Drawing(c.Whole ? 1280 : 640, c.Attachment.Sum(letter => (int)letter)))); break;
             case AttachmentSaveCommand c: Tell(id, new AttachmentSavedEvent(c.Attachment, Path.Combine(c.Folder, c.Name))); break;
             case FilesSearchCommand c:
-                Tell(id, new FilesFoundEvent(c.Text, [.. Folders(session).Values.SelectMany(files => files).Where(file => file.Name.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase))], true, true, false));
+                Tell(id, new FilesFoundEvent(c.Text, [.. Folders(session).Values.SelectMany(files => files).Where(file => file.Name.Contains(c.Text, StringComparison.CurrentCultureIgnoreCase) && (c.Folder is null || file.Path.StartsWith(c.Folder + "/", StringComparison.Ordinal)))], true, true, false, c.Folder));
                 break;
             case FilesPreviewCommand c: Tell(id, new FilesPreviewedEvent(c.Path, c.Path.EndsWith(".txt", StringComparison.Ordinal) ? System.Text.Encoding.UTF8.GetBytes(T("Bienvenue au jardin partagé.\n\nLes photos vont dans « Photos », le reste dans « À trier ».\nMerci de ne rien laisser au soleil.", "Welcome to the shared garden.\n\nPhotos go in “Photos”, the rest in “To sort”.\nPlease leave nothing in the sun.")) : Drawing(800, c.Path.Length * 31))); break;
             case BoardsSearchCommand c:
