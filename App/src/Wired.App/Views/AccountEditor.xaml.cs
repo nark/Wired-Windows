@@ -61,6 +61,8 @@ public sealed partial class AccountEditor : UserControl, ISheet
         if (Draft.Password.Length == 0 && Secret.Password.Length > 0) Secret.Password = "";
         isFilling = false;
         Save.IsEnabled = Draft.CanSave && !isSaving;
+        // Beside the field, while it is typed; the others are plain to see.
+        if (Draft.Limits.Any(limit => limit.IsWrong)) Dialogs.Say(Problem, Draft.Problem); else if (!isSaving) Dialogs.Say(Problem, null);
     }
 
     private void SecretChanged(object sender, RoutedEventArgs e) => Draft.Password = Secret.Password;
@@ -69,10 +71,11 @@ public sealed partial class AccountEditor : UserControl, ISheet
     private void PartChosen(SelectorBar sender, SelectorBarSelectionChangedEventArgs e)
     {
         if (Rights is null) return;
-        var isRights = sender.SelectedItem == RightsPart;
-        (Identity.Visibility, Rights.Visibility) = (Paint.HiddenIf(isRights), Paint.ShownIf(isRights));
+        var (isRights, isLimits) = (sender.SelectedItem == RightsPart, sender.SelectedItem == LimitsPart);
+        (Identity.Visibility, Rights.Visibility, LimitsPage.Visibility) = (Paint.HiddenIf(isRights || isLimits), Paint.ShownIf(isRights), Paint.ShownIf(isLimits));
     }
 
+    internal void ShowLimitsForPicture() => Parts.SelectedItem = LimitsPart;
     internal void ShowRightsForPicture()
     {
         Parts.SelectedItem = RightsPart;

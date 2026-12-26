@@ -213,6 +213,8 @@ public sealed class TransferModel : Observable
                 "waiting" => texts["Transfer_Waiting"],
                 "connecting" => texts["Transfer_Connecting"],
                 "queued" => texts.Format("Transfer_Queued", told.Position),
+                // All has left this computer: a server that limits uploads has not read it all yet.
+                "running" when told.Upload && told.Files is null && told.Total > 0 && told.Done >= told.Total => texts.Format("Transfer_Finishing", size),
                 "running" when told.Speed > 1 => texts.Format("Transfer_Running", ServerModel.SizeText(told.Done), size, ServerModel.SizeText((ulong)told.Speed), Remaining()),
                 "running" => texts.Format("Transfer_Started", ServerModel.SizeText(told.Done), size),
                 "finished" => texts.Format(told.Upload ? "Transfer_Sent" : "Transfer_Received", size),

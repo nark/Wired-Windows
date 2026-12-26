@@ -11,7 +11,7 @@ public sealed class AccountModel(ServerModel server, Account account)
 {
     internal Account Account => account;
     /// <summary>Its lists are read again each time: they are compared one by one.</summary>
-    internal bool IsSame(Account other) => account with { Groups = other.Groups, Privileges = other.Privileges, Known = other.Known } == other && account.Groups.SequenceEqual(other.Groups) && account.Privileges.SequenceEqual(other.Privileges);
+    internal bool IsSame(Account other) => account with { Groups = other.Groups, Privileges = other.Privileges, Known = other.Known, Limits = other.Limits } == other && (account.Limits ?? []).SequenceEqual(other.Limits ?? []) && account.Groups.SequenceEqual(other.Groups) && account.Privileges.SequenceEqual(other.Privileges);
     public string Name => account.Name;
     public bool IsGroup => account.IsGroup;
     public string Glyph => account.IsGroup ? "" : "";
@@ -50,13 +50,16 @@ public sealed class SettingsDraft
     private readonly ServerModel server;
     private readonly SettingsEvent told;
 
+    /// <summary>What the limits mean, and whether this server keeps to them.</summary>
+    public string LimitsAbout => server.Texts[server.AppliesLimits ? "Settings_LimitsApplied" : "Limits_NotApplied"];
+
     internal SettingsDraft(ServerModel server, SettingsEvent told)
     {
         (this.server, this.told) = (server, told);
         (Name, Description, Banner, Registers, IsTracker) = (told.Name, told.Description, told.Banner, told.Registers, told.IsTracker);
         (Downloads, Uploads) = (told.Downloads, told.Uploads);
         // In kilobytes a second: nobody counts in bytes.
-        (DownloadSpeed, UploadSpeed) = (told.DownloadSpeed / 1_000, told.UploadSpeed / 1_000);
+        (DownloadSpeed, UploadSpeed) = (SpeedLimit.Shown(told.DownloadSpeed), SpeedLimit.Shown(told.UploadSpeed));
         (Trackers, Categories) = (new(told.Trackers), string.Join('\n', told.Categories));
     }
 
@@ -75,12 +78,13 @@ public sealed class SettingsDraft
     public string Categories { get; set; }
 
     private static string[] Lines(string text) => text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    private static uint? Changed(double now, uint before, uint unit = 1)
+    private static uint? Changed(double now, uint before)
     {
         // A field that was emptied holds no number.
-        var number = double.IsFinite(now) ? Math.Clamp(Math.Round(now), 0, uint.MaxValue / unit) : 0;
-        return (uint)number == before / unit ? null : (uint)number * unit;
+        var number = (uint)(double.IsFinite(now) ? Math.Clamp(Math.Round(now), 0, uint.MaxValue) : 0);
+        return number == before ? null : number;
     }
+    private static uint? ChangedSpeed(double now, uint before) => SpeedLimit.Of(now) is var speed && speed == before ? null : speed;
 
     public void Save(Action<string?> then)
     {
@@ -88,7 +92,7 @@ public sealed class SettingsDraft
         var (trackers, categories) = (Trackers.Saved, Lines(Categories));
         server.Ask(new SettingsSaveCommand(
             Name.Trim() == told.Name ? null : Name.Trim(), Description.Trim() == told.Description ? null : Description.Trim(), ReferenceEquals(Banner, told.Banner) ? null : Banner,
-            Changed(Downloads, told.Downloads), Changed(Uploads, told.Uploads), Changed(DownloadSpeed, told.DownloadSpeed, 1_000), Changed(UploadSpeed, told.UploadSpeed, 1_000),
+            Changed(Downloads, told.Downloads), Changed(Uploads, told.Uploads), ChangedSpeed(DownloadSpeed, told.DownloadSpeed), ChangedSpeed(UploadSpeed, told.UploadSpeed),
             Registers == told.Registers ? null : Registers, trackers.SequenceEqual(told.Trackers) ? null : trackers,
             IsTracker == told.IsTracker ? null : IsTracker, categories.SequenceEqual(told.Categories) ? null : categories), problem =>
         {

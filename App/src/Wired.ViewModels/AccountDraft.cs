@@ -117,6 +117,8 @@ public sealed class AccountDraft : Observable
                 .Select(group => new PrivilegeGroup(group.Key, server.Texts[$"PrivilegeGroup_{group.Key}"],
                     [.. group.Select(known => new PrivilegeChoice(server.Texts, known, Words(known), source.Privileges.Contains(known), mayRaise || server.May(known) || source.Privileges.Contains(known)))])),
         ];
+        // A new one has none: those of the visitors, which it is made from, would not be noticed.
+        Limits = [.. LimitChoice.Known.Select(known => source.Limits?.FirstOrDefault(limit => limit.Name == known)).OfType<Limit>().Select(limit => new LimitChoice(server.Texts, limit, isNew ? 0 : limit.Value, ChangesTold))];
         foreach (var choice in Choices) choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PrivilegeChoice.IsOn)) ChangesTold(); };
         ReadGroups();
     }
@@ -144,6 +146,11 @@ public sealed class AccountDraft : Observable
     public string Password { get => password; set => Take(ref password, value); }
     public IReadOnlyList<string> Groups { get; }
     public IReadOnlyList<PrivilegeGroup> Privileges { get; }
+    /// <summary>Of its transfers. None on a server that does not tell them.</summary>
+    public IReadOnlyList<LimitChoice> Limits { get; }
+    public bool HasLimits => Limits.Count > 0;
+    /// <summary>What they mean, and whether this server keeps to them.</summary>
+    public string LimitsAbout => server.Texts[server.AppliesLimits ? IsGroup ? "Limits_AboutGroup" : "Limits_AboutUser" : "Limits_NotKept"];
     public IEnumerable<PrivilegeChoice> Choices => Privileges.SelectMany(group => group.Choices);
     /// <summary>The account one is connected with: taking its own rights away shuts the door from the inside.</summary>
     public bool IsOwn => !IsNew && !IsGroup && source.Name == server.UsedLogin;
@@ -215,6 +222,7 @@ public sealed class AccountDraft : Observable
             Compare("Change_FullName", source.FullName, FullName.Trim(), () => FullName = source.FullName);
             Compare("Change_Comment", source.Comment, Comment.Trim(), () => Comment = source.Comment);
             Compare("Change_Group", source.MainGroup, MainGroup, () => MainGroup = source.MainGroup);
+            foreach (var limit in Limits.Where(limit => limit.IsChanged)) all.Add(new(texts.Format("Change_Text", limit.Title, limit.Text(texts, limit.Before), limit.Text(texts, limit.Now)), false, limit.Undo));
             foreach (var group in otherGroups.Except(source.Groups)) all.Add(new(texts.Format("Change_Joins", group), false, () => SetIn(group, false)));
             foreach (var group in source.Groups.Except(otherGroups)) all.Add(new(texts.Format("Change_LeavesGroup", group), false, () => SetIn(group, true)));
             Compare("Change_Color", texts[$"AccountColor_{Math.Min(source.Color, 5)}"], texts[$"AccountColor_{Math.Min(Color, 5)}"], () => Color = source.Color);
@@ -224,13 +232,14 @@ public sealed class AccountDraft : Observable
 
     public bool HasChanges => Changes.Count > 0;
     public string ChangesText => Changes.Count switch { 0 => server.Texts["Change_None"], 1 => server.Texts["Change_One"], var count => server.Texts.Format("Change_Many", count) };
-    public string? Problem => Name.Trim().Length == 0 ? server.Texts["File_NameEmpty"] : IsNew && !IsGroup && Password.Length == 0 ? server.Texts["Account_NeedsPassword"] : null;
+    public string? Problem => Name.Trim().Length == 0 ? server.Texts["File_NameEmpty"] : IsNew && !IsGroup && Password.Length == 0 ? server.Texts["Account_NeedsPassword"] : Limits.FirstOrDefault(limit => limit.IsWrong) is { } wrong ? server.Texts.Format("Limit_Wrong", wrong.Title) : null;
     public bool CanSave => HasChanges && Problem is null;
 
     public void Save(Action<string?> then) => server.Ask(new AccountSaveCommand(source with
     {
         Name = Name.Trim(), FullName = FullName.Trim(), Comment = Comment.Trim(), MainGroup = MainGroup, Color = Color, Groups = [.. otherGroups],
         Privileges = [.. Choices.Where(choice => choice.IsOn).Select(choice => choice.Name)],
+        Limits = Limits.Count == 0 ? null : [.. Limits.Select(limit => new Limit(limit.Name, limit.Now))],
     }, former, Password.Length > 0 ? Password : null), problem =>
     {
         if (problem is null) server.Administration.AccountShelf.Load();

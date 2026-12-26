@@ -12,6 +12,7 @@
       <SelectorBar x:Name="Parts" x:Uid="Account_Parts" Margin="-12,0,0,0" SelectionChanged="PartChosen">
         <SelectorBarItem x:Name="IdentityPart" x:Uid="Account_IdentityPart" IsSelected="True" />
         <SelectorBarItem x:Name="RightsPart" x:Uid="Account_RightsPart" />
+        <SelectorBarItem x:Name="LimitsPart" x:Uid="Account_LimitsPart" Visibility="{x:Bind Draft.HasLimits}" />
       </SelectorBar>
     </StackPanel>
 
@@ -75,6 +76,17 @@
       </ListView>
       <TextBlock x:Name="NothingFound" x:Uid="Account_NothingFound" Grid.Row="2" Grid.Column="1" Style="{StaticResource QuietText}" Margin="12" Visibility="Collapsed" />
     </Grid>
+
+    <ScrollViewer x:Name="LimitsPage" Grid.Row="1" Visibility="Collapsed">
+      <StackPanel Padding="20,12,20,24" Spacing="16" MaxWidth="640" HorizontalAlignment="Left">
+        <TextBlock Text="{x:Bind Draft.LimitsAbout}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        <ItemsControl x:Name="LimitRows" x:Uid="Account_Limits" ItemsSource="{x:Bind Draft.Limits}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LimitChoice"><TextBox Header="{x:Bind Title}" AutomationProperties.Name="{x:Bind Title}" Text="{x:Bind Typed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="14" InputScope="Number" Width="320" HorizontalAlignment="Left" Margin="0,0,0,12" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
 
     <!-- What will be saved, always in view. -->
     <Grid Grid.Row="2" Padding="20,12" RowSpacing="8" ColumnSpacing="8" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">

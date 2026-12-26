@@ -187,6 +187,7 @@ public sealed partial class AdministrationView : UserControl
         (ServerName.Text, About.Text, Trackers.ItemsSource, Categories.Text) = (settings.Name, settings.Description, settings.Trackers, settings.Categories);
         (Downloads.Value, Uploads.Value, DownloadSpeed.Value, UploadSpeed.Value) = (settings.Downloads, settings.Uploads, settings.DownloadSpeed, settings.UploadSpeed);
         (Registers.IsOn, IsTracker.IsOn) = (settings.Registers, settings.IsTracker);
+        Limits.Text = settings.LimitsAbout;
         Banner.Source = settings.Banner is { } data ? await Paint.Picture(data) : null;
         Banner.Visibility = Paint.ShownIf(Banner.Source is not null);
     }
