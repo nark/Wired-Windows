@@ -58,6 +58,8 @@ gives each connection a queue of its own (`Connection.deliveryQueue`).
 | Pictures behind web addresses | `App/src/Wired.ViewModels/WebPictures.cs` |
 | Place and date removed from photos and films | `App/src/Wired.ViewModels/PlaceInFile.cs` |
 | Errors that must not stop the program | `App/src/Wired.App/Trouble.cs` |
+| New versions: the list, the signatures, the download | `App/src/Wired.ViewModels/Updates.cs` |
+| What the installer and Wired agree on | `App/src/Wired.App/Installed.cs`, `Installer/Wired.iss` |
 | The demonstration, with invented servers | `App/src/Wired.ViewModels/Demo/` |
 | Checks of every screen (`--demo --check file`) | `App/src/Wired.App/Pictures.cs`, compiled with `-p:Pictures=true` only |
 
@@ -85,7 +87,7 @@ gives back what was there before.
 
 ## The package
 
-`Scripts\windows-package.ps1` makes a folder and its zip: nothing to install, no administrator right. The texts of the
+`Scripts\windows-package.ps1` makes a folder and its zip, the portable version. The texts of the
 controls in languages that the program does not speak are left out. The debugging data of the library goes to
 `WiredBridge.pdb`, which stays with whoever builds: keep it with each version, to understand a crash.
 
@@ -94,6 +96,45 @@ Explorer, compared file by file, then started from a folder with an accent in it
 
 `-Trimmed` makes a package of about two thirds of the size. It is not what is distributed: a type removed by mistake is
 only seen when a screen looks for it.
+
+## The installer
+
+`Scripts\windows-installer.ps1` makes it from the same folder, with [Inno Setup](https://jrsoftware.org/isinfo.php) and
+`Installer/Wired.iss`. It writes in `%LOCALAPPDATA%\Programs\Wired`, for one user, and `files.txt` there lists what is of Wired.
+
+**An installation replaces the whole folder or nothing.** Inno Setup alone would replace the files one by one, and leave a
+mixture when it fails. So, once Wired is closed:
+
+1. the folder of the former version is renamed `Wired.before`. Windows refuses when one of its files is in use: nothing has
+   been changed then, and it is said;
+2. the new version is written in a new folder, `Wired.exe` last;
+3. what the user had put in the former folder is brought into the new one, and the rest of the former is deleted.
+
+After a failure or a cancellation in between, the new folder is deleted and the former one takes its name back. After a power
+cut, nobody is there to do so: `Wired.before` is whole, `Wired` has no `Wired.exe`, and the next run of any installer begins by
+putting the former version back. Until then the shortcut leads to nothing. `Scripts\windows-installer-check.ps1` goes through all
+of this.
+
+An older version is refused over a newer one. An open Wired is never ended: the installer waits for it to be closed, and gives
+up, silent, after two minutes.
+
+## Updates
+
+`Updates.cs` looks once a day at a signed list, in the format of [Sparkle](https://sparkle-project.org/), read with the core of
+NetSparkle. The public half of the key is in the program (`WiredUpdateKey` in `App/Directory.Build.props`); without it, Wired
+looks for nothing.
+
+- **The list is checked before it is read, the installer before it is run**, and it stays open from the check to its start, so
+  that nothing can take its place. There is no other way: no signature, no installation.
+- HTTPS alone, redirections included. The size announced in the signed list is the size received.
+- An entry is for one processor (`windows-arm64`, `windows-x64`) and is taken only if its build number is higher.
+- The notes are shown as text. Their links open in the browser, after a click.
+- The request says `User-Agent: Wired` and nothing else.
+- Wired knows that it was installed when the folder it runs from is the one the installer wrote down in the registry and holds
+  the program that uninstalls. A copy elsewhere is a portable version: it tells of a new version, and opens the downloads page.
+
+`-TrialFeed` and `-TrialKey` of `windows-package.ps1` make a program that takes its list from this computer, without HTTPS: `Wired.exe --update-trial
+report.txt folder` then goes through an update without a window. `windows-package.ps1` and the script of the releases refuse to publish such a program.
 
 ## Version numbers
 
@@ -118,4 +159,5 @@ packages have a `-` before the build number, not the `+` of the tag, which some 
 | .NET | 10, fixed in `App/global.json` | Long-term support |
 | Windows App SDK | 2.7.2, the WinUI part alone | The whole package adds machine learning, of no use here |
 | Swift | 6.2.4 | The one WiredSwift is tested with on Windows |
+| Inno Setup | 6.7 | The machines of GitHub have it. Free of charge for a project without income |
 | Windows | 11; built for 10 version 1809 | The oldest that WinUI accepts |

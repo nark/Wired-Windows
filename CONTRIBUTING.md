@@ -9,6 +9,7 @@ Thank you for your interest. [README.md](README.md) says what to install and how
 |---|---|---|
 | The logic of the interface, and the calls to the library | Windows | `Scripts\windows-tests.ps1` |
 | Every screen and dialog, opened without a window | Windows | `windows-package.ps1 -Checked`, then `windows-package-check.ps1` |
+| Installing, repairing, uninstalling | Windows, where Wired is not installed | `windows-installer-check.ps1` |
 | The Swift library | macOS or Windows | `swift test --package-path Bridge` |
 | Generated files are up to date | anywhere | `python3 Contract/generate.py --check` and `python3 App/src/Wired.App/Strings/make.py --check` |
 

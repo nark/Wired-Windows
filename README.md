@@ -6,7 +6,7 @@ protocol and its cryptography are those of the other Wired programs: the
 [WiredSwift](https://github.com/nark/WiredSwift) library, in Swift, behind a small C interface.
 
 **State: beta.** It covers most of what the macOS client does; folder synchronization is not there. The interface is in English
-and in French. There is no automatic update. It connects to every Wired 3 server; the search in a folder and the limits of the
+and in French. It connects to every Wired 3 server; the search in a folder and the limits of the
 transfers need one of version 3.0 beta 29.
 
 ## Requirements
@@ -17,31 +17,45 @@ transfers need one of version 3.0 beta 29.
 
 ## Installing
 
-Download a zip from the [releases](https://github.com/nark/Wired-Windows/releases): `x64` for a computer with an Intel or AMD
-processor, which is most of them, `arm64` for one with a Snapdragon processor. Extract it where you like and open `Wired.exe`.
-No administrator right is asked for.
+Download an installer (`-setup.exe`) from the [releases](https://github.com/nark/Wired-Windows/releases): `x64` for a computer
+with an Intel or AMD processor, which is most of them, `arm64` for one with a Snapdragon processor. Open it. It installs Wired
+for you alone, in `%LOCALAPPDATA%\Programs\Wired`, without administrator rights, and puts it in the Start menu. Wired does not
+start with Windows and takes over no kind of file.
+
+**The portable version** is the zip of the same name: extract it whole where you like and open `Wired.exe`. Started from inside
+the zip, the program does not find its other files. Its data is in the same place as that of the installed version.
+
+**From the zip to the installer**: quit Wired, run the installer, then delete the folder you had extracted. Your servers,
+messages and settings are found again.
 
 **The first time**, Windows shows "Windows protected your PC": it does not know the program, which is not signed yet. Choose
 **More info**, then **Run anyway**. Where Smart App Control is on, Windows refuses to start it, and only turning Smart App
 Control off changes that. We do not advise doing that for Wired: wait for a signed version.
 
-Extract the whole zip: started from inside it, the program does not find its other files.
+**To update.** Once installed, Wired looks for a new version once a day, shows what it changes, and installs it after a click;
+the preferences, page About, turn this off. Versions made without a key for the updates, such as your own builds, do not look
+for any. You can also run a newer installer over the former one; an older one is refused. The portable version only tells you:
+quit Wired and extract the new version in place of the former folder.
 
-**To update**, quit Wired and extract the new version in place of the former folder. Your data is elsewhere, and is kept.
+If an installation fails, the version you had is put back. If the power goes off in the middle, Wired may be missing from its
+folder: run the installer again, which puts everything right.
 
-The file with the extension `.sha256` holds the SHA-256 sum of the zip. To compare, in PowerShell:
+The file with the extension `.sha256` holds the SHA-256 sum of the file it is named after. To compare, in PowerShell:
 
 ```powershell
-Get-FileHash Wired-*.zip
+Get-FileHash Wired-*
 ```
 
 ## Uninstalling, and what is left on disk
 
-1. If you let Wired open `wired://` links, turn that off in its preferences, page About. This gives back what was
-   there before.
-2. Quit Wired and delete its folder.
-3. Delete `%LOCALAPPDATA%\Wired`. This is your data: favorites, preferences, passwords, message history, list of
-   transfers and logs. Passwords and history are encrypted for your Windows account. Skip this step to keep them.
+**Installed**: in the settings of Windows, Apps, Installed apps, uninstall Wired. This also gives back the `wired://` links and
+the notifications. A box, not ticked, deletes your data too. A file you had put yourself in the folder of Wired stays there.
+
+**Portable**: if you let Wired open `wired://` links, turn that off in its preferences, page About. This gives back what was
+there before. Then quit Wired and delete its folder.
+
+**Your data** is in `%LOCALAPPDATA%\Wired`: favorites, preferences, passwords, message history, list of transfers and logs.
+Passwords and history are encrypted for your Windows account. Both ways keep it: delete that folder when you no longer want it.
 
 The files you downloaded stay where you put them. Windows itself may keep the name and the icon of Wired in its
 notification settings. Files opened from messages are kept in the temporary folder of your account, in folders whose
@@ -69,7 +83,8 @@ page About). The same page opens the folder of the log. It holds no name, addres
 | `App/src/Wired.ViewModels` | All the logic of the interface, without any type of WinUI |
 | `App/src/Wired.App` | The screens, and the English and French texts |
 | `App/tests` | The tests, and a stand-in for the library, in C |
-| `Scripts/` | Building the library, the tests, the packages |
+| `Installer/` | The installer, described for Inno Setup |
+| `Scripts/` | Building the library, the tests, the packages, the installer |
 | `licenses/` | Licence texts that go with the packages |
 
 See [docs/architecture.md](docs/architecture.md) for how the parts fit together.
@@ -88,6 +103,7 @@ cd Wired-Windows
 powershell -ExecutionPolicy Bypass -File Scripts\windows-library.ps1                  # the library, in native\win-<arch>
 powershell -ExecutionPolicy Bypass -File Scripts\windows-tests.ps1                    # the tests of the application
 powershell -ExecutionPolicy Bypass -File Scripts\windows-package.ps1 -Out C:\package  # the folder and the zip
+powershell -ExecutionPolicy Bypass -File Scripts\windows-installer.ps1 -Package C:\package  # the installer, with Inno Setup 6.7
 ```
 
 Each script says what is missing and installs nothing. A library is built on a Windows of the same processor.
