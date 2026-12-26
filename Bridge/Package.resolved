@@ -50,7 +50,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/nark/WiredSwift.git",
       "state" : {
-        "revision" : "237f31bc39911d180951a4b77332cab9bce2c446"
+        "revision" : "b52015f1e6eafaa05e054bc2ef1d13d4f72b97fe"
       }
     }
   ],
