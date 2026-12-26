@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the Swift and C# types of the contract. --check: only says whether they are up to date."""
+"""Writes the Swift and C# types of the contract. --check: only says whether they are up to date.
+--kotlin <file>: the Kotlin types, for Android, at that place and nothing else."""
 import json, re, sys
 from pathlib import Path
 
@@ -7,6 +8,9 @@ root = Path(__file__).resolve().parent.parent
 contract = json.loads((root / "Contract/contract.json").read_text())
 SWIFT = {"string": "String", "bool": "Bool", "uint32": "UInt32", "uint64": "UInt64", "int64": "Int64", "double": "Double", "data": "Data"}
 CSHARP = {"string": "string", "bool": "bool", "uint32": "uint", "uint64": "ulong", "int64": "long", "double": "double", "data": "byte[]"}
+
+
+KOTLIN = {"string": "String", "bool": "Boolean", "uint32": "UInt", "uint64": "ULong", "int64": "Long", "double": "Double", "data": "Bytes"}
 
 
 def pascal(name): return "".join(p[0].upper() + p[1:] for p in name.split("."))
@@ -82,11 +86,39 @@ def csharp():
     return "\n".join(out)
 
 
+def kotlin():
+    out = ["// Generated from Contract/contract.json by Contract/generate.py. Do not edit.", "",
+           "package fr.readwrite.wired.bridge", "", "import kotlinx.serialization.Serializable", "import kotlinx.serialization.json.Json", ""]
+    def record(name, spec, base="", body=()):
+        params = [f"    val {field}: {mapped(kind, KOTLIN, 'List<{}>')}{'? = null' if optional else ''}," for field, kind, optional in fields(spec)]
+        # A data class needs something to hold.
+        out.append("@Serializable")
+        out.extend([f"data class {name}(", *params, f"){base}" if not body else f"){base} {{"] if params else [f"data object {name}{base}" + (" {" if body else "")])
+        out.extend("    " + line for line in body)
+        if body: out.append("}")
+        out.append("")
+    for name, spec in contract["types"].items(): record(name, spec)
+    out.extend(["/** Something the bridge tells. */", "sealed interface BridgeEvent", ""])
+    for name, spec in contract["events"].items(): record(pascal(name) + "Event", spec, " : BridgeEvent")
+    out.extend(["/** Something asked of a session. */", "sealed interface BridgeCommand {", "    val commandName: String", "}", ""])
+    for name, spec in contract["commands"].items():
+        record(pascal(name) + "Command", spec, " : BridgeCommand", [f'override val commandName get() = "{name}"'])
+    out.extend(["object Contract {", "    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }", "",
+                "    /** Null for an event this version does not know: a newer bridge may send some. Throws when the content is not the one of the contract. */",
+                "    fun decode(name: String, content: String): BridgeEvent? = when (name) {"])
+    for name in contract["events"]: out.append(f'        "{name}" -> json.decodeFromString<{pascal(name)}Event>(content)')
+    out.extend(["        else -> null", "    }", "", "    fun encode(command: BridgeCommand): String = when (command) {"])
+    for name in contract["commands"]: out.append(f"        is {pascal(name)}Command -> json.encodeToString(command)")
+    out.extend(["    }", "", "    fun encode(configuration: SessionConfiguration): String = json.encodeToString(configuration)", "}", ""])
+    return "\n".join(out)
+
+
 targets = {root / "Bridge/Sources/WiredBridge/Contract.generated.swift": swift(), root / "App/src/Wired.Bridge/Contract.g.cs": csharp()}
+if "--kotlin" in sys.argv: targets = {Path(sys.argv[sys.argv.index("--kotlin") + 1]).resolve(): kotlin()}
 stale = [p for p, text in targets.items() if not p.exists() or p.read_text() != text]
 if "--check" in sys.argv:
-    for path in stale: print(f"not up to date: {path.relative_to(root)}")
+    for path in stale: print(f"not up to date: {path.name}")
     sys.exit(bool(stale))
 for path in stale:
     path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text := targets[path])
-    print(f"wrote {path.relative_to(root)}, {len(text.splitlines())} lines")
+    print(f"wrote {path.name}, {len(text.splitlines())} lines")
