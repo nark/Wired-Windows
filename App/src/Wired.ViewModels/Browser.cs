@@ -103,7 +103,7 @@ public sealed class FilesModel : Observable
 
     private void MoveTo(string path)
     {
-        if (IsSearching) { Search = null; found = []; }
+        if (IsSearching) { (Search, SearchFolder, limit) = (null, null, null); found = []; }
         Path = path;
         // The folder one comes from is not chosen in the place one goes to.
         if (shown.TryGetValue(path, out var place)) place.Chosen = [];
@@ -274,14 +274,38 @@ public sealed class FilesModel : Observable
         Revealed?.Invoke(folder, file);
     }
 
-    // Searching, in all the server
+    // Searching, in all the server or in the folder one was in
 
     /// <summary>What was looked for, or null: the folder.</summary>
     public string? Search { get; private set; }
+    /// <summary>The folder that was on screen when the search began. Null at the top, where it is the whole server.</summary>
+    public string? SearchFolder { get; private set; }
+    public bool HasSearchFolder => SearchFolder is not null;
+    public string SearchFolderName => SearchFolder is { } folder ? server.Texts.Format("File_InFolder", Paths.Name(folder) is { Length: > 30 } name ? $"{name[..16]}…{name[^12..]}" : Paths.Name(folder)) : "";
+    private bool searchesFolderOnly;
+    /// <summary>From one search to the next, as long as Wired is open.</summary>
+    public bool SearchesFolderOnly
+    {
+        get => searchesFolderOnly;
+        set
+        {
+            if (!Set(ref searchesFolderOnly, value) || !IsSearching || !HasSearchFolder) return;
+            (found, limit) = ([], null);
+            coming.Clear();
+            Select([]);
+            searchShelf.Expire(forgetsContent: true);
+            ShowRows();
+            Tell();
+            searchShelf.Shown();
+        }
+    }
+    private string? SearchedFolder => searchesFolderOnly ? SearchFolder : null;
     public bool IsSearching => Search is not null;
     public bool CanSearch => server.IsOnline && server.May("wired.account.file.search_files");
     private bool isFoundTruncated;
-    public string FoundText => !IsSearching || !searchShelf.IsLoaded || found.Count == 0 ? "" : found.Count == 1 ? server.Texts["File_FoundOne"] : server.Texts.Format("File_Found", found.Count);
+    /// <summary>The server gave as many as it can: "reached", or "elsewhere" when it looked everywhere for a folder.</summary>
+    private string? limit;
+    public string FoundText => !IsSearching || !searchShelf.IsLoaded || found.Count == 0 && limit is null ? "" : (found.Count == 1 ? server.Texts["File_FoundOne"] : server.Texts.Format("File_Found", found.Count)) + (limit is null ? "" : " " + server.Texts[limit == "elsewhere" ? "File_LimitElsewhere" : "File_Limit"]);
 
     /// <summary>Without a text, back to the folder.</summary>
     public void Find(string text)
@@ -289,8 +313,9 @@ public sealed class FilesModel : Observable
         var wanted = text.Trim();
         if (wanted.Length > 0 && !CanSearch) return;
         if (wanted == (Search ?? "")) { if (IsSearching) searchShelf.Load(); return; }
+        if (wanted.Length == 0) SearchFolder = null; else if (!IsSearching) SearchFolder = Path == "/" ? null : Path;
         Search = wanted.Length > 0 ? wanted : null;
-        found = [];
+        (found, limit) = ([], null);
         coming.Clear();
         Select([]);
         searchShelf.Expire(forgetsContent: true);
@@ -303,20 +328,22 @@ public sealed class FilesModel : Observable
     {
         if (Search is not { } asked) return;
         coming.Clear();
-        server.Ask(new FilesSearchCommand(asked), problem => { if (problem is not null && asked == Search) searchShelf.Failed(problem); });
+        var folder = SearchedFolder;
+        server.Ask(new FilesSearchCommand(asked, folder), problem => { if (problem is not null && asked == Search && folder == SearchedFolder) searchShelf.Failed(problem); });
     }
 
     private IReadOnlyList<FileModel> FoundInOrder(IReadOnlyList<FileModel> files) => Layout == FilesLayout.Columns ? FileSort.Sort(files, FileOrder.Name, false) : FileSort.Sort(files, Order, IsOrderReversed);
 
     internal void Apply(FilesFoundEvent e)
     {
-        if (e.Text != Search) return;
+        // Another search has begun since, or it is over: too late.
+        if (e.Text != Search || e.Folder != SearchedFolder) return;
         if (e.First) coming.Clear();
         coming.AddRange(e.Entries);
         if (!e.Last) return;
         found = FoundInOrder([.. coming.Select(entry => new FileModel(server, entry) { IsFound = true })]);
         coming.Clear();
-        isFoundTruncated = e.Truncated;
+        (isFoundTruncated, limit) = (e.Truncated, e.Limit);
         searchShelf.Loaded(found.Count > 0);
         ShowRows();
         Tell();
@@ -613,6 +640,6 @@ public sealed class FilesModel : Observable
     internal void Tell()
     {
         foreach (var name in new[] { nameof(Path), nameof(Folder), nameof(Entries), nameof(Crumbs), nameof(CanGoBack), nameof(CanGoForward), nameof(CanGoUp), nameof(RoomText), nameof(IsTruncated), nameof(CanUpload), nameof(CanCreate), nameof(CanUploadFolder),
-                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown) }) Changed(name);
+                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(SearchFolder), nameof(HasSearchFolder), nameof(SearchFolderName), nameof(SearchesFolderOnly), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown) }) Changed(name);
     }
 }

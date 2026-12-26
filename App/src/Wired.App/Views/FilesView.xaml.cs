@@ -51,6 +51,7 @@ public sealed partial class FilesView : UserControl
             Bindings.Update();
             ShowColumns();
             ShowHeads();
+            ShowScope();
             acts.ShowChosen();
         }
     }
@@ -90,13 +91,23 @@ public sealed partial class FilesView : UserControl
         if (e.Item is FileRow line) AutomationProperties.SetName(e.ItemContainer, line.ToString());
     }
 
-    private bool wasSearching;
+    private bool wasSearching, isScoping;
+
+    private void ScopeChosen(SelectorBar sender, SelectorBarSelectionChangedEventArgs e) { if (!isScoping && Files is { HasSearchFolder: true } files) files.SearchesFolderOnly = sender.SelectedItem == InFolder; }
+    private void ShowScope()
+    {
+        isScoping = true;
+        Scope.SelectedItem = Files is { SearchesFolderOnly: true } ? InFolder : Everywhere;
+        ToolTipService.SetToolTip(InFolder, Files?.SearchFolder);
+        isScoping = false;
+    }
 
     /// <summary>The search ended by itself, by going to a folder. What is only half written stays.</summary>
     private void FilesChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(FilesModel.Selection) or "") foreach (var column in Shown) column.ShowChosen();
         if (e.PropertyName is nameof(FilesModel.Order) or nameof(FilesModel.IsOrderReversed) or nameof(FilesModel.Layout) or "") ShowHeads();
+        if (e.PropertyName is nameof(FilesModel.SearchesFolderOnly) or nameof(FilesModel.HasSearchFolder) or "") ShowScope();
         if (e.PropertyName is not (nameof(FilesModel.IsSearching) or "")) return;
         var isSearching = Files is { IsSearching: true };
         if (wasSearching && !isSearching) Search.Text = "";

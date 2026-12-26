@@ -56,15 +56,20 @@
     </Grid>
 
     <Grid x:Name="ListGround" Grid.Row="1" Visibility="{x:Bind app:Paint.ShownIf(Files.ShowsList), Mode=OneWay}">
-      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-      <Grid x:Name="Heads" Padding="44,0,28,0" ColumnSpacing="12">
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+      <!-- Where a search looks. At the top of the server there is nothing to choose. -->
+      <SelectorBar x:Name="Scope" x:Uid="Files_Scope" Margin="12,0,12,4" SelectionChanged="ScopeChosen" Visibility="{x:Bind Files.HasSearchFolder, Mode=OneWay}">
+        <SelectorBarItem x:Name="Everywhere" x:Uid="Files_Everywhere" IsSelected="True" />
+        <SelectorBarItem x:Name="InFolder" Text="{x:Bind Files.SearchFolderName, Mode=OneWay}" />
+      </SelectorBar>
+      <Grid x:Name="Heads" Grid.Row="1" Padding="44,0,28,0" ColumnSpacing="12">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /><ColumnDefinition Width="130" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions>
         <Button x:Name="NameHead" x:Uid="Files_HeadName" Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="NameHeadClicked" />
         <Button x:Name="KindHead" x:Uid="Files_HeadKind" Grid.Column="1" Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="KindHeadClicked" />
         <Button x:Name="TimeHead" x:Uid="Files_HeadTime" Grid.Column="2" Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="TimeHeadClicked" />
         <Button x:Name="SizeHead" x:Uid="Files_HeadSize" Grid.Column="3" Style="{StaticResource QuietButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Right" Click="SizeHeadClicked" />
       </Grid>
-      <ListView x:Name="List" x:Uid="Files_List" Grid.Row="1" ItemsSource="{x:Bind Files.Rows, Mode=OneWay}" SelectionMode="Extended" CanDragItems="True" AllowDrop="True" ContainerContentChanging="RowMade" Padding="8,0,8,8" Background="Transparent">
+      <ListView x:Name="List" x:Uid="Files_List" Grid.Row="2" ItemsSource="{x:Bind Files.Rows, Mode=OneWay}" SelectionMode="Extended" CanDragItems="True" AllowDrop="True" ContainerContentChanging="RowMade" Padding="8,0,8,8" Background="Transparent">
         <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
         <ListView.ItemContainerStyle>
           <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}"><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="MinHeight" Value="38" /></Style>
@@ -95,13 +100,13 @@
           <TextBlock x:Uid="Files_Truncated" Style="{StaticResource QuietText}" TextWrapping="Wrap" Margin="16,8" Visibility="{x:Bind Files.IsTruncated, Mode=OneWay}" />
         </ListView.Footer>
       </ListView>
-      <c:ShelfView Grid.Row="1" Shelf="{x:Bind Files.Shelf, Mode=OneWay}" IsHitTestVisible="{x:Bind Files.Shelf.CanRetry, Mode=OneWay}" />
-      <Border x:Name="Mark" Grid.Row="1" Margin="6" CornerRadius="6" BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed" />
+      <c:ShelfView Grid.Row="2" Shelf="{x:Bind Files.Shelf, Mode=OneWay}" IsHitTestVisible="{x:Bind Files.Shelf.CanRetry, Mode=OneWay}" />
+      <Border x:Name="Mark" Grid.Row="2" Margin="6" CornerRadius="6" BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed" />
     </Grid>
 
     <Grid Grid.Row="2" Padding="20,6,20,8" ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Bind Files.FoundText, Mode=OneWay}" Style="{StaticResource QuietText}" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="{x:Bind Files.FoundText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <TextBlock Grid.Column="1" Text="{x:Bind Files.RoomText, Mode=OneWay}" Style="{StaticResource QuietText}" />
     </Grid>
 
