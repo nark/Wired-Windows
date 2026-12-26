@@ -222,6 +222,21 @@ final class InterfaceTests: BridgeTestCase {
         XCTAssertNil(Clean.path(""))
     }
 
+    /// Up to beta 28, a server that was restarted sends the replies of a thread in any order.
+    func testRepliesAreInOrder() {
+        func post(_ id: String, _ time: Int64) -> WirePost { .init(id: id, nick: "", text: "", own: false, time: time, attachments: []) }
+        XCTAssertEqual(Session.inOrder([post("d", 30), post("b", 10), post("", 99), post("c", 10), post("a", 5)]).map(\.id), ["", "a", "b", "c", "d"])
+        let many = (0..<2_000).map { post("\($0)", Int64($0 / 10)) }
+        // Those of the same date keep the order they came in.
+        let shuffled = many.indices.sorted { ($0 * 7_919) % 2_003 < ($1 * 7_919) % 2_003 }.map { many[$0] }
+        let sorted = Session.inOrder(shuffled)
+        XCTAssertEqual(sorted.map(\.time), many.map(\.time))
+        for (one, next) in zip(sorted, sorted.dropFirst()) where one.time == next.time {
+            XCTAssertLessThan(shuffled.firstIndex(of: one)!, shuffled.firstIndex(of: next)!)
+        }
+        XCTAssertEqual(Session.inOrder([]), [])
+    }
+
     func testWaitsBetweenTries() {
         var retry = Retry(first: 2, last: 60)
         XCTAssertEqual((0..<7).map { _ in retry.next(spread: 1) }, [2, 4, 8, 16, 32, 60, 60])

@@ -103,22 +103,37 @@ extension Session {
 
     func openThread(_ id: String, request: UInt64) {
         guard UUID(uuidString: id) != nil else { return finish(request, .init(code: "thread_not_found")) }
-        var posts = Batches<WirePost>(limit: Bounds.posts) { [weak self] in
-            self?.emit(ThreadPostsEvent(thread: id, posts: $0, first: $1, last: $2, truncated: $3))
-        }
+        // Told once all are there: up to beta 28, a server that was restarted sends them in any order.
+        var received: [WirePost] = [], isTruncated = false
         ask("wired.board.get_thread", ["wired.board.thread": id], request: request, onMessage: { [weak self] message in
             guard let self, message.name == "wired.board.thread" || message.name == "wired.board.post_list" else { return .notMine }
             // The first message is that of the thread itself: its author and date are in the list.
             let post = message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) }
             let (nick, text, isOwn) = (Clean.line(message.string(forField: "wired.user.nick")), Clean.text(message.string(forField: "wired.board.text"), Bounds.post), message.bool(forField: "wired.board.own_post") ?? false)
-            posts.add(WirePost(
+            guard received.count < Bounds.posts else { isTruncated = true; return .goingOn }
+            received.append(WirePost(
                 id: post ?? "", nick: nick, text: text, own: isOwn,
                 time: message.date(forField: "wired.board.post_date")?.milliseconds ?? 0,
                 editTime: message.date(forField: "wired.board.edit_date")?.milliseconds,
                 icon: self.iconName(message.data(forField: "wired.user.icon")), attachments: Self.attachments(message),
                 mention: !isOwn && self.isNamedOnBoards(in: text, by: nick) ? true : nil))
             return .goingOn
-        }, onEnd: { if $0 == nil { posts.give(last: true) } })
+        }, onEnd: { [weak self] problem in
+            guard let self, problem == nil else { return }
+            var posts = Batches<WirePost>(limit: Bounds.posts) { posts, first, last, _ in
+                self.emit(ThreadPostsEvent(thread: id, posts: posts, first: first, last: last, truncated: last && isTruncated))
+            }
+            for post in Self.inOrder(received) { posts.add(post) }
+            posts.give(last: true)
+        })
+    }
+
+    /// The text of the thread, then the replies by date. Two of the same date stay as they came.
+    static func inOrder(_ posts: [WirePost]) -> [WirePost] {
+        posts.enumerated().sorted { one, other in
+            if one.element.id.isEmpty != other.element.id.isEmpty { return one.element.id.isEmpty }
+            return (one.element.time, one.offset) < (other.element.time, other.offset)
+        }.map(\.element)
     }
 
     func createThread(_ command: ThreadCreateCommand, request: UInt64) {
