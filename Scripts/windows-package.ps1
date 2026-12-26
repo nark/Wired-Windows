@@ -14,7 +14,10 @@ param(
     [switch] $Checked,
     [string] $Dotnet = 'dotnet.exe',
     # Shown beside the version in "About": the commit this is made from.
-    [string] $Commit
+    [string] $Commit,
+    # For the trials of the updates alone, with -Checked: a list of versions on this computer, and a key made for the trial.
+    [string] $TrialFeed,
+    [string] $TrialKey
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
@@ -28,7 +31,8 @@ if (Test-Path $Out) { Stop-Because "$Out exists already" }
 function Property([string] $name) { ($properties.Project.PropertyGroup | ForEach-Object { $_.SelectSingleNode($name) } | Where-Object { $_ }).InnerText }
 # The build number with a "-", as in the files of the other Wired applications: a "+" is changed on the way by some sites.
 $version = (Property 'WiredVersion') + $(if ((Property 'WiredBuild') -ne '0') { "-$(Property 'WiredBuild')" })
-$name = "Wired-$version-windows-$Arch" + $(if ($Trimmed) { '-trimmed' }) + $(if ($Checked) { '-checked' })
+if ([bool]$TrialFeed -ne [bool]$TrialKey -or $TrialFeed -and -not $Checked) { Stop-Because '-TrialFeed, -TrialKey and -Checked go together' }
+$name = "Wired-$version-windows-$Arch" + $(if ($TrialFeed) { '-trial' }) + $(if ($Trimmed) { '-trimmed' }) + $(if ($Checked) { '-checked' })
 $folder = Join-Path $Out 'Wired'
 New-Item -ItemType Directory $Out | Out-Null
 
@@ -36,6 +40,7 @@ New-Item -ItemType Directory $Out | Out-Null
 $options = @('publish', (Join-Path $root 'App\src\Wired.App\Wired.App.csproj'), '-c', 'Release', '-r', "win-$Arch", "-p:Platform=$(@{ arm64 = 'ARM64'; x64 = 'x64' }[$Arch])",
     '-p:DebugType=none', "-p:WiredBridgeFolder=$native", '-o', $folder, '--no-restore', '--nologo', '-v', 'q', '-maxcpucount:2')
 if ($Checked) { $options += '-p:Pictures=true' }
+if ($TrialFeed) { $options += "-p:WiredUpdateFeed=$TrialFeed", "-p:WiredUpdateKey=$TrialKey", '-p:WiredUpdateTrial=true' }
 if ($Commit) { $options += "-p:Commit=$Commit" }
 # The trimmer warns about assemblies of Microsoft, which this project cannot change.
 if ($Trimmed) { $options += '-p:PublishTrimmed=true', '-p:TrimMode=partial', '-p:DebuggerSupport=false', '-p:ILLinkTreatWarningsAsErrors=false', '-p:TreatWarningsAsErrors=false' }
@@ -97,6 +102,10 @@ if ($strange = @($files | Where-Object { $_.Extension -in '.pdb', '.lib', '.exp'
 if ((Get-FileHash (Join-Path $folder 'WiredBridge.dll')).Hash -ne (Get-FileHash (Join-Path $native 'WiredBridge.dll')).Hash) { Stop-Because 'WiredBridge.dll is not the one of native' }
 $hasChecks = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes((Join-Path $folder 'Wired.dll'))).Contains('--check') -or [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes((Join-Path $folder 'Wired.dll')), 1, (Get-Item (Join-Path $folder 'Wired.dll')).Length - 1).Contains('--check')
 if ($hasChecks -ne [bool]$Checked) { Stop-Because 'the checks of the screens are in the program for a user, or missing from the one to check: remove App\src\*\obj and start again' }
+
+# An attribute of the program: its name, then "true" behind its length.
+$isTrial = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $folder 'Wired.dll'))) -match 'UpdateTrial\x04true'
+if ($isTrial -ne [bool]$TrialFeed) { Stop-Because 'the program accepts a list of versions without https, or is not the one of a trial' }
 
 # 5. The zip. The names inside are written with "/", as the format wants.
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem

@@ -159,14 +159,31 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\Scripts\windows-package-check.ps1 -Package "$env:RUNNER_TEMP\package" -At "$env:RUNNER_TEMP\opened"
 
+      # Inno Setup is on these machines. The checks install Wired, repair it, stop it in the middle and uninstall it.
+      - name: Make the installer
+        run: |
+          & .\Scripts\windows-installer.ps1 -Package "$env:RUNNER_TEMP\package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $installer = (Get-ChildItem "$env:RUNNER_TEMP\package\*-setup.exe").FullName
+          & .\Scripts\windows-installer-check.ps1 -Installer $installer -Log "$env:RUNNER_TEMP\installer"
+
+      - name: Keep what the installer wrote when it failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-logs-${{ matrix.arch }}
+          path: ${{ runner.temp }}/installer
+          if-no-files-found: ignore
+          retention-days: 7
+
       # At each run, so that it does not run for the first time on the day of a release. The version asked for is that of
       # Directory.Build.props: the first job has checked it.
       - name: The package says its version
         run: |
           [xml] $properties = Get-Content App\Directory.Build.props -Encoding UTF8
           $version, $build = 'WiredVersion', 'WiredBuild' | ForEach-Object { $properties.SelectSingleNode("//$_").InnerText }
-          $name = "Wired-$version" + $(if ($build -ne '0') { "-$build" }) + '-windows-${{ matrix.arch }}.zip'
-          foreach ($file in $name, "$name.sha256") {
+          $name = "Wired-$version" + $(if ($build -ne '0') { "-$build" }) + '-windows-${{ matrix.arch }}'
+          foreach ($file in "$name.zip", "$name.zip.sha256", "$name-setup.exe", "$name-setup.exe.sha256") {
             if (-not (Test-Path -LiteralPath "$env:RUNNER_TEMP\package\$file")) { throw "There is no $file" }
           }
           $expected = "$version+$build.$((git rev-parse HEAD).Substring(0, 7))"
@@ -182,6 +199,7 @@ jobs:
           name: Wired-windows-${{ matrix.arch }}
           path: |
             ${{ runner.temp }}/package/*.zip
+            ${{ runner.temp }}/package/*-setup.exe
             ${{ runner.temp }}/package/*.sha256
           if-no-files-found: error
           retention-days: 30
