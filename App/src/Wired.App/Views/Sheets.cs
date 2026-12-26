@@ -126,6 +126,7 @@ public sealed partial class PostEditor : UserControl, ISheet
         (this.boards, files) = (boards, boards.NewFiles());
         InitializeComponent();
         Bar.Serve(Body, Sight, Page);
+        Complete(boards.NewCompletion());
         Joined.Files = files;
         AttachButton.Visibility = Paint.ShownIf(boards.CanAttachToThread);
         files.PropertyChanged += (_, _) => Check();
@@ -139,6 +140,7 @@ public sealed partial class PostEditor : UserControl, ISheet
         (this.post, files) = (post, post.NewFiles());
         InitializeComponent();
         Bar.Serve(Body, Sight, Page);
+        Complete(post.NewCompletion());
         Joined.Files = files;
         AttachButton.Visibility = Paint.ShownIf(post.CanAttach);
         kept = [.. post.Attachments];
@@ -148,6 +150,12 @@ public sealed partial class PostEditor : UserControl, ISheet
         (Subject.Text, Body.Text) = (post.Subject, post.EditedText);
         Check();
         Loaded += (_, _) => Body.Focus(FocusState.Programmatic);
+    }
+
+    private void Complete(NickCompletion completion)
+    {
+        var nicks = new Controls.NickField(Body, Nicks) { Completion = completion };
+        Body.PreviewKeyDown += (_, e) => nicks.Handles(e);
     }
 
     string ISheet.Title => Desk.Texts[post is null ? "Thread_New" : post.HasSubject ? "PostDialog_Thread" : "PostDialog_Post"];

@@ -11,6 +11,11 @@
       <c:WritingBar x:Name="Bar" Grid.Row="1" />
       <TextBox x:Name="Subject" x:Uid="Thread_Subject" MaxLength="300" TextChanged="Changed" />
       <TextBox x:Name="Body" x:Uid="Thread_Body" Grid.Row="2" AcceptsReturn="True" TextWrapping="Wrap" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" TextChanged="Changed" />
+      <ListView x:Name="Nicks" x:Uid="Composer_Nicks" MaxHeight="220" Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Left" MinWidth="220" MaxWidth="320" Margin="8" SelectionMode="Single" IsItemClickEnabled="True" IsTabStop="False" CornerRadius="8" BorderThickness="1"
+              Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="Collapsed">
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{x:Bind}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></DataTemplate></ListView.ItemTemplate>
+    </ListView>
       <ScrollViewer x:Name="Sight" Grid.Row="2" Padding="12,8" Visibility="Collapsed"><StackPanel x:Name="Page" Spacing="8" /></ScrollViewer>
       <StackPanel x:Name="KeptPanel" Grid.Row="3" Spacing="4" Visibility="Collapsed">
         <TextBlock x:Uid="Thread_Keep" Style="{StaticResource QuietText}" />

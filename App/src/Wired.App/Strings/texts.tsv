@@ -66,9 +66,13 @@ Menu_Connect.Text	Connect	Se connecter
 Menu_Disconnect.Text	Disconnect	Se déconnecter
 Menu_Edit.Text	Change…	Modifier…
 Menu_Remove.Text	Remove…	Retirer…
-Section_Chat.Content	Chat	Discussion
+Section_ChatWord.Text	Chat	Discussion
+Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discussion
+Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discussion
 Section_Messages.Content	Messages	Messages
-Section_Boards.Content	Boards	Forums
+Section_BoardsWord.Text	Boards	Forums
+Section_Boards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Boards	Forums
+Section_Boards.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Boards	Forums
 Section_Info.Content	About	À propos
 Empty_Title.Text	Welcome to Wired	Bienvenue dans Wired
 Empty_Text.Text	Add the address of a server to join its chats, boards and files.	Ajoutez l’adresse d’un serveur pour rejoindre ses discussions, ses forums et ses fichiers.
@@ -277,6 +281,7 @@ Reason_disk_full	There is not enough room on this computer.	Il n’y a pas assez
 Reason_folder_missing	The folder of the downloads no longer exists.	Le dossier des téléchargements n’existe plus.
 Reason_interrupted	The transfer was interrupted. Try again: it goes on where it was.	Le transfert a été interrompu. Réessayez : il reprendra où il en était.
 Reason_invalid_answer	What the server sent is not what it announced.	Ce que le serveur a envoyé n’est pas ce qu’il avait annoncé.
+Reason_suspended	Disconnected while Wired was asleep.	Déconnecté pendant que Wired était en veille.
 Reason_already_running	This transfer is already under way.	Ce transfert est déjà en cours.
 Reason_internal_error	The server met a problem.	Le serveur a rencontré un problème.
 Section_Files.Content	Files	Fichiers
@@ -343,7 +348,6 @@ Rail_Preferences.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	S
 Rail_Preferences.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Settings	Réglages
 Preferences_Notifies.Header	Notifications	Notifications
 Preferences_ShowsText.Header	Show the text of the messages	Montrer le texte des messages
-Preferences_HasSound.Header	Play a sound	Jouer un son
 App_Demonstration	Demonstration — invented servers and people	Démonstration — serveurs et personnes inventés
 Obstacle_Title.Text	This copy of Wired is not complete	Cette copie de Wired n’est pas complète
 Obstacle_Missing	The part of Wired that talks to the servers is not in this folder. This copy cannot connect to any server. It is not your computer, nor your connection.	La partie de Wired qui parle aux serveurs n’est pas dans ce dossier. Cette copie ne peut se connecter à aucun serveur. Ni votre ordinateur, ni votre connexion ne sont en cause.
@@ -459,7 +463,7 @@ Reason_post_not_found	This post no longer exists.	Ce message n’existe plus.
 Reason_already_on_chat	This person is already in the chat.	Cette personne est déjà dans le salon.
 Reason_invalid_message	The server did not accept this. A reaction to an old message may no longer be possible.	Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.
 Reason_cannot_be_disconnected	This person cannot be disconnected.	Cette personne ne peut pas être déconnectée.
-Preferences_About.Text	Announcements and invitations count too. Nothing comes up while Wired is in front.	Les annonces et les invitations comptent aussi. Rien ne surgit tant que Wired est au premier plan.
+Preferences_About.Text	Nothing comes up while Wired is in front, except when someone mentions you elsewhere than in what you are reading.	Rien ne surgit tant que Wired est au premier plan, sauf quand quelqu’un vous mentionne ailleurs que dans ce que vous lisez.
 File_NotFound	Nothing found on this server.	Rien trouvé sur ce serveur.
 Board_NotFound	Nothing found in the boards.	Rien trouvé dans les forums.
 Files_Search.PlaceholderText	Search the server	Chercher sur le serveur
@@ -661,7 +665,6 @@ Settings_Downloads.Header	Downloads at once	Téléchargements à la fois
 Settings_Uploads.Header	Uploads at once	Envois à la fois
 Settings_DownloadSpeed.Header	Speed of downloads, in KB/s	Vitesse des téléchargements, en Ko/s
 Settings_UploadSpeed.Header	Speed of uploads, in KB/s	Vitesse des envois, en Ko/s
-Settings_Limits.Text	0 means without limit.	0 veut dire sans limite.
 Settings_Registers.Header	Make this server known to directories	Faire connaître ce serveur à des annuaires
 Settings_IsTracker.Header	This server is a directory itself	Ce serveur est lui-même un annuaire
 Settings_Categories.Header	Its categories, one on each line	Ses catégories, une par ligne
@@ -1157,9 +1160,9 @@ Draft_Once.Content	Connect only	Se connecter seulement
 Draft_OnceAbout.Text	“Connect only” does not add this server: when Wired closes, only the identity it showed is kept, to know it again.	« Se connecter seulement » n’ajoute pas ce serveur : à la fermeture de Wired, seule l’identité qu’il a montrée est gardée, pour le reconnaître.
 Preferences_OpensLinks.Header	Open wired:// addresses with Wired	Ouvrir les adresses wired:// avec Wired
 Preferences_OpensLinksAbout.Text	For your Windows account alone. Wired always asks before it connects or downloads anything. Turn this off before you delete Wired: what opened these addresses before gets them back.	Pour votre compte Windows seulement. Wired demande toujours avant de se connecter ou de télécharger. Désactivez-le avant de supprimer Wired : ce qui ouvrait ces adresses avant les retrouve.
-Watch_Title.Text	Words to be told of	Mots à signaler
-Watch_About.Text	You are told of a message that holds one of them, as if it held your name, and it takes the colour of the word.	Un message qui contient l’un d’eux vous est signalé, comme s’il contenait votre nom, et prend la couleur du mot.
-Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Words to be told of	Mots à signaler
+Watch_Title.Text	Words to watch	Mots surveillés
+Watch_About.Text	A message that holds one of them takes the colour of the word. Whether you are told of it is chosen in Notifications.	Un message qui contient l’un d’eux prend la couleur du mot. Le signaler ou non se choisit dans Notifications.
+Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Words to watch	Mots surveillés
 Watch_Add.Content	Add a word	Ajouter un mot
 Watch_Word	Word	Mot
 Watch_Remove	Remove this word	Retirer ce mot
@@ -1205,10 +1208,13 @@ Attachment_TryAgain.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Try
 Preferences_Events.Text	What is told, and how	Ce qui est signalé, et comment
 Preferences_EventsAbout.Text	The sounds and the volume are those Windows gives to notifications.	Les sons et le volume sont ceux que Windows donne aux notifications.
 Happening_WayNotice	Notification	Notification
+Happening_WaySound	Its sound	Son bruit
 Happening_WayFlash	Taskbar blinks	Barre des tâches clignote
 Happening_WayChat	Line in the chat	Ligne dans la discussion
 Happening_Private	Private message	Message privé
-Happening_Named	Message that names me, or holds a word I watch	Message qui me nomme, ou qui contient un mot surveillé
+Happening_Mentioned	Mentioned in a chat	Mention dans une discussion
+Happening_MentionedOnBoard	Mentioned on a board	Mention sur un forum
+Happening_Watched	Message that holds a word I watch	Message qui contient un mot surveillé
 Happening_Invited	Invitation to a private chat	Invitation à un salon privé
 Happening_Announced	Announcement	Annonce
 Happening_ChatSaid	Any message in a chat	Tout message d’un salon
@@ -1323,3 +1329,40 @@ Links_AskNo	No	Non
 Links_Refused	Windows refused: what opens the wired:// addresses did not change.	Windows a refusé : ce qui ouvre les adresses wired:// n’a pas changé.
 Preferences_LinksOther	At the moment, {0} opens them.	En ce moment, c’est {0} qui les ouvre.
 Links_AskWhere	This is only for your Windows account. The settings can change it at any time, page “About”.	Cela ne vaut que pour votre compte Windows. Les réglages permettent d’en changer à tout moment, page « À propos ».
+# Mentions
+Mention_Mark	Mentions you	Vous mentionne
+Line_Mentions	Mentions you.	Vous mentionne.
+Talk_AccessibleMentions	{0}, {1} unread, {2} mentioning you	{0}, {1} non lus, dont {2} qui vous mentionnent
+Server_AccessibleMentions	{0}, {1}, {2} unread, {3} mentioning you	{0}, {1}, {2} non lus, dont {3} qui vous mentionnent
+Notice_Mentioned	{0} mentioned you	{0} vous a mentionné
+Told_Mentioned	{0} mentioned you in “{1}”: {2}	{0} vous a mentionné dans « {1} » : {2}
+Told_MentionedOnBoard	{0} mentioned you on the boards, in “{1}”.	{0} vous a mentionné sur les forums, dans « {1} ».
+Transcript_MentionCount	Go to the next message that mentions you, {0} not seen	Aller au prochain message qui vous mentionne, {0} non vus
+Transcript_Mention.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Go to the next mention	Aller à la mention suivante
+Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Go to the next mention (Ctrl+Shift+M)	Aller à la mention suivante (Ctrl+Maj+M)
+Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
+Nicks_Spoken	{0}, {1} of {2}	{0}, {1} sur {2}
+Keys_Mention	Next message that mentions you	Prochain message qui vous mentionne
+Keys_Complete	While writing: the people to mention; the end of a name	En écrivant : les personnes à mentionner ; la fin d’un pseudo
+# Searching in a folder
+Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Where to search	Où chercher
+Files_Everywhere.Text	Whole server	Tout le serveur
+File_InFolder	“{0}”	« {0} »
+File_Limit	Incomplete: the server gives 1,000 at most. Write more, or choose a folder.	Incomplet : le serveur en donne 1 000 au plus. Précisez, ou choisissez un dossier.
+File_LimitElsewhere	Incomplete: this server searches everywhere and gives 1,000 results at most. Some of this folder may be missing.	Incomplet : ce serveur cherche partout et donne 1 000 résultats au plus. Il peut en manquer dans ce dossier.
+# Limits of the transfers
+Transfer_Finishing	All of its {0} are sent. The server has not read everything yet.	Ses {0} sont envoyés. Le serveur n’a pas encore tout lu.
+Account_LimitsPart.Text	Limits	Limites
+Account_Limits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Limits of the transfers	Limites des transferts
+Limit_download_limit	Downloads at once	Téléchargements à la fois
+Limit_upload_limit	Uploads at once	Envois à la fois
+Limit_download_speed_limit	Speed of all downloads together, in KB/s	Vitesse de tous les téléchargements réunis, en Ko/s
+Limit_upload_speed_limit	Speed of all uploads together, in KB/s	Vitesse de tous les envois réunis, en Ko/s
+Limit_None	no limit	aucune limite
+Limit_Speed	{0} KB/s	{0} Ko/s
+Limit_Wrong	“{0}”: write a number, or 0 for no limit.	« {0} » : écrivez un nombre, ou 0 pour aucune limite.
+Limits_AboutUser	0 means no limit. The strictest one applies: that of the server, of this account, or of any of its groups. A KB is 1000 bytes. A change counts at once, even for the transfers in progress.	0 veut dire aucune limite. La plus stricte s’applique : celle du serveur, de ce compte, ou de l’un de ses groupes. Un Ko vaut 1000 octets. Un changement compte tout de suite, même pour les transferts en cours.
+Limits_AboutGroup	0 means no limit. These apply to each member of the group, not to the group as a whole. The strictest one applies: that of the server, of the account, or of any of its groups. A KB is 1000 bytes.	0 veut dire aucune limite. Elles valent pour chaque membre du groupe, pas pour le groupe entier. La plus stricte s’applique : celle du serveur, du compte, ou de l’un de ses groupes. Un Ko vaut 1000 octets.
+Limits_NotKept	This server is older than 3.0 beta 29: it neither keeps nor applies the limits of an account or a group.	Ce serveur est antérieur à la 3.0 bêta 29 : il ne garde ni n’applique les limites d’un compte ou d’un groupe.
+Limits_NotApplied	This server is older than 3.0 beta 29: it keeps these limits, but does not apply them.	Ce serveur est antérieur à la 3.0 bêta 29 : il garde ces limites, mais ne les applique pas.
+Settings_LimitsApplied	0 means no limit. Beyond these numbers, the others wait for their turn. The speed is that of all transfers together, shared equally. A KB is 1000 bytes.	0 veut dire aucune limite. Au-delà de ces nombres, les autres attendent leur tour. La vitesse est celle de tous les transferts réunis, partagée à parts égales. Un Ko vaut 1000 octets.

@@ -121,7 +121,7 @@ internal static class Pictures
         Try("ArchiveView", () => new Views.ArchiveView(new ArchiveModel(model, server)));
         Try("FindView", () => new Controls.FindView { Source = server.ChatSearch });
         Try("TopicDialog", () => new Views.TopicDialog(chat));
-        var draft = new AccountDraft(server, new("zoe", false, "Zoé", "", "", [], 0, 0, 0, 0, "", 0, 0, 0, 0, [], ["wired.account.chat.set_topic", "wired.account.board.add_boards", "wired.account.board.delete_boards"]), false, ["jardiniers"]);
+        var draft = new AccountDraft(server, new("zoe", false, "Zoé", "", "", [], 0, 0, 0, 0, "", 0, 0, 0, 0, [], ["wired.account.chat.set_topic", "wired.account.board.add_boards", "wired.account.board.delete_boards"], [new("wired.account.transfer.download_limit", 2), new("wired.account.transfer.upload_speed_limit", 500)]), false, ["jardiniers"]);
         Try("AdministrationView", () => new Views.AdministrationView { Server = server });
         Try("RightsEditor", () => new Controls.RightsEditor { Rights = BoardsModel.UsualRights("admin") });
         Try("AccountEditor", () => new Views.AccountEditor(draft));
@@ -237,6 +237,16 @@ internal static class Pictures
             marked.Add(said with { IsMarked = true, Color = colour });
             Row($"a watched word, {colour}", () => (DataTemplate)transcript.Resources["TheirTemplate"], marked.Lines[1]);
         }
+        var naming = new Transcript(Desk.Texts, TimeProvider.System);
+        var named = said with { Text = "Rose, tu viens ? https://example.org/Rose", IsMarked = true, Naming = text => text.StartsWith("Rose", StringComparison.Ordinal) ? [new(0, 4)] : [] };
+        naming.Add(named);
+        naming.Add(named with { IsAction = true });
+        Row("a message that names the user", () => (DataTemplate)transcript.Resources["TheirTemplate"], naming.Lines[1]);
+        Row("an action that names the user", () => (DataTemplate)transcript.Resources["ActionTemplate"], naming.Lines[2]);
+        Try("TranscriptView, mentions", () => new Controls.TranscriptView { Transcript = naming });
+        Row("a post that names the user", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "PostList"), new PostModel(server, new("p", "Oskar", "> Rose\n\nRose ?", false, 0, [], null, null, true), new(server, new("t", "Jardin", "Sujet", "Oskar", false, 0, 0))));
+        Row("a nickname to choose", () => In(new Controls.ComposerView(), "Nicks"), "Zoé");
+        Row("a limit", () => In(editor, "LimitRows"), draft.Limits[0]);
         var preferences = new Views.PreferencesView(model);
         Row("a word", () => In(preferences, "WatchedRows"), new WatchedTable(model).Add());
         Row("a sign", () => In(preferences, "SignRows"), new SmileyTable(model).Add());

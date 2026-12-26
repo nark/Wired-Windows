@@ -12,7 +12,11 @@ public sealed record Portrait(string Nick, byte[]? Picture)
 }
 
 /// <summary>What is known of a message, wherever it comes from.</summary>
-public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, bool IsMarked = false, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null);
+public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, bool IsMarked = false, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null)
+{
+    /// <summary>It names the user, who is told where.</summary>
+    public bool IsMention => Naming is not null;
+}
 
 /// <summary>
 /// A line of a chat or of a conversation. Its text does not change; how it touches its neighbours
@@ -40,13 +44,15 @@ public sealed class Line : Observable
     public bool IsOwn => Said?.IsOwn ?? false;
     /// <summary>It names the user, or holds a word they watch.</summary>
     public bool IsMarked => Said?.IsMarked ?? false;
+    public bool IsMention => Said?.IsMention ?? false;
     /// <summary>Zero for none, otherwise that of the watched word it holds, from 1.</summary>
     public int Tint => Said?.Color is { } color ? (int)color + 1 : 0;
     /// <summary>That colour, or -1 for one that names the user.</summary>
     public int Mark => Tint > 0 ? Tint : IsMarked ? -1 : 0;
     public Portrait? Portrait => Said is null ? null : new(Said.Nick, Said.Picture);
     public string TimeText => Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
-    public IReadOnlyList<TextPiece> Pieces => pieces ??= Kind == LineKind.Message || Kind == LineKind.Action ? Words.Length > 0 ? MessageText.Mark([new(false, MessageText.Pieces(text))], Words)[0].Pieces : MessageText.Pieces(text) : [new(text)];
+    public IReadOnlyList<TextPiece> Pieces => pieces ??= Kind == LineKind.Message || Kind == LineKind.Action ? Words.Length > 0 ? MessageText.Mark([new(false, Named)], Words)[0].Pieces : Named : [new(text)];
+    private IReadOnlyList<TextPiece> Named => Said?.Naming is { } find ? MessageText.Name(MessageText.Pieces(text), find) : MessageText.Pieces(text);
     public bool IsLargeEmoji => Kind == LineKind.Message && MessageText.IsShortEmoji(text);
     public bool HasText => text.Length > 0;
     /// <summary>Null where nobody can react: a notice, a private message.</summary>
@@ -71,10 +77,13 @@ public sealed class Line : Observable
     /// <summary>What a screen reader says: who, when and what, even where the name is not written.</summary>
     public string Spoken => Kind switch
     {
-        LineKind.Message => texts.Format(HasAttachments ? "Line_SpokenFiles" : "Line_Spoken", IsOwn ? texts["Line_You"] : Nick, TimeText, Text, AttachmentText),
-        LineKind.Action => $"{Nick} {Text}",
+        LineKind.Message => (IsMention ? texts["Line_Mentions"] + " " : "") + texts.Format(HasAttachments ? "Line_SpokenFiles" : "Line_Spoken", IsOwn ? texts["Line_You"] : Nick, TimeText, Text, AttachmentText),
+        LineKind.Action => (IsMention ? texts["Line_Mentions"] + " " : "") + Acted,
         _ => Text,
     };
+
+    /// <summary>"Bob waters the tomatoes".</summary>
+    public string Acted => $"{Nick} {Text}";
 
     public override string ToString() => Spoken;
 
@@ -106,15 +115,52 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     public event Action? WantedChanged;
 
     /// <summary>A message found by a search: what comes before it is read again as far as needed, and it is on screen with some of that.</summary>
-    public void GoTo(DateTimeOffset time, string text, string words)
+    public void GoTo(DateTimeOffset time, string text, string words) =>
+        GoTo(line => line.Said is { } said && said.Time.ToUnixTimeMilliseconds() == time.ToUnixTimeMilliseconds() && (said.Text == text || said.Text.Length == 0), time, words);
+
+    /// <summary>One that came since Wired was opened, from a notification. Nothing happens when it is gone.</summary>
+    internal void GoTo(DateTimeOffset time, string id)
     {
-        bool Is(Line line) => line.Said is { } said && said.Time.ToUnixTimeMilliseconds() == time.ToUnixTimeMilliseconds() && (said.Text == text || said.Text.Length == 0);
-        while (!Lines.Concat(before).Any(Is))
+        bool Is(Line line) => line.Said is { } said && said.Time.ToUnixTimeMilliseconds() == time.ToUnixTimeMilliseconds() && said.Id == id;
+        if (before.Concat(Lines).Any(Is)) GoTo(Is, time, "");
+    }
+
+    // The messages that name the user, until they have been on screen
+
+    private readonly List<Line> toSee = [];
+    /// <summary>The oldest first.</summary>
+    public IReadOnlyList<Line> MentionsToSee => toSee;
+    public event Action? MentionsChanged;
+    /// <summary>Someone has this transcript in front of them.</summary>
+    internal Func<bool> IsLookedAt { get; init; } = () => true;
+    /// <summary>They have it again: what is in view is seen now.</summary>
+    internal void LookAgain() { if (toSee.Count > 0) MentionsChanged?.Invoke(); }
+
+    /// <summary>It is in view. That counts only for who looks.</summary>
+    public void Seen(Line line) { if (toSee.Count > 0 && IsLookedAt() && toSee.Remove(line)) MentionsChanged?.Invoke(); }
+
+    /// <summary>To the oldest one that was not seen. False when there is none.</summary>
+    public bool GoToMention()
+    {
+        while (toSee.Count > 0)
+        {
+            var next = toSee[0];
+            if (before.Contains(next) || Lines.Contains(next)) { GoTo(line => line == next, next.Time, ""); return true; }
+            // The memory let it go.
+            toSee.RemoveAt(0);
+            MentionsChanged?.Invoke();
+        }
+        return false;
+    }
+
+    private void GoTo(Func<Line, bool> isWanted, DateTimeOffset time, string words)
+    {
+        while (!Lines.Concat(before).Any(isWanted))
         {
             // Those of the former days, up to that one.
             if (!HasFormer || before.Concat(Lines).FirstOrDefault(line => line.Kind != LineKind.Day) is { } first && first.Time < time.AddDays(-1) || !ReadFormer()) return;
         }
-        if (before.FindIndex(Is) is >= 0 and var at)
+        if (before.FindIndex(line => isWanted(line)) is >= 0 and var at)
         {
             var from = Math.Max(0, at - Page / 2);
             var page = before.GetRange(from, before.Count - from);
@@ -126,7 +172,7 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
             Lines.Replace([.. page, .. Lines]);
             Head();
         }
-        if (Lines.FirstOrDefault(Is) is not { } found) return;
+        if (Lines.FirstOrDefault(isWanted) is not { } found) return;
         foreach (var line in Lines) if (line.Words.Length > 0) line.Words = "";
         found.Words = words;
         (IsReadingBack, Wanted) = (true, found);
@@ -197,7 +243,8 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     {
         Lines.Clear();
         before.Clear();
-        (older, borrowed, FillsItself) = (0, null, false);
+        (older, borrowed, FillsItself, Wanted) = (0, null, false, null);
+        if (toSee.Count > 0) { toSee.Clear(); MentionsChanged?.Invoke(); }
     }
 
     /// <summary>A window taller than the page asks for more by itself. Not after "/clear": one has just put it away.</summary>
@@ -319,6 +366,12 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
         if (Lines.Count == 0 || Day(Lines[^1].Time) != Day(line.Time)) Lines.Add(DayOf(line));
         Lines.Add(line);
         Join(Lines.Count - 1);
+        if (line.IsMention)
+        {
+            toSee.Add(line);
+            if (toSee.Count > 99) toSee.RemoveAt(0);
+            MentionsChanged?.Invoke();
+        }
         Added?.Invoke(line);
     }
 

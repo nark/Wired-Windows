@@ -13,7 +13,7 @@ public abstract class Talk : Observable, IComposer
     protected Talk(ServerModel server)
     {
         Server = server;
-        Transcript = new(server.Texts, server.Clock);
+        Transcript = new(server.Texts, server.Clock) { IsLookedAt = () => server.IsShowing(this) };
         Files = new(server.Texts, server.Thread);
         Files.PropertyChanged += (_, _) => Send!.Refresh();
         Send = new Command(SendDraft, () => CanWrite && (draft.Trim().Length > 0 || Files.HasAny) && !isSending && Files.IsSettled);
@@ -27,6 +27,8 @@ public abstract class Talk : Observable, IComposer
     public abstract string Placeholder { get; }
     public Command Send { get; }
     public DraftFiles Files { get; }
+    /// <summary>Null where nobody is named: in a private message.</summary>
+    public virtual NickCompletion? Completion => null;
     public virtual bool CanAttach => CanWrite && Server.May("wired.account.attachment.upload");
     /// <summary>Files are on their way: the message leaves once the server has them.</summary>
     public bool IsSending { get => isSending; private set { if (Set(ref isSending, value)) Send.Refresh(); } }
@@ -40,7 +42,10 @@ public abstract class Talk : Observable, IComposer
 
     public int Unread { get => unread; internal set { if (Set(ref unread, value)) { Changed(nameof(HasUnread)); Changed(nameof(AccessibleName)); Server.UnreadChanged(); } } }
     public bool HasUnread => unread > 0;
-    public string AccessibleName => unread > 0 ? Server.Texts.Format("Talk_AccessibleUnread", Title, unread) : Title;
+    /// <summary>Among those that are not read, how many name the user.</summary>
+    public int Mentions { get; private protected set { if (Set(ref field, value)) { Changed(nameof(HasMentions)); Changed(nameof(AccessibleName)); } } }
+    public bool HasMentions => Mentions > 0;
+    public string AccessibleName => unread == 0 ? Title : Mentions > 0 ? Server.Texts.Format("Talk_AccessibleMentions", Title, unread, Mentions) : Server.Texts.Format("Talk_AccessibleUnread", Title, unread);
 
     protected virtual void DraftChanged() { }
     /// <summary>Sends, or says at once what is wrong. Null when it is on its way or done.</summary>
@@ -105,20 +110,22 @@ public abstract class Talk : Observable, IComposer
         if (!isSeen && unread == 0) Transcript.MarkUnread();
         Transcript.Add(said);
         if (isSeen) return;
+        if (said.IsMention) Mentions++;
         Unread++;
         if (IsForUser(said)) Announce(said);
     }
 
     /// <summary>Worth a notification, when it is not on screen.</summary>
     private protected virtual bool IsForUser(Said said) => true;
-    private protected virtual Happening What(Said said) => Happening.Private;
     private protected abstract string NoticeKey { get; }
     private protected virtual string NoticeTitle(Said said) => $"{said.Nick} — {Server.Name}";
-    private protected void Announce(Said said) =>
-        Server.Notices.Add(What(said), NoticeKey, NoticeTitle(said), said.Text.Length > 0 ? said.Text : string.Join(", ", said.Attachments.Select(file => file.Name)));
+    private protected virtual void Announce(Said said) => Server.Notices.Add(Happening.Private, NoticeKey, NoticeTitle(said), TextOf(said));
+    private protected static string TextOf(Said said) => said.Text.Length > 0 ? said.Text : string.Join(", ", said.Attachments.Select(file => file.Name));
 
     internal virtual void Read()
     {
+        Mentions = 0;
+        Transcript.LookAgain();
         Unread = 0;
         Server.Notices.Remove(NoticeKey);
     }

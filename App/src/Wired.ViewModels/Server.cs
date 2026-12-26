@@ -96,6 +96,12 @@ public sealed class ServerModel : Observable
     private string WantedNick => saved.Nick.Length > 0 ? saved.Nick : app.Preferences.Nick.Length > 0 ? app.Preferences.Nick : "Wired";
     private string WantedStatus => saved.Status.Length > 0 ? saved.Status : app.Preferences.Status;
     internal string CurrentNick => nick ?? WantedNick;
+    /// <summary>Where a text names the user, under the name they have now.</summary>
+    internal Func<string, IReadOnlyList<TextPlace>> Naming()
+    {
+        var (bridge, named) = (app.Bridge, CurrentNick);
+        return text => bridge.Find(new(text, named));
+    }
     internal bool May(string privilege) => privileges.Contains(privilege);
     internal byte[]? Icon(string? name) => name is not null ? icons.GetValueOrDefault(name) : null;
     internal byte[]? PersonIcon(uint? user) => user is null ? null : Everyone().FirstOrDefault(person => person.Id == user)?.Portrait.Picture;
@@ -197,9 +203,15 @@ public sealed class ServerModel : Observable
     public bool HasBoardUnread => Boards.Unread > 0;
     public int Unread => ChatUnread + Messages.Unread + Boards.Unread;
     public bool HasUnread => Unread > 0;
+    // Those that name the user, until they are read
+    public int ChatMentions => Chats.Sum(chat => chat.Mentions);
+    public bool HasChatMentions => ChatMentions > 0;
+    public bool HasBoardMentions => Boards.Mentions > 0;
+    public int Mentions => ChatMentions + Boards.Mentions;
+    public bool HasMentions => Mentions > 0;
     public string UnreadText => Unread > 99 ? "99+" : $"{Unread}";
     /// <summary>What a screen reader says of the lens.</summary>
-    public string AccessibleName => (Unread > 0 ? Texts.Format("Server_AccessibleUnread", Name, stateText, Unread) : Texts.Format("Server_Accessible", Name, stateText)) + (IsTemporary ? $", {Texts["Server_Temporary"]}" : "") + (IsApart ? $", {Texts["Server_Apart"]}" : "");
+    public string AccessibleName => (Mentions > 0 ? Texts.Format("Server_AccessibleMentions", Name, stateText, Unread, Mentions) : Unread > 0 ? Texts.Format("Server_AccessibleUnread", Name, stateText, Unread) : Texts.Format("Server_Accessible", Name, stateText)) + (IsTemporary ? $", {Texts["Server_Temporary"]}" : "") + (IsApart ? $", {Texts["Server_Apart"]}" : "");
 
     public ChatModel? SelectedChat
     {
@@ -233,11 +245,26 @@ public sealed class ServerModel : Observable
 
     internal void UnreadChanged()
     {
-        foreach (var name in new[] { nameof(Unread), nameof(HasUnread), nameof(ChatUnread), nameof(HasChatUnread), nameof(HasMessageUnread), nameof(HasBoardUnread) }) Changed(name);
+        foreach (var name in new[] { nameof(Unread), nameof(HasUnread), nameof(ChatUnread), nameof(HasChatUnread), nameof(HasMessageUnread), nameof(HasBoardUnread), nameof(ChatMentions), nameof(HasChatMentions), nameof(HasBoardMentions), nameof(Mentions), nameof(HasMentions) }) Changed(name);
         Messages?.Changes();
         Changed(nameof(UnreadText));
         Changed(nameof(AccessibleName));
         app.TellUnread();
+    }
+
+    /// <summary>To the next message that names the user: in the chat on screen, then in the others, then on the boards. False when there is none.</summary>
+    public bool GoToMention()
+    {
+        if (section == Section.Chat && selectedChat?.Transcript.GoToMention() == true) return true;
+        if (Chats.FirstOrDefault(chat => chat.Transcript.MentionsToSee.Count > 0) is { } other)
+        {
+            (SelectedChat, Section) = (other, Section.Chat);
+            return other.Transcript.GoToMention();
+        }
+        if (!Boards.HasMentions) return false;
+        Section = Section.Boards;
+        Boards.GoToMention();
+        return true;
     }
 
     // Connecting
@@ -590,6 +617,8 @@ public sealed class ServerModel : Observable
     /// <summary>The words of the protocol: each side may know some that the other does not.</summary>
     public string Protocol => about is not { ProtocolVersion: { Length: > 0 } theirs } ? "" : IsOtherProtocol ? Texts.Format("Protocol_Both", theirs, about.OwnVersion!) : theirs;
     private bool IsOtherProtocol => about is { ProtocolVersion: { Length: > 0 } theirs, OwnVersion: { Length: > 0 } ours } && theirs != ours;
+    /// <summary>Until beta 28, before 3.5, the servers kept the limits of the transfers and did nothing of them.</summary>
+    internal bool AppliesLimits => about?.ProtocolVersion is not { Length: > 0 } theirs || !System.Version.TryParse(theirs, out var number) || number >= new System.Version(3, 5);
     public bool HasOlderKeys => about?.OlderKeys == true;
     /// <summary>Once for each version, and until the user closes it.</summary>
     public bool ShowsProtocol { get; set { if (Set(ref field, value)) Changed(nameof(HasNews)); } }
@@ -861,6 +890,17 @@ public sealed class ServerModel : Observable
     internal void Open(string kind, string id)
     {
         if (kind == "board") Section = Section.Boards;
+        else if (kind == "post" && id.Split('/') is [var thread, .. var rest])
+        {
+            Section = Section.Boards;
+            Boards.Show(thread, rest is [{ Length: > 0 } post, ..] ? post : null);
+        }
+        else if (kind == "mention" && id.Split('/', 3) is [var chosen, .. var which] && uint.TryParse(chosen, NumberStyles.None, CultureInfo.InvariantCulture, out var there) && Chat(there) is { } named)
+        {
+            (SelectedChat, Section) = (named, Section.Chat);
+            // The message is only known until Wired quits.
+            if (which is [var time, var message] && long.TryParse(time, NumberStyles.None, CultureInfo.InvariantCulture, out var moment)) named.Transcript.GoTo(DateTimeOffset.FromUnixTimeMilliseconds(moment), message);
+        }
         else if (kind == "transfer") app.AskTransfers();
         else if (kind == "message" && Messages.All.FirstOrDefault(conversation => conversation.Id == id) is { } conversation)
         {

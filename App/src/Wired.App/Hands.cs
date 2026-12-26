@@ -216,6 +216,7 @@ internal sealed class Hands
         Key(VirtualKey.K, () => { if (Server is { } server && server.Connect.CanExecute(null)) server.Connect.Execute(null); }, isShift: true);
         Key(VirtualKey.D, () => { if (Server is { } server && server.Disconnect.CanExecute(null)) server.Disconnect.Execute(null); }, isShift: true);
         Key(VirtualKey.T, view.AskTopic, isShift: true);
+        Key(VirtualKey.M, () => Server?.GoToMention(), isShift: true);
         Key(VirtualKey.B, () => { if (Server is { Messages.CanAnnounce: true } server) server.Messages.ShowAnnouncements(); }, isShift: true);
         Key(VirtualKey.S, () => { if (Server is not null) view.TogglePane(); }, isShift: true);
         // The comma: as in the terminal and the code editors of Windows. It has no name.

@@ -44,7 +44,10 @@
                 <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{x:Bind Criteria}" Style="{StaticResource QuietText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasCriteria}" />
               </StackPanel>
-              <InfoBadge Grid.Column="2" VerticalAlignment="Center" Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <c:MentionMark Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+                <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
+              </StackPanel>
             </Grid>
           </DataTemplate>
         </ListView.ItemTemplate>
@@ -79,7 +82,10 @@
                   <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <TextBlock Text="{x:Bind Subject, Mode=OneWay}" FontWeight="{x:Bind c:Boarding.Weight(IsUnread), Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{x:Bind Emojis, Mode=OneWay}" FontSize="12" Margin="0,2,0,0" Visibility="{x:Bind HasEmojis, Mode=OneWay}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                      <c:MentionMark Visibility="{x:Bind HasMention, Mode=OneWay}" />
+                      <TextBlock Text="{x:Bind Emojis, Mode=OneWay}" FontSize="12" Margin="0,2,0,0" Visibility="{x:Bind HasEmojis, Mode=OneWay}" />
+                    </StackPanel>
                   </Grid>
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Nick="{x:Bind Nick, Mode=OneWay}" FontSize="12" />
@@ -125,10 +131,13 @@
                   <TextBlock Text="{x:Bind Nick}" c:Rich.Nick="{x:Bind Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" />
                 </StackPanel>
-                <Button x:Uid="Boards_PostMenu" Grid.Column="2" Style="{StaticResource QuietButton}">
-                  <FontIcon Glyph="&#xE712;" FontSize="14" />
-                  <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
-                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                  <c:MentionMark Visibility="{x:Bind IsMention}" />
+                  <Button x:Uid="Boards_PostMenu" Style="{StaticResource QuietButton}">
+                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                    <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
+                  </Button>
+                </StackPanel>
                 <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="8">
                   <StackPanel Spacing="8" c:Rich.Blocks="{x:Bind Blocks}"><StackPanel.ContextFlyout><MenuFlyout Opening="PostMenuOpening" /></StackPanel.ContextFlyout></StackPanel>
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">

@@ -25,6 +25,9 @@ internal static class Paint
     internal static Windows.UI.Color OwnInk => IsHighContrast ? System("SystemColorHighlightTextColorBrush").Color : Colors.White;
     internal static Brush Portrait(string nick) => IsHighContrast ? System("SystemColorButtonFaceColorBrush") : Solid(NickColor.Fill(nick));
     internal static Brush PortraitInk() => IsHighContrast ? System("SystemColorButtonTextColorBrush") : new SolidColorBrush(Colors.White);
+    // The mark of what names the user
+    internal static Brush Mention() => IsHighContrast ? System("SystemColorHighlightColorBrush") : Solid(MentionTint.Fill);
+    internal static Brush MentionInk() => IsHighContrast ? System("SystemColorHighlightTextColorBrush") : new SolidColorBrush(Colors.White);
     private static SolidColorBrush System(string key) => (SolidColorBrush)Application.Current.Resources[key];
 
     public static Brush Lens(ServerPalette palette) => IsHighContrast ? System("SystemColorButtonFaceColorBrush") : new LinearGradientBrush

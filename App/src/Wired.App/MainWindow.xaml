@@ -78,6 +78,8 @@
               <Border Width="18" Height="18" CornerRadius="9" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" Visibility="{x:Bind IsApart, Mode=OneWay}">
                 <FontIcon Glyph="&#xE8A7;" FontSize="10" AutomationProperties.AccessibilityView="Raw" />
               </Border>
+              <!-- Something names the user: said by the name of the row too. -->
+              <c:MentionMark HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
               <InfoBadge HorizontalAlignment="Right" VerticalAlignment="Top" Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}"
                          AutomationProperties.AccessibilityView="Raw" />
             </Grid>

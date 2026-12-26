@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
              xmlns:local="using:Wired.Desktop.Views">
   <UserControl.Resources>
     <!-- The title of a field whose content alone is in letters of the same width. -->
@@ -30,6 +31,11 @@
       </NavigationView.PaneCustomContent>
       <NavigationView.MenuItems>
         <NavigationViewItem x:Uid="Section_Chat" x:Name="ChatSection" IsSelected="True">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock x:Uid="Section_ChatWord" TextTrimming="CharacterEllipsis" />
+            <c:MentionMark Grid.Column="1" Visibility="{x:Bind Server.HasChatMentions, Mode=OneWay}" />
+          </Grid>
           <NavigationViewItem.Icon><FontIcon Glyph="&#xE8BD;" /></NavigationViewItem.Icon>
           <NavigationViewItem.InfoBadge>
             <InfoBadge Value="{x:Bind Server.ChatUnread, Mode=OneWay}" Visibility="{x:Bind Server.HasChatUnread, Mode=OneWay}" />
@@ -42,6 +48,11 @@
           </NavigationViewItem.InfoBadge>
         </NavigationViewItem>
         <NavigationViewItem x:Uid="Section_Boards" x:Name="BoardsSection">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock x:Uid="Section_BoardsWord" TextTrimming="CharacterEllipsis" />
+            <c:MentionMark Grid.Column="1" Visibility="{x:Bind Server.HasBoardMentions, Mode=OneWay}" />
+          </Grid>
           <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
           <NavigationViewItem.InfoBadge>
             <InfoBadge Value="{x:Bind Server.Boards.Unread, Mode=OneWay}" Visibility="{x:Bind Server.HasBoardUnread, Mode=OneWay}" />

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Wired.ViewModels;
 
 [Flags]
-public enum TextStyle { Plain = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Found = 16 }
+public enum TextStyle { Plain = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Found = 16, Named = 32 }
 
 /// <summary>A piece of a message, in one style. With a link, only to an address this program opens.</summary>
 public sealed record TextPiece(string Text, TextStyle Style = TextStyle.Plain, Uri? Link = null);
@@ -165,6 +165,27 @@ public static partial class MessageText
             }
         }
         return [.. blocks.Select(block => block with { Pieces = [.. block.Pieces.SelectMany(Split)] })];
+    }
+
+    /// <summary>The name of the user, set off where the text holds it.</summary>
+    /// <param name="find">Where a text names them.</param>
+    public static IReadOnlyList<TextPiece> Name(IReadOnlyList<TextPiece> pieces, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>> find)
+    {
+        IEnumerable<TextPiece> Split(TextPiece piece)
+        {
+            var at = 0;
+            // An address is one thing, whatever is in it.
+            foreach (var place in piece.Link is null ? find(piece.Text) : [])
+            {
+                var (start, end) = ((int)place.Start, (int)(place.Start + place.Length));
+                if (start < at || end > piece.Text.Length) continue;
+                if (start > at) yield return piece with { Text = piece.Text[at..start] };
+                yield return piece with { Text = piece.Text[start..end], Style = piece.Style | TextStyle.Named };
+                at = end;
+            }
+            if (at < piece.Text.Length || at == 0) yield return piece with { Text = piece.Text[at..] };
+        }
+        return [.. pieces.SelectMany(Split)];
     }
 
     /// <summary>The text of a post, each line marked as quoted, ready for an answer below.</summary>

@@ -72,9 +72,13 @@
   <data name="Menu_Disconnect.Text" xml:space="preserve"><value>Disconnect</value></data>
   <data name="Menu_Edit.Text" xml:space="preserve"><value>Change…</value></data>
   <data name="Menu_Remove.Text" xml:space="preserve"><value>Remove…</value></data>
-  <data name="Section_Chat.Content" xml:space="preserve"><value>Chat</value></data>
+  <data name="Section_ChatWord.Text" xml:space="preserve"><value>Chat</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chat</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Chat</value></data>
   <data name="Section_Messages.Content" xml:space="preserve"><value>Messages</value></data>
-  <data name="Section_Boards.Content" xml:space="preserve"><value>Boards</value></data>
+  <data name="Section_BoardsWord.Text" xml:space="preserve"><value>Boards</value></data>
+  <data name="Section_Boards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Boards</value></data>
+  <data name="Section_Boards.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Boards</value></data>
   <data name="Section_Info.Content" xml:space="preserve"><value>About</value></data>
   <data name="Empty_Title.Text" xml:space="preserve"><value>Welcome to Wired</value></data>
   <data name="Empty_Text.Text" xml:space="preserve"><value>Add the address of a server to join its chats, boards and files.</value></data>
@@ -283,6 +287,7 @@
   <data name="Reason_folder_missing" xml:space="preserve"><value>The folder of the downloads no longer exists.</value></data>
   <data name="Reason_interrupted" xml:space="preserve"><value>The transfer was interrupted. Try again: it goes on where it was.</value></data>
   <data name="Reason_invalid_answer" xml:space="preserve"><value>What the server sent is not what it announced.</value></data>
+  <data name="Reason_suspended" xml:space="preserve"><value>Disconnected while Wired was asleep.</value></data>
   <data name="Reason_already_running" xml:space="preserve"><value>This transfer is already under way.</value></data>
   <data name="Reason_internal_error" xml:space="preserve"><value>The server met a problem.</value></data>
   <data name="Section_Files.Content" xml:space="preserve"><value>Files</value></data>
@@ -349,7 +354,6 @@
   <data name="Rail_Preferences.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
   <data name="Preferences_Notifies.Header" xml:space="preserve"><value>Notifications</value></data>
   <data name="Preferences_ShowsText.Header" xml:space="preserve"><value>Show the text of the messages</value></data>
-  <data name="Preferences_HasSound.Header" xml:space="preserve"><value>Play a sound</value></data>
   <data name="App_Demonstration" xml:space="preserve"><value>Demonstration — invented servers and people</value></data>
   <data name="Obstacle_Title.Text" xml:space="preserve"><value>This copy of Wired is not complete</value></data>
   <data name="Obstacle_Missing" xml:space="preserve"><value>The part of Wired that talks to the servers is not in this folder. This copy cannot connect to any server. It is not your computer, nor your connection.</value></data>
@@ -465,7 +469,7 @@
   <data name="Reason_already_on_chat" xml:space="preserve"><value>This person is already in the chat.</value></data>
   <data name="Reason_invalid_message" xml:space="preserve"><value>The server did not accept this. A reaction to an old message may no longer be possible.</value></data>
   <data name="Reason_cannot_be_disconnected" xml:space="preserve"><value>This person cannot be disconnected.</value></data>
-  <data name="Preferences_About.Text" xml:space="preserve"><value>Announcements and invitations count too. Nothing comes up while Wired is in front.</value></data>
+  <data name="Preferences_About.Text" xml:space="preserve"><value>Nothing comes up while Wired is in front, except when someone mentions you elsewhere than in what you are reading.</value></data>
   <data name="File_NotFound" xml:space="preserve"><value>Nothing found on this server.</value></data>
   <data name="Board_NotFound" xml:space="preserve"><value>Nothing found in the boards.</value></data>
   <data name="Files_Search.PlaceholderText" xml:space="preserve"><value>Search the server</value></data>
@@ -667,7 +671,6 @@
   <data name="Settings_Uploads.Header" xml:space="preserve"><value>Uploads at once</value></data>
   <data name="Settings_DownloadSpeed.Header" xml:space="preserve"><value>Speed of downloads, in KB/s</value></data>
   <data name="Settings_UploadSpeed.Header" xml:space="preserve"><value>Speed of uploads, in KB/s</value></data>
-  <data name="Settings_Limits.Text" xml:space="preserve"><value>0 means without limit.</value></data>
   <data name="Settings_Registers.Header" xml:space="preserve"><value>Make this server known to directories</value></data>
   <data name="Settings_IsTracker.Header" xml:space="preserve"><value>This server is a directory itself</value></data>
   <data name="Settings_Categories.Header" xml:space="preserve"><value>Its categories, one on each line</value></data>
@@ -1163,9 +1166,9 @@
   <data name="Draft_OnceAbout.Text" xml:space="preserve"><value>“Connect only” does not add this server: when Wired closes, only the identity it showed is kept, to know it again.</value></data>
   <data name="Preferences_OpensLinks.Header" xml:space="preserve"><value>Open wired:// addresses with Wired</value></data>
   <data name="Preferences_OpensLinksAbout.Text" xml:space="preserve"><value>For your Windows account alone. Wired always asks before it connects or downloads anything. Turn this off before you delete Wired: what opened these addresses before gets them back.</value></data>
-  <data name="Watch_Title.Text" xml:space="preserve"><value>Words to be told of</value></data>
-  <data name="Watch_About.Text" xml:space="preserve"><value>You are told of a message that holds one of them, as if it held your name, and it takes the colour of the word.</value></data>
-  <data name="Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Words to be told of</value></data>
+  <data name="Watch_Title.Text" xml:space="preserve"><value>Words to watch</value></data>
+  <data name="Watch_About.Text" xml:space="preserve"><value>A message that holds one of them takes the colour of the word. Whether you are told of it is chosen in Notifications.</value></data>
+  <data name="Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Words to watch</value></data>
   <data name="Watch_Add.Content" xml:space="preserve"><value>Add a word</value></data>
   <data name="Watch_Word" xml:space="preserve"><value>Word</value></data>
   <data name="Watch_Remove" xml:space="preserve"><value>Remove this word</value></data>
@@ -1211,10 +1214,13 @@
   <data name="Preferences_Events.Text" xml:space="preserve"><value>What is told, and how</value></data>
   <data name="Preferences_EventsAbout.Text" xml:space="preserve"><value>The sounds and the volume are those Windows gives to notifications.</value></data>
   <data name="Happening_WayNotice" xml:space="preserve"><value>Notification</value></data>
+  <data name="Happening_WaySound" xml:space="preserve"><value>Its sound</value></data>
   <data name="Happening_WayFlash" xml:space="preserve"><value>Taskbar blinks</value></data>
   <data name="Happening_WayChat" xml:space="preserve"><value>Line in the chat</value></data>
   <data name="Happening_Private" xml:space="preserve"><value>Private message</value></data>
-  <data name="Happening_Named" xml:space="preserve"><value>Message that names me, or holds a word I watch</value></data>
+  <data name="Happening_Mentioned" xml:space="preserve"><value>Mentioned in a chat</value></data>
+  <data name="Happening_MentionedOnBoard" xml:space="preserve"><value>Mentioned on a board</value></data>
+  <data name="Happening_Watched" xml:space="preserve"><value>Message that holds a word I watch</value></data>
   <data name="Happening_Invited" xml:space="preserve"><value>Invitation to a private chat</value></data>
   <data name="Happening_Announced" xml:space="preserve"><value>Announcement</value></data>
   <data name="Happening_ChatSaid" xml:space="preserve"><value>Any message in a chat</value></data>
@@ -1329,4 +1335,38 @@
   <data name="Links_Refused" xml:space="preserve"><value>Windows refused: what opens the wired:// addresses did not change.</value></data>
   <data name="Preferences_LinksOther" xml:space="preserve"><value>At the moment, {0} opens them.</value></data>
   <data name="Links_AskWhere" xml:space="preserve"><value>This is only for your Windows account. The settings can change it at any time, page “About”.</value></data>
+  <data name="Mention_Mark" xml:space="preserve"><value>Mentions you</value></data>
+  <data name="Line_Mentions" xml:space="preserve"><value>Mentions you.</value></data>
+  <data name="Talk_AccessibleMentions" xml:space="preserve"><value>{0}, {1} unread, {2} mentioning you</value></data>
+  <data name="Server_AccessibleMentions" xml:space="preserve"><value>{0}, {1}, {2} unread, {3} mentioning you</value></data>
+  <data name="Notice_Mentioned" xml:space="preserve"><value>{0} mentioned you</value></data>
+  <data name="Told_Mentioned" xml:space="preserve"><value>{0} mentioned you in “{1}”: {2}</value></data>
+  <data name="Told_MentionedOnBoard" xml:space="preserve"><value>{0} mentioned you on the boards, in “{1}”.</value></data>
+  <data name="Transcript_MentionCount" xml:space="preserve"><value>Go to the next message that mentions you, {0} not seen</value></data>
+  <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Go to the next mention</value></data>
+  <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Go to the next mention (Ctrl+Shift+M)</value></data>
+  <data name="Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
+  <data name="Nicks_Spoken" xml:space="preserve"><value>{0}, {1} of {2}</value></data>
+  <data name="Keys_Mention" xml:space="preserve"><value>Next message that mentions you</value></data>
+  <data name="Keys_Complete" xml:space="preserve"><value>While writing: the people to mention; the end of a name</value></data>
+  <data name="Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Where to search</value></data>
+  <data name="Files_Everywhere.Text" xml:space="preserve"><value>Whole server</value></data>
+  <data name="File_InFolder" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="File_Limit" xml:space="preserve"><value>Incomplete: the server gives 1,000 at most. Write more, or choose a folder.</value></data>
+  <data name="File_LimitElsewhere" xml:space="preserve"><value>Incomplete: this server searches everywhere and gives 1,000 results at most. Some of this folder may be missing.</value></data>
+  <data name="Transfer_Finishing" xml:space="preserve"><value>All of its {0} are sent. The server has not read everything yet.</value></data>
+  <data name="Account_LimitsPart.Text" xml:space="preserve"><value>Limits</value></data>
+  <data name="Account_Limits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Limits of the transfers</value></data>
+  <data name="Limit_download_limit" xml:space="preserve"><value>Downloads at once</value></data>
+  <data name="Limit_upload_limit" xml:space="preserve"><value>Uploads at once</value></data>
+  <data name="Limit_download_speed_limit" xml:space="preserve"><value>Speed of all downloads together, in KB/s</value></data>
+  <data name="Limit_upload_speed_limit" xml:space="preserve"><value>Speed of all uploads together, in KB/s</value></data>
+  <data name="Limit_None" xml:space="preserve"><value>no limit</value></data>
+  <data name="Limit_Speed" xml:space="preserve"><value>{0} KB/s</value></data>
+  <data name="Limit_Wrong" xml:space="preserve"><value>“{0}”: write a number, or 0 for no limit.</value></data>
+  <data name="Limits_AboutUser" xml:space="preserve"><value>0 means no limit. The strictest one applies: that of the server, of this account, or of any of its groups. A KB is 1000 bytes. A change counts at once, even for the transfers in progress.</value></data>
+  <data name="Limits_AboutGroup" xml:space="preserve"><value>0 means no limit. These apply to each member of the group, not to the group as a whole. The strictest one applies: that of the server, of the account, or of any of its groups. A KB is 1000 bytes.</value></data>
+  <data name="Limits_NotKept" xml:space="preserve"><value>This server is older than 3.0 beta 29: it neither keeps nor applies the limits of an account or a group.</value></data>
+  <data name="Limits_NotApplied" xml:space="preserve"><value>This server is older than 3.0 beta 29: it keeps these limits, but does not apply them.</value></data>
+  <data name="Settings_LimitsApplied" xml:space="preserve"><value>0 means no limit. Beyond these numbers, the others wait for their turn. The speed is that of all transfers together, shared equally. A KB is 1000 bytes.</value></data>
 </root>

@@ -63,7 +63,11 @@ public sealed class ChatModel : Talk
             if (server.KeepsChats) Transcript.LoadOlder();
         }
         Leave = new Command(() => server.Leave(this), () => server.IsOnline && this.chat.Joined);
+        // In the order they came, as the list beside the chat.
+        Completion = new(server.App.Bridge, server.Texts, () => [.. People.Where(person => !person.IsSelf).Select(person => person.Nick)]);
     }
+
+    public override NickCompletion? Completion { get; }
 
     private void Told(string? problem) => SendProblem = problem;
 
@@ -135,7 +139,7 @@ public sealed class ChatModel : Talk
         Server.Happened(Happening.ChatReacted, "chat", $"{Name} — {Server.Name}", text, text, Id.ToString(CultureInfo.InvariantCulture));
     }
 
-    internal override void Read() { reactionsUnread = 0; base.Read(); }
+    internal override void Read() { reactionsUnread = 0; base.Read(); Server.Notices.Remove(MentionKey); }
 
     public uint Id => chat.Id;
     public string Name => IsPrivate ? PrivateName : chat.Name.Length > 0 ? chat.Name : Server.Name;
@@ -220,8 +224,29 @@ public sealed class ChatModel : Talk
     private protected override string NoticeKey => Notices.KeyOf(Server, "chat", Id.ToString(CultureInfo.InvariantCulture));
     /// <summary>A chat goes on by itself: only what names the user calls them, unless they wish it for everything.</summary>
     private protected override bool IsForUser(Said said) => true;
-    private protected override Happening What(Said said) => said.IsMarked ? Happening.Named : Happening.ChatSaid;
-    private WatchedWord? Watched(string text) => Server.WatchedWords.FirstOrDefault(word => Notices.Names(text, word.Word));
+    private WatchedWord? Watched(string text) => Server.WatchedWords.FirstOrDefault(word => word.IsIn(text));
+
+    private string MentionKey => Notices.KeyOf(Server, "mention", Id.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>Once, whatever it is: one that names the user, holds a word they watch, and is a message.</summary>
+    private protected override void Announce(Said said)
+    {
+        List<Happening> whats = [Happening.ChatSaid];
+        if (said.Color is not null) whats.Insert(0, Happening.Watched);
+        if (said.IsMention)
+        {
+            whats.Insert(0, Happening.Mentioned);
+            // In the main chat it is a line already.
+            if (Id != 1 && Server.App.Preferences.Told.InChat.Contains(Happening.Mentioned) && Server.Chats.FirstOrDefault(chat => chat.Id == 1) is { } main)
+                main.Transcript.Notice(Server.Texts.Format("Told_Mentioned", said.Nick, Name, TextOf(said)));
+            if (Server.App.Preferences.Told.Notified.Contains(Happening.Mentioned))
+            {
+                Server.Notices.Add(whats, MentionKey, Server.Texts.Format("Notice_Mentioned", said.Nick), TextOf(said), $"{MentionKey}/{said.Time.ToUnixTimeMilliseconds()}/{said.Id}", $"{Name} · {Server.Name}", showsInFront: true);
+                return;
+            }
+        }
+        Server.Notices.Add(whats, NoticeKey, NoticeTitle(said), TextOf(said));
+    }
 
     protected override string? Post(string text, IReadOnlyList<string>? files, Action<string?> then)
     {
@@ -355,7 +380,7 @@ public sealed class ChatModel : Talk
         Typing(message.Person.Id, "", isTyping: false);
         var nick = message.Person.Nick.Length > 0 ? message.Person.Nick : Server.Texts["Chat_UnknownPerson"];
         var watched = message.Own ? null : Watched(message.Text);
-        Hear(new(message.Message ?? "", message.Person.Id, nick, message.Text, message.Own, DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), message.Action, Server.Icon(message.Person.Icon), Reactions: ReactionsOf(message.Message), IsMarked: !message.Own && (watched is not null || Notices.Names(message.Text, Server.CurrentNick)), Web: WebPicture.In(Server, message.Text), Color: watched?.Color));
+        Hear(new(message.Message ?? "", message.Person.Id, nick, message.Text, message.Own, DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), message.Action, Server.Icon(message.Person.Icon), Reactions: ReactionsOf(message.Message), IsMarked: watched is not null || message.Mention == true, Web: WebPicture.In(Server, message.Text), Color: watched?.Color, Naming: message.Mention == true ? Server.Naming() : null));
         if (!IsPrivate) history.Add(new(nick, message.Text, message.Own, message.Action, message.Time, message.Attachments.Count > 0 ? [.. message.Attachments.Select(file => file.Name)] : null));
         Changed(nameof(ShowsWelcome));
     }

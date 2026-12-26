@@ -32,7 +32,10 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     public string Initials => ServerModel.InitialsOf(Name);
     public int Unread { get => unread; internal set { if (Set(ref unread, value)) Changed(nameof(HasUnread)); } }
     public bool HasUnread => unread > 0;
-    public override string ToString() => unread > 0 ? server.Texts.Format("Talk_AccessibleUnread", Name, unread) : Name;
+    /// <summary>How many of its threads have something new that names the user.</summary>
+    public int Mentions { get; internal set { if (Set(ref field, value)) Changed(nameof(HasMentions)); } }
+    public bool HasMentions => Mentions > 0;
+    public override string ToString() => unread == 0 ? Name : HasMentions ? server.Texts.Format("Talk_AccessibleMentions", Name, unread, Mentions) : server.Texts.Format("Talk_AccessibleUnread", Name, unread);
 }
 
 public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Observable
@@ -52,7 +55,9 @@ public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Obs
     public string Emojis => string.Concat((summary.Emojis ?? []).Take(5));
     public bool HasEmojis => summary.Emojis is { Count: > 0 };
     public bool IsUnread { get => isUnread; internal set => Set(ref isUnread, value); }
-    public override string ToString() => $"{(isUnread ? server.Texts["Board_Unread"] + ", " : "")}{Subject}, {Nick}, {LastTimeText}{(HasReplies ? ", " + RepliesText : "")}";
+    /// <summary>Among what is new in it, something names the user.</summary>
+    public bool HasMention { get; internal set => Set(ref field, value); }
+    public override string ToString() => $"{(HasMention ? server.Texts["Line_Mentions"] + " " : "")}{(isUnread ? server.Texts["Board_Unread"] + ", " : "")}{Subject}, {Nick}, {LastTimeText}{(HasReplies ? ", " + RepliesText : "")}";
 
     public ThreadSummary Summary { get => summary; set { summary = value; Changed(string.Empty); } }
 }
@@ -104,6 +109,7 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     }
 
     public DraftFiles NewFiles() => server.Boards.NewFiles();
+    public NickCompletion NewCompletion() => server.Boards.NewCompletion();
     public bool CanAttach => server.IsOnline && server.May("wired.account.attachment.upload");
 
     public void Delete(Action<string?> then) => server.Ask(new ThreadDeleteCommand(thread.Id, PostId), problem =>
@@ -122,12 +128,21 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     public string TimeText => server.ShortTime(Time) + (post.EditTime is null ? "" : " " + server.Texts["Board_Edited"]);
     public string Text => post.Text;
     /// <summary>The places of the files in the text are left out: they are shown under it.</summary>
-    public IReadOnlyList<TextBlockPart> Blocks { get; } = MessageText.Mark(MessageText.Blocks(MessageText.WithoutPlaces(post.Text)), words);
+    public IReadOnlyList<TextBlockPart> Blocks { get; } = MessageText.Mark(Named(server, post), words);
+    /// <summary>It names the user, elsewhere than in what it quotes.</summary>
+    public bool IsMention => post.Mention == true;
+    private static IReadOnlyList<TextBlockPart> Named(ServerModel server, Post post)
+    {
+        var blocks = MessageText.Blocks(MessageText.WithoutPlaces(post.Text));
+        if (post.Mention != true) return blocks;
+        var find = server.Naming();
+        return [.. blocks.Select(block => block.IsQuote ? block : block with { Pieces = MessageText.Name(block.Pieces, find) })];
+    }
     public IReadOnlyList<AttachmentModel> Attachments { get; } = server.Joined(post.Attachments);
     public IReadOnlyList<WebPicture> Web { get; } = WebPicture.In(server, post.Text);
     public bool HasWeb => Web.Count > 0;
     public bool HasAttachments => post.Attachments.Count > 0;
-    public override string ToString() => $"{Nick}, {TimeText}: {Text}";
+    public override string ToString() => $"{(IsMention ? server.Texts["Line_Mentions"] + " " : "")}{Nick}, {TimeText}: {Text}";
 }
 
 /// <summary>A post in which something was found.</summary>
@@ -165,6 +180,34 @@ public sealed partial class BoardsModel : Observable, IComposer
         SendReply = new Command(Reply, () => CanReply && (reply.Trim().Length > 0 || Files!.HasAny) && !isReplying && Files!.IsSettled);
         Files = NewFiles();
         Files.PropertyChanged += (_, _) => SendReply.Refresh();
+        Completion = NewCompletion();
+    }
+
+    // Naming someone
+
+    public NickCompletion? Completion { get; }
+    /// <summary>For a post that is written apart, too: those who write in the thread, the last first, then those who are there.</summary>
+    public NickCompletion NewCompletion() => new(server.App.Bridge, server.Texts, () =>
+        [.. Posts.Reverse().Where(post => !post.IsOwn).Select(post => post.Nick).Concat(server.Chats.FirstOrDefault(chat => chat.Id == 1)?.People.Where(person => !person.IsSelf).Select(person => person.Nick) ?? []).Where(nick => nick.Length > 0 && nick != server.CurrentNick).Distinct()]);
+
+    /// <summary>The threads with something new that names the user, and the post it is in when it is not the first one. As the Mac, for as long as Wired is open.</summary>
+    private readonly Dictionary<string, string?> named = [];
+    /// <summary>In all the boards.</summary>
+    public int Mentions { get; private set; }
+    public bool HasMentions => Mentions > 0;
+
+    /// <summary>To the one that was answered last.</summary>
+    internal void GoToMention()
+    {
+        if (threadsOf.Values.SelectMany(all => all).Where(item => named.ContainsKey(item.Id)).OrderByDescending(TimeOf).FirstOrDefault() is { } next) Show(next.Id, named[next.Id]);
+    }
+
+    /// <summary>A thread, on one of its posts or on the first: asked for from elsewhere. One that is not known leads to the boards alone.</summary>
+    internal void Show(string id, string? post)
+    {
+        if (threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is not { } found) return;
+        if (IsSearching) Find("");
+        Open(new HitModel(server, new BoardHit(found.Board, found.Id, found.Subject, found.Nick, found.Time, "", post)));
     }
 
     public Shelf BoardShelf { get; }
@@ -733,7 +776,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             if (item.Summary != found) item.Summary = found;
             return item;
         }).ToList();
-        foreach (var item in made) item.IsUnread = IsUnread(item.Summary);
+        foreach (var item in made) (item.IsUnread, item.HasMention) = (IsUnread(item.Summary), named.ContainsKey(item.Id));
         Arrange(made);
         if (chosen is not null && !made.Contains(chosen)) SelectedThread = null;
         else if (chosen is not null) Changed(nameof(SelectedThread));
@@ -848,6 +891,12 @@ public sealed partial class BoardsModel : Observable, IComposer
         // Of one that is not known, the whole board tells.
         else if (!isKnown && e.Change is not "deleted" && e.Board is { } unknown && Boards.Any(item => item.Path == unknown)) AskOne(unknown);
         ShowThread(e.Thread);
+        // On screen, it is read. One's own words name nobody.
+        if (e is { Mention: true, Change: "added" or "replied" } && !isOwn && !(server.IsShowingBoards && thread?.Id == e.Thread))
+        {
+            named[e.Thread] = e.Post;
+            CountUnread(e.Board);
+        }
         SearchAgainSoon();
         if (thread?.Id == e.Thread && e.Change is "replied" or "changed") PostShelf.Load();
         if (!isOwn) Announce(e);
@@ -858,6 +907,19 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         if (e.Change is not ("added" or "replied") || e.Nick is not { Length: > 0 } nick || nick == server.CurrentNick) return;
         var about = e.Subject is { Length: > 0 } subject ? subject : server.Texts["Board_NoSubject"];
+        if (e.Mention == true)
+        {
+            // The thread is under the eyes: nothing to tell.
+            if (server.IsShowingBoards && thread?.Id == e.Thread) return;
+            var told = server.App.Preferences.Told;
+            if (told.InChat.Contains(Happening.MentionedOnBoard) && server.Chats.FirstOrDefault(chat => chat.Id == 1) is { } main) main.Transcript.Notice(server.Texts.Format("Told_MentionedOnBoard", nick, about));
+            if (told.Notified.Contains(Happening.MentionedOnBoard))
+            {
+                var key = Notices.KeyOf(server, "post", e.Thread);
+                server.Notices.Add([Happening.MentionedOnBoard, Happening.Posted], key, server.Texts.Format("Notice_Mentioned", nick), e.Text is { Length: > 0 } text ? text : about, $"{key}/{e.Post}", $"{about} · {server.Name}", showsInFront: true);
+                return;
+            }
+        }
         server.Happened(Happening.Posted, "board", $"{nick} — {server.Name}", about, server.Texts.Format("Told_Posted", nick, about));
     }
 
@@ -940,6 +1002,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     internal void ReadShown()
     {
         if (thread is null || !PostShelf.IsLoaded || !server.IsShowingBoards) return;
+        server.Notices.Remove(Notices.KeyOf(server, "post", thread.Id));
         Mark(thread.Summary);
         thread.IsUnread = false;
         CountUnread(thread.Summary.Board);
@@ -958,10 +1021,23 @@ public sealed partial class BoardsModel : Observable, IComposer
         foreach (var (of, count) in unreadIn.Where(entry => entry.Value > 0))
             for (var place = of; place.Length > 0; place = place.LastIndexOf('/') is > 0 and var end ? place[..end] : "") totals[place] = totals.GetValueOrDefault(place) + count;
         foreach (var item in Boards) item.Unread = totals.GetValueOrDefault(item.Path);
+        CountMentions();
         // Of a smart board that looks for words, once it was opened: the server alone knows which ones they are in.
         if (hasAll || smart is not null) foreach (var item in Listed) if (item.Smart is { } made && (made == smart || hasAll && (made.Words.Length == 0 || foundIn.ContainsKey(made.Words)))) item.Unread = Known(made).Count(IsUnread);
         Unread = unreadIn.Values.Sum();
         Changed(nameof(Unread));
         server.UnreadChanged();
+    }
+
+    /// <summary>Read, a thread names the user no more.</summary>
+    private void CountMentions()
+    {
+        List<ThreadSummary> known = named.Count == 0 ? [] : [.. threadsOf.Values.SelectMany(all => all).Where(item => named.ContainsKey(item.Id))];
+        foreach (var item in known.Where(item => !IsUnread(item))) named.Remove(item.Id);
+        known.RemoveAll(item => !named.ContainsKey(item.Id));
+        foreach (var item in Boards) item.Mentions = known.Count(one => one.Board == item.Path || one.Board.StartsWith(item.Path + "/", StringComparison.Ordinal));
+        foreach (var item in Threads) item.HasMention = named.ContainsKey(item.Id);
+        Mentions = known.Count;
+        foreach (var name in new[] { nameof(Mentions), nameof(HasMentions) }) Changed(name);
     }
 }

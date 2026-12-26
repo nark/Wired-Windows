@@ -76,12 +76,13 @@ public sealed partial class TranscriptView : UserControl
         {
             if (transcript == value) return;
             var former = transcript;
-            if (former is not null) { former.Added -= Added; former.WantedChanged -= GoToWanted; }
+            if (former is not null) { former.Added -= Added; former.WantedChanged -= GoToWanted; former.MentionsChanged -= MentionsChanged; }
             transcript = value;
             // The wheel was for the former one: what the list does now, it does by itself.
             (touchedUntil, isHeld) = (0, false);
-            if (transcript is not null) { transcript.Added += Added; transcript.WantedChanged += GoToWanted; }
+            if (transcript is not null) { transcript.Added += Added; transcript.WantedChanged += GoToWanted; transcript.MentionsChanged += MentionsChanged; }
             follower.GoToEnd();
+            ShowMentions();
             List.ItemsSource = transcript?.Lines;
             // Out of the list first: it goes back to its last page without being drawn again.
             former?.Rest();
@@ -103,6 +104,26 @@ public sealed partial class TranscriptView : UserControl
             DispatcherQueue.Later(() => Go(tries + 1), "a message that was found", Microsoft.UI.Dispatching.DispatcherQueuePriority.Low);
         }
         Go(0);
+    }
+
+    // The messages that name the user, until they have been in view
+
+    private void NextMentionClicked(object sender, RoutedEventArgs e) => transcript?.GoToMention();
+    private void MentionsChanged() { ShowMentions(); See(); }
+
+    private void ShowMentions()
+    {
+        var count = transcript?.MentionsToSee.Count ?? 0;
+        NextMention.Visibility = Paint.ShownIf(count > 0);
+        MentionCount.Text = $"@ {count}";
+        AutomationProperties.SetName(NextMention, Desk.Texts.Format("Transcript_MentionCount", count));
+    }
+
+    /// <summary>Those that are in view now. Seldom any: nothing is looked for then.</summary>
+    private void See()
+    {
+        if (transcript is not { MentionsToSee.Count: > 0 } shown || List.ItemsPanelRoot is not ItemsStackPanel { FirstVisibleIndex: >= 0 and var first, LastVisibleIndex: var last }) return;
+        foreach (var line in shown.MentionsToSee.ToList()) if (shown.Lines.IndexOf(line) is var at && at >= first && at <= last) shown.Seen(line);
     }
 
     // What was said before. It comes by itself when one goes up; the button is for who goes there by the keyboard, or sees it first.
@@ -180,6 +201,7 @@ public sealed partial class TranscriptView : UserControl
             var comesToTop = !follower.IsFollowing && scroller.VerticalOffset < scroller.ViewportHeight && (isHeld || Environment.TickCount64 < touchedUntil);
             var isShort = shown.FillsItself && shown.Lines.Count > 0 && scroller.ViewportHeight > 0 && scroller.ScrollableHeight <= 0;
             if ((comesToTop || isShort) && !isLoading && shown.CanLoadOlder) LoadOlder();
+            See();
         }
         var (down, news) = (Paint.HiddenIf(follower.IsFollowing), Paint.ShownIf(follower.HasNews));
         // Only when they change: each change is a layout, which comes back here.

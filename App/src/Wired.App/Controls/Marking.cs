@@ -16,6 +16,11 @@ public static class Marking
     public static int GetOf(DependencyObject target) => (int)target.GetValue(OfProperty);
     public static void SetOf(DependencyObject target, int value) => target.SetValue(OfProperty, value);
 
+    /// <summary>It names the user, whatever the words it holds: with an edge of its own, thicker on the side.</summary>
+    public static readonly DependencyProperty IsMentionProperty = DependencyProperty.RegisterAttached("IsMention", typeof(bool), typeof(Marking), new(false, (target, _) => Draw((Border)target)));
+    public static bool GetIsMention(DependencyObject target) => (bool)target.GetValue(IsMentionProperty);
+    public static void SetIsMention(DependencyObject target, bool value) => target.SetValue(IsMentionProperty, value);
+
     private static readonly DependencyProperty IsFollowedProperty = DependencyProperty.RegisterAttached("IsFollowed", typeof(bool), typeof(Marking), new(false));
 
     private static void Draw(Border border)
@@ -31,5 +36,9 @@ public static class Marking
         border.Background = isTinted ? Paint.Solid(WatchTint.Grounds[mark - 1].For(isDark)) : (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"];
         border.BorderBrush = isTinted ? Paint.Solid(WatchTint.Edges[mark - 1].For(isDark)) : (Brush)Application.Current.Resources[mark != 0 ? "AccentFillColorDefaultBrush" : "CardStrokeColorDefaultBrush"];
         border.BorderThickness = new(mark != 0 ? 2 : 1);
+        if (!GetIsMention(border)) return;
+        if (!isTinted && !Paint.IsHighContrast) border.Background = Paint.Solid(MentionTint.Ground.For(isDark));
+        border.BorderBrush = Paint.IsHighContrast ? Paint.Mention() : Paint.Solid(MentionTint.Edge.For(isDark));
+        border.BorderThickness = new(5, 1, 1, 1);
     }
 }

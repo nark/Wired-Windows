@@ -8,21 +8,29 @@ namespace Wired.ViewModels;
 public enum Happening
 {
     ServerOnline = 1, ServerLost = 2, Fault = 3, Arrived = 4, Renamed = 5, Left = 6, ChatSaid = 7, Private = 8, Posted = 9, Announced = 10,
-    TransferStarted = 11, TransferDone = 12, StatusChanged = 13, Named = 14, Invited = 15, PostReacted = 17, ChatReacted = 18,
+    TransferStarted = 11, TransferDone = 12, StatusChanged = 13, Watched = 14, Invited = 15, PostReacted = 17, ChatReacted = 18, Mentioned = 19, MentionedOnBoard = 20,
 }
 
-/// <summary>How each thing is told: by a notification, by the button of the taskbar, by a line in the chat.</summary>
-public sealed record Tidings(IReadOnlyList<Happening> Notified, IReadOnlyList<Happening> Flashing, IReadOnlyList<Happening> InChat)
+/// <summary>How each thing is told: by a notification, by the button of the taskbar, by a line in the chat, and whether the notification is heard.</summary>
+/// <param name="Sounding">Null in what the versions before beta 29 wrote: they had one choice for all.</param>
+public sealed record Tidings(IReadOnlyList<Happening> Notified, IReadOnlyList<Happening> Flashing, IReadOnlyList<Happening> InChat, IReadOnlyList<Happening>? Sounding = null)
 {
+    /// <summary>Until beta 28, one choice was for a message that names the user as for one that holds a word they watch. It goes on for each.</summary>
+    internal Tidings WithMentions()
+    {
+        static IReadOnlyList<Happening> Carried(IReadOnlyList<Happening> all) => all.Contains(Happening.Watched) ? [.. all.Union([Happening.Mentioned, Happening.MentionedOnBoard])] : all;
+        return this with { Notified = Carried(Notified), Flashing = Carried(Flashing) };
+    }
+
     /// <summary>In the order they are shown to be chosen.</summary>
     public static IReadOnlyList<Happening> All { get; } =
     [
-        Happening.Private, Happening.Named, Happening.Invited, Happening.Announced, Happening.ChatSaid, Happening.ChatReacted, Happening.Posted, Happening.PostReacted,
+        Happening.Private, Happening.Mentioned, Happening.MentionedOnBoard, Happening.Watched, Happening.Invited, Happening.Announced, Happening.ChatSaid, Happening.ChatReacted, Happening.Posted, Happening.PostReacted,
         Happening.TransferDone, Happening.TransferStarted, Happening.ServerLost, Happening.ServerOnline, Happening.Fault, Happening.Arrived, Happening.Left, Happening.Renamed, Happening.StatusChanged,
     ];
 
     /// <summary>A message is already a line of its chat.</summary>
-    public static bool HasLine(Happening what) => what is not (Happening.Private or Happening.Named or Happening.ChatSaid or Happening.Announced);
+    public static bool HasLine(Happening what) => what is not (Happening.Private or Happening.Watched or Happening.ChatSaid or Happening.Announced);
 }
 
 /// <summary>What the user chose for the whole application.</summary>
@@ -31,6 +39,7 @@ public sealed record Preferences
     public bool Notifies { get; init; } = true;
     /// <summary>Without it a notification says who and where, not what.</summary>
     public bool ShowsText { get; init; } = true;
+    /// <summary>For all of them at once: what the versions before beta 29 asked.</summary>
     public bool HasSound { get; init; }
     public bool NotifiesPrivate { get; init; } = true;
     public bool NotifiesMentions { get; init; } = true;
@@ -38,9 +47,13 @@ public sealed record Preferences
 
     /// <summary>Null as long as nothing was chosen: what the former versions asked, and what is lost without being told.</summary>
     public Tidings? Tidings { get; init; }
-    [JsonIgnore] public Tidings Told => Tidings ?? new([.. new (Happening What, bool Is)[]
+    /// <summary>What is above was written by a version that tells of mentions apart.</summary>
+    public bool KnowsMentions { get; init; } = true;
+    /// <summary>Someone who names the user is heard from the start, with the sound of Windows, which is silent when it is asked for silence.</summary>
+    [JsonIgnore] public Tidings Told => (Tidings ?? Usual) is var told && told.Sounding is not null ? told : told with { Sounding = HasSound ? Tidings.All : [Happening.Mentioned, Happening.MentionedOnBoard] };
+    private Tidings Usual => new([.. new (Happening What, bool Is)[]
         {
-            (Happening.Private, NotifiesPrivate), (Happening.Named, NotifiesMentions), (Happening.Posted, NotifiesBoards), (Happening.Invited, true), (Happening.Announced, true), (Happening.TransferDone, true), (Happening.ServerLost, true),
+            (Happening.Private, NotifiesPrivate), (Happening.Mentioned, NotifiesMentions), (Happening.MentionedOnBoard, NotifiesMentions), (Happening.Watched, NotifiesMentions), (Happening.Posted, NotifiesBoards), (Happening.Invited, true), (Happening.Announced, true), (Happening.TransferDone, true), (Happening.ServerLost, true),
         }.Where(one => one.Is).Select(one => one.What)], [], [Happening.Arrived, Happening.Left, Happening.Renamed]);
 
     // Who one is, on the servers that do not say otherwise.
@@ -114,7 +127,7 @@ public sealed record Preferences
     public IReadOnlyDictionary<string, WindowPlace> ApartPlaces { get; init; } = Nowhere;
     private static readonly Dictionary<string, WindowPlace> Nowhere = [];
 
-    internal bool IsAllowed(Happening what) => Notifies && Told.Notified.Contains(what);
+    public bool IsAllowed(Happening what) => Notifies && Told.Notified.Contains(what);
 }
 
 public sealed record WindowPlace(int X, int Y, int Width, int Height, bool IsMaximized);
@@ -150,6 +163,8 @@ public sealed class PreferenceFile(string path) : IPreferenceStore
         foreach (var (name, value) in written) if (value is not null) whole[name] = value.DeepClone();
         var read = whole.Deserialize(PreferencesJson.Default.Preferences) ?? new();
         if (read.Tidings is { } told && (told.Notified is null || told.Flashing is null || told.InChat is null)) read = read with { Tidings = null };
+        if (!written.ContainsKey(nameof(Preferences.KnowsMentions))) read = read with { Tidings = read.Tidings?.WithMentions() };
+        read = read with { KnowsMentions = true };
         return read.Brought() with { SmartBoards = [.. read.SmartBoards.Where(board => board is { Id: not null, Name: not null, Board: not null, Subject: not null, Words: not null, Nick: not null })], FoldedBoards = [.. read.FoldedBoards.Where(path => path is not null)], JoinedAtStart = [.. read.JoinedAtStart.Where(chat => chat is not null)], KnownChats = [.. read.KnownChats.Where(chat => chat is not null)], ApartOpen = [.. read.ApartOpen.Where(server => server is not null)], ApartPlaces = read.ApartPlaces.Any(one => one.Value is null) ? read.ApartPlaces.Where(one => one.Value is not null).ToDictionary() : read.ApartPlaces };
     }
 
@@ -168,7 +183,9 @@ public sealed class PreferenceFile(string path) : IPreferenceStore
 
 /// <summary>One notification. A later one with the same key takes its place.</summary>
 /// <param name="IsQuiet">Goes to the notification centre without coming up again.</param>
-public sealed record Notice(string Key, string Title, string Text, bool IsQuiet, bool HasSound);
+/// <param name="Target">What a click opens: more exact than the key, which is the same for all that take the place of one another.</param>
+/// <param name="Place">Where, on a line of its own. Empty: the title says it.</param>
+public sealed record Notice(string Key, string Title, string Text, bool IsQuiet, bool HasSound, string Target, string Place = "");
 
 /// <summary>
 /// Little, and about what is for the user: private messages, a message that names them, an announcement, an invitation.
@@ -177,13 +194,13 @@ public sealed record Notice(string Key, string Title, string Text, bool IsQuiet,
 /// </summary>
 public sealed class Notices
 {
-    private static readonly TimeSpan Together = TimeSpan.FromSeconds(1), Rest = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan Together = TimeSpan.FromSeconds(1), Rest = TimeSpan.FromMinutes(1), RestOfMentions = TimeSpan.FromSeconds(10);
 
     private sealed class Waiting
     {
-        public string Title = "", Text = "";
+        public string Title = "", Text = "", Target = "", Place = "";
         public int Count;
-        public bool IsComing, IsShown;
+        public bool IsComing, IsShown, HasSound;
         public DateTimeOffset? CameUp;
     }
 
@@ -200,15 +217,22 @@ public sealed class Notices
     /// <summary>The key says where a click leads: a server, then a conversation, a chat, or nothing.</summary>
     internal static string KeyOf(ServerModel server, string kind = "", string id = "") => $"{server.Saved.Id:N}/{kind}/{id}";
 
-    internal void Add(Happening what, string key, string title, string text)
+    internal void Add(Happening what, string key, string title, string text) => Add([what], key, title, text);
+
+    /// <param name="whats">The same thing may be several: a message that names the user is a message. It is told once, if one of them is to be.</param>
+    /// <param name="showsInFront">Even over the window that is used: what it tells of is not on screen, which who calls has seen to.</param>
+    internal void Add(IReadOnlyList<Happening> whats, string key, string title, string text, string? target = null, string place = "", bool showsInFront = false)
     {
         var server = app.Servers.FirstOrDefault(known => key.StartsWith(KeyOf(known)[..33], StringComparison.Ordinal));
-        bool IsSeen() => server is null ? app.IsActive : app.IsSeen(server);
-        if (!IsSeen() && app.Preferences.Told.Flashing.Contains(what)) Called?.Invoke(server);
+        bool IsInFront() => server is null ? app.IsActive : app.IsSeen(server);
+        bool IsSeen() => !showsInFront && IsInFront();
+        var told = app.Preferences.Told;
+        if (!IsInFront() && whats.Any(told.Flashing.Contains)) Called?.Invoke(server);
         // In front, the numbers beside the servers and the sections are enough.
-        if (!app.Preferences.IsAllowed(what) || IsSeen()) return;
+        if (!whats.Any(app.Preferences.IsAllowed) || IsSeen()) return;
         if (!all.TryGetValue(key, out var waiting)) all[key] = waiting = new();
-        (waiting.Title, waiting.Text) = (title, text);
+        (waiting.Title, waiting.Text, waiting.Target, waiting.Place) = (title, text, target ?? key, place);
+        waiting.HasSound = whats.Any(told.Sounding!.Contains);
         waiting.Count++;
         if (waiting.IsComing) return;
         waiting.IsComing = true;
@@ -219,12 +243,12 @@ public sealed class Notices
             // Read, or turned off, meanwhile.
             if (!all.TryGetValue(key, out var now) || now != waiting || !app.Preferences.Notifies || IsSeen()) return;
             var time = app.Clock.GetUtcNow();
-            var isQuiet = waiting.CameUp is { } last && time - last < Rest;
+            var isQuiet = waiting.CameUp is { } last && time - last < (showsInFront ? RestOfMentions : Rest);
             if (!isQuiet) waiting.CameUp = time;
             waiting.IsShown = true;
             var body = !app.Preferences.ShowsText ? waiting.Count == 1 ? app.Texts["Notice_One"] : app.Texts.Format("Notice_Many", waiting.Count)
                 : waiting.Count == 1 ? Short(waiting.Text) : $"{Short(waiting.Text)}\n{app.Texts.Format("Notice_Many", waiting.Count)}";
-            Raised?.Invoke(new(key, waiting.Title, body, isQuiet, app.Preferences.HasSound && !isQuiet));
+            Raised?.Invoke(new(key, waiting.Title, body, isQuiet, waiting.HasSound && !isQuiet, waiting.Target, waiting.Place));
         });
     }
 
@@ -245,17 +269,5 @@ public sealed class Notices
     internal void RemoveAll(ServerModel? server = null)
     {
         foreach (var key in all.Keys.Where(key => server is null || key.StartsWith(KeyOf(server)[..33], StringComparison.Ordinal)).ToList()) Remove(key);
-    }
-
-    /// <summary>The name of the user, as a word of its own.</summary>
-    internal static bool Names(string text, string nick)
-    {
-        if (nick.Length < 2) return false;
-        for (var at = 0; (at = text.IndexOf(nick, at, StringComparison.CurrentCultureIgnoreCase)) >= 0; at++)
-        {
-            var end = at + nick.Length;
-            if ((at == 0 || !char.IsLetterOrDigit(text[at - 1])) && (end >= text.Length || !char.IsLetterOrDigit(text[end]))) return true;
-        }
-        return false;
     }
 }

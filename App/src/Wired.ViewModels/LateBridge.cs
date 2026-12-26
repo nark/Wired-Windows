@@ -116,6 +116,10 @@ public sealed class LateBridge : IWiredBridge
         }
     }
 
+    // While it is being loaded nobody has said anything yet, and nobody is there to be named.
+    public IReadOnlyList<TextPlace> Find(MentionsQuestion question) { lock (gate) return bridge?.Find(question) ?? []; }
+    public CompletionAnswer Complete(CompletionQuestion question) { lock (gate) return bridge?.Complete(question) ?? new([], 0, 0); }
+
     public void Dispose()
     {
         IWiredBridge? loaded;

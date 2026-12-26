@@ -18,7 +18,7 @@ public sealed partial class PreferencesView : UserControl, ISheet
         InitializeComponent();
         var now = model.Preferences;
         (Nick.Text, Status.Text) = (now.Nick, now.Status);
-        (Notifies.IsOn, ShowsText.IsOn, HasSound.IsOn) = (now.Notifies, now.ShowsText, now.HasSound);
+        (Notifies.IsOn, ShowsText.IsOn) = (now.Notifies, now.ShowsText);
         (WebPictures.IsOn, Smileys.IsOn, Keeps.IsOn) = (now.ShowsWebPictures, now.ReplacesSmileys, now.KeepsChats);
         (watched, signs) = (new(model), new(model));
         (WatchedRows.ItemsSource, SignRows.ItemsSource) = (watched.Read().Rows, signs.Read().Rows);
@@ -32,23 +32,23 @@ public sealed partial class PreferencesView : UserControl, ISheet
         foreach (var (keys, what) in Shortcuts) KeyRows.Children.Add(Row(Desk.Texts.Format("Keys_Press", keys), Desk.Texts[what]));
         Pages.SelectedItem = Pages.MenuItems[0];
         Show();
-        foreach (var choice in new[] { Notifies, ShowsText, HasSound, WebPictures, Smileys, Keeps }) choice.Toggled += (_, _) => Take();
+        foreach (var choice in new[] { Notifies, ShowsText, WebPictures, Smileys, Keeps }) choice.Toggled += (_, _) => Take();
         foreach (var field in new[] { Nick, Status }) field.LostFocus += (_, _) => TakeNames();
     }
 
     // What is told, and how: a row for each thing, a column for each way.
 
-    private readonly List<(CheckBox Box, Happening What)> told = [], flashing = [], inChat = [];
+    private readonly List<(CheckBox Box, Happening What)> told = [], sounding = [], flashing = [], inChat = [];
 
     private void MakeEvents(Tidings now)
     {
         Events.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
         void Put(FrameworkElement element, int row, int column) { Grid.SetRow(element, row); Grid.SetColumn(element, column); Events.Children.Add(element); }
-        (List<(CheckBox Box, Happening What)> Boxes, IReadOnlyList<Happening> Chosen, string Title)[] ways = [(told, now.Notified, "Happening_WayNotice"), (flashing, now.Flashing, "Happening_WayFlash"), (inChat, now.InChat, "Happening_WayChat")];
+        (List<(CheckBox Box, Happening What)> Boxes, IReadOnlyList<Happening> Chosen, string Title)[] ways = [(told, now.Notified, "Happening_WayNotice"), (sounding, now.Sounding!, "Happening_WaySound"), (flashing, now.Flashing, "Happening_WayFlash"), (inChat, now.InChat, "Happening_WayChat")];
         Events.RowDefinitions.Add(new() { Height = GridLength.Auto });
         for (var column = 0; column < ways.Length; column++)
         {
-            Events.ColumnDefinitions.Add(new() { Width = new(84) });
+            Events.ColumnDefinitions.Add(new() { Width = new(78) });
             Put(new TextBlock { Text = Desk.Texts[ways[column].Title], Style = (Style)Application.Current.Resources["QuietText"], TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom }, 0, column + 1);
         }
         foreach (var what in Tidings.All)
@@ -63,7 +63,7 @@ public sealed partial class PreferencesView : UserControl, ISheet
                 if (boxes == inChat && !Tidings.HasLine(what)) continue;
                 var box = new CheckBox { IsChecked = chosen.Contains(what), MinWidth = 0, Padding = new(0), HorizontalAlignment = HorizontalAlignment.Center };
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, $"{name}, {Desk.Texts[title]}");
-                box.Click += (_, _) => TakeEvents();
+                box.Click += (_, _) => { TakeEvents(); Show(); };
                 boxes.Add((box, what));
                 Put(box, row, column + 1);
             }
@@ -73,14 +73,14 @@ public sealed partial class PreferencesView : UserControl, ISheet
     private void TakeEvents()
     {
         static Happening[] Chosen(List<(CheckBox Box, Happening What)> boxes) => [.. boxes.Where(one => one.Box.IsChecked == true).Select(one => one.What)];
-        model.Preferences = model.Preferences with { Tidings = new(Chosen(told), Chosen(flashing), Chosen(inChat)) };
+        model.Preferences = model.Preferences with { Tidings = new(Chosen(told), Chosen(flashing), Chosen(inChat), Chosen(sounding)) };
     }
 
     /// <summary>Those of the whole window, then of a page. The usual ones of Windows are not repeated.</summary>
     private static readonly (string Keys, string What)[] Shortcuts =
     [
         ("Ctrl+1 … 6", "Keys_Sections"), ("Ctrl+Tab", "Keys_Servers"), ("Ctrl+Shift+N, Ctrl+W", "Keys_Windows"), ("Ctrl+F", "Keys_Search"), ("Ctrl+N", "Keys_Add"), ("Ctrl+Shift+K", "Keys_Connect"), ("Ctrl+Shift+D", "Keys_Disconnect"),
-        ("Ctrl+J", "Keys_Transfers"), ("Ctrl+H", "Keys_History"), ("Ctrl+Shift+T", "Keys_Topic"), ("Ctrl+Shift+B", "Keys_Announce"), ("Ctrl+Shift+S", "Keys_Pane"), ("Ctrl+Shift+E", "Keys_Errors"), ("Ctrl+,", "Keys_Settings"),
+        ("Ctrl+J", "Keys_Transfers"), ("Ctrl+H", "Keys_History"), ("Ctrl+Shift+T", "Keys_Topic"), ("Ctrl+Shift+M", "Keys_Mention"), ("@, Tab", "Keys_Complete"), ("Ctrl+Shift+B", "Keys_Announce"), ("Ctrl+Shift+S", "Keys_Pane"), ("Ctrl+Shift+E", "Keys_Errors"), ("Ctrl+,", "Keys_Settings"),
         ("Ctrl+↑, Ctrl+↓", "Keys_Recall"), ("R", "Keys_React"), ("←, →", "Keys_Fold"), ("Alt+←, Alt+→, Alt+↑", "Keys_Folders"), ("F2, F5", "Keys_Files"),
     ];
 
@@ -120,7 +120,7 @@ public sealed partial class PreferencesView : UserControl, ISheet
     {
         model.Preferences = model.Preferences with
         {
-            Notifies = Notifies.IsOn, ShowsText = ShowsText.IsOn, HasSound = HasSound.IsOn,
+            Notifies = Notifies.IsOn, ShowsText = ShowsText.IsOn,
             ShowsWebPictures = WebPictures.IsOn, ReplacesSmileys = Smileys.IsOn, KeepsChats = Keeps.IsOn,
         };
         Show();
@@ -137,8 +137,10 @@ public sealed partial class PreferencesView : UserControl, ISheet
     private void Show()
     {
         var now = model.Preferences;
-        ShowsText.IsEnabled = HasSound.IsEnabled = now.Notifies;
+        ShowsText.IsEnabled = now.Notifies;
         foreach (var (box, _) in told) box.IsEnabled = now.Notifies;
+        // The sound is that of the notification.
+        foreach (var (box, what) in sounding) box.IsEnabled = now.IsAllowed(what);
         Face.Portrait = new Portrait(now.Nick, now.Picture);
         NoPicture.IsEnabled = now.Picture is not null;
         Folder.Text = Desk.Downloads;

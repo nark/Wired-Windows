@@ -4,11 +4,35 @@ namespace Wired.ViewModels;
 
 public enum WatchColor { Blue, Green, Yellow, Orange, Red, Pink, Purple, Gray }
 
-/// <summary>A word to be told of, as of one's own name, and the colour of the messages that hold it.</summary>
-public sealed record WatchedWord(string Word, WatchColor Color = WatchColor.Blue);
+/// <summary>A word to be told of, and the colour of the messages that hold it.</summary>
+public sealed record WatchedWord(string Word, WatchColor Color = WatchColor.Blue)
+{
+    /// <summary>As a word of its own: "ail" is not in "travail".</summary>
+    internal bool IsIn(string text)
+    {
+        if (Word.Length < 2) return false;
+        for (var at = 0; (at = text.IndexOf(Word, at, StringComparison.CurrentCultureIgnoreCase)) >= 0; at++)
+        {
+            var end = at + Word.Length;
+            if ((at == 0 || !char.IsLetterOrDigit(text[at - 1])) && (end >= text.Length || !char.IsLetterOrDigit(text[end]))) return true;
+        }
+        return false;
+    }
+}
 
 /// <summary>What is typed for a face, and what is sent instead.</summary>
 public sealed record Smiley(string Sign, string Emoji);
+
+/// <summary>What names the user: neither the colour of what is not read, nor that of an error, nor one of the watched words alone.</summary>
+public static class MentionTint
+{
+    /// <summary>Under a white "@".</summary>
+    public static Rgb Fill { get; } = new Shade(0.56, 0.15, 48).Readable([Rgb.White], 4.6, isDarker: true);
+    public static Themed Ground { get; } = new(new Shade(0.955, 0.03, 60).Rgb, new Shade(0.31, 0.045, 55).Rgb);
+    /// <summary>Behind the name, in the text.</summary>
+    public static Themed Strong { get; } = new(new Shade(0.87, 0.085, 65).Rgb, new Shade(0.43, 0.085, 55).Rgb);
+    public static Themed Edge { get; } = new(new Shade(0.60, 0.15, 48).Rgb, new Shade(0.74, 0.13, 55).Rgb);
+}
 
 /// <summary>The colours of the messages that hold a watched word: a soft ground, on which the text stays easy to read, and a strong edge.</summary>
 public static class WatchTint

@@ -181,4 +181,6 @@ public interface IComposer : INotifyPropertyChanged
     void Attach(IEnumerable<string> paths);
     /// <summary>What was sent before comes back in the field.</summary>
     bool Recall(bool isBack) => false;
+    /// <summary>Null where nobody is named: in a private message.</summary>
+    NickCompletion? Completion => null;
 }

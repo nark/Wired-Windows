@@ -43,7 +43,9 @@ internal sealed class Toasts : IDisposable
     private void Show(Notice notice)
     {
         if (manager is null) return;
-        var builder = new AppNotificationBuilder().AddArgument("open", notice.Key).AddText(notice.Title).AddText(notice.Text);
+        var builder = new AppNotificationBuilder().AddArgument("open", notice.Target).AddText(notice.Title);
+        if (notice.Place.Length > 0) builder.AddText(notice.Place);
+        builder.AddText(notice.Text);
         if (!notice.HasSound) builder.MuteAudio();
         var made = builder.BuildNotification();
         (made.Tag, made.Group, made.SuppressDisplay, made.ExpiresOnReboot) = (Tag(notice.Key), Group, notice.IsQuiet, true);

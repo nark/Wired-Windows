@@ -47,7 +47,6 @@
           </StackPanel>
           <StackPanel Style="{StaticResource CardStack}">
             <ToggleSwitch x:Name="ShowsText" x:Uid="Preferences_ShowsText" />
-            <ToggleSwitch x:Name="HasSound" x:Uid="Preferences_HasSound" />
           </StackPanel>
           <StackPanel Style="{StaticResource CardStack}">
             <TextBlock x:Uid="Preferences_Events" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />

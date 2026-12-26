@@ -18,6 +18,11 @@
         </DataTemplate>
       </ListView.ItemTemplate>
     </ListView>
+    <ListView x:Name="Nicks" x:Uid="Composer_Nicks" MaxHeight="220"  SelectionMode="Single" IsItemClickEnabled="True" IsTabStop="False" CornerRadius="8" BorderThickness="1"
+              Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="Collapsed">
+      <ListView.ItemContainerTransitions><TransitionCollection /></ListView.ItemContainerTransitions>
+      <ListView.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{x:Bind}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></DataTemplate></ListView.ItemTemplate>
+    </ListView>
     <TextBlock x:Name="Problem" Grid.Row="1" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" />
     <c:DraftFilesView x:Name="Joined" Grid.Row="2" />
     <c:WritingBar x:Name="Bar" Grid.Row="3" Visibility="Collapsed" />

@@ -111,6 +111,15 @@ internal sealed class HappeningTests
             var file = new PreferenceFile(Path.Combine(folder.FullName, "p.json"));
             file.SavePreferences(new() { Tidings = new([Happening.Left], [], [Happening.Fault]) });
             Check.That(file.LoadPreferences().Told is { Notified: [Happening.Left], Flashing.Count: 0, InChat: [Happening.Fault] });
+            // Until beta 28, 14 was for a message that names the user as for a watched word: what was chosen goes on for each.
+            Preferences Read(string json) { File.WriteAllText(Path.Combine(folder.FullName, "p.json"), json); return file.LoadPreferences(); }
+            Check.That(Read("""{"HasSound":true,"Tidings":{"Notified":[8,14],"Flashing":[14],"InChat":[4]}}""").Told is { } carried && carried.Notified.SequenceEqual([Happening.Private, Happening.Watched, Happening.Mentioned, Happening.MentionedOnBoard]) && carried.Flashing.SequenceEqual([Happening.Watched, Happening.Mentioned, Happening.MentionedOnBoard]) && carried.InChat.SequenceEqual([Happening.Arrived]) && carried.Sounding!.Contains(Happening.Private));
+            Check.That(Read("""{"Tidings":{"Notified":[8],"Flashing":[],"InChat":[]}}""").Told is { Notified: [Happening.Private] }, "whoever did not want it does not get it");
+            Check.That(Read("""{"NotifiesMentions":false}""").Told is { } quiet && !quiet.Notified.Contains(Happening.Mentioned) && !quiet.Notified.Contains(Happening.Watched));
+            Check.That(Read("{}").Told is { } usual && usual.Notified.Contains(Happening.Mentioned) && usual.Notified.Contains(Happening.MentionedOnBoard) && usual.Sounding!.SequenceEqual([Happening.Mentioned, Happening.MentionedOnBoard]) && !usual.InChat.Contains(Happening.Mentioned));
+            // Once chosen here, each is for itself.
+            file.SavePreferences(new() { Tidings = new([Happening.Watched], [], [], [Happening.Watched]) });
+            Check.That(file.LoadPreferences().Told is { Notified: [Happening.Watched], Sounding: [Happening.Watched] });
             File.WriteAllText(Path.Combine(folder.FullName, "p.json"), """{"Nick":"Rosa","Tidings":{"Notified":null}}""");
             Check.That(file.LoadPreferences() is { Nick: "Rosa", Told.Notified.Count: > 0 });
         }

@@ -20,7 +20,10 @@ public sealed partial class ComposerView : UserControl
     {
         InitializeComponent();
         Bar.Serve(Input, Sight, Page);
+        nicks = new(Input, Nicks);
     }
+
+    private readonly NickField nicks;
 
     private void EmojiClicked(object sender, RoutedEventArgs e) => EmojiPicker.Ask(EmojiButton, emoji => WritingBar.InsertIn(Input, emoji), stays: true);
 
@@ -65,6 +68,7 @@ public sealed partial class ComposerView : UserControl
             source = value;
             command = source?.Send;
             Joined.Files = source?.Files;
+            nicks.Completion = source?.Completion;
             // A post is longer than a message, and may have a shape.
             Bar.See(isSeen: false);
             Bar.Visibility = Paint.ShownIf(source is BoardsModel);
@@ -194,6 +198,7 @@ public sealed partial class ComposerView : UserControl
                     return;
             }
         }
+        if (nicks.Handles(e)) return;
         if (e.Key is VirtualKey.Up or VirtualKey.Down && Keys.IsDown(VirtualKey.Control) && !Keys.IsDown(VirtualKey.Shift))
         {
             e.Handled = true;

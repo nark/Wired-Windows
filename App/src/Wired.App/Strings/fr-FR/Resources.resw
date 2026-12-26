@@ -72,9 +72,13 @@
   <data name="Menu_Disconnect.Text" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Menu_Edit.Text" xml:space="preserve"><value>Modifier…</value></data>
   <data name="Menu_Remove.Text" xml:space="preserve"><value>Retirer…</value></data>
-  <data name="Section_Chat.Content" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Section_ChatWord.Text" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discussion</value></data>
   <data name="Section_Messages.Content" xml:space="preserve"><value>Messages</value></data>
-  <data name="Section_Boards.Content" xml:space="preserve"><value>Forums</value></data>
+  <data name="Section_BoardsWord.Text" xml:space="preserve"><value>Forums</value></data>
+  <data name="Section_Boards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Forums</value></data>
+  <data name="Section_Boards.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Forums</value></data>
   <data name="Section_Info.Content" xml:space="preserve"><value>À propos</value></data>
   <data name="Empty_Title.Text" xml:space="preserve"><value>Bienvenue dans Wired</value></data>
   <data name="Empty_Text.Text" xml:space="preserve"><value>Ajoutez l’adresse d’un serveur pour rejoindre ses discussions, ses forums et ses fichiers.</value></data>
@@ -283,6 +287,7 @@
   <data name="Reason_folder_missing" xml:space="preserve"><value>Le dossier des téléchargements n’existe plus.</value></data>
   <data name="Reason_interrupted" xml:space="preserve"><value>Le transfert a été interrompu. Réessayez : il reprendra où il en était.</value></data>
   <data name="Reason_invalid_answer" xml:space="preserve"><value>Ce que le serveur a envoyé n’est pas ce qu’il avait annoncé.</value></data>
+  <data name="Reason_suspended" xml:space="preserve"><value>Déconnecté pendant que Wired était en veille.</value></data>
   <data name="Reason_already_running" xml:space="preserve"><value>Ce transfert est déjà en cours.</value></data>
   <data name="Reason_internal_error" xml:space="preserve"><value>Le serveur a rencontré un problème.</value></data>
   <data name="Section_Files.Content" xml:space="preserve"><value>Fichiers</value></data>
@@ -349,7 +354,6 @@
   <data name="Rail_Preferences.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Réglages</value></data>
   <data name="Preferences_Notifies.Header" xml:space="preserve"><value>Notifications</value></data>
   <data name="Preferences_ShowsText.Header" xml:space="preserve"><value>Montrer le texte des messages</value></data>
-  <data name="Preferences_HasSound.Header" xml:space="preserve"><value>Jouer un son</value></data>
   <data name="App_Demonstration" xml:space="preserve"><value>Démonstration — serveurs et personnes inventés</value></data>
   <data name="Obstacle_Title.Text" xml:space="preserve"><value>Cette copie de Wired n’est pas complète</value></data>
   <data name="Obstacle_Missing" xml:space="preserve"><value>La partie de Wired qui parle aux serveurs n’est pas dans ce dossier. Cette copie ne peut se connecter à aucun serveur. Ni votre ordinateur, ni votre connexion ne sont en cause.</value></data>
@@ -465,7 +469,7 @@
   <data name="Reason_already_on_chat" xml:space="preserve"><value>Cette personne est déjà dans le salon.</value></data>
   <data name="Reason_invalid_message" xml:space="preserve"><value>Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.</value></data>
   <data name="Reason_cannot_be_disconnected" xml:space="preserve"><value>Cette personne ne peut pas être déconnectée.</value></data>
-  <data name="Preferences_About.Text" xml:space="preserve"><value>Les annonces et les invitations comptent aussi. Rien ne surgit tant que Wired est au premier plan.</value></data>
+  <data name="Preferences_About.Text" xml:space="preserve"><value>Rien ne surgit tant que Wired est au premier plan, sauf quand quelqu’un vous mentionne ailleurs que dans ce que vous lisez.</value></data>
   <data name="File_NotFound" xml:space="preserve"><value>Rien trouvé sur ce serveur.</value></data>
   <data name="Board_NotFound" xml:space="preserve"><value>Rien trouvé dans les forums.</value></data>
   <data name="Files_Search.PlaceholderText" xml:space="preserve"><value>Chercher sur le serveur</value></data>
@@ -667,7 +671,6 @@
   <data name="Settings_Uploads.Header" xml:space="preserve"><value>Envois à la fois</value></data>
   <data name="Settings_DownloadSpeed.Header" xml:space="preserve"><value>Vitesse des téléchargements, en Ko/s</value></data>
   <data name="Settings_UploadSpeed.Header" xml:space="preserve"><value>Vitesse des envois, en Ko/s</value></data>
-  <data name="Settings_Limits.Text" xml:space="preserve"><value>0 veut dire sans limite.</value></data>
   <data name="Settings_Registers.Header" xml:space="preserve"><value>Faire connaître ce serveur à des annuaires</value></data>
   <data name="Settings_IsTracker.Header" xml:space="preserve"><value>Ce serveur est lui-même un annuaire</value></data>
   <data name="Settings_Categories.Header" xml:space="preserve"><value>Ses catégories, une par ligne</value></data>
@@ -1163,9 +1166,9 @@
   <data name="Draft_OnceAbout.Text" xml:space="preserve"><value>« Se connecter seulement » n’ajoute pas ce serveur : à la fermeture de Wired, seule l’identité qu’il a montrée est gardée, pour le reconnaître.</value></data>
   <data name="Preferences_OpensLinks.Header" xml:space="preserve"><value>Ouvrir les adresses wired:// avec Wired</value></data>
   <data name="Preferences_OpensLinksAbout.Text" xml:space="preserve"><value>Pour votre compte Windows seulement. Wired demande toujours avant de se connecter ou de télécharger. Désactivez-le avant de supprimer Wired : ce qui ouvrait ces adresses avant les retrouve.</value></data>
-  <data name="Watch_Title.Text" xml:space="preserve"><value>Mots à signaler</value></data>
-  <data name="Watch_About.Text" xml:space="preserve"><value>Un message qui contient l’un d’eux vous est signalé, comme s’il contenait votre nom, et prend la couleur du mot.</value></data>
-  <data name="Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mots à signaler</value></data>
+  <data name="Watch_Title.Text" xml:space="preserve"><value>Mots surveillés</value></data>
+  <data name="Watch_About.Text" xml:space="preserve"><value>Un message qui contient l’un d’eux prend la couleur du mot. Le signaler ou non se choisit dans Notifications.</value></data>
+  <data name="Watch_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mots surveillés</value></data>
   <data name="Watch_Add.Content" xml:space="preserve"><value>Ajouter un mot</value></data>
   <data name="Watch_Word" xml:space="preserve"><value>Mot</value></data>
   <data name="Watch_Remove" xml:space="preserve"><value>Retirer ce mot</value></data>
@@ -1211,10 +1214,13 @@
   <data name="Preferences_Events.Text" xml:space="preserve"><value>Ce qui est signalé, et comment</value></data>
   <data name="Preferences_EventsAbout.Text" xml:space="preserve"><value>Les sons et le volume sont ceux que Windows donne aux notifications.</value></data>
   <data name="Happening_WayNotice" xml:space="preserve"><value>Notification</value></data>
+  <data name="Happening_WaySound" xml:space="preserve"><value>Son bruit</value></data>
   <data name="Happening_WayFlash" xml:space="preserve"><value>Barre des tâches clignote</value></data>
   <data name="Happening_WayChat" xml:space="preserve"><value>Ligne dans la discussion</value></data>
   <data name="Happening_Private" xml:space="preserve"><value>Message privé</value></data>
-  <data name="Happening_Named" xml:space="preserve"><value>Message qui me nomme, ou qui contient un mot surveillé</value></data>
+  <data name="Happening_Mentioned" xml:space="preserve"><value>Mention dans une discussion</value></data>
+  <data name="Happening_MentionedOnBoard" xml:space="preserve"><value>Mention sur un forum</value></data>
+  <data name="Happening_Watched" xml:space="preserve"><value>Message qui contient un mot surveillé</value></data>
   <data name="Happening_Invited" xml:space="preserve"><value>Invitation à un salon privé</value></data>
   <data name="Happening_Announced" xml:space="preserve"><value>Annonce</value></data>
   <data name="Happening_ChatSaid" xml:space="preserve"><value>Tout message d’un salon</value></data>
@@ -1329,4 +1335,38 @@
   <data name="Links_Refused" xml:space="preserve"><value>Windows a refusé : ce qui ouvre les adresses wired:// n’a pas changé.</value></data>
   <data name="Preferences_LinksOther" xml:space="preserve"><value>En ce moment, c’est {0} qui les ouvre.</value></data>
   <data name="Links_AskWhere" xml:space="preserve"><value>Cela ne vaut que pour votre compte Windows. Les réglages permettent d’en changer à tout moment, page « À propos ».</value></data>
+  <data name="Mention_Mark" xml:space="preserve"><value>Vous mentionne</value></data>
+  <data name="Line_Mentions" xml:space="preserve"><value>Vous mentionne.</value></data>
+  <data name="Talk_AccessibleMentions" xml:space="preserve"><value>{0}, {1} non lus, dont {2} qui vous mentionnent</value></data>
+  <data name="Server_AccessibleMentions" xml:space="preserve"><value>{0}, {1}, {2} non lus, dont {3} qui vous mentionnent</value></data>
+  <data name="Notice_Mentioned" xml:space="preserve"><value>{0} vous a mentionné</value></data>
+  <data name="Told_Mentioned" xml:space="preserve"><value>{0} vous a mentionné dans « {1} » : {2}</value></data>
+  <data name="Told_MentionedOnBoard" xml:space="preserve"><value>{0} vous a mentionné sur les forums, dans « {1} ».</value></data>
+  <data name="Transcript_MentionCount" xml:space="preserve"><value>Aller au prochain message qui vous mentionne, {0} non vus</value></data>
+  <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aller à la mention suivante</value></data>
+  <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Aller à la mention suivante (Ctrl+Maj+M)</value></data>
+  <data name="Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Personnes</value></data>
+  <data name="Nicks_Spoken" xml:space="preserve"><value>{0}, {1} sur {2}</value></data>
+  <data name="Keys_Mention" xml:space="preserve"><value>Prochain message qui vous mentionne</value></data>
+  <data name="Keys_Complete" xml:space="preserve"><value>En écrivant : les personnes à mentionner ; la fin d’un pseudo</value></data>
+  <data name="Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Où chercher</value></data>
+  <data name="Files_Everywhere.Text" xml:space="preserve"><value>Tout le serveur</value></data>
+  <data name="File_InFolder" xml:space="preserve"><value>« {0} »</value></data>
+  <data name="File_Limit" xml:space="preserve"><value>Incomplet : le serveur en donne 1 000 au plus. Précisez, ou choisissez un dossier.</value></data>
+  <data name="File_LimitElsewhere" xml:space="preserve"><value>Incomplet : ce serveur cherche partout et donne 1 000 résultats au plus. Il peut en manquer dans ce dossier.</value></data>
+  <data name="Transfer_Finishing" xml:space="preserve"><value>Ses {0} sont envoyés. Le serveur n’a pas encore tout lu.</value></data>
+  <data name="Account_LimitsPart.Text" xml:space="preserve"><value>Limites</value></data>
+  <data name="Account_Limits.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Limites des transferts</value></data>
+  <data name="Limit_download_limit" xml:space="preserve"><value>Téléchargements à la fois</value></data>
+  <data name="Limit_upload_limit" xml:space="preserve"><value>Envois à la fois</value></data>
+  <data name="Limit_download_speed_limit" xml:space="preserve"><value>Vitesse de tous les téléchargements réunis, en Ko/s</value></data>
+  <data name="Limit_upload_speed_limit" xml:space="preserve"><value>Vitesse de tous les envois réunis, en Ko/s</value></data>
+  <data name="Limit_None" xml:space="preserve"><value>aucune limite</value></data>
+  <data name="Limit_Speed" xml:space="preserve"><value>{0} Ko/s</value></data>
+  <data name="Limit_Wrong" xml:space="preserve"><value>« {0} » : écrivez un nombre, ou 0 pour aucune limite.</value></data>
+  <data name="Limits_AboutUser" xml:space="preserve"><value>0 veut dire aucune limite. La plus stricte s’applique : celle du serveur, de ce compte, ou de l’un de ses groupes. Un Ko vaut 1000 octets. Un changement compte tout de suite, même pour les transferts en cours.</value></data>
+  <data name="Limits_AboutGroup" xml:space="preserve"><value>0 veut dire aucune limite. Elles valent pour chaque membre du groupe, pas pour le groupe entier. La plus stricte s’applique : celle du serveur, du compte, ou de l’un de ses groupes. Un Ko vaut 1000 octets.</value></data>
+  <data name="Limits_NotKept" xml:space="preserve"><value>Ce serveur est antérieur à la 3.0 bêta 29 : il ne garde ni n’applique les limites d’un compte ou d’un groupe.</value></data>
+  <data name="Limits_NotApplied" xml:space="preserve"><value>Ce serveur est antérieur à la 3.0 bêta 29 : il garde ces limites, mais ne les applique pas.</value></data>
+  <data name="Settings_LimitsApplied" xml:space="preserve"><value>0 veut dire aucune limite. Au-delà de ces nombres, les autres attendent leur tour. La vitesse est celle de tous les transferts réunis, partagée à parts égales. Un Ko vaut 1000 octets.</value></data>
 </root>

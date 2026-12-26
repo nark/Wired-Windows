@@ -95,6 +95,10 @@ internal static class Captures
         garden.Files.Choose(garden.Files.Folder, [garden.Files.Folder.Entries[2]]);
         await Shoot(window, "files", 1_500);
 
+        garden.Files.Find("a");
+        await Shoot(window, "files-search", 1_500);
+        garden.Files.Find("");
+
         // One that is over, others under way.
         garden.Files.Go("/");
         await Task.Delay(300);
@@ -120,6 +124,7 @@ internal static class Captures
         {
             await Apart("account", 820, 680, () => new Views.AccountEditor(account));
             await Apart("accounts-permissions", 820, 680, () => new Views.AccountEditor(account), prepare: view => view.ShowRightsForPicture());
+            await Apart("account-limits", 820, 680, () => new Views.AccountEditor(account), prepare: view => view.ShowLimitsForPicture());
         }
         garden.Administration.Part = AdministrationPart.Settings;
         await Shoot(window, "administration", 1_200);
@@ -145,7 +150,15 @@ internal static class Captures
             return new Views.ServerEditor(draft, _ => true);
         }, prepare: view => { if (Within(view, element => element is PasswordBox) is PasswordBox secret) secret.Password = "not a real one"; });
 
+        // It names the user less than a minute after the beginning: that is over by now.
         garden.Section = Section.Chat;
+        garden.Chats[0].Draft = "@";
+        await Task.Delay(400);
+        garden.Chats[0].Completion?.Update("@", 1);
+        await Shoot(window, "mention");
+        garden.Chats[0].Completion?.Close();
+        garden.Chats[0].Draft = "";
+
         model.TakeApart(garden);
         await Task.Delay(1_200);
         if (window.Openings.Shown.FirstOrDefault() is { } alone)
