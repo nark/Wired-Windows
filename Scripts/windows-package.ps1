@@ -62,6 +62,7 @@ function Package([string] $id) { if ($lock -match "(?s)`"$([regex]::Escape($id))
 $runtime = Get-ChildItem (Join-Path $packages "microsoft.netcore.app.runtime.win-$Arch") -Directory | Sort-Object { [version]$_.Name } | Select-Object -Last 1
 $texts = @{
     'Wired' = Join-Path $root 'LICENSE'
+    'Wired-notice' = Join-Path $root 'NOTICE'
     'THIRD-PARTY-NOTICES' = Join-Path $root 'THIRD-PARTY-NOTICES.md'
     'WiredSwift' = Join-Path $library 'LICENSE'
     'SocketSwift' = Join-Path $library 'Vendor\SocketSwift\LICENSE'
