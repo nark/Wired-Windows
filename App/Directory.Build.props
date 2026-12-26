@@ -15,7 +15,7 @@
     <!-- The version of all the Wired applications, and the build number that comes with it: 0 until it is known.
          These two lines are the only place to change. A tag is v<WiredVersion>+<WiredBuild>. -->
     <WiredVersion>3.0-beta.28</WiredVersion>
-    <WiredBuild>0</WiredBuild>
+    <WiredBuild>55</WiredBuild>
     <Version>$(WiredVersion)</Version>
     <!-- What the program shows and tells. windows-package.ps1 adds the commit. -->
     <InformationalVersion>$(WiredVersion)+$(WiredBuild)</InformationalVersion>
