@@ -3,7 +3,7 @@ using Wired.ViewModels;
 
 namespace Wired.Tests;
 
-/// <summary>"live5 host port folder specification what": uploads through a real network, to a server that reads slowly, or that vanishes. "what": slow, cancel, cut, fast.</summary>
+/// <summary>"live5 host port folder specification what": uploads through a real network, to a server that reads slowly, or that vanishes. "what": slow, cancel, cut, fast; paced and paced-cancel when it is the network that is slow.</summary>
 internal sealed partial class LiveTrial
 {
     public int RunUploads(string what)
@@ -45,23 +45,24 @@ internal sealed partial class LiveTrial
         }
 
         var watch = new Stopwatch();
-        if (what == "slow")
+        if (what is "slow" or "paced")
         {
-            Limit(1, 1);
+            Limit(1, what == "slow" ? 1 : 0);
             watch.Start();
-            var path = Send("lent.bin", 300_000);
+            var size = what == "slow" ? 300_000 : 1_200_000;
+            var path = Send("lent.bin", size);
             for (var over = false; !over && watch.Elapsed.TotalSeconds < 500; Thread.Sleep(1_000))
             {
                 var (percent, isOver, text) = alice.Thread.Ask(() => Of(alice.Server, "lent.bin") is var one ? (one.Percent, one.IsFinished || one.HasFailed, one.Detail) : default);
-                Console.WriteLine($"@@done {(long)(percent * 3_000)} {text}");
+                Console.WriteLine($"@@done {(long)(percent * size / 100)} {text}");
                 over = isOver;
             }
-            Say(alice.Thread.Ask(() => Of(alice.Server, "lent.bin").IsFinished), $"300 KB at 1 KB/s in {watch.Elapsed.TotalSeconds:0} s");
+            Say(alice.Thread.Ask(() => Of(alice.Server, "lent.bin").IsFinished), $"{size / 1000} KB in {watch.Elapsed.TotalSeconds:0} s");
             IsWhole(path);
         }
-        if (what == "cancel")
+        if (what is "cancel" or "paced-cancel")
         {
-            Limit(1, 1);
+            Limit(1, what == "cancel" ? 1 : 0);
             Send("un.bin", 3_000_000);
             Say(alice.Wait(server => Of(server, "un.bin").IsRunning, 15), "the first one runs");
             Send("deux.bin", 3_000_000);
