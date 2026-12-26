@@ -95,6 +95,12 @@ public sealed record Preferences
     public FileOrder FileOrder { get; init; }
     public bool IsFileOrderReversed { get; init; }
 
+    // The updates
+    public bool ChecksUpdates { get; init; } = true;
+    /// <summary>Null: as the version that runs.</summary>
+    public bool? WantsBetas { get; init; }
+    public DateTimeOffset? LastUpdateCheck { get; init; }
+
     /// <summary>What opened the wired:// addresses before Wired did, to be given back.</summary>
     public string FormerLinkProgram { get; init; } = "";
 

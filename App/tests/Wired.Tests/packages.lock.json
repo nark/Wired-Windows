@@ -2,12 +2,26 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "NetSparkleUpdater.Chaos.NaCl": {
+        "type": "Transitive",
+        "resolved": "0.9.4",
+        "contentHash": "bGUdkGMW/CvKFm6AMsufYJB9XpoK0TlRfIJ5yANZKhFUTSJe2gf6EO32ZgF9rT+S4h2ETdWHN/33weOnVFjWDQ=="
+      },
+      "NetSparkleUpdater.SparkleUpdater": {
+        "type": "Transitive",
+        "resolved": "3.1.0",
+        "contentHash": "ohFNB4q1zDBBoi+j2SBy41NgIJCuXSDRuUY/2ZjQwAgjyZIK4uQkcJDsx0tu00wHCcpRdQijdtcaRG164haAEQ==",
+        "dependencies": {
+          "NetSparkleUpdater.Chaos.NaCl": "0.9.4"
+        }
+      },
       "wired.bridge": {
         "type": "Project"
       },
       "wired.viewmodels": {
         "type": "Project",
         "dependencies": {
+          "NetSparkleUpdater.SparkleUpdater": "[3.1.0, )",
           "Wired.Bridge": "[3.0.0-beta.28, )"
         }
       }

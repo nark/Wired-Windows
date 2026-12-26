@@ -112,6 +112,12 @@
             <TextBlock x:Name="Version" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
             <TextBlock x:Name="Parts" Style="{StaticResource QuietText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
           </StackPanel>
+          <StackPanel x:Name="UpdateCard" Style="{StaticResource CardStack}" Visibility="Collapsed">
+            <ToggleSwitch x:Name="ChecksUpdates" x:Uid="Preferences_ChecksUpdates" />
+            <ToggleSwitch x:Name="WantsBetas" x:Uid="Preferences_WantsBetas" />
+            <Button x:Name="CheckNow" x:Uid="Preferences_CheckNow" Click="CheckNowClicked" />
+            <TextBlock x:Uid="Preferences_UpdatesAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+          </StackPanel>
           <StackPanel Style="{StaticResource CardStack}">
             <TextBlock x:Uid="Trouble_About" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
             <Button x:Uid="Trouble_Open" Click="LogClicked" />

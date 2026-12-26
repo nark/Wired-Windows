@@ -1369,4 +1369,33 @@
   <data name="Limits_NotKept" xml:space="preserve"><value>This server is older than 3.0 beta 29: it neither keeps nor applies the limits of an account or a group.</value></data>
   <data name="Limits_NotApplied" xml:space="preserve"><value>This server is older than 3.0 beta 29: it keeps these limits, but does not apply them.</value></data>
   <data name="Settings_LimitsApplied" xml:space="preserve"><value>0 means no limit. Beyond these numbers, the others wait for their turn. The speed is that of all transfers together, shared equally. A KB is 1000 bytes.</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Update</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Looking for a new version…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Wired is up to date.</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Wired {0} is available.</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading, {0} %</value></data>
+  <data name="Update_Verifying" xml:space="preserve"><value>Checking what was downloaded…</value></data>
+  <data name="Update_Closing" xml:space="preserve"><value>Wired closes, then opens again in its new version.</value></data>
+  <data name="Update_Last" xml:space="preserve"><value>Last looked for on {0:g}.</value></data>
+  <data name="Update_Problem_None" xml:space="preserve"><value>The update did not work.</value></data>
+  <data name="Update_Problem_Unreachable" xml:space="preserve"><value>The list of versions, or the new version, cannot be reached. Try again later.</value></data>
+  <data name="Update_Problem_NotSigned" xml:space="preserve"><value>What was received is not signed by the author of Wired. Nothing was installed.</value></data>
+  <data name="Update_Problem_Unreadable" xml:space="preserve"><value>The list of versions cannot be read. Nothing was installed.</value></data>
+  <data name="Update_Problem_WrongSize" xml:space="preserve"><value>The new version did not arrive whole. Nothing was installed.</value></data>
+  <data name="Update_Problem_DiskFull" xml:space="preserve"><value>There is not enough room on the disk. Nothing was installed.</value></data>
+  <data name="Update_Problem_CannotWrite" xml:space="preserve"><value>The new version cannot be written on the disk. Nothing was installed.</value></data>
+  <data name="Update_Problem_CannotStart" xml:space="preserve"><value>Windows, or an antivirus, does not let the installer start. You can install the new version by hand.</value></data>
+  <data name="Update_NotDone" xml:space="preserve"><value>The update could not be installed. The version you had is back, with your data.</value></data>
+  <data name="Update_Folder" xml:space="preserve"><value>Open the log</value></data>
+  <data name="Update_See" xml:space="preserve"><value>See</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>You have Wired {0}.</value></data>
+  <data name="Update_NowPortable" xml:space="preserve"><value>You have Wired {0}, in a folder you extracted: it is replaced by hand, or by the installer, which finds your data again.</value></data>
+  <data name="Update_Progress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Download</value></data>
+  <data name="Update_Cancel.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Update_Page.Content" xml:space="preserve"><value>Open the downloads page</value></data>
+  <data name="Update_Install.Content" xml:space="preserve"><value>Install</value></data>
+  <data name="Preferences_ChecksUpdates.Header" xml:space="preserve"><value>Look for a new version once a day</value></data>
+  <data name="Preferences_WantsBetas.Header" xml:space="preserve"><value>Include the beta versions</value></data>
+  <data name="Preferences_CheckNow.Content" xml:space="preserve"><value>Check now</value></data>
+  <data name="Preferences_UpdatesAbout.Text" xml:space="preserve"><value>Nothing is installed without your click. Nothing is said of you, nor of your computer.</value></data>
 </root>

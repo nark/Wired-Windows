@@ -1369,4 +1369,33 @@
   <data name="Limits_NotKept" xml:space="preserve"><value>Ce serveur est antérieur à la 3.0 bêta 29 : il ne garde ni n’applique les limites d’un compte ou d’un groupe.</value></data>
   <data name="Limits_NotApplied" xml:space="preserve"><value>Ce serveur est antérieur à la 3.0 bêta 29 : il garde ces limites, mais ne les applique pas.</value></data>
   <data name="Settings_LimitsApplied" xml:space="preserve"><value>0 veut dire aucune limite. Au-delà de ces nombres, les autres attendent leur tour. La vitesse est celle de tous les transferts réunis, partagée à parts égales. Un Ko vaut 1000 octets.</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Mise à jour</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Recherche d’une nouvelle version…</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Wired est à jour.</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Wired {0} est disponible.</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement, {0} %</value></data>
+  <data name="Update_Verifying" xml:space="preserve"><value>Vérification de ce qui a été téléchargé…</value></data>
+  <data name="Update_Closing" xml:space="preserve"><value>Wired se ferme, puis s’ouvre de nouveau dans sa nouvelle version.</value></data>
+  <data name="Update_Last" xml:space="preserve"><value>Dernière recherche le {0:g}.</value></data>
+  <data name="Update_Problem_None" xml:space="preserve"><value>La mise à jour n’a pas fonctionné.</value></data>
+  <data name="Update_Problem_Unreachable" xml:space="preserve"><value>La liste des versions, ou la nouvelle version, est inaccessible. Réessayez plus tard.</value></data>
+  <data name="Update_Problem_NotSigned" xml:space="preserve"><value>Ce qui a été reçu n’est pas signé par l’auteur de Wired. Rien n’a été installé.</value></data>
+  <data name="Update_Problem_Unreadable" xml:space="preserve"><value>La liste des versions est illisible. Rien n’a été installé.</value></data>
+  <data name="Update_Problem_WrongSize" xml:space="preserve"><value>La nouvelle version n’est pas arrivée entière. Rien n’a été installé.</value></data>
+  <data name="Update_Problem_DiskFull" xml:space="preserve"><value>Il n’y a pas assez de place sur le disque. Rien n’a été installé.</value></data>
+  <data name="Update_Problem_CannotWrite" xml:space="preserve"><value>La nouvelle version ne peut pas être écrite sur le disque. Rien n’a été installé.</value></data>
+  <data name="Update_Problem_CannotStart" xml:space="preserve"><value>Windows, ou un antivirus, ne laisse pas démarrer l’installeur. Vous pouvez installer la nouvelle version à la main.</value></data>
+  <data name="Update_NotDone" xml:space="preserve"><value>La mise à jour n’a pas pu être installée. La version que vous aviez est de retour, avec vos données.</value></data>
+  <data name="Update_Folder" xml:space="preserve"><value>Ouvrir le journal</value></data>
+  <data name="Update_See" xml:space="preserve"><value>Voir</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Vous avez Wired {0}.</value></data>
+  <data name="Update_NowPortable" xml:space="preserve"><value>Vous avez Wired {0}, dans un dossier que vous avez extrait : il se remplace à la main, ou par l’installeur, qui retrouve vos données.</value></data>
+  <data name="Update_Progress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Téléchargement</value></data>
+  <data name="Update_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Update_Page.Content" xml:space="preserve"><value>Ouvrir la page des téléchargements</value></data>
+  <data name="Update_Install.Content" xml:space="preserve"><value>Installer</value></data>
+  <data name="Preferences_ChecksUpdates.Header" xml:space="preserve"><value>Chercher une nouvelle version une fois par jour</value></data>
+  <data name="Preferences_WantsBetas.Header" xml:space="preserve"><value>Inclure les versions bêta</value></data>
+  <data name="Preferences_CheckNow.Content" xml:space="preserve"><value>Chercher maintenant</value></data>
+  <data name="Preferences_UpdatesAbout.Text" xml:space="preserve"><value>Rien n’est installé sans votre clic. Rien n’est dit de vous, ni de votre ordinateur.</value></data>
 </root>

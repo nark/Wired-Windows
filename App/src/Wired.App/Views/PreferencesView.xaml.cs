@@ -26,6 +26,12 @@ public sealed partial class PreferencesView : UserControl, ISheet
         ShowLinks();
         (OpensLinks.IsOn, OpensLinks.IsEnabled) = (links is { IsOn: true }, links is not null);
         OpensLinks.Toggled += (_, _) => TakeLinks();
+        if (App.Updates is { } updates)
+        {
+            (UpdateCard.Visibility, ChecksUpdates.IsOn, WantsBetas.IsOn) = (Visibility.Visible, updates.IsAutomatic, updates.WantsBetas);
+            ChecksUpdates.Toggled += (_, _) => updates.IsAutomatic = ChecksUpdates.IsOn;
+            WantsBetas.Toggled += (_, _) => updates.WantsBetas = WantsBetas.IsOn;
+        }
         MakeEvents(now.Told);
         (Version.Text, Parts.Text) = (Desk.Texts.Format("Preferences_Version", Desk.Version), Desk.Texts.Format("Preferences_Parts", Environment.Version, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture));
         Licences.Visibility = Paint.ShownIf(Directory.Exists(LicencesPath));
@@ -111,6 +117,12 @@ public sealed partial class PreferencesView : UserControl, ISheet
 
     private static string LicencesPath => Path.Combine(AppContext.BaseDirectory, "licenses");
 #pragma warning disable CA1822 // The code made from the XAML calls it on the view.
+    private void CheckNowClicked(object sender, RoutedEventArgs e)
+    {
+        if (App.Updates is not { } updates) return;
+        updates.Check.Execute(null);
+        MainWindow.ShowUpdate(updates);
+    }
     private void ErrorsClicked(object sender, RoutedEventArgs e) => Desk.ShowErrors();
     private void LogClicked(object sender, RoutedEventArgs e) => Desk.OpenFolder(Trouble.Folder);
     private void LicencesClicked(object sender, RoutedEventArgs e) => Desk.OpenFolder(LicencesPath);

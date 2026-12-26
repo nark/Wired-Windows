@@ -73,6 +73,7 @@ internal static class Paint
     public static Visibility AllApart(bool canConnect, bool hasServers, bool hasSelected) => Both(canConnect && hasServers, !hasSelected);
     public static Visibility Welcomes(bool canConnect, bool hasServers) => Both(canConnect, !hasServers);
     public static Visibility ShownIf(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+    public static Windows.UI.Text.FontWeight WeightIf(bool isTitle) => isTitle ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
     public static Visibility Shown(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
     // Banners: pictures drawn by strangers. Decoded small, and refused when they announce to be huge.

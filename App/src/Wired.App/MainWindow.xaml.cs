@@ -127,6 +127,21 @@ public sealed partial class MainWindow : Window
         return new(texts["Closing_AllTitle"], hasTransfers ? $"{windows}\n\n{texts["Closing_Transfers"]} {texts["Closing_Text"]}" : windows, texts["Closing_AllButton"]);
     }
 
+    /// <summary>For an update: the same questions as when the window is closed, before the installer starts.</summary>
+    internal async Task<bool> MayClose()
+    {
+        Openings.KeepPlaces();
+        Model.Leaving(Places.Of(AppWindow, Model.Preferences.Window));
+        if (!Sheet.MayCloseAll() || OneDialog.IsOpen) return false;
+        if (Model.TransfersUnderWay is 0) return true;
+        Hands.ComeForward();
+        return await Hands.Ask(LeaveQuestion()) == ContentDialogResult.Primary;
+    }
+
+    internal static void ShowUpdate(Updates updates) => Sheet.Show("update", 620, 620, () => new UpdateView(updates));
+    internal void Follow(Updates updates) => updates.Offered += update => Hands.Tell(texts.Format("Update_Available", update.Name), texts["Update_See"], () => ShowUpdate(updates));
+    internal void TellNotUpdated() => Hands.Tell(texts["Update_NotDone"], texts["Update_Folder"], () => Desk.OpenFolder(Trouble.Folder));
+
     private void TellTrouble() => TellTrouble(texts["Trouble_Text"]);
     private void TellTrouble(string text) => Hands.Tell(text, texts["Trouble_Folder"], () => Desk.OpenFolder(Trouble.Folder));
 

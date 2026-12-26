@@ -1366,3 +1366,33 @@ Limits_AboutGroup	0 means no limit. These apply to each member of the group, not
 Limits_NotKept	This server is older than 3.0 beta 29: it neither keeps nor applies the limits of an account or a group.	Ce serveur est antérieur à la 3.0 bêta 29 : il ne garde ni n’applique les limites d’un compte ou d’un groupe.
 Limits_NotApplied	This server is older than 3.0 beta 29: it keeps these limits, but does not apply them.	Ce serveur est antérieur à la 3.0 bêta 29 : il garde ces limites, mais ne les applique pas.
 Settings_LimitsApplied	0 means no limit. Beyond these numbers, the others wait for their turn. The speed is that of all transfers together, shared equally. A KB is 1000 bytes.	0 veut dire aucune limite. Au-delà de ces nombres, les autres attendent leur tour. La vitesse est celle de tous les transferts réunis, partagée à parts égales. Un Ko vaut 1000 octets.
+# Updates
+Update_Title	Update	Mise à jour
+Update_Checking	Looking for a new version…	Recherche d’une nouvelle version…
+Update_UpToDate	Wired is up to date.	Wired est à jour.
+Update_Available	Wired {0} is available.	Wired {0} est disponible.
+Update_Downloading	Downloading, {0} %	Téléchargement, {0} %
+Update_Verifying	Checking what was downloaded…	Vérification de ce qui a été téléchargé…
+Update_Closing	Wired closes, then opens again in its new version.	Wired se ferme, puis s’ouvre de nouveau dans sa nouvelle version.
+Update_Last	Last looked for on {0:g}.	Dernière recherche le {0:g}.
+Update_Problem_None	The update did not work.	La mise à jour n’a pas fonctionné.
+Update_Problem_Unreachable	The list of versions, or the new version, cannot be reached. Try again later.	La liste des versions, ou la nouvelle version, est inaccessible. Réessayez plus tard.
+Update_Problem_NotSigned	What was received is not signed by the author of Wired. Nothing was installed.	Ce qui a été reçu n’est pas signé par l’auteur de Wired. Rien n’a été installé.
+Update_Problem_Unreadable	The list of versions cannot be read. Nothing was installed.	La liste des versions est illisible. Rien n’a été installé.
+Update_Problem_WrongSize	The new version did not arrive whole. Nothing was installed.	La nouvelle version n’est pas arrivée entière. Rien n’a été installé.
+Update_Problem_DiskFull	There is not enough room on the disk. Nothing was installed.	Il n’y a pas assez de place sur le disque. Rien n’a été installé.
+Update_Problem_CannotWrite	The new version cannot be written on the disk. Nothing was installed.	La nouvelle version ne peut pas être écrite sur le disque. Rien n’a été installé.
+Update_Problem_CannotStart	Windows, or an antivirus, does not let the installer start. You can install the new version by hand.	Windows, ou un antivirus, ne laisse pas démarrer l’installeur. Vous pouvez installer la nouvelle version à la main.
+Update_NotDone	The update could not be installed. The version you had is back, with your data.	La mise à jour n’a pas pu être installée. La version que vous aviez est de retour, avec vos données.
+Update_Folder	Open the log	Ouvrir le journal
+Update_See	See	Voir
+Update_Now	You have Wired {0}.	Vous avez Wired {0}.
+Update_NowPortable	You have Wired {0}, in a folder you extracted: it is replaced by hand, or by the installer, which finds your data again.	Vous avez Wired {0}, dans un dossier que vous avez extrait : il se remplace à la main, ou par l’installeur, qui retrouve vos données.
+Update_Progress.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Download	Téléchargement
+Update_Cancel.Content	Cancel	Annuler
+Update_Page.Content	Open the downloads page	Ouvrir la page des téléchargements
+Update_Install.Content	Install	Installer
+Preferences_ChecksUpdates.Header	Look for a new version once a day	Chercher une nouvelle version une fois par jour
+Preferences_WantsBetas.Header	Include the beta versions	Inclure les versions bêta
+Preferences_CheckNow.Content	Check now	Chercher maintenant
+Preferences_UpdatesAbout.Text	Nothing is installed without your click. Nothing is said of you, nor of your computer.	Rien n’est installé sans votre clic. Rien n’est dit de vous, ni de votre ordinateur.

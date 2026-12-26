@@ -35,6 +35,9 @@ The program only names the fonts of Windows (Segoe, Cascadia, Consolas). It carr
 | Component | Version | Licence |
 |---|---|---|
 | [.NET](https://github.com/dotnet/runtime), with MsQuic and the components of its notices | 10.0 | MIT |
+| [NetSparkle](https://github.com/NetSparkleUpdater/NetSparkle), the core alone, for the list of versions | 3.1.0 | MIT |
+| [Chaos.NaCl](https://github.com/NetSparkleUpdater/Chaos.NaCl), for the Ed25519 signatures of the updates | 0.9.4 | MIT, with parts in the public domain |
+| [Inno Setup](https://jrsoftware.org/isinfo.php), in the installer and the program that uninstalls | 6.7 | Its own, of the BSD kind |
 | [Swift](https://github.com/swiftlang/swift): runtime, Foundation, Dispatch | 6.2.4 | Apache 2.0 with Runtime Library Exception |
 | [ICU](https://github.com/unicode-org/icu), in `_FoundationICU.dll` | 74.1 | Unicode License v3 |
 | [libxml2](https://gitlab.gnome.org/GNOME/libxml2), in `FoundationXML.dll` | 2.11.5 | MIT |

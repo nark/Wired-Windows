@@ -100,6 +100,8 @@ internal static class Pictures
         Try("DraftFilesView", () => new Controls.DraftFilesView { Files = server.Boards.NewFiles() });
         Try("PeopleList", () => new Controls.PeopleList { Chat = chat });
         Try("PreferencesView", () => new Views.PreferencesView(model));
+        Try("UpdateView", () => new Views.UpdateView(new(model, new(new("https://example.org/feed"), ""), new UpdateWeb(), new UpdateHost(() => Task.FromResult(false), () => { }), "", 1, "x64", isBeta: true)));
+        Row("a note", () => In(new Views.UpdateView(new(model, new(new("https://example.org/feed"), ""), new UpdateWeb(), new UpdateHost(() => Task.FromResult(false), () => { }), "", 1, "x64", isBeta: true)), "Notes"), new UpdateNote(false, true, [new("Un point", TextStyle.Bold)]));
         Try("TransfersView", () => new Views.TransfersView(model.Transfers, false));
         Try("ServerEditor, new", () => new Views.ServerEditor(model.NewDraft(), _ => true));
         Try("ServerEditor, known", () => new Views.ServerEditor(model.DraftOf(server), _ => true));

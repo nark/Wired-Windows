@@ -19,8 +19,15 @@ public sealed partial class App : Application
 #endif
         // Before anything else: the Wired that is there takes the address, and this one leaves without having touched its files nor its log.
         if (IsForLink && Door.Give(LinkProgram.AddressIn(Arguments) ?? "", LetComeForward)) Environment.Exit(0);
+        if (!IsDemonstration) Installed.TakeName();
+        if (Arguments is [Installed.Leaving]) { Installed.Leave(DataFolder, Links); Environment.Exit(0); }
         // Two at once would write over each other's servers and messages. One that does not answer is not waited for.
         if (!IsDemonstration) presence = new($"Wired.running.{Session}");
+        // Under a name the installer knows, for as long as something may be written.
+        if (!IsDemonstration) sign = new($"{Installed.Id}.running");
+#if PICTURES
+        if (!IsDemonstration) UpdateTrial.RunIfAsked(sign);
+#endif
         if (presence is { IsFirst: false } && Doorbell.Give("front", LetComeForward)) Environment.Exit(0);
         // At once: a first start takes seconds, during which one starts it again.
         if (!IsDemonstration)
@@ -56,7 +63,9 @@ public sealed partial class App : Application
     /// <summary>Rung by a Wired that is started while this one is there: it only asks to come in front.</summary>
     private static LinkDoor Doorbell { get; } = new($"Wired.front.{Session}");
     /// <summary>None for the demonstration, which writes nothing.</summary>
-    private readonly SinglePresence? presence;
+    private readonly SinglePresence? presence, sign;
+    /// <summary>Null in a program made without a key, and in the demonstration.</summary>
+    internal static Updates? Updates { get; private set; }
     private static string Session => $"{Environment.UserDomainName}.{Environment.UserName}.{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -128,15 +137,23 @@ public sealed partial class App : Application
 #if PICTURES
         Pictures.Mark("window made");
 #endif
+        if (!isDemonstration && UpdateSource.Of(typeof(App).Assembly) is { } source && int.TryParse(Edition.Name.Build, out var build))
+        {
+            var shown = window;
+            Updates = new(model, source, new UpdateWeb(), new UpdateHost(shown.MayClose, shown.Close), Path.Combine(DataFolder, "Updates"), build, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64", Edition.Name.Version.Contains("-beta.", StringComparison.Ordinal));
+            shown.Follow(Updates);
+        }
+        if (Arguments.Contains(Installed.NotUpdated)) window.TellNotUpdated();
         var toasts = new Toasts(model, isDemonstration);
         var queue = DispatcherQueue.GetForCurrentThread();
         if (!isDemonstration) Door.Listen(heard => queue.Later(() => { if (!model.Follow(heard)) Desk.ComeForward(); }, "an address from another program"));
         var taskbar = new Taskbar(model, WinRT.Interop.WindowNative.GetWindowHandle(window));
-        window.Closed += (_, _) => { Door.Dispose(); Doorbell.Dispose(); presence?.Dispose(); toasts.Dispose(); taskbar.Dispose(); model.Dispose(); Trouble.End(); };
+        window.Closed += (_, _) => { Door.Dispose(); Doorbell.Dispose(); presence?.Dispose(); toasts.Dispose(); taskbar.Dispose(); Updates?.Dispose(); model.Dispose(); Trouble.End(); sign?.Dispose(); };
         window.Activate();
         model.OpenFormerWindows();
         // Once the window is there: the servers can take their time.
         if (!isDemonstration) TrackerBrowser.Offer(model);
+        Updates?.Start();
         if (model.CanConnect) thread.Post(model.Start);
         if (address is not null) thread.Post(() => model.Follow(address));
 #if PICTURES

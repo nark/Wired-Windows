@@ -41,6 +41,13 @@
     <ProjectReference Include="..\Wired.ViewModels\Wired.ViewModels.csproj" />
     <None Include="$(WiredBridgeFolder)\*" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" Visible="false" Condition="Exists('$(WiredBridgeFolder)')" />
   </ItemGroup>
+  <ItemGroup Condition="'$(WiredUpdateKey)' != ''">
+    <AssemblyMetadata Include="UpdateFeed" Value="$(WiredUpdateFeed)" />
+    <AssemblyMetadata Include="UpdateKey" Value="$(WiredUpdateKey)" />
+    <!-- -p:WiredUpdateTrial=true: a list on this computer, without HTTPS, for the trials of the updates. Never published:
+         windows-package.ps1 looks for it. -->
+    <AssemblyMetadata Include="UpdateTrial" Value="true" Condition="'$(WiredUpdateTrial)' == 'true'" />
+  </ItemGroup>
   <!-- Trimmed: the screens find these by reflection, which the trimmer does not see. -->
   <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
     <TrimmerRootAssembly Include="WinRT.Runtime;Microsoft.WinUI;Wired;Wired.ViewModels;Wired.Bridge" />
