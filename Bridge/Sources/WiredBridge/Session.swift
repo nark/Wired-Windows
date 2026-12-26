@@ -387,6 +387,9 @@ final class Session: @unchecked Sendable {
         case .connectionDisconnect:
             disconnect()
             finish(request)
+        case .connectionSuspend:
+            suspend()
+            finish(request)
         case .connectionVerify:
             verify(request)
         case .connectionReconnects(let c):
@@ -510,7 +513,7 @@ final class Session: @unchecked Sendable {
         case .filesDelete(let c): changeFile("wired.file.delete", ["wired.file.path": c.path], request: request)
         case .transferDownload(let c): c.whole == true ? transfers.downloadFolder(c, request: request) : transfers.download(c, request: request)
         case .transferUpload(let c): c.whole == true ? transfers.uploadFolder(c, request: request) : transfers.upload(c, request: request)
-        case .transferCancel, .conversationRestore, .connectionRetry, .connectionDisconnect, .connectionVerify, .connectionReconnects, .trustAnswer, .trustForget, .identitySet, .identityPicture:
+        case .transferCancel, .conversationRestore, .connectionRetry, .connectionDisconnect, .connectionSuspend, .connectionVerify, .connectionReconnects, .trustAnswer, .trustForget, .identitySet, .identityPicture:
             break // handled without a connection
         }
     }
@@ -524,6 +527,18 @@ final class Session: @unchecked Sendable {
         question = nil
         retry.reset()
         stop("user")
+    }
+
+    /// The system is about to stop the program for a while, as phones do: the server is told goodbye now
+    /// rather than left with someone who no longer answers. `connection.retry` takes everything up again,
+    /// the chats joined by hand included. What waits for the user, or was stopped, stays as it is.
+    private func suspend() {
+        guard state == .online || state == .connecting || state == .waiting else { return }
+        let wasOnline = state == .online
+        dropLink()
+        if wasOnline { sessionEnded() }
+        retry.reset()
+        stop("suspended")
     }
 
     private func setPicture(_ picture: Data?, request: UInt64) {

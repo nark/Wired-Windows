@@ -68,6 +68,39 @@ final class RealServerTests: BridgeTestCase {
         XCTAssertEqual(try program.wait(alice, "chat.person") { $0.text("change") == "left" }.object("person")["nick"] as? String, "Robert")
     }
 
+    /// A phone that puts the program away, then takes it out again.
+    func testASuspendedSessionTakesUpEverythingAgain() throws {
+        let server = try server()
+        try server.addAccount("owner", password: "x")
+        let program = try program()
+        let witness = program.connect(server.port, login: "owner", password: "x", nick: "Witness")
+        try program.online(witness)
+        XCTAssertNil(try program.outcome(witness, "chat.create", ["name": "Second"]))
+        let phone = program.connect(server.port, nick: "Phone")
+        try program.online(phone)
+        let second = try program.wait(phone, "chats") { $0.list("chats").count == 2 }.list("chats")[1]["id"] as! Int
+        XCTAssertNil(try program.outcome(phone, "chat.join", ["chat": second]))
+
+        XCTAssertNil(try program.outcome(phone, "connection.suspend"))
+        try program.wait(phone, "connection") { $0.text("state") == "stopped" && $0.text("reason") == "suspended" }
+        // The others see them leave at once.
+        try program.wait(witness, "chat.person") { $0.text("change") == "left" && $0.object("person")["nick"] as? String == "Phone" }
+        // Not tried again by itself, and doing it twice changes nothing.
+        let attempts = program.all(phone, "connection").count
+        XCTAssertNil(try program.outcome(phone, "connection.suspend"))
+        usleep(700_000)
+        XCTAssertEqual(program.all(phone, "connection").count, attempts)
+        XCTAssertEqual(try program.outcome(phone, "chat.say", ["chat": 1, "text": "x"]), "not_connected")
+
+        let before = program.all(phone, "chat.people").count
+        XCTAssertNil(try program.outcome(phone, "connection.retry"))
+        // Both chats, the one joined by hand included.
+        let deadline = Date().addingTimeInterval(10)
+        while program.all(phone, "chat.people").count < before + 2, Date() < deadline { usleep(20_000) }
+        XCTAssertEqual(Set(program.all(phone, "chat.people").suffix(2).map { $0.number("chat") }), [1, second])
+        XCTAssertNil(try program.outcome(phone, "chat.say", ["chat": second, "text": "back"]))
+    }
+
     func testAWrongPasswordIsSaidAndNotTriedAgain() throws {
         let server = try server()
         try server.addAccount("alice", password: "right one")

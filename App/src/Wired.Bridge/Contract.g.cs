@@ -157,6 +157,8 @@ public sealed record ConnectionRetryCommand() : BridgeCommand { [JsonIgnore] pub
 
 public sealed record ConnectionDisconnectCommand() : BridgeCommand { [JsonIgnore] public override string CommandName => "connection.disconnect"; }
 
+public sealed record ConnectionSuspendCommand() : BridgeCommand { [JsonIgnore] public override string CommandName => "connection.suspend"; }
+
 public sealed record ConnectionVerifyCommand() : BridgeCommand { [JsonIgnore] public override string CommandName => "connection.verify"; }
 
 public sealed record ConnectionReconnectsCommand(bool On) : BridgeCommand { [JsonIgnore] public override string CommandName => "connection.reconnects"; }
@@ -401,6 +403,7 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(RequestFailedEvent))]
 [JsonSerializable(typeof(ConnectionRetryCommand))]
 [JsonSerializable(typeof(ConnectionDisconnectCommand))]
+[JsonSerializable(typeof(ConnectionSuspendCommand))]
 [JsonSerializable(typeof(ConnectionVerifyCommand))]
 [JsonSerializable(typeof(ConnectionReconnectsCommand))]
 [JsonSerializable(typeof(TrustAnswerCommand))]
@@ -552,6 +555,7 @@ public static class Contract
     {
         ConnectionRetryCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConnectionRetryCommand),
         ConnectionDisconnectCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConnectionDisconnectCommand),
+        ConnectionSuspendCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConnectionSuspendCommand),
         ConnectionVerifyCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConnectionVerifyCommand),
         ConnectionReconnectsCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConnectionReconnectsCommand),
         TrustAnswerCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.TrustAnswerCommand),

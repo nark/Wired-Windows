@@ -24,6 +24,7 @@
   "commands": {
     "connection.retry": {},
     "connection.disconnect": {},
+    "connection.suspend": {},
     "connection.verify": {},
     "connection.reconnects": {"on": "bool"},
     "trust.answer": {"question": "string", "accept": "bool"},
