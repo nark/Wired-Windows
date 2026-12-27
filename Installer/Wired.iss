@@ -25,6 +25,8 @@
 
 [Setup]
 AppId={#Id}
+; Started twice, the second one stops: together they would mix the former version and the new one.
+SetupMutex=Local\{#Id}.setup
 AppName={#Folder}
 AppVersion={#Version}
 AppVerName={#Folder} {#Shown}

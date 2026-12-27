@@ -62,6 +62,9 @@ Say ($code -ne 0 -and @(Differences $now (Sums)).Count -eq 0 -and -not (Test-Pat
 $mutex = New-Object Threading.Mutex $false, 'Local\fr.read-write.Wired.running'
 try { $code = Run $Installer 'open' } finally { $mutex.Dispose() }
 Say ($code -ne 0 -and @(Differences $now (Sums)).Count -eq 0) "Wired is open: refused with code $code, nothing changed"
+$mutex = New-Object Threading.Mutex $false, 'Local\fr.read-write.Wired.setup'
+try { $code = Run $Installer 'twice' } finally { $mutex.Dispose() }
+Say ($code -ne 0 -and @(Differences $now (Sums)).Count -eq 0 -and -not (Test-Path $before)) "another installer is running: refused with code $code, nothing changed"
 $build = (Get-ItemProperty $place).Build; Set-ItemProperty $place Build 2000000000 -Type DWord
 $code = Run $Installer 'older'; Set-ItemProperty $place Build $build -Type DWord
 Say ($code -ne 0 -and @(Differences $now (Sums)).Count -eq 0) "a newer version is there: refused with code $code, nothing changed"
@@ -69,12 +72,16 @@ Say ($code -ne 0 -and @(Differences $now (Sums)).Count -eq 0) "a newer version i
 # 4. Stopped in the middle, as by a power cut: the program that installs is ended while it writes
 $process = Start-Process $Installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$Log\cut.log`"" -PassThru
 for ($i = 0; $i -lt 600 -and -not ((Test-Path $before) -and (Test-Path "$app\coreclr.dll")); $i++) { Start-Sleep -Milliseconds 50 }
-# The installer works from a copy of itself in the temporary folder. That copy first: the other one ends with it.
-Get-Process | Where-Object { $_.Path -and $_.Path -like "$([IO.Path]::GetTempPath())is-*" -and $_.Path -like '*setup.tmp' } | Stop-Process -Force
+# The installer works from a copy of itself in the temporary folder. That copy first: the other one ends with it. Where that
+# folder is does not count: its name can be written in two ways.
+$copies = @(Get-Process | Where-Object { $_.Path -like '*\is-*.tmp\*-setup.tmp' })
+$wasWriting = $copies.Count -gt 0 -and -not $process.HasExited
+$copies | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
 if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 1
+$wasWriting = $wasWriting -and -not ($copies | Where-Object { Get-Process -Id $_.Id -ErrorAction SilentlyContinue })
 $hasProgram = Test-Path "$app\Wired.exe"
-Say ((Test-Path "$before\Wired.exe") -and -not $hasProgram) "stopped in the middle: the former version is whole beside, and nothing starts from the incomplete folder"
+Say ($wasWriting -and (Test-Path "$before\Wired.exe") -and -not $hasProgram) "stopped in the middle: the former version is whole beside, and nothing starts from the incomplete folder"
 $code = Run $Installer 'after the cut'
 Say ($code -eq 0 -and @(Differences $now (Sums)).Count -eq 0 -and -not (Test-Path $before)) "the installer started again puts everything right, the files of the user too: code $code"
 
