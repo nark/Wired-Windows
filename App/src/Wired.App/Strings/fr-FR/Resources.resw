@@ -1506,4 +1506,57 @@
   <data name="Settings_Description.Description" xml:space="preserve"><value>Une phrase ou deux sur ce qu’est ce serveur, montrées avant de se connecter.</value></data>
   <data name="Settings_DirectoriesAbout.Text" xml:space="preserve"><value>Un annuaire est un serveur qui en liste d’autres, pour qu’on les trouve. Ce serveur s’inscrit dans chaque annuaire ci-dessous, dans la catégorie choisie.</value></data>
   <data name="Settings_IsTrackerAbout.Text" xml:space="preserve"><value>D’autres serveurs peuvent alors s’inscrire ici, dans ces catégories, si l’un de vos comptes le leur permet.</value></data>
+  <data name="Admin_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Dashboard_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Relire</value></data>
+  <data name="Dashboard_Refresh.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Relire</value></data>
+  <data name="Dashboard_ToLookAt.Text" xml:space="preserve"><value>À regarder</value></data>
+  <data name="Dashboard_Ban.Content" xml:space="preserve"><value>Bannir l’adresse…</value></data>
+  <data name="Dashboard_Logins.Text" xml:space="preserve"><value>Connexions sur 7 jours</value></data>
+  <data name="Dashboard_NeedsActsText.Text" xml:space="preserve"><value>Demande la permission de voir l’historique.</value></data>
+  <data name="Dashboard_Chart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Connexions et échecs par jour sur les 7 derniers jours</value></data>
+  <data name="Dashboard_LoginsKey.Text" xml:space="preserve"><value>Connexions</value></data>
+  <data name="Dashboard_FailuresKey.Text" xml:space="preserve"><value>Échecs</value></data>
+  <data name="Dashboard_FromActs.Text" xml:space="preserve"><value>Compté d’après l’historique que garde le serveur.</value></data>
+  <data name="Dashboard_ConnectedTitle.Text" xml:space="preserve"><value>Connectés</value></data>
+  <data name="Dashboard_Nobody.Text" xml:space="preserve"><value>Personne d’autre n’est connecté.</value></data>
+  <data name="Dashboard_Recent.Text" xml:space="preserve"><value>Derniers évènements</value></data>
+  <data name="Dashboard_AllActs.Content" xml:space="preserve"><value>Tout l’historique</value></data>
+  <data name="Dashboard_NoRecent.Text" xml:space="preserve"><value>Rien sur les 7 derniers jours.</value></data>
+  <data name="Dashboard_Week.Text" xml:space="preserve"><value>Cette semaine</value></data>
+  <data name="Dashboard_FailuresFrom" xml:space="preserve"><value>{0} échecs de connexion en 24 heures depuis {1}</value></data>
+  <data name="Dashboard_WrongPasswords" xml:space="preserve"><value>{0} mauvais mots de passe en 24 heures, pour {1}</value></data>
+  <data name="Dashboard_Failures" xml:space="preserve"><value>{0} échecs de connexion en 24 heures</value></data>
+  <data name="Dashboard_LogErrors" xml:space="preserve"><value>{0} erreurs dans le journal du serveur en 24 heures</value></data>
+  <data name="Dashboard_Guest" xml:space="preserve"><value>Le compte invité existe : n’importe qui peut se connecter sans compte à lui.</value></data>
+  <data name="Dashboard_BansEnding" xml:space="preserve"><value>{0} bannissements prennent fin dans les 24 heures</value></data>
+  <data name="Dashboard_NoFailures" xml:space="preserve"><value>Pas d’échecs de connexion répétés</value></data>
+  <data name="Dashboard_NoErrors" xml:space="preserve"><value>Aucune erreur dans le journal en 24 heures</value></data>
+  <data name="Dashboard_Updated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
+  <data name="Dashboard_Connected" xml:space="preserve"><value>Connectés maintenant</value></data>
+  <data name="Dashboard_Transfers" xml:space="preserve"><value>Transferts en cours</value></data>
+  <data name="Dashboard_Files" xml:space="preserve"><value>Fichiers partagés</value></data>
+  <data name="Dashboard_Accounts" xml:space="preserve"><value>Comptes</value></data>
+  <data name="Dashboard_Idle" xml:space="preserve"><value>{0} inactifs</value></data>
+  <data name="Dashboard_AllActive" xml:space="preserve"><value>tous actifs</value></data>
+  <data name="Dashboard_NotAllowed" xml:space="preserve"><value>non permis à ce compte</value></data>
+  <data name="Dashboard_NoTransfer" xml:space="preserve"><value>aucun</value></data>
+  <data name="Dashboard_Groups" xml:space="preserve"><value>Groupes : {0}</value></data>
+  <data name="Dashboard_NeedsActs" xml:space="preserve"><value>la permission de voir l’historique</value></data>
+  <data name="Dashboard_NeedsLog" xml:space="preserve"><value>la permission de lire le journal</value></data>
+  <data name="Dashboard_NotChecked" xml:space="preserve"><value>Certaines vérifications demandent {0}.</value></data>
+  <data name="Dashboard_More" xml:space="preserve"><value>et {0} de plus</value></data>
+  <data name="Dashboard_Seen" xml:space="preserve"><value>Comptes venus</value></data>
+  <data name="Dashboard_SeenOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Dashboard_MostOften" xml:space="preserve"><value>Le plus souvent là</value></data>
+  <data name="Dashboard_MostUploaded" xml:space="preserve"><value>A le plus envoyé</value></data>
+  <data name="Dashboard_MostDownloaded" xml:space="preserve"><value>A le plus reçu</value></data>
+  <data name="Dashboard_SentReceived" xml:space="preserve"><value>Envoyé et reçu</value></data>
+  <data name="Dashboard_Bans" xml:space="preserve"><value>Bannissements</value></data>
+  <data name="Dashboard_Open_Activity" xml:space="preserve"><value>Voir l’activité</value></data>
+  <data name="Dashboard_Open_Acts" xml:space="preserve"><value>Voir l’historique</value></data>
+  <data name="Dashboard_Open_Log" xml:space="preserve"><value>Voir le journal</value></data>
+  <data name="Dashboard_Open_Accounts" xml:space="preserve"><value>Voir les comptes</value></data>
+  <data name="Dashboard_Open_Bans" xml:space="preserve"><value>Voir les bannissements</value></data>
+  <data name="Dashboard_Open_Settings" xml:space="preserve"><value>Voir les réglages</value></data>
+  <data name="Dashboard_Open_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
 </root>

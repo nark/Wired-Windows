@@ -91,6 +91,23 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
     private long Now => clock.GetUtcNow().ToUnixTimeMilliseconds();
     private long Ago(double hours) => Now - (long)(hours * 3_600_000);
 
+    private IEnumerable<ServerAct> Week()
+    {
+        (string Nick, string Login, string Address)[] people = [("Camille", "camille", "192.0.2.17"), ("Oskar", "oskar", "192.0.2.30"), ("Théo", "theo", "192.0.2.21"), ("Ana", "ana", "192.0.2.44"), ("Lou", "lou", "192.0.2.52")];
+        int[] perDay = [5, 7, 4, 9, 6, 8, 6];
+        for (var day = 0; day < 7; day++)
+            for (var at = 0; at < perDay[day]; at++)
+            {
+                var (nick, login, address) = people[(day + at) % people.Length];
+                yield return new(Ago(24 * (6 - day) + 2 + at), "user.logged_in", nick, login, address, []);
+            }
+        yield return new(Ago(30), "transfer.completed_file_upload", "Oskar", "oskar", "192.0.2.30", ["/Photos/Seeds.jpg", "48200000"]);
+        yield return new(Ago(50), "transfer.completed_file_download", "Ana", "ana", "192.0.2.44", ["/Plans/Garden.pdf", "12400000"]);
+        yield return new(Ago(70), "transfer.completed_file_upload", "Camille", "camille", "192.0.2.17", ["/Photos/Roses.jpg", "9100000"]);
+        for (var at = 0; at < 3; at++) yield return new(Ago(80 + at), "user.login_failed", "", "admin", "198.51.100.4", []);
+        for (var at = 0; at < 7; at++) yield return new(Ago(1 + at * 0.3), "user.login_failed", "", "admin", "203.0.113.9", []);
+    }
+
     public void Tell(ulong session, BridgeEvent told) => Received?.Invoke(WithMention(session, told) with { Session = session });
 
     // Who is named. The rule itself is in the library, and needs it: here a word that is the name, whatever the case.
@@ -415,6 +432,8 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 IReadOnlyList<ServerAct> acts = [new(Ago(0.5), "board.added_thread", "Théo", "theo", "192.0.2.21", [T("La porte de la cabane", "The door of the shed"), T("Jardin", "Garden")]), new(Ago(1), "user.login_failed", "", "admin", "203.0.113.9", []), new(Ago(1.5), "file.created_directory", "Camille", "camille", "192.0.2.17", ["/Photos"]), new(Ago(2), "user.logged_in", "Camille", "camille", "192.0.2.17", [])];
                 // The servers tell those of a period from the first to the last.
                 if (c.From is { } begins) acts = [new(begins + 3_600_000, "user.logged_in", "Oskar", "oskar", "192.0.2.30", []), new(begins + 90_000_000, "transfer.completed_file_upload", "Oskar", "oskar", "192.0.2.30", [T("/Photos/Semis.jpg", "/Photos/Seeds.jpg")])];
+                // A week for the dashboard: people who come back, what they send, and someone trying passwords.
+                if (c.Days == 8) acts = [.. acts, .. Week()];
                 Tell(id, new ActsEvent(acts, c.From));
                 if (c.From is null) After(session, 6, () => Tell(id, new ActEvent(new(Now, "file.previewed_file", "Oskar", "oskar", "192.0.2.30", [T("/Photos/Semis.jpg", "/Photos/Seeds.jpg")]))));
                 break;

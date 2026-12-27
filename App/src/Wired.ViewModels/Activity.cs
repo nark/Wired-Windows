@@ -68,6 +68,10 @@ public sealed class ActivityList : Observable
     }
 
     public Shelf Shelf { get; }
+    /// <summary>Everyone, whatever is looked for.</summary>
+    internal IReadOnlyCollection<ActivityModel> All => all.Values;
+    /// <summary>Told each time the list changes: the dashboard follows it too.</summary>
+    internal event Action? Moved;
     /// <summary>Changed in place: a list made anew every two seconds could neither be read nor clicked.</summary>
     public ObservableCollection<ActivityModel> Shown { get; } = [];
     public bool OnlyTransfers { get => onlyTransfers; set { if (Set(ref onlyTransfers, value)) Show(); } }
@@ -132,6 +136,7 @@ public sealed class ActivityList : Observable
         }
         Changed(nameof(Summary));
         Shelf.Refresh();
+        Moved?.Invoke();
     }
 
     internal void ConnectionLost()

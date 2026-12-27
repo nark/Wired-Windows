@@ -15,8 +15,9 @@ internal sealed class ChargeTests
         var stage = new Stage();
         stage.Online();
         stage.Tell(new PrivilegesEvent(Rights));
-        stage.Server.Section = Section.Administration;
+        // Chosen before: the dashboard, first, is not shown on the way.
         stage.Server.Administration.Part = part;
+        stage.Server.Section = Section.Administration;
         return (stage, stage.Server.Administration);
     }
 

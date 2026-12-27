@@ -1504,3 +1504,56 @@ Settings_Name.Description	Shown in the list of servers and at the top of each wi
 Settings_Description.Description	A sentence or two on what this server is for, shown before people connect.	Une phrase ou deux sur ce qu’est ce serveur, montrées avant de se connecter.
 Settings_DirectoriesAbout.Text	A directory is a server that lists others, so that people can find them. This server registers in each directory below, in the category you choose.	Un annuaire est un serveur qui en liste d’autres, pour qu’on les trouve. Ce serveur s’inscrit dans chaque annuaire ci-dessous, dans la catégorie choisie.
 Settings_IsTrackerAbout.Text	Other servers can then register here, in these categories, if one of your accounts lets them.	D’autres serveurs peuvent alors s’inscrire ici, dans ces catégories, si l’un de vos comptes le leur permet.
+Admin_Dashboard	Dashboard	Tableau de bord
+Dashboard_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Read again	Relire
+Dashboard_Refresh.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Read again	Relire
+Dashboard_ToLookAt.Text	To look at	À regarder
+Dashboard_Ban.Content	Ban the address…	Bannir l’adresse…
+Dashboard_Logins.Text	Logins over 7 days	Connexions sur 7 jours
+Dashboard_NeedsActsText.Text	Needs the permission to see the history.	Demande la permission de voir l’historique.
+Dashboard_Chart.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Logins and failed logins per day over the last 7 days	Connexions et échecs par jour sur les 7 derniers jours
+Dashboard_LoginsKey.Text	Logins	Connexions
+Dashboard_FailuresKey.Text	Failed logins	Échecs
+Dashboard_FromActs.Text	Counted from the history the server keeps.	Compté d’après l’historique que garde le serveur.
+Dashboard_ConnectedTitle.Text	Connected	Connectés
+Dashboard_Nobody.Text	Nobody else is connected.	Personne d’autre n’est connecté.
+Dashboard_Recent.Text	Latest events	Derniers évènements
+Dashboard_AllActs.Content	All the history	Tout l’historique
+Dashboard_NoRecent.Text	Nothing in the last 7 days.	Rien sur les 7 derniers jours.
+Dashboard_Week.Text	This week	Cette semaine
+Dashboard_FailuresFrom	{0} failed logins in 24 hours from {1}	{0} échecs de connexion en 24 heures depuis {1}
+Dashboard_WrongPasswords	{0} wrong passwords in 24 hours, for {1}	{0} mauvais mots de passe en 24 heures, pour {1}
+Dashboard_Failures	{0} failed logins in 24 hours	{0} échecs de connexion en 24 heures
+Dashboard_LogErrors	{0} errors in the server log in 24 hours	{0} erreurs dans le journal du serveur en 24 heures
+Dashboard_Guest	The guest account exists: anyone may log in without an account of their own.	Le compte invité existe : n’importe qui peut se connecter sans compte à lui.
+Dashboard_BansEnding	{0} bans end within 24 hours	{0} bannissements prennent fin dans les 24 heures
+Dashboard_NoFailures	No repeated failed logins	Pas d’échecs de connexion répétés
+Dashboard_NoErrors	No error in the log in 24 hours	Aucune erreur dans le journal en 24 heures
+Dashboard_Updated	Updated at {0}	Mis à jour à {0}
+Dashboard_Connected	Connected now	Connectés maintenant
+Dashboard_Transfers	Transfers in progress	Transferts en cours
+Dashboard_Files	Shared files	Fichiers partagés
+Dashboard_Accounts	Accounts	Comptes
+Dashboard_Idle	{0} idle	{0} inactifs
+Dashboard_AllActive	everyone active	tous actifs
+Dashboard_NotAllowed	not allowed to this account	non permis à ce compte
+Dashboard_NoTransfer	none	aucun
+Dashboard_Groups	{0} groups	Groupes : {0}
+Dashboard_NeedsActs	the permission to see the history	la permission de voir l’historique
+Dashboard_NeedsLog	the permission to read the log	la permission de lire le journal
+Dashboard_NotChecked	Some checks need {0}.	Certaines vérifications demandent {0}.
+Dashboard_More	and {0} more	et {0} de plus
+Dashboard_Seen	Accounts seen	Comptes venus
+Dashboard_SeenOf	{0} of {1}	{0} sur {1}
+Dashboard_MostOften	Most often here	Le plus souvent là
+Dashboard_MostUploaded	Sent the most	A le plus envoyé
+Dashboard_MostDownloaded	Received the most	A le plus reçu
+Dashboard_SentReceived	Sent and received	Envoyé et reçu
+Dashboard_Bans	Bans	Bannissements
+Dashboard_Open_Activity	Show activity	Voir l’activité
+Dashboard_Open_Acts	Show history	Voir l’historique
+Dashboard_Open_Log	Show the log	Voir le journal
+Dashboard_Open_Accounts	Show accounts	Voir les comptes
+Dashboard_Open_Bans	Show bans	Voir les bannissements
+Dashboard_Open_Settings	Show settings	Voir les réglages
+Dashboard_Open_Dashboard	Dashboard	Tableau de bord

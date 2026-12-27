@@ -1,0 +1,149 @@
+<UserControl x:Class="Wired.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels"
+             SizeChanged="SizeWasChanged">
+  <ScrollViewer>
+    <StackPanel Padding="20,8,20,24" Spacing="16" MaxWidth="1100">
+      <!-- Which server, and since when it runs. -->
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+        <StackPanel Spacing="2">
+          <TextBlock x:Name="ServerName" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock x:Name="ServerLine" Style="{StaticResource QuietText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+        </StackPanel>
+        <TextBlock x:Name="Updated" Grid.Column="1" Style="{StaticResource QuietText}" VerticalAlignment="Center" />
+        <Button x:Uid="Dashboard_Refresh" Grid.Column="2" Click="RefreshClicked" VerticalAlignment="Center"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button>
+      </Grid>
+
+      <ItemsRepeater x:Name="Tiles">
+        <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="200" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" /></ItemsRepeater.Layout>
+        <ItemsRepeater.ItemTemplate>
+          <DataTemplate x:DataType="vm:TileModel">
+            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,12" IsEnabled="{x:Bind CanOpen}" Click="TileClicked" AutomationProperties.Name="{x:Bind AccessibleName}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="8">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{x:Bind Title}" Style="{StaticResource QuietText}" />
+                <TextBlock Text="{x:Bind Value}" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind Detail}" Style="{StaticResource QuietText}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsRepeater.ItemTemplate>
+      </ItemsRepeater>
+
+      <!-- What to look at, the most serious first, with a way to do something about it. -->
+      <StackPanel Style="{StaticResource CardStack}">
+        <TextBlock x:Uid="Dashboard_ToLookAt" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level3" />
+        <ItemsControl x:Name="Concerns">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ConcernModel">
+              <Grid ColumnSpacing="10" Padding="0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <!-- Said by a sign and by words, not by a colour alone. -->
+                <Grid VerticalAlignment="Center">
+                  <FontIcon Glyph="&#xE83D;" FontSize="16" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsSecurity}" />
+                  <FontIcon Glyph="&#xE7BA;" FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsWarning}" />
+                  <FontIcon Glyph="&#xE946;" FontSize="16" Foreground="{ThemeResource SystemFillColorAttentionBrush}" Visibility="{x:Bind IsNote}" />
+                  <FontIcon Glyph="&#xE73E;" FontSize="16" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsFine}" />
+                </Grid>
+                <TextBlock Grid.Column="1" Text="{x:Bind Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="2" x:Uid="Dashboard_Ban" Visibility="{x:Bind c:Dashboarding.CanBan(Address)}" Click="BanClicked" />
+                <Button Grid.Column="3" Content="{x:Bind c:Dashboarding.OpenText(Part)}" AutomationProperties.Name="{x:Bind c:Dashboarding.OpenText(Part)}" Visibility="{x:Bind c:Dashboarding.CanOpen(Part)}" Click="ConcernClicked" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="NotChecked" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Grid x:Name="Cards" ColumnSpacing="12" RowSpacing="12">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+        <StackPanel x:Name="ChartCard" Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Dashboard_Logins" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level3" />
+          <StackPanel x:Name="ChartMissing" Visibility="Collapsed" Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE72E;" FontSize="12" /><TextBlock x:Uid="Dashboard_NeedsActsText" Style="{StaticResource QuietText}" /></StackPanel>
+          <ItemsControl x:Name="Days" x:Uid="Dashboard_Chart" Height="150">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DayModel">
+                <Grid Width="44" AutomationProperties.Name="{x:Bind AccessibleName}">
+                  <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                  <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                    <Rectangle Width="14" Height="{x:Bind LoginsHeight}" RadiusX="2" RadiusY="2" Fill="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Bottom" />
+                    <Rectangle Width="14" Height="{x:Bind FailuresHeight}" RadiusX="2" RadiusY="2" Fill="{ThemeResource SystemFillColorCriticalBrush}" VerticalAlignment="Bottom" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Text="{x:Bind Label}" Style="{StaticResource QuietText}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="6"><Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{ThemeResource AccentFillColorDefaultBrush}" /><TextBlock x:Uid="Dashboard_LoginsKey" Style="{StaticResource QuietText}" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6"><Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Fill="{ThemeResource SystemFillColorCriticalBrush}" /><TextBlock x:Uid="Dashboard_FailuresKey" Style="{StaticResource QuietText}" /></StackPanel>
+          </StackPanel>
+          <TextBlock x:Uid="Dashboard_FromActs" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel x:Name="PeopleCard" Grid.Column="1" Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Dashboard_ConnectedTitle" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level3" />
+          <ItemsControl x:Name="Connected">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActivityModel">
+                <Grid ColumnSpacing="10" Padding="0,4">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <c:PortraitView Portrait="{x:Bind Person.Portrait, Mode=OneWay}" Diameter="24" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Account="{x:Bind Person.Color, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource QuietText}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="More" Style="{StaticResource QuietText}" />
+          <TextBlock x:Name="Nobody" x:Uid="Dashboard_Nobody" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel x:Name="RecentCard" Grid.Row="1" Style="{StaticResource CardStack}">
+          <Grid>
+            <TextBlock x:Uid="Dashboard_Recent" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level3" />
+            <HyperlinkButton x:Uid="Dashboard_AllActs" HorizontalAlignment="Right" Padding="4,0" Click="AllActsClicked" />
+          </Grid>
+          <ItemsControl x:Name="Recent">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActModel">
+                <Grid ColumnSpacing="12" Padding="0,4">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="{x:Bind Time}" Style="{StaticResource QuietText}" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Who}" Style="{StaticResource QuietText}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="NoRecent" x:Uid="Dashboard_NoRecent" Style="{StaticResource QuietText}" />
+        </StackPanel>
+
+        <StackPanel x:Name="WeekCard" Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStack}">
+          <TextBlock x:Uid="Dashboard_Week" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level3" />
+          <ItemsControl x:Name="Week">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FactModel">
+                <Grid ColumnSpacing="8" Padding="0,3">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="{x:Bind Label}" Style="{StaticResource QuietText}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

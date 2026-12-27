@@ -239,7 +239,7 @@ public sealed class ServerModel : Observable
 
     internal bool IsShowing(Talk talk) => app.IsShowing(this) && (talk == selectedChat && section == Section.Chat || talk == Messages.Selected && section == Section.Messages);
     /// <summary>Even when another window is in front: one may keep an eye on it.</summary>
-    internal bool IsWatchingActivity => IsWatchingAdministration && Administration.Part == AdministrationPart.Activity;
+    internal bool IsWatchingActivity => IsWatchingAdministration && Administration.Part is AdministrationPart.Activity or AdministrationPart.Dashboard;
     internal bool IsWatchingAdministration => app.IsOnScreen(this) && section == Section.Administration;
     internal bool IsShowingBoards => app.IsShowing(this) && section == Section.Boards;
 
@@ -557,6 +557,19 @@ public sealed class ServerModel : Observable
     /// <summary>The answer to /stats, from what the server already told.</summary>
     public string StatisticsText => about is null ? "" : Statistics();
 
+    /// <summary>How long the server has been running.</summary>
+    public string UpText
+    {
+        get
+        {
+            if (about is null) return "";
+            var up = Clock.GetUtcNow() - DateTimeOffset.FromUnixTimeMilliseconds(about.StartTime);
+            return Texts.Format("Stats_Up", up.TotalDays >= 1 ? Texts.Format("Stats_Days", (int)up.TotalDays, up.Hours) : Texts.Format("Stats_Hours", Math.Max(0, up.Hours), Math.Max(0, up.Minutes)));
+        }
+    }
+    public ulong? FilesCount => about?.FilesCount;
+    public ulong? FilesSize => about?.FilesSize;
+
     internal string Statistics()
     {
         if (about is null) return Texts["Talk_NotConnected"];
@@ -693,7 +706,7 @@ public sealed class ServerModel : Observable
             case AccountEvent e: Administration.Apply(e); break;
             case BansEvent e: Administration.Apply(e); break;
             case LogEvent e: Administration.Apply(e); break;
-            case ActsEvent e: Administration.History.Apply(e); break;
+            case ActsEvent e: if (!Administration.Dashboard.Takes(e)) Administration.History.Apply(e); break;
             case ActsFirstEvent e: Administration.History.Apply(e); break;
             case ActEvent e: Administration.History.Apply(e); break;
             case AccountsChangedEvent: Administration.AccountsChanged(); break;

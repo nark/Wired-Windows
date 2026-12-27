@@ -4,7 +4,7 @@ using Wired.Bridge;
 namespace Wired.ViewModels;
 
 /// <summary>In the order of the Mac client.</summary>
-public enum AdministrationPart { Settings, Activity, Acts, Log, Accounts, Bans }
+public enum AdministrationPart { Dashboard, Settings, Activity, Acts, Log, Accounts, Bans }
 
 /// <summary>An account or a group, in the list.</summary>
 public sealed class AccountModel(ServerModel server, Account account)
@@ -37,6 +37,7 @@ public enum LogPeriod { All, LastHour, Today, Last24Hours, Last7Days, Day, Aroun
 
 public sealed class LogLineModel(ServerModel server, LogLine line)
 {
+    internal LogLine Line => line;
     /// <summary>In milliseconds since 1970, as the servers tell.</summary>
     internal long Moment => line.Time;
     public string Time => server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(line.Time));
@@ -131,7 +132,15 @@ public sealed class AdministrationModel : Observable
         LogShelf = Asked("Log_None", () => new LogOpenCommand());
         History = new(server, () => { Search = ""; Tell(); });
         SettingsShelf = Asked("Shelf_Loading", () => new SettingsReadCommand());
+        Dashboard = new(server, this);
+        Activity.Moved += () => { if (part == AdministrationPart.Dashboard) Dashboard.Compute(); };
     }
+
+    /// <summary>The first part: how the server is doing, from what the others read.</summary>
+    public DashboardModel Dashboard { get; }
+    internal IReadOnlyList<LogLineModel> LogLines => lines;
+    internal IReadOnlyList<AccountModel> AccountList => accounts;
+    private void Follow() { if (part == AdministrationPart.Dashboard && (Dashboard.Shelf.IsLoaded || Dashboard.Shelf.IsLoading)) Dashboard.Compute(); }
 
     public ActivityList Activity { get; }
     public Shelf AccountShelf { get; }
@@ -145,7 +154,7 @@ public sealed class AdministrationModel : Observable
     private bool May(AdministrationPart asked) => asked switch
     {
         AdministrationPart.Accounts => May("account.list_accounts"), AdministrationPart.Activity => May("user.get_users"), AdministrationPart.Bans => May("banlist.get_bans"), AdministrationPart.Log => May("log.view_log"),
-        AdministrationPart.Acts => May("events.view_events"), _ => May("settings.get_settings"),
+        AdministrationPart.Acts => May("events.view_events"), AdministrationPart.Dashboard => Dashboard.IsAllowed, _ => May("settings.get_settings"),
     };
     public IReadOnlyList<AdministrationPart> Parts => [.. Enum.GetValues<AdministrationPart>().Where(May)];
     /// <summary>For the others, this section does not exist.</summary>
@@ -158,7 +167,10 @@ public sealed class AdministrationModel : Observable
         {
             if (part == value) return;
             // The lines of the log come as long as someone looks at them.
-            if (part == AdministrationPart.Log && LogShelf.IsLoaded) { server.Ask(new LogCloseCommand()); LogShelf.Expire(); }
+            // Both read the log: from one to the other, it stays open.
+            static bool ReadsLog(AdministrationPart one) => one is AdministrationPart.Log or AdministrationPart.Dashboard;
+            if (ReadsLog(part) && !ReadsLog(value) && (LogShelf.IsLoaded || LogShelf.IsLoading)) { server.Ask(new LogCloseCommand()); LogShelf.Expire(); }
+            if (part == AdministrationPart.Dashboard) Dashboard.Shelf.Expire();
             if (part == AdministrationPart.Acts) History.Leave();
             part = value;
             Tell();
@@ -166,7 +178,7 @@ public sealed class AdministrationModel : Observable
         }
     }
 
-    public Shelf Shelf => part switch { AdministrationPart.Accounts => AccountShelf, AdministrationPart.Activity => Activity.Shelf, AdministrationPart.Bans => BanShelf, AdministrationPart.Log => LogShelf, AdministrationPart.Acts => History.Shelf, _ => SettingsShelf };
+    public Shelf Shelf => part switch { AdministrationPart.Dashboard => Dashboard.Shelf, AdministrationPart.Accounts => AccountShelf, AdministrationPart.Activity => Activity.Shelf, AdministrationPart.Bans => BanShelf, AdministrationPart.Log => LogShelf, AdministrationPart.Acts => History.Shelf, _ => SettingsShelf };
 
     internal void Look()
     {
@@ -330,6 +342,7 @@ public sealed class AdministrationModel : Observable
         if (!isWatchingAccounts) { isWatchingAccounts = true; server.Ask(new AccountsWatchCommand(true)); }
         AccountShelf.Loaded(accounts.Count > 0);
         Sift();
+        Follow();
         Tell();
     }
 
@@ -355,12 +368,13 @@ public sealed class AdministrationModel : Observable
     {
         Bans = [.. e.Bans.Select(ban => new BanModel(server, ban)).OrderBy(ban => ban.Address, StringComparer.Ordinal)];
         BanShelf.Loaded(Bans.Count > 0);
+        Follow();
         Tell();
     }
 
     internal void Apply(LogEvent e)
     {
-        if (part != AdministrationPart.Log && !e.First) return;
+        if (part is not AdministrationPart.Log and not AdministrationPart.Dashboard && !e.First) return;
         // The last on top: what just happened is what one looks for.
         if (e.First)
         {
@@ -376,7 +390,7 @@ public sealed class AdministrationModel : Observable
             lines.RemoveAt(lines.Count - 1);
         }
         LogShelf.Loaded(lines.Count > 0);
-        if (e.First) Tell();
+        if (e.First) { Follow(); Tell(); }
     }
 
     internal void Apply(SettingsEvent e)
@@ -396,6 +410,7 @@ public sealed class AdministrationModel : Observable
         isWatchingAccounts = false;
         Activity.ConnectionLost();
         History.ConnectionLost();
+        Dashboard.ConnectionLost();
         foreach (var shelf in new[] { AccountShelf, BanShelf, LogShelf, SettingsShelf }) shelf.Expire();
         Refresh();
     }

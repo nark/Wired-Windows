@@ -40,6 +40,8 @@ public sealed partial class AdministrationView : UserControl
         LogPeriodFilter.Picked += period => { if (Model is { } model) model.LogPeriod = Enum.TryParse<LogPeriod>(period, out var chosen) ? chosen : LogPeriod.All; ShowFilters(); };
         LevelFilter.Picked += level => { if (Model is { } model) model.OnlyLevel = uint.TryParse(level, out var chosen) ? chosen : null; ShowFilters(); };
         (KindFilter.Title, KindFilter.AllText, KindFilter.Values) = (texts["Account_Kind"], texts["Account_AllKinds"], () => [new("users", texts["Account_OnlyUsers"]), new("groups", texts["Account_OnlyGroups"])]);
+        Dashboard.PartAsked += part => { if (Model is { } model) model.Part = part; };
+        Dashboard.BanAsked += address => { if (Model is { } model) BanAsked?.Invoke(model, address); };
         KindFilter.Picked += kind => { if (Model is { } model) model.OnlyGroups = kind is null ? null : kind == "groups"; ShowFilters(); };
     }
 
@@ -82,6 +84,7 @@ public sealed partial class AdministrationView : UserControl
             Follow(false);
             server = value;
             Follow(true);
+            Dashboard.Server = value;
             Search.Text = Model?.Search ?? "";
             shown = null;
             Bindings.Update();
@@ -117,9 +120,12 @@ public sealed partial class AdministrationView : UserControl
         Parts.SelectedItem = Parts.Items.FirstOrDefault(item => item.Tag is AdministrationPart part && part == model.Part);
         isShowing = false;
 
-        var isSettings = model.Part == AdministrationPart.Settings;
-        (List.Visibility, Tools.Visibility) = (Paint.HiddenIf(isSettings), Paint.HiddenIf(isSettings));
-        Settings.Visibility = Paint.ShownIf(isSettings && model.HasSettings);
+        var isDashboard = model.Part == AdministrationPart.Dashboard;
+        var isPage = model.Part == AdministrationPart.Settings || isDashboard;
+        (List.Visibility, Tools.Visibility) = (Paint.HiddenIf(isPage), Paint.HiddenIf(isPage));
+        Dashboard.Visibility = Paint.ShownIf(isDashboard);
+        if (isDashboard) Dashboard.Show();
+        Settings.Visibility = Paint.ShownIf(model.Part == AdministrationPart.Settings && model.HasSettings);
         NewUser.Visibility = Paint.ShownIf(model.Part == AdministrationPart.Accounts && model.CanCreateUser);
         NewGroup.Visibility = Paint.ShownIf(model.Part == AdministrationPart.Accounts && model.CanCreateGroup);
         NewBan.Visibility = Paint.ShownIf(model.Part == AdministrationPart.Bans && model.CanAddBan);
@@ -132,10 +138,10 @@ public sealed partial class AdministrationView : UserControl
             AdministrationPart.Accounts => ("AccountTemplate", (object)model.Accounts), AdministrationPart.Activity => ("ActivityTemplate", model.Activity.Shown), AdministrationPart.Bans => ("BanTemplate", model.Bans),
             AdministrationPart.Log => ("LogTemplate", model.Log), _ => ("ActTemplate", model.Acts),
         };
-        if (!isSettings && !ReferenceEquals(List.ItemTemplate, Resources[template])) { List.ItemsSource = null; List.ItemTemplate = (DataTemplate)Resources[template]; }
-        if (!isSettings && !ReferenceEquals(List.ItemsSource, items)) List.ItemsSource = items;
+        if (!isPage && !ReferenceEquals(List.ItemTemplate, Resources[template])) { List.ItemsSource = null; List.ItemTemplate = (DataTemplate)Resources[template]; }
+        if (!isPage && !ReferenceEquals(List.ItemsSource, items)) List.ItemsSource = items;
         ShowFilters();
-        if (isSettings && model.Settings is { } settings && shown != settings) Fill(settings);
+        if (model.Part == AdministrationPart.Settings && model.Settings is { } settings && shown != settings) Fill(settings);
         Save.IsEnabled = model.CanSaveSettings;
     }
 

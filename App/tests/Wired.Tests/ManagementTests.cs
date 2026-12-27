@@ -226,7 +226,7 @@ internal sealed class ManagementTests
         var model = stage.Server.Administration;
         Check.That(!model.IsAllowed);
         stage.Tell(new PrivilegesEvent(All));
-        Check.Same("Log Accounts", string.Join(' ', model.Parts));
+        Check.Same("Dashboard Log Accounts", string.Join(' ', model.Parts));
         stage.Server.Section = Section.Administration;
         model.Part = AdministrationPart.Accounts;
         Check.Same(1, stage.Count<AccountsListCommand>());

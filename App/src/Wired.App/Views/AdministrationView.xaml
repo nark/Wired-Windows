@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:Wired.Desktop"
              xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:v="using:Wired.Desktop.Views"
              xmlns:vm="using:Wired.ViewModels">
   <UserControl.Resources>
     <DataTemplate x:Key="AccountTemplate" x:DataType="vm:AccountModel">
@@ -134,6 +135,7 @@
         <Button x:Name="Save" x:Uid="Settings_Save" Style="{StaticResource AccentButtonStyle}" Click="SaveClicked" />
       </StackPanel>
     </ScrollViewer>
+    <v:DashboardView x:Name="Dashboard" Grid.Row="3" Visibility="Collapsed" />
     <c:ShelfView Grid.Row="3" Shelf="{x:Bind Model.Shelf, Mode=OneWay}" />
   </Grid>
 </UserControl>

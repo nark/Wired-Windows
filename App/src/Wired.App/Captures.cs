@@ -73,6 +73,25 @@ internal static class Captures
         model.Selected = garden;
         // Said once, at a first visit.
         foreach (var server in model.Servers) server.IsIdentityNew = false;
+        // "--administration": its parts alone, to be looked at.
+        if (Environment.GetCommandLineArgs().Contains("--administration"))
+        {
+            garden.Section = Section.Administration;
+            foreach (var part in garden.Administration.Parts)
+            {
+                garden.Administration.Part = part;
+                await Shoot(window, $"admin-{part.ToString().ToLowerInvariant()}", part == AdministrationPart.Dashboard ? 2_500 : 1_200);
+            }
+            AccountDraft? draft = null;
+            garden.Administration.Edit(garden.Administration.Accounts.First(one => one.Name == "camille"), (found, _) => draft = found);
+            await Task.Delay(700);
+            if (draft is not null)
+            {
+                await Apart("admin-account-permissions", 820, 680, () => new Views.AccountEditor(draft), prepare: view => view.ShowRightsForPicture());
+                await Apart("admin-account-limits", 820, 680, () => new Views.AccountEditor(draft), prepare: view => view.ShowLimitsForPicture());
+            }
+            return;
+        }
         await Shoot(window, "public-chat", 1_500);
         await Menu(window, garden.Chats[0].People.First(person => person.Nick == "Oskar"));
 

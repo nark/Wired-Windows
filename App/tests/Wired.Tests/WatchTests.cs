@@ -13,7 +13,8 @@ internal sealed class ActivityTests
         stage.Online();
         stage.Tell(new PrivilegesEvent(["wired.account.user.get_users", "wired.account.banlist.get_bans"]));
         var model = stage.Server.Administration;
-        Check.Same("Activity Bans", string.Join(' ', model.Parts));
+        Check.Same("Dashboard Activity Bans", string.Join(' ', model.Parts));
+        model.Part = AdministrationPart.Activity;
         stage.Server.Section = Section.Administration;
         Check.That(model.Part == AdministrationPart.Activity && stage.Count<ActivityReadCommand>() == 1);
         stage.Tell(new ActivityEvent([One(3, "Zoé"), One(1, "Bob"), One(9, "Lou", "upload"), One(8, "Zoé", "download", 2)]));

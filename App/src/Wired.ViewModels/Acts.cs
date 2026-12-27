@@ -133,6 +133,8 @@ public sealed class ActsList : Observable
 
     private string CategoryName(string category) => server.Texts.Has("ActCategory_" + category) ? server.Texts["ActCategory_" + category] : category;
 
+    internal ActModel Model(ServerAct act) => Of(act);
+
     private ActModel Of(ServerAct act)
     {
         if (!names.TryGetValue(act.Kind, out var what))
