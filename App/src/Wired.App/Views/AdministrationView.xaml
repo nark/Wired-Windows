@@ -63,6 +63,8 @@
       <!-- The first column rather than the box is limited: a box that cannot fill its place stands in the middle of it. -->
       <TextBox x:Name="Search" x:Uid="Admin_Search" VerticalAlignment="Center" TextChanged="SearchChanged" />
       <CheckBox x:Name="OnlyTransfers" x:Uid="Activity_Only" Grid.Column="2" Click="OnlyTransfersClicked" />
+      <!-- Beside the search, not at the end of the filters, where a narrow window would hide it. -->
+      <CheckBox x:Name="Consultations" x:Uid="Acts_Consultations" Grid.Column="2" Click="ConsultationsClicked" />
       <Button x:Name="NewUser" x:Uid="Admin_NewUser" Grid.Column="2" Click="NewUserClicked" />
       <Button x:Name="NewGroup" x:Uid="Admin_NewGroup" Grid.Column="3" Click="NewGroupClicked" />
       <Button x:Name="NewBan" x:Uid="Admin_NewBan" Grid.Column="4" Click="NewBanClicked" />
@@ -72,7 +74,6 @@
     <ScrollViewer x:Name="Filters" Grid.Row="2" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Padding="16,0,12,8">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <c:PickList x:Name="Period" /><c:PickList x:Name="NickFilter" /><c:PickList x:Name="LoginFilter" /><c:PickList x:Name="AddressFilter" /><c:PickList x:Name="CategoryFilter" />
-        <CheckBox x:Name="Consultations" x:Uid="Acts_Consultations" Click="ConsultationsClicked" VerticalAlignment="Center" />
         <c:PickList x:Name="LogPeriodFilter" /><CalendarDatePicker x:Name="LogDay" x:Uid="Log_Day" DateChanged="LogDayChanged" VerticalAlignment="Center" />
         <c:PickList x:Name="LevelFilter" /><c:PickList x:Name="KindFilter" />
       </StackPanel>

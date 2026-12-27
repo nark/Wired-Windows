@@ -1523,12 +1523,12 @@
   <data name="Dashboard_AllActs.Content" xml:space="preserve"><value>All the history</value></data>
   <data name="Dashboard_NoRecent.Text" xml:space="preserve"><value>Nothing in the last 7 days.</value></data>
   <data name="Dashboard_Week.Text" xml:space="preserve"><value>This week</value></data>
-  <data name="Dashboard_FailuresFrom" xml:space="preserve"><value>{0} failed logins in 24 hours from {1}</value></data>
-  <data name="Dashboard_WrongPasswords" xml:space="preserve"><value>{0} wrong passwords in 24 hours, for {1}</value></data>
-  <data name="Dashboard_Failures" xml:space="preserve"><value>{0} failed logins in 24 hours</value></data>
-  <data name="Dashboard_LogErrors" xml:space="preserve"><value>{0} errors in the server log in 24 hours</value></data>
+  <data name="Dashboard_FailuresFrom" xml:space="preserve"><value>Failed logins in 24 hours from {1}: {0}</value></data>
+  <data name="Dashboard_WrongPasswords" xml:space="preserve"><value>Wrong passwords in 24 hours, for {1}: {0}</value></data>
+  <data name="Dashboard_Failures" xml:space="preserve"><value>Failed logins in 24 hours: {0}</value></data>
+  <data name="Dashboard_LogErrors" xml:space="preserve"><value>Errors in the server log in 24 hours: {0}</value></data>
   <data name="Dashboard_Guest" xml:space="preserve"><value>The guest account exists: anyone may log in without an account of their own.</value></data>
-  <data name="Dashboard_BansEnding" xml:space="preserve"><value>{0} bans end within 24 hours</value></data>
+  <data name="Dashboard_BansEnding" xml:space="preserve"><value>Bans ending within 24 hours: {0}</value></data>
   <data name="Dashboard_NoFailures" xml:space="preserve"><value>No repeated failed logins</value></data>
   <data name="Dashboard_NoErrors" xml:space="preserve"><value>No error in the log in 24 hours</value></data>
   <data name="Dashboard_Updated" xml:space="preserve"><value>Updated at {0}</value></data>
@@ -1536,7 +1536,7 @@
   <data name="Dashboard_Transfers" xml:space="preserve"><value>Transfers in progress</value></data>
   <data name="Dashboard_Files" xml:space="preserve"><value>Shared files</value></data>
   <data name="Dashboard_Accounts" xml:space="preserve"><value>Accounts</value></data>
-  <data name="Dashboard_Idle" xml:space="preserve"><value>{0} idle</value></data>
+  <data name="Dashboard_Idle" xml:space="preserve"><value>Idle: {0}</value></data>
   <data name="Dashboard_AllActive" xml:space="preserve"><value>everyone active</value></data>
   <data name="Dashboard_NotAllowed" xml:space="preserve"><value>not allowed to this account</value></data>
   <data name="Dashboard_NoTransfer" xml:space="preserve"><value>none</value></data>
@@ -1544,7 +1544,7 @@
   <data name="Dashboard_NeedsActs" xml:space="preserve"><value>the permission to see the history</value></data>
   <data name="Dashboard_NeedsLog" xml:space="preserve"><value>the permission to read the log</value></data>
   <data name="Dashboard_NotChecked" xml:space="preserve"><value>Some checks need {0}.</value></data>
-  <data name="Dashboard_More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Dashboard_More" xml:space="preserve"><value>Others: {0}</value></data>
   <data name="Dashboard_Seen" xml:space="preserve"><value>Accounts seen</value></data>
   <data name="Dashboard_SeenOf" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Dashboard_MostOften" xml:space="preserve"><value>Most often here</value></data>

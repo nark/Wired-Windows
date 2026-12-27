@@ -21,7 +21,7 @@
         <ItemsRepeater.Layout><UniformGridLayout MinItemWidth="200" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" /></ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
           <DataTemplate x:DataType="vm:TileModel">
-            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,12" IsEnabled="{x:Bind CanOpen}" Click="TileClicked" AutomationProperties.Name="{x:Bind AccessibleName}"
+            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,12" IsHitTestVisible="{x:Bind CanOpen}" IsTabStop="{x:Bind CanOpen}" Click="TileClicked" AutomationProperties.Name="{x:Bind AccessibleName}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" CornerRadius="8">
               <StackPanel Spacing="2">
                 <TextBlock Text="{x:Bind Title}" Style="{StaticResource QuietText}" />
