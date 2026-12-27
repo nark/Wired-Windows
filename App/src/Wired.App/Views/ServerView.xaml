@@ -34,7 +34,7 @@
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <TextBlock x:Uid="Section_ChatWord" TextTrimming="CharacterEllipsis" />
-            <c:MentionMark Grid.Column="1" Visibility="{x:Bind Server.HasChatMentions, Mode=OneWay}" />
+            <c:MentionMark Grid.Column="1" Count="{x:Bind Server.ChatMentions, Mode=OneWay}" Visibility="{x:Bind Server.HasChatMentions, Mode=OneWay}" />
           </Grid>
           <NavigationViewItem.Icon><FontIcon Glyph="&#xE8BD;" /></NavigationViewItem.Icon>
           <NavigationViewItem.InfoBadge>
@@ -51,7 +51,7 @@
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <TextBlock x:Uid="Section_BoardsWord" TextTrimming="CharacterEllipsis" />
-            <c:MentionMark Grid.Column="1" Visibility="{x:Bind Server.HasBoardMentions, Mode=OneWay}" />
+            <c:MentionMark Grid.Column="1" Count="{x:Bind Server.Boards.Mentions, Mode=OneWay}" Visibility="{x:Bind Server.HasBoardMentions, Mode=OneWay}" />
           </Grid>
           <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
           <NavigationViewItem.InfoBadge>

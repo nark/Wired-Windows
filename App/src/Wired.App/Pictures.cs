@@ -236,11 +236,11 @@ internal static class Pictures
         foreach (var colour in new WatchColor?[] { null, WatchColor.Red, WatchColor.Gray })
         {
             var marked = new Transcript(Desk.Texts, TimeProvider.System);
-            marked.Add(said with { IsMarked = true, Color = colour });
+            marked.Add(said with { Color = colour });
             Row($"a watched word, {colour}", () => (DataTemplate)transcript.Resources["TheirTemplate"], marked.Lines[1]);
         }
         var naming = new Transcript(Desk.Texts, TimeProvider.System);
-        var named = said with { Text = "Rose, tu viens ? https://example.org/Rose", IsMarked = true, Naming = text => text.StartsWith("Rose", StringComparison.Ordinal) ? [new(0, 4)] : [] };
+        var named = said with { Text = "Rose, tu viens ? https://example.org/Rose", Naming = text => text.StartsWith("Rose", StringComparison.Ordinal) ? [new(0, 4)] : [] };
         naming.Add(named);
         naming.Add(named with { IsAction = true });
         Row("a message that names the user", () => (DataTemplate)transcript.Resources["TheirTemplate"], naming.Lines[1]);
@@ -443,6 +443,7 @@ internal static class Pictures
         try
         {
             Directory.CreateDirectory(folder);
+            if (Environment.GetCommandLineArgs().Contains("--mentions")) { await Mentions(window, model, folder); Environment.Exit(0); }
             window.AppWindow.ResizeClient(new(1180, 760));
             var root = (FrameworkElement)window.Content;
             await Task.Delay(2_500);
@@ -643,6 +644,43 @@ internal static class Pictures
         await Task.Delay(200);
         server.Connect.Execute(null);
         await Task.Delay(800);
+    }
+
+    /// <summary>"--demo --pictures folder --mentions": what names the user, wherever it is shown.</summary>
+    private static async Task Mentions(Window window, AppModel model, string folder)
+    {
+        window.AppWindow.ResizeClient(new(1000, 640));
+        var root = (FrameworkElement)window.Content;
+        await Task.Delay(1_500);
+        NameTheUser(model);
+        var garden = model.Servers[0];
+        foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+        {
+            root.RequestedTheme = theme;
+            garden.Section = Section.Chat;
+            await Task.Delay(700);
+            await Draw(root, Path.Combine(folder, $"{theme}-chat.png"));
+            garden.Section = Section.Boards;
+            await Task.Delay(700);
+            await Draw(root, Path.Combine(folder, $"{theme}-boards.png"));
+        }
+    }
+
+    /// <summary>In the chat on screen, in another one, on a coloured message, in an action, and on another server.</summary>
+    internal static void NameTheUser(AppModel model)
+    {
+        var garden = model.Servers[0];
+        var (nick, now, oskar) = (garden.CurrentNick, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), new Wired.Bridge.Person(3, "Oskar", "", false, 0));
+        void Say(ChatModel chat, string text, bool isMention = true, bool isAction = false) => chat.Apply(new Wired.Bridge.ChatMessageEvent(chat.Id, isAction, oskar, text, false, now, [], Mention: isMention ? true : null));
+        model.Selected = garden;
+        garden.SelectedChat = garden.Chats[0];
+        model.Preferences = model.Preferences with { WatchedWords = [new("arrosoir", WatchColor.Green)] };
+        Say(garden.Chats[0], "Les graines sont arrivées ce matin.", isMention: false);
+        Say(garden.Chats[0], $"@{nick}, peux-tu relire la liste ? Elle est sur https://example.org/liste");
+        Say(garden.Chats[0], $"{nick}, ton arrosoir est près de la porte.");
+        Say(garden.Chats[0], $"attend {nick} au jardin", isAction: true);
+        for (var count = 0; count < 3; count++) Say(garden.Chats[1], $"{nick} ?");
+        foreach (var server in model.Servers.Skip(1).Take(1)) if (server.Chats.Count > 0) Say(server.Chats[0], $"{server.CurrentNick} ?");
     }
 
     private static async Task Draw(UIElement element, string path)

@@ -79,7 +79,7 @@
                 <FontIcon Glyph="&#xE8A7;" FontSize="10" AutomationProperties.AccessibilityView="Raw" />
               </Border>
               <!-- Something names the user: said by the name of the row too. -->
-              <c:MentionMark HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+              <c:MentionMark IsOnIcon="True" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
               <InfoBadge HorizontalAlignment="Right" VerticalAlignment="Top" Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}"
                          AutomationProperties.AccessibilityView="Raw" />
             </Grid>

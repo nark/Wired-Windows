@@ -380,7 +380,7 @@ public sealed class ChatModel : Talk
         Typing(message.Person.Id, "", isTyping: false);
         var nick = message.Person.Nick.Length > 0 ? message.Person.Nick : Server.Texts["Chat_UnknownPerson"];
         var watched = message.Own ? null : Watched(message.Text);
-        Hear(new(message.Message ?? "", message.Person.Id, nick, message.Text, message.Own, DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), message.Action, Server.Icon(message.Person.Icon), Reactions: ReactionsOf(message.Message), IsMarked: watched is not null || message.Mention == true, Web: WebPicture.In(Server, message.Text), Color: watched?.Color, Naming: message.Mention == true ? Server.Naming() : null));
+        Hear(new(message.Message ?? "", message.Person.Id, nick, message.Text, message.Own, DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), message.Action, Server.Icon(message.Person.Icon), Reactions: ReactionsOf(message.Message), Web: WebPicture.In(Server, message.Text), Color: watched?.Color, Naming: message.Mention == true ? Server.Naming() : null));
         if (!IsPrivate) history.Add(new(nick, message.Text, message.Own, message.Action, message.Time, message.Attachments.Count > 0 ? [.. message.Attachments.Select(file => file.Name)] : null));
         Changed(nameof(ShowsWelcome));
     }

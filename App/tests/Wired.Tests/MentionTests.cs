@@ -25,7 +25,7 @@ internal sealed class MentionTests
         stage.Tell(Said($"@{stage.Server.CurrentNick} tu viens ? https://example.org/{stage.Server.CurrentNick}"));
         stage.Thread.Advance(5);
         var line = main.Transcript.Lines[^1];
-        Check.That(raised.Count == 0 && line.IsMention && line.IsMarked && line.Mark == -1 && main.Mentions == 0 && !stage.Server.HasMentions);
+        Check.That(raised.Count == 0 && line.IsMention && line.Mark == 0 && !line.IsTinted && main.Mentions == 0 && !stage.Server.HasMentions);
         Check.That(line.Pieces[0] is { Text: var name, Style: TextStyle.Named } && name == "@" + stage.Server.CurrentNick && line.Pieces.Count(piece => piece.Style.HasFlag(TextStyle.Named)) == 1, "in the text, not in the address");
         Check.That(line.Spoken.StartsWith("Line_Mentions ", StringComparison.Ordinal) && line.ToString() == line.Spoken);
         // Seen once it is in view, by who looks.
@@ -39,6 +39,30 @@ internal sealed class MentionTests
         // Without a mention, nothing of all that.
         stage.Tell(Said("bonjour", isMention: false));
         Check.That(!main.Transcript.Lines[^1].IsMention && main.Transcript.MentionsToSee.Count == 0);
+    }
+
+    public void InAnActionTheNameAloneIsSetOff()
+    {
+        var (stage, main, _, _) = Begin();
+        using var _ = stage;
+        stage.Tell(Said($"attend {stage.Server.CurrentNick} **ici**") with { Action = true });
+        var line = main.Transcript.Lines[^1];
+        Check.Same($"Bob attend |{stage.Server.CurrentNick}| **ici**", string.Join('|', line.ActedPieces.Select(piece => piece.Text)).Replace("Bob |attend", "Bob attend", StringComparison.Ordinal));
+        Check.That(line.ActedPieces.Single(piece => piece.Style.HasFlag(TextStyle.Named)).Text == stage.Server.CurrentNick && line.Acted == string.Concat(line.ActedPieces.Select(piece => piece.Text)));
+        stage.Tell(Said("attend", isMention: false) with { Action = true });
+        Check.Same("Bob attend", main.Transcript.Lines[^1].ActedPieces.Single().Text);
+        // On the colour of a watched word, that colour stays.
+        stage.Model.Preferences = stage.Model.Preferences with { WatchedWords = [new("jardin", WatchColor.Green)] };
+        stage.Tell(Said($"{stage.Server.CurrentNick}, au jardin"));
+        Check.That(main.Transcript.Lines[^1] is { IsMention: true, IsTinted: true, Mark: 1 + (int)WatchColor.Green });
+    }
+
+    /// <summary>The colours of links that Windows makes of its usual blue, which Paint.Mention takes: on a message, on the ground of the window, and on the disc of an icon.</summary>
+    public void TheColourOfANameIsRead()
+    {
+        static Rgb Of(int rgb) => new((rgb >> 16) / 255.0, (rgb >> 8 & 255) / 255.0, (rgb & 255) / 255.0);
+        foreach (var ground in new[] { 0xFBFBFB, 0xF3F3F3, 0xEAEAEA }) Check.That(Of(0x003E92).Contrast(Of(ground)) >= 4.5, $"{ground:X}");
+        foreach (var ground in new[] { 0x2B2B2B, 0x202020, 0x323232 }) Check.That(Of(0x99EBFF).Contrast(Of(ground)) >= 4.5, $"{ground:X}");
     }
 
     public void ElsewhereItIsToldEvenInFront()

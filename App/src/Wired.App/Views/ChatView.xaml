@@ -20,7 +20,7 @@
             <FontIcon Glyph="{x:Bind Mark}" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-              <c:MentionMark Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+              <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
               <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
             </StackPanel>
           </Grid>

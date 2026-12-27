@@ -45,7 +45,7 @@
                 <TextBlock Text="{x:Bind Criteria}" Style="{StaticResource QuietText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasCriteria}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <c:MentionMark Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+                <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
                 <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
               </StackPanel>
             </Grid>
@@ -131,13 +131,10 @@
                   <TextBlock Text="{x:Bind Nick}" c:Rich.Nick="{x:Bind Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" />
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                  <c:MentionMark Visibility="{x:Bind IsMention}" />
-                  <Button x:Uid="Boards_PostMenu" Style="{StaticResource QuietButton}">
-                    <FontIcon Glyph="&#xE712;" FontSize="14" />
-                    <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
-                  </Button>
-                </StackPanel>
+                <Button x:Uid="Boards_PostMenu" Grid.Column="2" Style="{StaticResource QuietButton}">
+                  <FontIcon Glyph="&#xE712;" FontSize="14" />
+                  <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
+                </Button>
                 <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="8">
                   <StackPanel Spacing="8" c:Rich.Blocks="{x:Bind Blocks}"><StackPanel.ContextFlyout><MenuFlyout Opening="PostMenuOpening" /></StackPanel.ContextFlyout></StackPanel>
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">

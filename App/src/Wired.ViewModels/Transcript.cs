@@ -12,7 +12,7 @@ public sealed record Portrait(string Nick, byte[]? Picture)
 }
 
 /// <summary>What is known of a message, wherever it comes from.</summary>
-public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, bool IsMarked = false, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null)
+public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null)
 {
     /// <summary>It names the user, who is told where.</summary>
     public bool IsMention => Naming is not null;
@@ -42,13 +42,10 @@ public sealed class Line : Observable
     public string Words { get; internal set { if (!Set(ref field, value)) return; pieces = null; Changed(nameof(Pieces)); } } = "";
     public string Nick => Said?.Nick ?? "";
     public bool IsOwn => Said?.IsOwn ?? false;
-    /// <summary>It names the user, or holds a word they watch.</summary>
-    public bool IsMarked => Said?.IsMarked ?? false;
     public bool IsMention => Said?.IsMention ?? false;
     /// <summary>Zero for none, otherwise that of the watched word it holds, from 1.</summary>
-    public int Tint => Said?.Color is { } color ? (int)color + 1 : 0;
-    /// <summary>That colour, or -1 for one that names the user.</summary>
-    public int Mark => Tint > 0 ? Tint : IsMarked ? -1 : 0;
+    public int Mark => Said?.Color is { } color ? (int)color + 1 : 0;
+    public bool IsTinted => Mark > 0;
     public Portrait? Portrait => Said is null ? null : new(Said.Nick, Said.Picture);
     public string TimeText => Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
     public IReadOnlyList<TextPiece> Pieces => pieces ??= Kind == LineKind.Message || Kind == LineKind.Action ? Words.Length > 0 ? MessageText.Mark([new(false, Named)], Words)[0].Pieces : Named : [new(text)];
@@ -84,6 +81,8 @@ public sealed class Line : Observable
 
     /// <summary>"Bob waters the tomatoes".</summary>
     public string Acted => $"{Nick} {Text}";
+    /// <summary>As it was typed, with the name of the user set off.</summary>
+    public IReadOnlyList<TextPiece> ActedPieces => Said?.Naming is { } find ? [new($"{Nick} "), .. MessageText.Name([new(Text)], find)] : [new(Acted)];
 
     public override string ToString() => Spoken;
 

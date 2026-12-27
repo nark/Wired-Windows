@@ -23,17 +23,6 @@ public sealed record WatchedWord(string Word, WatchColor Color = WatchColor.Blue
 /// <summary>What is typed for a face, and what is sent instead.</summary>
 public sealed record Smiley(string Sign, string Emoji);
 
-/// <summary>What names the user: neither the colour of what is not read, nor that of an error, nor one of the watched words alone.</summary>
-public static class MentionTint
-{
-    /// <summary>Under a white "@".</summary>
-    public static Rgb Fill { get; } = new Shade(0.56, 0.15, 48).Readable([Rgb.White], 4.6, isDarker: true);
-    public static Themed Ground { get; } = new(new Shade(0.955, 0.03, 60).Rgb, new Shade(0.31, 0.045, 55).Rgb);
-    /// <summary>Behind the name, in the text.</summary>
-    public static Themed Strong { get; } = new(new Shade(0.87, 0.085, 65).Rgb, new Shade(0.43, 0.085, 55).Rgb);
-    public static Themed Edge { get; } = new(new Shade(0.60, 0.15, 48).Rgb, new Shade(0.74, 0.13, 55).Rgb);
-}
-
 /// <summary>The colours of the messages that hold a watched word: a soft ground, on which the text stays easy to read, and a strong edge.</summary>
 public static class WatchTint
 {

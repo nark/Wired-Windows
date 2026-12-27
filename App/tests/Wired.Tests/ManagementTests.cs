@@ -112,10 +112,10 @@ internal sealed class HistoryTests
         foreach (var (text, isMarked) in new[] { ("au jardin !", true), ("samedi matin ?", true), ("samedi", false), ("jardinage", false) })
         {
             stage.Tell(Stage.Said(text));
-            Check.That(chat.Transcript.Lines[^1].IsMarked == isMarked && chat.Transcript.Lines[^1].Tint == (!isMarked ? 0 : 1 + (int)(text.Contains("jardin", StringComparison.Ordinal) ? WatchColor.Green : WatchColor.Red)), text);
+            Check.That(chat.Transcript.Lines[^1].IsTinted == isMarked && chat.Transcript.Lines[^1].Mark == (!isMarked ? 0 : 1 + (int)(text.Contains("jardin", StringComparison.Ordinal) ? WatchColor.Green : WatchColor.Red)), text);
         }
         stage.Tell(Stage.Said("mon jardin", Stage.Me, own: true));
-        Check.That(!chat.Transcript.Lines[^1].IsMarked);
+        Check.That(!chat.Transcript.Lines[^1].IsTinted);
     }
 }
 

@@ -24,9 +24,9 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
         <Button x:Name="React" x:Uid="Line_React" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Click="ReactClicked" Opacity="0" IsHitTestVisible="False" IsTabStop="False" MinWidth="32" MinHeight="32" Padding="6" VerticalAlignment="Center" Visibility="{x:Bind c:Bubble.MayReact(Reactions)}" Grid.Column="1"><FontIcon Glyph="&#xE76E;" FontSize="14" /></Button>
         <StackPanel HorizontalAlignment="Left" MaxWidth="580" Spacing="3">
-          <Border c:Marking.Of="{x:Bind Mark}" c:Marking.IsMention="{x:Bind IsMention}" Padding="12,7,12,8"
+          <Border c:Marking.Of="{x:Bind Mark}" Padding="12,7,12,8"
                   CornerRadius="{x:Bind c:Bubble.Their(JoinsAbove, JoinsBelow), Mode=OneWay}" HorizontalAlignment="Left" Visibility="{x:Bind c:Bubble.HasBubble(HasText, IsLargeEmoji)}">
-            <TextBlock c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
+            <TextBlock c:Rich.IsTinted="{x:Bind IsTinted}" c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
           </Border>
           <TextBlock Text="{x:Bind Text}" FontSize="40" Visibility="{x:Bind IsLargeEmoji}" />
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">
@@ -77,11 +77,7 @@
 
     <DataTemplate x:Key="ActionTemplate" x:DataType="vm:Line">
       <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="24,10,24,2">
-        <Grid ColumnSpacing="8">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-          <c:MentionMark Visibility="{x:Bind IsMention}" VerticalAlignment="Top" />
-          <TextBlock Grid.Column="1" Text="{x:Bind Acted}" FontStyle="Italic" TextWrapping="Wrap" TextAlignment="Center" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
-        </Grid>
+        <TextBlock c:Rich.Pieces="{x:Bind ActedPieces}" FontStyle="Italic" TextWrapping="Wrap" TextAlignment="Center" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
         <c:ReactionsBar Source="{x:Bind Reactions}" HorizontalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
@@ -124,7 +120,8 @@
     </ListView>
     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,12">
     <Button x:Name="NextMention" x:Uid="Transcript_Mention" Height="40" CornerRadius="20" Padding="14,0" Click="NextMentionClicked" Visibility="Collapsed">
-      <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock x:Name="MentionCount" FontWeight="SemiBold" /><FontIcon Glyph="&#xE70E;" FontSize="12" /></StackPanel>
+      <!-- No arrow: the next one may be above as well as below. -->
+      <TextBlock x:Name="MentionCount" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
     </Button>
     <Button x:Name="Down" x:Uid="Transcript_Down" Width="40" Height="40" CornerRadius="20" Padding="0" Click="DownClicked" Visibility="Collapsed">
       <Grid>

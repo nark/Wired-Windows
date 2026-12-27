@@ -150,7 +150,9 @@ internal static class Captures
             return new Views.ServerEditor(draft, _ => true);
         }, prepare: view => { if (Within(view, element => element is PasswordBox) is PasswordBox secret) secret.Password = "not a real one"; });
 
-        // It names the user less than a minute after the beginning: that is over by now.
+        Pictures.NameTheUser(model);
+        garden.Section = Section.Boards;
+        await Shoot(window, "mention-elsewhere");
         garden.Section = Section.Chat;
         garden.Chats[0].Draft = "@";
         await Task.Delay(400);

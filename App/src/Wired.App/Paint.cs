@@ -25,9 +25,10 @@ internal static class Paint
     internal static Windows.UI.Color OwnInk => IsHighContrast ? System("SystemColorHighlightTextColorBrush").Color : Colors.White;
     internal static Brush Portrait(string nick) => IsHighContrast ? System("SystemColorButtonFaceColorBrush") : Solid(NickColor.Fill(nick));
     internal static Brush PortraitInk() => IsHighContrast ? System("SystemColorButtonTextColorBrush") : new SolidColorBrush(Colors.White);
-    // The mark of what names the user
-    internal static Brush Mention() => IsHighContrast ? System("SystemColorHighlightColorBrush") : Solid(MentionTint.Fill);
-    internal static Brush MentionInk() => IsHighContrast ? System("SystemColorHighlightTextColorBrush") : new SolidColorBrush(Colors.White);
+    /// <summary>What names the user is written like a link, and has no other mark: AccentTextFillColorPrimaryBrush, for the theme of the element.</summary>
+    internal static Brush Mention(ElementTheme theme) => IsHighContrast ? System("SystemColorHotlightColorBrush") : new SolidColorBrush((Windows.UI.Color)Application.Current.Resources[theme == ElementTheme.Dark ? "SystemAccentColorLight3" : "SystemAccentColorDark2"]);
+    /// <summary>That of SolidBackgroundFillColorBaseBrush.</summary>
+    internal static Brush WindowGround(ElementTheme theme) => IsHighContrast ? System("SystemColorWindowColorBrush") : new SolidColorBrush(theme == ElementTheme.Dark ? Windows.UI.Color.FromArgb(255, 0x20, 0x20, 0x20) : Windows.UI.Color.FromArgb(255, 0xF3, 0xF3, 0xF3));
     private static SolidColorBrush System(string key) => (SolidColorBrush)Application.Current.Resources[key];
 
     public static Brush Lens(ServerPalette palette) => IsHighContrast ? System("SystemColorButtonFaceColorBrush") : new LinearGradientBrush

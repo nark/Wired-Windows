@@ -20,8 +20,6 @@ public static class Rich
     private static void Fill(TextBlock block, IReadOnlyList<TextPiece>? pieces)
     {
         block.Inlines.Clear();
-        block.TextHighlighters.Clear();
-        var at = 0;
         foreach (var piece in pieces ?? [])
         {
             var run = new Run { Text = piece.Text };
@@ -34,17 +32,9 @@ public static class Rich
             if (piece.Style.HasFlag(TextStyle.Named))
             {
                 run.FontWeight = FontWeights.Bold;
-                // On the colour of a watched word, or in a contrast theme, the letters alone say it.
-                if (Paint.IsHighContrast) run.TextDecorations = TextDecorations.Underline;
-                else
-                {
-                    var ground = new TextHighlighter { Background = Paint.Solid(MentionTint.Strong.For(block.ActualTheme == ElementTheme.Dark)), Foreground = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"] };
-                    ground.Ranges.Add(new TextRange(at, piece.Text.Length));
-                    block.TextHighlighters.Add(ground);
-                    Redraw(block);
-                }
+                // On a bubble that has a colour of its own, the weight alone.
+                if (!GetIsTinted(block) && block.ReadLocalValue(TextBlock.ForegroundProperty) is not Brush) { run.Foreground = Paint.Mention(block.ActualTheme); Refill(block); }
             }
-            at += piece.Text.Length;
             if (piece.Link is { } link)
             {
                 // Always underlined. On a coloured bubble, in the colour of the text around: no other is sure to be read.
@@ -59,14 +49,19 @@ public static class Rich
         }
     }
 
-    // The colour behind a name follows the theme
+    /// <summary>The text is on the colour of a word the user watches.</summary>
+    public static readonly DependencyProperty IsTintedProperty = DependencyProperty.RegisterAttached("IsTinted", typeof(bool), typeof(Rich), new(false, (target, _) => Fill((TextBlock)target, GetPieces(target) as IReadOnlyList<TextPiece>)));
+    public static bool GetIsTinted(DependencyObject target) => (bool)target.GetValue(IsTintedProperty);
+    public static void SetIsTinted(DependencyObject target, bool value) => target.SetValue(IsTintedProperty, value);
 
-    private static readonly DependencyProperty IsRedrawnProperty = DependencyProperty.RegisterAttached("IsRedrawn", typeof(bool), typeof(Rich), new(false));
-    private static void Redraw(TextBlock block)
+    // The colour of a name follows the theme
+
+    private static readonly DependencyProperty IsRefilledProperty = DependencyProperty.RegisterAttached("IsRefilled", typeof(bool), typeof(Rich), new(false));
+    private static void Refill(TextBlock block)
     {
-        if ((bool)block.GetValue(IsRedrawnProperty)) return;
-        block.SetValue(IsRedrawnProperty, true);
-        block.ActualThemeChanged += (sender, _) => { foreach (var ground in ((TextBlock)sender).TextHighlighters) ground.Background = Paint.Solid(MentionTint.Strong.For(sender.ActualTheme == ElementTheme.Dark)); };
+        if ((bool)block.GetValue(IsRefilledProperty)) return;
+        block.SetValue(IsRefilledProperty, true);
+        block.ActualThemeChanged += (sender, _) => Fill((TextBlock)sender, GetPieces(sender) as IReadOnlyList<TextPiece>);
     }
 
     // The blocks of a post, in a StackPanel: paragraphs, and quotes behind a bar.
@@ -84,7 +79,7 @@ public static class Rich
             // The menu of the post, with what is selected.
             if (panel.ContextFlyout is { } menu) text.ContextFlyout = menu;
             if (part.IsQuote) text.Style = (Style)Application.Current.Resources["QuoteText"];
-            Fill(text, part.Pieces);
+            SetPieces(text, part.Pieces);
             panel.Children.Add(part.IsQuote ? new Border { Child = text, Style = (Style)Application.Current.Resources["QuoteBar"] } : text);
         }
     }
