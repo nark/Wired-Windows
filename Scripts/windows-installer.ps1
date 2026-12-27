@@ -32,7 +32,9 @@ if ($machine -ne @{ arm64 = 0xAA64; x64 = 0x8664 }[$Arch]) { Stop-Because "$prog
 $info = (Get-Item $program).VersionInfo
 if ($info.ProductVersion -notmatch '^(\d+\.\d+(?:\.\d+)?(?:-beta\.\d+)?)\+(\d+)(?:\.[0-9a-f]+)?$') { Stop-Because "the version of $program cannot be read: $($info.ProductVersion)" }
 $version = $Matches[1]; $build = $Matches[2]
-$name = "Wired-$version$(if ($build -ne '0') { "-$build" })-windows-$Arch-setup"
+# One made for the trials of the updates is installed apart, beside a real Wired.
+$isTrial = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $folder 'Wired.dll'))) -match 'UpdateTrial\x04true'
+$name = "Wired-$version$(if ($build -ne '0') { "-$build" })-windows-$Arch$(if ($isTrial) { '-trial' })-setup"
 $installer = Join-Path (Split-Path $folder) "$name.exe"
 if (Test-Path $installer) { Stop-Because "$installer exists already" }
 
@@ -43,7 +45,8 @@ $files = @(Get-ChildItem $folder -Recurse -File | ForEach-Object { $_.FullName.S
 [IO.File]::WriteAllLines($list, $files, (New-Object Text.UTF8Encoding $true))
 
 try {
-    & $Compiler /Qp "/DVersion=$version" "/DShown=$($version.Replace('-beta.', ' beta '))" "/DBuild=$build" "/DNumbers=$($info.FileVersion)" "/DArch=$Arch" "/DFrom=$folder" "/DOut=$(Split-Path $folder)" "/DName=$name" (Join-Path $root 'Installer\Wired.iss')
+    $more = @(); if ($isTrial) { $more = @('/DTrial') }
+    & $Compiler /Qp @more "/DVersion=$version" "/DShown=$($version.Replace('-beta.', ' beta '))" "/DBuild=$build" "/DNumbers=$($info.FileVersion)" "/DArch=$Arch" "/DFrom=$folder" "/DOut=$(Split-Path $folder)" "/DName=$name" (Join-Path $root 'Installer\Wired.iss')
 } finally { Remove-Item $list }
 if ($LASTEXITCODE -or -not (Test-Path $installer)) { Stop-Because 'the installer was not made' }
 $hash = (Get-FileHash $installer).Hash.ToLowerInvariant()

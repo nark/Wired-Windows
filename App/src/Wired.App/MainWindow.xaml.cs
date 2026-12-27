@@ -31,6 +31,9 @@ public sealed partial class MainWindow : Window
         if (AppWindow.Presenter is OverlappedPresenter presenter) (presenter.PreferredMinimumWidth, presenter.PreferredMinimumHeight) = (520, 420);
         Problem.Visibility = Visibility.Collapsed;
         if (isDemonstration) Bar.Subtitle = texts["App_Demonstration"];
+#if UPDATE_TRIAL
+        (Title, Bar.Subtitle) = (Installed.Folder, Edition.Version);
+#endif
         Desk.Texts = texts;
         Desk.ChosenDownloads = model.Preferences.DownloadFolder;
         (Desk.Window, Desk.Main, Desk.Near) = (AppWindow.Id, AppWindow, AppWindow);

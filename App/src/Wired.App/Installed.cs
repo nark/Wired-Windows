@@ -8,8 +8,14 @@ namespace Wired.Desktop;
 /// <summary>What the installer and the updates need of this program. The names are those of Installer\Wired.iss.</summary>
 internal static class Installed
 {
-    public const string Id = "fr.read-write.Wired";
-    private const string Place = @"Software\Read-Write\Wired";
+    /// <summary>The trial of the updates has a name of its own everywhere: it neither replaces a real Wired nor opens its data.</summary>
+#if UPDATE_TRIAL
+    public const string Folder = "Wired Trial", Id = "fr.read-write.Wired.Trial";
+#else
+    public const string Folder = "Wired", Id = "fr.read-write.Wired";
+#endif
+    public static bool IsTrial => Folder != "Wired";
+    private const string Place = $@"Software\Read-Write\{Folder}";
     /// <summary>The program that Windows starts at the end of the uninstallation, before the files go.</summary>
     public const string Leaving = "--leaving";
     /// <summary>The installer has put the former version back.</summary>
@@ -33,7 +39,7 @@ internal static class Installed
     }
 
     /// <summary>One name for Windows, wherever Wired runs from: the same notifications, the same button of the taskbar.</summary>
-    public static void TakeName() { _ = SetCurrentProcessExplicitAppUserModelID(Id); ForgetFormerNames(); }
+    public static void TakeName() { _ = SetCurrentProcessExplicitAppUserModelID(Id); if (!IsTrial) ForgetFormerNames(); }
 
     private const string Names = @"Software\Classes\AppUserModelId";
 

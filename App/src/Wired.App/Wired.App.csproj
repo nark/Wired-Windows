@@ -24,6 +24,8 @@
     <IsAotCompatible>true</IsAotCompatible>
     <!-- -p:Pictures=true: the program can draw its window in a file and end, for the tests of the screens. Never published. -->
     <DefineConstants Condition="'$(Pictures)' == 'true'">$(DefineConstants);PICTURES</DefineConstants>
+    <!-- Beside a real Wired, without touching it: see UpdateTrial below. -->
+    <DefineConstants Condition="'$(WiredUpdateTrial)' == 'true'">$(DefineConstants);UPDATE_TRIAL</DefineConstants>
     <!-- Where WiredBridge.dll, wired.xml and the DLLs of Swift are: see README.md. -->
     <WiredBridgeFolder Condition="'$(WiredBridgeFolder)' == ''">$(MSBuildThisFileDirectory)..\..\..\native\$(RuntimeIdentifier)</WiredBridgeFolder>
     <!-- Only for what CsWinRT writes, to hand a list to Windows. -->

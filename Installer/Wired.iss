@@ -9,7 +9,14 @@
 #ifndef Version
   #error Run Scripts\windows-installer.ps1
 #endif
-#define Id "fr.read-write.Wired"
+; /DTrial: that of a trial of the updates, beside a real Wired and apart from it. As in App\src\Wired.App\Installed.cs.
+#ifdef Trial
+  #define Folder "Wired Trial"
+  #define Id "fr.read-write.Wired.Trial"
+#else
+  #define Folder "Wired"
+  #define Id "fr.read-write.Wired"
+#endif
 #if Arch == "arm64"
   #define Allowed "arm64"
 #else
@@ -18,9 +25,9 @@
 
 [Setup]
 AppId={#Id}
-AppName=Wired
+AppName={#Folder}
 AppVersion={#Version}
-AppVerName=Wired {#Shown}
+AppVerName={#Folder} {#Shown}
 AppPublisher=Read-Write
 AppPublisherURL=https://wired.read-write.fr/
 AppSupportURL=https://github.com/nark/Wired-Windows/issues
@@ -30,7 +37,7 @@ VersionInfoProductName=Wired
 VersionInfoProductTextVersion={#Version}
 VersionInfoDescription=Wired Setup
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\Wired
+DefaultDirName={localappdata}\Programs\{#Folder}
 DisableDirPage=yes
 UsePreviousAppDir=no
 DisableProgramGroupPage=yes
@@ -43,7 +50,7 @@ OutputDir={#Out}
 OutputBaseFilename={#Name}
 SetupIconFile=..\App\src\Wired.App\Wired.ico
 UninstallDisplayIcon={app}\Wired.exe
-UninstallDisplayName=Wired
+UninstallDisplayName={#Folder}
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -86,15 +93,16 @@ Source: "{#From}\*"; DestDir: "{app}"; Excludes: "\Wired.exe"; Flags: ignorevers
 Source: "{#From}\Wired.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\Wired"; Filename: "{app}\Wired.exe"; WorkingDir: "{app}"; AppUserModelID: "{#Id}"
-Name: "{userdesktop}\Wired"; Filename: "{app}\Wired.exe"; WorkingDir: "{app}"; AppUserModelID: "{#Id}"; Tasks: desktopicon
+Name: "{userprograms}\{#Folder}"; Filename: "{app}\Wired.exe"; WorkingDir: "{app}"; AppUserModelID: "{#Id}"
+Name: "{userdesktop}\{#Folder}"; Filename: "{app}\Wired.exe"; WorkingDir: "{app}"; AppUserModelID: "{#Id}"; Tasks: desktopicon
 
 [Registry]
 ; Read by Wired, to know that it was installed, and by the next installer.
-Root: HKCU; Subkey: "Software\Read-Write\Wired"; Flags: uninsdeletekeyifempty
-Root: HKCU; Subkey: "Software\Read-Write\Wired"; ValueType: string; ValueName: "InstalledIn"; ValueData: "{app}"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Read-Write\Wired"; ValueType: dword; ValueName: "Build"; ValueData: "{#Build}"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Read-Write\Wired"; ValueType: string; ValueName: "Version"; ValueData: "{#Version}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Read-Write"; Flags: uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Read-Write\{#Folder}"; Flags: uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Read-Write\{#Folder}"; ValueType: string; ValueName: "InstalledIn"; ValueData: "{app}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Read-Write\{#Folder}"; ValueType: dword; ValueName: "Build"; ValueData: "{#Build}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Read-Write\{#Folder}"; ValueType: string; ValueName: "Version"; ValueData: "{#Version}"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\Wired.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Wired}"; Flags: nowait postinstall skipifsilent
@@ -107,7 +115,7 @@ Filename: "{app}\Wired.exe"; Parameters: "--leaving"; Flags: runhidden; RunOnceI
 [Code]
 const
   Presence = 'Local\{#Id}.running';
-  Place = 'Software\Read-Write\Wired';
+  Place = 'Software\Read-Write\{#Folder}';
 
 var
   IsAside, IsInstalled, ErasesData: Boolean;
@@ -115,12 +123,12 @@ var
 
 function Aside: String;
 begin
-  Result := ExpandConstant('{localappdata}\Programs\Wired.before');
+  Result := ExpandConstant('{localappdata}\Programs\{#Folder}.before');
 end;
 
 function Data: String;
 begin
-  Result := ExpandConstant('{localappdata}\Wired');
+  Result := ExpandConstant('{localappdata}\{#Folder}');
 end;
 
 { Asked for by Wired itself, which closes. }
@@ -165,7 +173,7 @@ var
   Name: String;
 begin
   Result := True;
-  if RegQueryDWordValue(HKCU, Place, 'Build', There) and (There > {#Build}) and DirExists(ExpandConstant('{localappdata}\Programs\Wired')) then begin
+  if RegQueryDWordValue(HKCU, Place, 'Build', There) and (There > {#Build}) and DirExists(ExpandConstant('{localappdata}\Programs\{#Folder}')) then begin
     if not RegQueryStringValue(HKCU, Place, 'Version', Name) then Name := '';
     Log(Format('refused: build %d is there', [There]));
     SuppressibleMsgBox(FmtMessage(CustomMessage('Newer'), [Name]), mbError, MB_OK, IDOK);
@@ -304,7 +312,7 @@ var
   Done: Integer;
 begin
   if IsInstalled then exit;
-  App := ExpandConstant('{localappdata}\Programs\Wired');
+  App := ExpandConstant('{localappdata}\Programs\{#Folder}');
   if IsAside then begin
     DelTree(App, True, True, True);
     if RenameFile(Aside, App) then Log('the former version is back') else Log('THE FORMER VERSION IS STILL IN ' + Aside);

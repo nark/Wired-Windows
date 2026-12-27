@@ -22,7 +22,7 @@ public sealed partial class App : Application
         if (!IsDemonstration) Installed.TakeName();
         if (Arguments is [Installed.Leaving]) { Installed.Leave(DataFolder, Links); Environment.Exit(0); }
         // Two at once would write over each other's servers and messages. One that does not answer is not waited for.
-        if (!IsDemonstration) presence = new($"Wired.running.{Session}");
+        if (!IsDemonstration) presence = new($"{Installed.Folder}.running.{Session}");
         // Under a name the installer knows, for as long as something may be written.
         if (!IsDemonstration) sign = new($"{Installed.Id}.running");
 #if PICTURES
@@ -51,17 +51,17 @@ public sealed partial class App : Application
         InitializeComponent();
     }
 
-    private static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wired");
+    private static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Installed.Folder);
     /// <summary>Started by Windows for an address: whatever else the line holds is left out, since it comes from elsewhere.</summary>
     private static string[] Arguments { get; } = Environment.GetCommandLineArgs()[1..];
     private static bool IsForLink { get; } = LinkProgram.IsAsked(Arguments);
     private static bool IsDemonstration { get; } = !IsForLink && Arguments.Contains("--demo", StringComparer.OrdinalIgnoreCase);
-    /// <summary>Null in the demonstration, which changes nothing on the computer.</summary>
-    internal static LinkProgram? Links { get; } = IsDemonstration || Environment.ProcessPath is not { } path ? null : new(new LinkRegistry(), path);
+    /// <summary>Null in the demonstration, which changes nothing on the computer, and in the trial of the updates.</summary>
+    internal static LinkProgram? Links { get; } = IsDemonstration || Installed.IsTrial || Environment.ProcessPath is not { } path ? null : new(new LinkRegistry(), path);
     /// <summary>One for each session of each user.</summary>
-    private static LinkDoor Door { get; } = new($"Wired.links.{Session}");
+    private static LinkDoor Door { get; } = new($"{Installed.Folder}.links.{Session}");
     /// <summary>Rung by a Wired that is started while this one is there: it only asks to come in front.</summary>
-    private static LinkDoor Doorbell { get; } = new($"Wired.front.{Session}");
+    private static LinkDoor Doorbell { get; } = new($"{Installed.Folder}.front.{Session}");
     /// <summary>None for the demonstration, which writes nothing.</summary>
     private readonly SinglePresence? presence, sign;
     /// <summary>Null in a program made without a key, and in the demonstration.</summary>

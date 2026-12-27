@@ -85,6 +85,7 @@ $left = @(Get-ChildItem $app -Recurse -File -ErrorAction SilentlyContinue | ForE
 Say ($code -eq 0 -and ($left -join '|') -eq ($mine -join '|')) "uninstalled: only the files of the user are left: $($left -join ', ')"
 Say (-not (Test-Path $entry) -and -not (Test-Path $place) -and -not (Test-Path $link)) 'neither in the settings of Windows, nor in the Start menu'
 Say (-not (Test-Path 'HKCU:\Software\Classes\AppUserModelId\fr.read-write.Wired')) 'nor among the names of the notifications'
+Say (-not (Test-Path 'HKCU:\Software\Read-Write')) 'nothing of Wired is left in the registry'
 Say ((Get-Kept) -eq $kept) 'the data of Wired was not touched'
 if (($left -join '|') -eq ($mine -join '|') -and (Test-Path $app)) { Remove-Item -LiteralPath $app -Recurse }
 "$script:faults faults"
