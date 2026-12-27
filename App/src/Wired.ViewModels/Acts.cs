@@ -83,6 +83,7 @@ public sealed class ActsList : Observable
             Hides = () => Shown.Count > 0 || all.Count == 0 ? null : new(search.Length > 0 && !HasFilter ? server.Texts.Format("Filter_Hides", search, all.Count) : server.Texts.Format("Acts_Hidden", all.Count), server.Texts["Filter_ShowAll"], () =>
             {
                 foreach (var filter in Filters) filter.Forget();
+                ShowsConsultations = true;
                 showAll();
                 Show();
             }),
@@ -97,6 +98,17 @@ public sealed class ActsList : Observable
     public ActsFilter Address { get; }
     public ActsFilter Category { get; }
     private IEnumerable<ActsFilter> Filters => [Nick, Login, Address, Category];
+
+    /// <summary>Those that only say someone looked at something: hidden unless asked for, they drown what happened.</summary>
+    internal static readonly HashSet<string> Consultations =
+    [
+        "user.got_info", "user.got_users", "file.listed_directory", "file.got_info", "file.searched", "file.previewed_file",
+        "account.listed_users", "account.listed_groups", "account.read_user", "account.read_group", "board.got_boards",
+        "board.got_threads", "board.got_thread", "board.got_board_info", "board.searched", "log.got_log", "events.got_events",
+        "settings.got_settings", "banlist.got_bans", "tracker.got_categories", "tracker.got_servers",
+    ];
+
+    public bool ShowsConsultations { get; set { if (Set(ref field, value)) Show(); } }
     private bool HasFilter => Filters.Any(filter => filter.Chosen is not null);
     internal string Search { set { if (search != value) { search = value; Show(); } } }
 
@@ -198,7 +210,7 @@ public sealed class ActsList : Observable
         if (all.Count == 1 || Shelf.HasWay) Shelf.Loaded(true);
     }
 
-    private bool Fits(ActModel act) => Filters.All(filter => filter.Fits(act)) && (search.Length == 0 || new[] { act.Text, act.Who, act.Address }.Any(text => text.Contains(search, StringComparison.CurrentCultureIgnoreCase)));
+    private bool Fits(ActModel act) => Filters.All(filter => filter.Fits(act)) && (ShowsConsultations || !Consultations.Contains(act.Act.Kind)) && (search.Length == 0 || new[] { act.Text, act.Who, act.Address }.Any(text => text.Contains(search, StringComparison.CurrentCultureIgnoreCase)));
     private void Filter() => Show();
     private void Show()
     {

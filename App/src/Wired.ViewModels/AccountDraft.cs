@@ -16,6 +16,10 @@ public sealed class PrivilegeChoice : Observable
 
     public string Name { get; }
     public string Text { get; }
+    /// <summary>What it allows, in a sentence. Empty for one that a later server knows and this program does not.</summary>
+    public string Help => texts.Has(HelpKey(Name)) ? texts[HelpKey(Name)] : "";
+    public bool HasHelp => Help.Length > 0;
+    internal static string HelpKey(string name) => "PrivilegeHelp_" + (name.StartsWith("wired.account.", StringComparison.Ordinal) ? name["wired.account.".Length..] : name).Replace('.', '_');
     /// <summary>What the server holds now.</summary>
     public bool WasOn { get; }
     public bool IsOn { get => isOn; set { if (Set(ref isOn, value)) { Changed(nameof(IsChanged)); Changed(nameof(AccessibleName)); } } }
@@ -30,7 +34,7 @@ public sealed class PrivilegeChoice : Observable
     internal IReadOnlyList<string> Givers { set { givers = value; Changed(nameof(IsInherited)); Changed(nameof(InheritedText)); Changed(nameof(AccessibleName)); } }
     public bool IsInherited => givers.Count > 0;
     public string InheritedText => IsInherited ? texts.Format("Account_Inherited", string.Join(", ", givers)) : "";
-    public string AccessibleName => string.Join(", ", new[] { Text, InheritedText, RiskText, IsChanged ? texts["Account_ChangedWord"] : "" }.Where(part => part.Length > 0));
+    public string AccessibleName => string.Join(", ", new[] { Text, Help, InheritedText, RiskText, IsChanged ? texts["Account_ChangedWord"] : "" }.Where(part => part.Length > 0));
     public override string ToString() => AccessibleName;
 
     internal static Risk RiskOf(string name) => name.StartsWith("wired.account.", StringComparison.Ordinal) ? name["wired.account.".Length..] switch
@@ -167,7 +171,7 @@ public sealed class AccountDraft : Observable
     }
 
     /// <summary>All those that fit, whatever their category.</summary>
-    public IReadOnlyList<PrivilegeChoice> Find(string text) => [.. Privileges.SelectMany(group => group.Choices.Where(choice => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => choice.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase) || group.Title.Contains(word, StringComparison.CurrentCultureIgnoreCase))))];
+    public IReadOnlyList<PrivilegeChoice> Find(string text) => [.. Privileges.SelectMany(group => group.Choices.Where(choice => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => choice.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase) || choice.Help.Contains(word, StringComparison.CurrentCultureIgnoreCase) || group.Title.Contains(word, StringComparison.CurrentCultureIgnoreCase))))];
 
     // What the groups give
 
@@ -180,9 +184,14 @@ public sealed class AccountDraft : Observable
         foreach (var group in Joined.Where(group => !groupRights.ContainsKey(group)).ToList())
         {
             groupRights[group] = null;
-            server.Administration.ReadGroup(group, rights =>
+            server.Administration.ReadGroup(group, found =>
             {
-                if (rights is null) unread.Add(group); else groupRights[group] = rights.ToHashSet();
+                if (found is null) unread.Add(group);
+                else
+                {
+                    groupRights[group] = found.Privileges.ToHashSet();
+                    groupLimits[group] = found.Limits ?? [];
+                }
                 ShowGivers();
             });
         }
@@ -190,6 +199,7 @@ public sealed class AccountDraft : Observable
     }
 
     private readonly HashSet<string> unread = [];
+    private readonly Dictionary<string, IReadOnlyList<Limit>> groupLimits = new(StringComparer.Ordinal);
 
     private void ShowGivers()
     {
@@ -198,6 +208,13 @@ public sealed class AccountDraft : Observable
         {
             string[] givers = [.. joined.Where(group => groupRights.GetValueOrDefault(group)?.Contains(choice.Name) == true)];
             if (givers.Length > 0 || choice.IsInherited) choice.Givers = givers;
+        }
+        // The servers keep to the strictest of the account and its groups: a group may hold one back.
+        foreach (var limit in Limits)
+        {
+            var strictest = joined.Select(group => (Group: group, Value: groupLimits.GetValueOrDefault(group)?.FirstOrDefault(one => one.Name == limit.Name)?.Value ?? 0))
+                .Where(one => one.Value > 0).OrderBy(one => one.Value).FirstOrDefault();
+            limit.GroupNote = strictest.Group is null || IsGroup ? "" : server.Texts.Format("Limit_ByGroup", strictest.Group, limit.Text(server.Texts, strictest.Value));
         }
         GroupsProblem = joined.Where(unread.Contains).ToList() is { Count: > 0 } unknown ? server.Texts.Format("Account_GroupUnread", string.Join(", ", unknown)) : "";
         Changed(nameof(GroupsProblem));

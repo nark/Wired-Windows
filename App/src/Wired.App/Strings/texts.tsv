@@ -633,7 +633,7 @@ AccountColor_2	Orange	Orange
 AccountColor_3	Green	Vert
 AccountColor_4	Blue	Bleu
 AccountColor_5	Purple	Violet
-Ban_None	Nobody is banned.	Personne n’est banni.
+Ban_None	Nobody is banned. To ban someone, right-click them in Activity or an event in History; or add an address with New ban.	Personne n’est banni. Pour bannir quelqu’un, cliquez droit sur lui dans Activité ou sur un évènement dans Historique ; ou ajoutez une adresse avec Nouveau bannissement.
 Ban_Until	Until {0}	Jusqu’au {0}
 Ban_Endless	Without end	Sans fin
 Log_None	The log is empty.	Le journal est vide.
@@ -1396,3 +1396,111 @@ Preferences_ChecksUpdates.Header	Look for a new version once a day	Chercher une 
 Preferences_WantsBetas.Header	Include the beta versions	Inclure les versions bêta
 Preferences_CheckNow.Content	Check now	Chercher maintenant
 Preferences_UpdatesAbout.Text	Nothing is installed without your click. Nothing is said of you, nor of your computer.	Rien n’est installé sans votre clic. Rien n’est dit de vous, ni de votre ordinateur.
+Log_From_0	Everything, details too	Tout, détails compris
+Log_From_1	Information and above	Informations et au-delà
+Log_From_2	Warnings and errors	Avertissements et erreurs
+Log_From_3	Errors only	Erreurs seulement
+Log_Period	Period	Période
+LogPeriod_All	All the log	Tout le journal
+LogPeriod_LastHour	Last hour	Dernière heure
+LogPeriod_Today	Today	Aujourd’hui
+LogPeriod_Last24Hours	Last 24 hours	24 dernières heures
+LogPeriod_Last7Days	Last 7 days	7 derniers jours
+LogPeriod_Day	One day…	Un jour…
+LogPeriod_Around	Around a line	Autour d’une ligne
+Log_Day.PlaceholderText	Choose a day	Choisir un jour
+LogMenu_Around	Show what happened around	Voir ce qui s’est passé autour
+Acts_Consultations.Content	Show consultations	Afficher les consultations
+Acts_Consultations.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Opening a folder, a board, the log… Hidden at first: they drown what happened.	Ouvrir un dossier, un forum, le journal… Masquées d’abord : elles noient ce qui s’est passé.
+ActMenu_OnlyAccount	Only this account	Seulement ce compte
+ActMenu_OnlyAddress	Only this address	Seulement cette adresse
+ActMenu_Ban	Ban this address…	Bannir cette adresse…
+PrivilegeHelp_color	The colour in which the name appears in the lists of people.	La couleur du nom dans les listes de personnes.
+PrivilegeHelp_user_cannot_set_nick	Keeps the nickname given by the account: useful for a shared or public account.	Garde le pseudo donné par le compte : utile pour un compte partagé ou public.
+PrivilegeHelp_user_get_info	Their address, their software, how long they have been idle, what they transfer.	Leur adresse, leur logiciel, depuis quand ils sont inactifs, ce qu’ils transfèrent.
+PrivilegeHelp_user_disconnect_users	Closes the connection of someone, who can come back at once.	Ferme la connexion de quelqu’un, qui peut revenir aussitôt.
+PrivilegeHelp_user_ban_users	Disconnects someone and refuses their address for a while or for good.	Déconnecte quelqu’un et refuse son adresse pour un temps ou pour toujours.
+PrivilegeHelp_user_cannot_be_disconnected	Nobody can disconnect, kick or ban this account: keep it for administrators.	Personne ne peut déconnecter, exclure ou bannir ce compte : à garder aux administrateurs.
+PrivilegeHelp_user_get_users	Opens the monitor: who is connected, from where, and what they are doing.	Ouvre le moniteur : qui est connecté, d’où, et ce qu’il fait.
+PrivilegeHelp_chat_kick_users	Makes someone leave the public chat; they stay connected.	Fait quitter le salon public à quelqu’un, qui reste connecté.
+PrivilegeHelp_chat_set_topic	Changes the topic shown at the top of a chat.	Change le sujet affiché en haut d’un salon.
+PrivilegeHelp_chat_create_chats	Invites people to a chat that only they can see.	Invite des personnes dans un salon que seules elles voient.
+PrivilegeHelp_chat_create_public_chats	Adds a chat that everyone can join.	Ajoute un salon que tout le monde peut rejoindre.
+PrivilegeHelp_chat_delete_public_chats	Removes a public chat and what was said in it.	Supprime un salon public et ce qui s’y est dit.
+PrivilegeHelp_chat_add_reactions	Adds an emoji under a message of a chat.	Ajoute un emoji sous un message d’un salon.
+PrivilegeHelp_message_send_messages	Writes to one person at a time.	Écrit à une personne à la fois.
+PrivilegeHelp_message_send_offline_messages	Writes to an account that is not connected; it reads them when it comes back.	Écrit à un compte qui n’est pas connecté ; il les lit à son retour.
+PrivilegeHelp_user_list_offline_users	Lists the accounts that are not connected, to write to them.	Liste les comptes qui ne sont pas connectés, pour leur écrire.
+PrivilegeHelp_message_broadcast	Sends a message that appears for everyone connected.	Envoie un message qui s’affiche chez tous ceux qui sont connectés.
+PrivilegeHelp_board_read_boards	Sees the boards, their threads and their replies.	Voit les forums, leurs fils et leurs réponses.
+PrivilegeHelp_board_search_boards	Finds words in every thread it can read.	Trouve des mots dans tous les fils qu’il peut lire.
+PrivilegeHelp_board_add_boards	Adds a board to the list.	Ajoute un forum à la liste.
+PrivilegeHelp_board_move_boards	Changes where a board stands in the list.	Change la place d’un forum dans la liste.
+PrivilegeHelp_board_rename_boards	Changes the name of a board.	Change le nom d’un forum.
+PrivilegeHelp_board_delete_boards	Removes a board with all its threads.	Supprime un forum avec tous ses fils.
+PrivilegeHelp_board_set_board_info	Decides who may read and write in each board.	Décide qui peut lire et écrire dans chaque forum.
+PrivilegeHelp_board_get_board_info	Sees who may read and write in each board.	Voit qui peut lire et écrire dans chaque forum.
+PrivilegeHelp_board_add_threads	Opens a new thread in a board where it may write.	Ouvre un nouveau fil dans un forum où il peut écrire.
+PrivilegeHelp_board_move_threads	Moves a thread to another board.	Déplace un fil vers un autre forum.
+PrivilegeHelp_board_add_posts	Adds a reply to a thread.	Ajoute une réponse à un fil.
+PrivilegeHelp_board_edit_own_threads_and_posts	Corrects what it wrote itself.	Corrige ce qu’il a écrit lui-même.
+PrivilegeHelp_board_edit_all_threads_and_posts	Changes what others wrote: for moderators.	Change ce que les autres ont écrit : pour les modérateurs.
+PrivilegeHelp_board_delete_own_threads_and_posts	Removes what it wrote itself.	Supprime ce qu’il a écrit lui-même.
+PrivilegeHelp_board_delete_all_threads_and_posts	Removes what others wrote: for moderators.	Supprime ce que les autres ont écrit : pour les modérateurs.
+PrivilegeHelp_board_add_reactions	Adds an emoji under a post of a board.	Ajoute un emoji sous un message d’un forum.
+PrivilegeHelp_file_list_files	Opens the folders of the server.	Ouvre les dossiers du serveur.
+PrivilegeHelp_file_get_info	Size, dates, comment and kind of a file or a folder.	Taille, dates, commentaire et type d’un fichier ou d’un dossier.
+PrivilegeHelp_file_search_files	Finds files by name in every folder it can open.	Trouve des fichiers par leur nom dans tous les dossiers qu’il peut ouvrir.
+PrivilegeHelp_file_create_directories	Adds a folder where it may write.	Ajoute un dossier là où il peut écrire.
+PrivilegeHelp_file_create_links	Makes a file or a folder appear in a second place.	Fait apparaître un fichier ou un dossier à un second endroit.
+PrivilegeHelp_file_move_files	Moves files and folders to another folder.	Déplace des fichiers et des dossiers vers un autre dossier.
+PrivilegeHelp_file_rename_files	Changes the name of files and folders.	Change le nom des fichiers et des dossiers.
+PrivilegeHelp_file_set_type	Makes a folder an upload folder, a drop box or a plain folder.	Fait d’un dossier un dossier d’envoi, une boîte de dépôt ou un dossier ordinaire.
+PrivilegeHelp_file_set_comment	Writes the comment shown with a file.	Écrit le commentaire affiché avec un fichier.
+PrivilegeHelp_file_set_permissions	Decides who may read and write in a drop box.	Décide qui peut lire et écrire dans une boîte de dépôt.
+PrivilegeHelp_file_set_executable	Lets a file be run once downloaded.	Permet de lancer un fichier une fois téléchargé.
+PrivilegeHelp_file_set_label	Gives a colour to a file or a folder.	Donne une couleur à un fichier ou à un dossier.
+PrivilegeHelp_file_delete_files	Removes files and folders from the server, for everyone.	Supprime des fichiers et des dossiers du serveur, pour tout le monde.
+PrivilegeHelp_file_access_all_dropboxes	Reads what others left in drop boxes, whatever their rights.	Lit ce que les autres ont déposé dans les boîtes de dépôt, quels que soient leurs droits.
+PrivilegeHelp_file_recursive_list_depth_limit	How many levels of folders one listing may go through, for downloading or syncing a whole folder. 0: no limit.	Combien de niveaux de dossiers une liste peut parcourir, pour télécharger ou synchroniser un dossier entier. 0 : aucune limite.
+PrivilegeHelp_transfer_download_files	Copies files from the server to their computer.	Copie des fichiers du serveur vers son ordinateur.
+PrivilegeHelp_transfer_upload_files	Sends files to the upload folders and drop boxes.	Envoie des fichiers dans les dossiers d’envoi et les boîtes de dépôt.
+PrivilegeHelp_transfer_upload_directories	Sends a whole folder at once.	Envoie un dossier entier d’un coup.
+PrivilegeHelp_transfer_upload_anywhere	Sends files outside the upload folders too.	Envoie des fichiers en dehors des dossiers d’envoi aussi.
+PrivilegeHelp_transfer_download_limit	How many downloads may run at the same time. 0: no limit.	Combien de téléchargements peuvent avoir lieu en même temps. 0 : aucune limite.
+PrivilegeHelp_transfer_upload_limit	How many uploads may run at the same time. 0: no limit.	Combien d’envois peuvent avoir lieu en même temps. 0 : aucune limite.
+PrivilegeHelp_transfer_download_speed_limit	The speed of all its downloads together. 0: no limit.	La vitesse de tous ses téléchargements réunis. 0 : aucune limite.
+PrivilegeHelp_transfer_upload_speed_limit	The speed of all its uploads together. 0: no limit.	La vitesse de tous ses envois réunis. 0 : aucune limite.
+PrivilegeHelp_attachment_upload	Joins a picture or a file to a message or a post.	Joint une image ou un fichier à un message ou à un post.
+PrivilegeHelp_file_sync_sync_files	Keeps a folder of the server and a folder of their computer the same.	Garde pareils un dossier du serveur et un dossier de son ordinateur.
+PrivilegeHelp_file_sync_delete_remote	A file removed on their computer is removed from the server too.	Un fichier supprimé sur son ordinateur l’est aussi sur le serveur.
+PrivilegeHelp_account_change_password	Sets a new password for this account.	Choisit un nouveau mot de passe pour ce compte.
+PrivilegeHelp_account_list_accounts	Sees the names of all the accounts and groups.	Voit les noms de tous les comptes et groupes.
+PrivilegeHelp_account_read_accounts	Opens an account or a group to see its rights.	Ouvre un compte ou un groupe pour voir ses droits.
+PrivilegeHelp_account_create_users	Adds an account with a password.	Ajoute un compte avec un mot de passe.
+PrivilegeHelp_account_edit_users	Changes the names, passwords and rights of accounts.	Change les noms, mots de passe et droits des comptes.
+PrivilegeHelp_account_delete_users	Removes an account; whoever uses it is disconnected.	Supprime un compte ; qui l’utilise est déconnecté.
+PrivilegeHelp_account_create_groups	Adds a group of rights.	Ajoute un groupe de droits.
+PrivilegeHelp_account_edit_groups	Changes the rights of a group, and so of all its members.	Change les droits d’un groupe, et donc de tous ses membres.
+PrivilegeHelp_account_delete_groups	Removes a group; its members lose what it gave them.	Supprime un groupe ; ses membres perdent ce qu’il leur donnait.
+PrivilegeHelp_account_raise_account_privileges	Without it, an administrator can only give the rights they hold.	Sans lui, un administrateur ne peut donner que les droits qu’il a.
+PrivilegeHelp_log_view_log	Reads the technical log of the server, with addresses and logins.	Lit le journal technique du serveur, avec les adresses et les identifiants.
+PrivilegeHelp_events_view_events	Who logged in, sent, deleted or changed what, and when.	Qui s’est connecté, a envoyé, supprimé ou changé quoi, et quand.
+PrivilegeHelp_settings_get_settings	Reads the name, description and settings of the server.	Lit le nom, la description et les réglages du serveur.
+PrivilegeHelp_settings_set_settings	Changes the name, the banner and how the server works.	Change le nom, la bannière et le fonctionnement du serveur.
+PrivilegeHelp_banlist_get_bans	Lists the addresses that are refused.	Liste les adresses refusées.
+PrivilegeHelp_banlist_add_bans	Refuses an address, for a while or for good.	Refuse une adresse, pour un temps ou pour toujours.
+PrivilegeHelp_banlist_delete_bans	Lets a refused address connect again.	Laisse de nouveau se connecter une adresse refusée.
+PrivilegeHelp_tracker_list_servers	When this server is a directory: sees the servers registered in it.	Quand ce serveur est un annuaire : voit les serveurs qui y sont inscrits.
+PrivilegeHelp_tracker_register_servers	When this server is a directory: lists their own server in it.	Quand ce serveur est un annuaire : y inscrit son propre serveur.
+Account_AllowShown.Content	Allow all shown	Tout permettre
+Account_AllowShown.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Allows every permission in the list, among those you may give	Permet toutes les permissions de la liste, parmi celles que vous pouvez donner
+Account_RefuseShown.Content	Allow none	Ne rien permettre
+Account_RefuseShown.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Takes away every permission in the list; those given by a group stay	Retire toutes les permissions de la liste ; celles données par un groupe restent
+AccountMenu_NewUserLike	New account like this one…	Nouveau compte comme celui-ci…
+AccountMenu_NewGroupLike	New group like this one…	Nouveau groupe comme celui-ci…
+Limit_ByGroup	The group {0} sets {1}: the stricter of the two applies.	Le groupe {0} fixe {1} : la plus stricte des deux s’applique.
+Settings_Name.Description	Shown in the list of servers and at the top of each window.	Affiché dans la liste des serveurs et en haut de chaque fenêtre.
+Settings_Description.Description	A sentence or two on what this server is for, shown before people connect.	Une phrase ou deux sur ce qu’est ce serveur, montrées avant de se connecter.
+Settings_DirectoriesAbout.Text	A directory is a server that lists others, so that people can find them. This server registers in each directory below, in the category you choose.	Un annuaire est un serveur qui en liste d’autres, pour qu’on les trouve. Ce serveur s’inscrit dans chaque annuaire ci-dessous, dans la catégorie choisie.
+Settings_IsTrackerAbout.Text	Other servers can then register here, in these categories, if one of your accounts lets them.	D’autres serveurs peuvent alors s’inscrire ici, dans ces catégories, si l’un de vos comptes le leur permet.

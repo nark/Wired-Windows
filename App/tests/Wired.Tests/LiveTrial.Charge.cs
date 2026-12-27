@@ -41,7 +41,7 @@ internal sealed partial class LiveTrial
             boss.Do(server => server.Administration.Part = AdministrationPart.Log);
             Say(boss.Wait(server => server.Administration.Log.Count > 0), "the log is read");
             boss.Do(server => server.Administration.OnlyLevel = 1);
-            Say(boss.Thread.Ask(() => boss.Server.Administration.Log.Count > 0 && boss.Server.Administration.Log.All(line => line.Level == 1)), "one level alone");
+            Say(boss.Thread.Ask(() => boss.Server.Administration.Log.Count > 0 && boss.Server.Administration.Log.All(line => line.Level >= 1)), "from one level up");
             boss.Do(server => server.Administration.OnlyLevel = null);
         });
 

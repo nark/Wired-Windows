@@ -29,7 +29,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<ServerModel>? ForgetAsked;
     internal event Action<AccountDraft>? AccountAsked;
     internal event Action<AdministrationModel, AccountModel>? DeleteAccountAsked;
-    internal event Action<AdministrationModel>? BanAsked;
+    internal event Action<AdministrationModel, string?>? BanAsked;
     internal event Action<BoardsModel, BoardModel?, string>? BoardAsked;
     internal event Action<BoardsModel, ThreadModel>? MoveThreadAsked;
     internal event Action<BoardsModel, ThreadModel>? DeleteThreadAsked;
@@ -147,7 +147,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
             FindName(nameof(Administration));
             Administration!.AccountAsked += draft => AccountAsked?.Invoke(draft);
             Administration.DeleteAsked += (model, account) => DeleteAccountAsked?.Invoke(model, account);
-            Administration.BanAsked += model => BanAsked?.Invoke(model);
+            Administration.BanAsked += (model, address) => BanAsked?.Invoke(model, address);
             Administration.ModerationAsked += (here, person, kind) => ModerationAsked?.Invoke(here, person, null, kind);
         }
         if (section == Section.About) FindName(nameof(Info));

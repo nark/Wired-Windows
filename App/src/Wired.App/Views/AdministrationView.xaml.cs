@@ -15,7 +15,8 @@ public sealed partial class AdministrationView : UserControl
 
     internal event Action<AccountDraft>? AccountAsked;
     internal event Action<AdministrationModel, AccountModel>? DeleteAsked;
-    internal event Action<AdministrationModel>? BanAsked;
+    /// <summary>The address is filled in when the ban comes from a line that names one.</summary>
+    internal event Action<AdministrationModel, string?>? BanAsked;
     internal event Action<ServerModel, PersonModel, ModerationKind>? ModerationAsked;
 
     public AdministrationView()
@@ -33,7 +34,10 @@ public sealed partial class AdministrationView : UserControl
         Filter(LoginFilter, "Login", history => history.Login);
         Filter(AddressFilter, "Address", history => history.Address);
         Filter(CategoryFilter, "Category", history => history.Category);
-        (LevelFilter.Title, LevelFilter.AllText, LevelFilter.Values) = (texts["Log_Level"], texts["Log_AllLevels"], () => Model is { } model ? [.. new uint[] { 3, 2, 1, 0 }.Select(level => new KeyValuePair<string, string>($"{level}", model.LevelName(level)))] : []);
+        (LevelFilter.Title, LevelFilter.AllText, LevelFilter.Values) = (texts["Log_Level"], texts["Log_AllLevels"], () => Model is { } model ? [.. new uint[] { 3, 2, 1 }.Select(level => new KeyValuePair<string, string>($"{level}", model.FromLevelName(level)))] : []);
+        (LogPeriodFilter.Title, LogPeriodFilter.AllText, LogPeriodFilter.Values) = (texts["Log_Period"], texts["LogPeriod_All"], () => Model is { } model
+            ? [.. new[] { LogPeriod.LastHour, LogPeriod.Today, LogPeriod.Last24Hours, LogPeriod.Last7Days, LogPeriod.Day }.Select(period => new KeyValuePair<string, string>($"{period}", model.PeriodName(period)))] : []);
+        LogPeriodFilter.Picked += period => { if (Model is { } model) model.LogPeriod = Enum.TryParse<LogPeriod>(period, out var chosen) ? chosen : LogPeriod.All; ShowFilters(); };
         LevelFilter.Picked += level => { if (Model is { } model) model.OnlyLevel = uint.TryParse(level, out var chosen) ? chosen : null; ShowFilters(); };
         (KindFilter.Title, KindFilter.AllText, KindFilter.Values) = (texts["Account_Kind"], texts["Account_AllKinds"], () => [new("users", texts["Account_OnlyUsers"]), new("groups", texts["Account_OnlyGroups"])]);
         KindFilter.Picked += kind => { if (Model is { } model) model.OnlyGroups = kind is null ? null : kind == "groups"; ShowFilters(); };
@@ -46,10 +50,15 @@ public sealed partial class AdministrationView : UserControl
         Filters.Visibility = Paint.ShownIf(isHistory || isLog || isAccounts);
         foreach (var list in new[] { Period, NickFilter, LoginFilter, AddressFilter, CategoryFilter }) list.Visibility = Paint.ShownIf(isHistory);
         (LevelFilter.Visibility, KindFilter.Visibility) = (Paint.ShownIf(isLog), Paint.ShownIf(isAccounts));
+        (LogPeriodFilter.Visibility, Consultations.Visibility) = (Paint.ShownIf(isLog), Paint.ShownIf(isHistory));
+        LogDay.Visibility = Paint.ShownIf(isLog && model.LogPeriod == LogPeriod.Day);
+        Consultations.IsChecked = model.History.ShowsConsultations;
+        LogPeriodFilter.Choose(model.LogPeriod == LogPeriod.All ? null : $"{model.LogPeriod}", model.LogPeriod == LogPeriod.All ? null : model.PeriodName(model.LogPeriod));
+        if (LogDay.Date?.Date != model.LogDay) LogDay.Date = model.LogDay;
         var history = model.History;
         Period.Choose($"{history.Periods.ToList().IndexOf(history.Period)}", history.Period.Text);
         foreach (var (list, filter) in new[] { (NickFilter, history.Nick), (LoginFilter, history.Login), (AddressFilter, history.Address), (CategoryFilter, history.Category) }) list.Choose(filter.Chosen, filter.ChosenText);
-        LevelFilter.Choose(model.OnlyLevel is { } level ? $"{level}" : null, model.OnlyLevel is { } shown ? model.LevelName(shown) : null);
+        LevelFilter.Choose(model.OnlyLevel is { } level ? $"{level}" : null, model.OnlyLevel is { } shown ? model.FromLevelName(shown) : null);
         KindFilter.Choose(model.OnlyGroups is { } groups ? groups ? "groups" : "users" : null, model.OnlyGroups is { } only ? Desk.Texts[only ? "Account_OnlyGroups" : "Account_OnlyUsers"] : null);
         ShowSummary();
     }
@@ -135,7 +144,9 @@ public sealed partial class AdministrationView : UserControl
     private void ReloadClicked(object sender, RoutedEventArgs e) => Model?.Shelf.Load();
     private void NewUserClicked(object sender, RoutedEventArgs e) => Model?.Create(isGroup: false, Given);
     private void NewGroupClicked(object sender, RoutedEventArgs e) => Model?.Create(isGroup: true, Given);
-    private void NewBanClicked(object sender, RoutedEventArgs e) { if (Model is { } model) BanAsked?.Invoke(model); }
+    private void NewBanClicked(object sender, RoutedEventArgs e) { if (Model is { } model) BanAsked?.Invoke(model, null); }
+    private void ConsultationsClicked(object sender, RoutedEventArgs e) { if (Model is { } model) model.History.ShowsConsultations = Consultations.IsChecked == true; }
+    private void LogDayChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs e) { if (Model is { } model && sender.Date is { } day) model.LogDay = day.Date; }
     private void Given(AccountDraft? draft, string? problem) { if (draft is not null) AccountAsked?.Invoke(draft); else if (problem is not null) server?.Say(problem); }
     private void RowClicked(object sender, ItemClickEventArgs e) { if (e.ClickedItem is AccountModel account && Model is { } model && model.CanEdit(account)) model.Edit(account, Given); }
 
@@ -153,6 +164,7 @@ public sealed partial class AdministrationView : UserControl
         menu.Items.Clear();
         if (menu.Target.DataContext is not AccountModel account || Model is not { } model) return;
         Item(menu, "AccountMenu_Edit", model.CanEdit(account), () => model.Edit(account, Given));
+        Item(menu, account.IsGroup ? "AccountMenu_NewGroupLike" : "AccountMenu_NewUserLike", account.IsGroup ? model.CanCreateGroup : model.CanCreateUser, () => model.CreateLike(account, Given));
         Item(menu, "AccountMenu_Delete", model.CanDelete(account), () => DeleteAsked?.Invoke(model, account));
         Item(menu, "LineMenu_Copy", true, () => Desk.Copy(account.Name));
     }
@@ -168,6 +180,27 @@ public sealed partial class AdministrationView : UserControl
         Item(menu, "PersonMenu_Ban", one.Person.CanBeBanned, () => ModerationAsked?.Invoke(here, one.Person, ModerationKind.Ban));
         Item(menu, "ActivityMenu_CopyPath", one.Path is not null, () => Desk.Copy(one.Path!));
         Item(menu, "LineMenu_Copy", one.Path is null, () => Desk.Copy(one.Nick));
+    }
+
+    private void LogMenuOpening(object? sender, object e)
+    {
+        var menu = (MenuFlyout)sender!;
+        menu.Items.Clear();
+        if (menu.Target.DataContext is not LogLineModel line || Model is not { } model) return;
+        Item(menu, "LogMenu_Around", true, () => { model.ShowAround(line); Search.Text = ""; ShowFilters(); });
+        Item(menu, "LineMenu_Copy", true, () => Desk.Copy($"{line.Time}\t{line.LevelText}\t{line.Text}"));
+    }
+
+    private void ActMenuOpening(object? sender, object e)
+    {
+        var menu = (MenuFlyout)sender!;
+        menu.Items.Clear();
+        if (menu.Target.DataContext is not ActModel act || Model is not { } model) return;
+        var (login, address) = (act.Act.Login, act.Address);
+        if (login.Length > 0) Item(menu, "ActMenu_OnlyAccount", true, () => { model.History.Login.Chosen = login; ShowFilters(); });
+        if (address.Length > 0) Item(menu, "ActMenu_OnlyAddress", true, () => { model.History.Address.Chosen = address; ShowFilters(); });
+        Item(menu, "LineMenu_Copy", true, () => Desk.Copy(act.ToString()));
+        if (address.Length > 0) Item(menu, "ActMenu_Ban", model.CanAddBan, () => BanAsked?.Invoke(model, address));
     }
 
     private void BanMenuOpening(object? sender, object e)

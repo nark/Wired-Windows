@@ -32,8 +32,13 @@ public sealed class BanModel(ServerModel server, Ban ban)
     public override string ToString() => $"{Address}, {Detail}";
 }
 
+/// <summary>Which lines of the log, by when they were written. Around: five minutes either side of a line.</summary>
+public enum LogPeriod { All, LastHour, Today, Last24Hours, Last7Days, Day, Around }
+
 public sealed class LogLineModel(ServerModel server, LogLine line)
 {
+    /// <summary>In milliseconds since 1970, as the servers tell.</summary>
+    internal long Moment => line.Time;
     public string Time => server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(line.Time));
     public string Text => line.Text;
     public uint Level => line.Level;
@@ -178,9 +183,28 @@ public sealed class AdministrationModel : Observable
 
     /// <summary>Null: accounts and groups.</summary>
     public bool? OnlyGroups { get; set { if (Set(ref field, value)) Sift(); } }
-    /// <summary>Null: all. In the numbers of the servers, from 0, for who looks for a fault, to 3, an error.</summary>
+    /// <summary>Null: all. The least serious level shown, in the numbers of the servers, from 0, for who looks for a fault, to 3, an error.</summary>
     public uint? OnlyLevel { get; set { if (Set(ref field, value)) Sift(); } }
     public string LevelName(uint level) => LogLineModel.NameOf(server.Texts, level);
+    /// <summary>What a level chosen in the filter keeps: that one and the more serious.</summary>
+    public string FromLevelName(uint level) => server.Texts[$"Log_From_{Math.Min(level, 3)}"];
+
+    public LogPeriod LogPeriod { get; set { if (Set(ref field, value)) Sift(); } }
+    /// <summary>The day shown when the period is a day, in days of this computer.</summary>
+    public DateTime LogDay { get; set { if (Set(ref field, value.Date) && LogPeriod == LogPeriod.Day) Sift(); } } = DateTime.Today;
+    private long around;
+    public string PeriodName(LogPeriod period) => server.Texts[$"LogPeriod_{period}"];
+
+    /// <summary>What led to a line, and what followed: every level, five minutes either side.</summary>
+    public void ShowAround(LogLineModel line)
+    {
+        around = line.Moment;
+        OnlyLevel = null;
+        Search = "";
+        LogPeriod = LogPeriod.Around;
+        Sift();
+        Tell();
+    }
 
     private void Sift()
     {
@@ -188,7 +212,25 @@ public sealed class AdministrationModel : Observable
         Log.Become([.. lines.Where(Fits)]);
         foreach (var one in new[] { AccountShelf, LogShelf }) one.Refresh();
     }
-    private bool Fits(LogLineModel line) => (OnlyLevel is not { } level || Math.Min(line.Level, 3) == level) && (search.Length == 0 || Fits(line.Text));
+    private bool Fits(LogLineModel line) => (OnlyLevel is not { } level || Math.Min(line.Level, 3) >= level) && IsInPeriod(line.Moment) && (search.Length == 0 || Fits(line.Text));
+
+    private bool IsInPeriod(long moment)
+    {
+        if (LogPeriod == LogPeriod.All) return true;
+        if (LogPeriod == LogPeriod.Around) return Math.Abs(moment - around) <= 300_000;
+        var now = server.Clock.GetUtcNow();
+        var zone = server.Clock.LocalTimeZone;
+        long Start(DateTime day) => new DateTimeOffset(day, zone.GetUtcOffset(day)).ToUnixTimeMilliseconds();
+        var (from, to) = LogPeriod switch
+        {
+            LogPeriod.LastHour => (now.AddHours(-1).ToUnixTimeMilliseconds(), long.MaxValue),
+            LogPeriod.Last24Hours => (now.AddDays(-1).ToUnixTimeMilliseconds(), long.MaxValue),
+            LogPeriod.Last7Days => (now.AddDays(-7).ToUnixTimeMilliseconds(), long.MaxValue),
+            LogPeriod.Today => (Start(TimeZoneInfo.ConvertTime(now, zone).Date), long.MaxValue),
+            _ => (Start(LogDay), Start(LogDay.AddDays(1))),
+        };
+        return moment >= from && moment < to;
+    }
 
     public SettingsDraft? Settings { get; private set; }
     public bool HasSettings => Settings is not null;
@@ -198,8 +240,8 @@ public sealed class AdministrationModel : Observable
     {
         var (shown, all) = asked == AccountShelf ? (Accounts.Count, accounts.Count) : asked == LogShelf ? (Log.Count, lines.Count) : (0, 0);
         if (shown > 0 || all == 0) return null;
-        var isWord = search.Length > 0 && (asked == AccountShelf ? OnlyGroups is null : OnlyLevel is null);
-        return new(isWord ? server.Texts.Format("Filter_Hides", search, all) : server.Texts.Format("Acts_Hidden", all), server.Texts["Filter_ShowAll"], () => { (OnlyGroups, OnlyLevel, Search) = (null, null, ""); Tell(); });
+        var isWord = search.Length > 0 && (asked == AccountShelf ? OnlyGroups is null : OnlyLevel is null && LogPeriod == LogPeriod.All);
+        return new(isWord ? server.Texts.Format("Filter_Hides", search, all) : server.Texts.Format("Acts_Hidden", all), server.Texts["Filter_ShowAll"], () => { (OnlyGroups, OnlyLevel, LogPeriod, Search) = (null, null, LogPeriod.All, ""); Tell(); });
     }
 
     private bool Fits(string text) => text.Contains(search, StringComparison.CurrentCultureIgnoreCase);
@@ -219,11 +261,15 @@ public sealed class AdministrationModel : Observable
         Read(account.Name, account.IsGroup, (found, problem) => then(found is null ? null : new(server, found, isNew: false, GroupNames), problem));
 
     /// <summary>What a group gives to those who are in it.</summary>
-    internal void ReadGroup(string name, Action<IReadOnlyList<string>?> then) => Read(name, true, (found, _) => then(found?.Privileges));
+    internal void ReadGroup(string name, Action<Account?> then) => Read(name, true, (found, _) => then(found));
 
     /// <summary>One that may do what a visitor may: it is easier to add rights than to notice one too many.</summary>
     public void Create(bool isGroup, Action<AccountDraft?, string?> then) => Read("guest", false, (guest, problem) =>
         then(guest is null ? null : new(server, new("", isGroup, "", "", "", [], 0, 0, 0, 0, "", 0, 0, 0, 0, isGroup ? [] : guest.Privileges, guest.Known), isNew: true, GroupNames), problem));
+
+    /// <summary>A new one made like another: its groups and its permissions, not its name nor its password.</summary>
+    public void CreateLike(AccountModel model, Action<AccountDraft?, string?> then) => Read(model.Name, model.IsGroup, (found, problem) =>
+        then(found is null ? null : new(server, found with { Name = "", FullName = "", Comment = "", LastLogin = 0, Downloads = 0, Uploads = 0, Downloaded = 0, Uploaded = 0 }, isNew: true, GroupNames), problem));
 
     private readonly Queue<(string Name, bool IsGroup, Action<Account?, string?> Then)> toRead = [];
     private bool isReading;
@@ -358,7 +404,7 @@ public sealed class AdministrationModel : Observable
 
     private void Tell()
     {
-        foreach (var name in new[] { nameof(Parts), nameof(IsAllowed), nameof(Part), nameof(Shelf), nameof(Bans), nameof(OnlyGroups), nameof(OnlyLevel), nameof(Settings), nameof(HasSettings),
+        foreach (var name in new[] { nameof(Parts), nameof(IsAllowed), nameof(Part), nameof(Shelf), nameof(Bans), nameof(OnlyGroups), nameof(OnlyLevel), nameof(LogPeriod), nameof(Settings), nameof(HasSettings),
                                      nameof(CanCreateUser), nameof(CanCreateGroup), nameof(CanAddBan), nameof(CanRemoveBan), nameof(CanSaveSettings) }) Changed(name);
     }
 }

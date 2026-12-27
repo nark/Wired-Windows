@@ -107,6 +107,11 @@ public sealed partial class AccountEditor : UserControl, ISheet
         NothingFound.Visibility = Paint.ShownIf(choices.Count == 0);
     }
 
+    /// <summary>All those shown, the category or what was found: what cannot be given is left as it is.</summary>
+    private void SetShown(bool isOn) { foreach (var choice in (Choices.ItemsSource as IEnumerable<PrivilegeChoice>) ?? []) if (choice.CanGive || !isOn) choice.IsOn = isOn; }
+    private void AllowShownClicked(object sender, RoutedEventArgs e) => SetShown(true);
+    private void RefuseShownClicked(object sender, RoutedEventArgs e) => SetShown(false);
+
     private void CancelClicked(object sender, RoutedEventArgs e) { isDone = true; Done?.Invoke(); }
 
     private void SaveClicked(object sender, RoutedEventArgs e)

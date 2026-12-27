@@ -135,7 +135,7 @@ internal sealed class Hands
         view.ModerationAsked += async (server, person, chat, kind) => await Ask(new ModerationDialog(new(server, person, chat, kind)));
         view.AccountAsked += draft => Sheet.Show($"account:{draft.Place}", 820, 680, () => new AccountEditor(draft));
         view.DeleteAccountAsked += async (administration, account) => { if (await IsSure(texts.Format("Account_DeleteTitle", account.Name), texts["Account_DeleteText"], texts["Delete_Button"])) administration.Delete(account, Refused); };
-        view.BanAsked += async administration => await Ask(new BanDialog(administration));
+        view.BanAsked += async (administration, address) => await Ask(new BanDialog(administration, address));
         view.BoardAsked += Change;
         view.MoveThreadAsked += async (boards, thread) => await Ask(new PlaceDialog(thread.Subject, boards.Boards.Select(board => board.Path).Where(path => path != boards.SelectedBoard?.Path), (place, then) => boards.Move(thread, place, then)));
         view.DeleteThreadAsked += async (boards, thread) => { if (await IsSure(texts["DeleteThread_Title"], texts["DeleteThread_Text"], texts["Delete_Button"])) boards.Delete(thread, Refused); };

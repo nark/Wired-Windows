@@ -27,7 +27,12 @@ public sealed class LimitChoice : Observable
     {
         (this.changed, Name, Title, Before, now) = (changed, told.Name, texts[$"Limit_{told.Name.Split('.')[^1]}"], before, before);
         typed = Written(before);
+        var key = PrivilegeChoice.HelpKey(told.Name);
+        Help = texts.Has(key) ? texts[key] : "";
     }
+
+    /// <summary>What it holds back, in a sentence.</summary>
+    public string Help { get; }
 
     /// <summary>In the order of the settings of the server.</summary>
     internal static IReadOnlyList<string> Known { get; } = [.. new[] { "download_limit", "upload_limit", "download_speed_limit", "upload_speed_limit" }.Select(name => "wired.account.transfer." + name)];
@@ -60,5 +65,9 @@ public sealed class LimitChoice : Observable
     }
 
     internal void Undo() => Typed = Written(Before);
+
+    /// <summary>A group of the account that limits more, or nothing: the stricter of the two applies.</summary>
+    public string GroupNote { get; internal set { if (Set(ref field, value)) Changed(nameof(HasGroupNote)); } } = "";
+    public bool HasGroupNote => GroupNote.Length > 0;
     internal string Text(ITexts texts, uint value) => value == 0 ? texts["Limit_None"] : IsSpeed ? texts.Format("Limit_Speed", SpeedLimit.Shown(value)) : value.ToString(System.Globalization.CultureInfo.CurrentCulture);
 }

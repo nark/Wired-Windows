@@ -250,10 +250,11 @@ public sealed partial class BanDialog : ContentDialog
 {
     private readonly AdministrationModel model;
 
-    internal BanDialog(AdministrationModel model)
+    internal BanDialog(AdministrationModel model, string? address = null)
     {
         this.model = model;
         InitializeComponent();
+        if (address is not null) Address.Text = address;
     }
 
     private void SaveClicked(ContentDialog sender, ContentDialogButtonClickEventArgs e) => Dialogs.Wait(e, Problem, then => model.AddBan(Address.Text, End.End, then));

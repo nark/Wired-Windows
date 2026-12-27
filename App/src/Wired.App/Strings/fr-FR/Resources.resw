@@ -639,7 +639,7 @@
   <data name="AccountColor_3" xml:space="preserve"><value>Vert</value></data>
   <data name="AccountColor_4" xml:space="preserve"><value>Bleu</value></data>
   <data name="AccountColor_5" xml:space="preserve"><value>Violet</value></data>
-  <data name="Ban_None" xml:space="preserve"><value>Personne n’est banni.</value></data>
+  <data name="Ban_None" xml:space="preserve"><value>Personne n’est banni. Pour bannir quelqu’un, cliquez droit sur lui dans Activité ou sur un évènement dans Historique ; ou ajoutez une adresse avec Nouveau bannissement.</value></data>
   <data name="Ban_Until" xml:space="preserve"><value>Jusqu’au {0}</value></data>
   <data name="Ban_Endless" xml:space="preserve"><value>Sans fin</value></data>
   <data name="Log_None" xml:space="preserve"><value>Le journal est vide.</value></data>
@@ -1398,4 +1398,112 @@
   <data name="Preferences_WantsBetas.Header" xml:space="preserve"><value>Inclure les versions bêta</value></data>
   <data name="Preferences_CheckNow.Content" xml:space="preserve"><value>Chercher maintenant</value></data>
   <data name="Preferences_UpdatesAbout.Text" xml:space="preserve"><value>Rien n’est installé sans votre clic. Rien n’est dit de vous, ni de votre ordinateur.</value></data>
+  <data name="Log_From_0" xml:space="preserve"><value>Tout, détails compris</value></data>
+  <data name="Log_From_1" xml:space="preserve"><value>Informations et au-delà</value></data>
+  <data name="Log_From_2" xml:space="preserve"><value>Avertissements et erreurs</value></data>
+  <data name="Log_From_3" xml:space="preserve"><value>Erreurs seulement</value></data>
+  <data name="Log_Period" xml:space="preserve"><value>Période</value></data>
+  <data name="LogPeriod_All" xml:space="preserve"><value>Tout le journal</value></data>
+  <data name="LogPeriod_LastHour" xml:space="preserve"><value>Dernière heure</value></data>
+  <data name="LogPeriod_Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="LogPeriod_Last24Hours" xml:space="preserve"><value>24 dernières heures</value></data>
+  <data name="LogPeriod_Last7Days" xml:space="preserve"><value>7 derniers jours</value></data>
+  <data name="LogPeriod_Day" xml:space="preserve"><value>Un jour…</value></data>
+  <data name="LogPeriod_Around" xml:space="preserve"><value>Autour d’une ligne</value></data>
+  <data name="Log_Day.PlaceholderText" xml:space="preserve"><value>Choisir un jour</value></data>
+  <data name="LogMenu_Around" xml:space="preserve"><value>Voir ce qui s’est passé autour</value></data>
+  <data name="Acts_Consultations.Content" xml:space="preserve"><value>Afficher les consultations</value></data>
+  <data name="Acts_Consultations.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ouvrir un dossier, un forum, le journal… Masquées d’abord : elles noient ce qui s’est passé.</value></data>
+  <data name="ActMenu_OnlyAccount" xml:space="preserve"><value>Seulement ce compte</value></data>
+  <data name="ActMenu_OnlyAddress" xml:space="preserve"><value>Seulement cette adresse</value></data>
+  <data name="ActMenu_Ban" xml:space="preserve"><value>Bannir cette adresse…</value></data>
+  <data name="PrivilegeHelp_color" xml:space="preserve"><value>La couleur du nom dans les listes de personnes.</value></data>
+  <data name="PrivilegeHelp_user_cannot_set_nick" xml:space="preserve"><value>Garde le pseudo donné par le compte : utile pour un compte partagé ou public.</value></data>
+  <data name="PrivilegeHelp_user_get_info" xml:space="preserve"><value>Leur adresse, leur logiciel, depuis quand ils sont inactifs, ce qu’ils transfèrent.</value></data>
+  <data name="PrivilegeHelp_user_disconnect_users" xml:space="preserve"><value>Ferme la connexion de quelqu’un, qui peut revenir aussitôt.</value></data>
+  <data name="PrivilegeHelp_user_ban_users" xml:space="preserve"><value>Déconnecte quelqu’un et refuse son adresse pour un temps ou pour toujours.</value></data>
+  <data name="PrivilegeHelp_user_cannot_be_disconnected" xml:space="preserve"><value>Personne ne peut déconnecter, exclure ou bannir ce compte : à garder aux administrateurs.</value></data>
+  <data name="PrivilegeHelp_user_get_users" xml:space="preserve"><value>Ouvre le moniteur : qui est connecté, d’où, et ce qu’il fait.</value></data>
+  <data name="PrivilegeHelp_chat_kick_users" xml:space="preserve"><value>Fait quitter le salon public à quelqu’un, qui reste connecté.</value></data>
+  <data name="PrivilegeHelp_chat_set_topic" xml:space="preserve"><value>Change le sujet affiché en haut d’un salon.</value></data>
+  <data name="PrivilegeHelp_chat_create_chats" xml:space="preserve"><value>Invite des personnes dans un salon que seules elles voient.</value></data>
+  <data name="PrivilegeHelp_chat_create_public_chats" xml:space="preserve"><value>Ajoute un salon que tout le monde peut rejoindre.</value></data>
+  <data name="PrivilegeHelp_chat_delete_public_chats" xml:space="preserve"><value>Supprime un salon public et ce qui s’y est dit.</value></data>
+  <data name="PrivilegeHelp_chat_add_reactions" xml:space="preserve"><value>Ajoute un emoji sous un message d’un salon.</value></data>
+  <data name="PrivilegeHelp_message_send_messages" xml:space="preserve"><value>Écrit à une personne à la fois.</value></data>
+  <data name="PrivilegeHelp_message_send_offline_messages" xml:space="preserve"><value>Écrit à un compte qui n’est pas connecté ; il les lit à son retour.</value></data>
+  <data name="PrivilegeHelp_user_list_offline_users" xml:space="preserve"><value>Liste les comptes qui ne sont pas connectés, pour leur écrire.</value></data>
+  <data name="PrivilegeHelp_message_broadcast" xml:space="preserve"><value>Envoie un message qui s’affiche chez tous ceux qui sont connectés.</value></data>
+  <data name="PrivilegeHelp_board_read_boards" xml:space="preserve"><value>Voit les forums, leurs fils et leurs réponses.</value></data>
+  <data name="PrivilegeHelp_board_search_boards" xml:space="preserve"><value>Trouve des mots dans tous les fils qu’il peut lire.</value></data>
+  <data name="PrivilegeHelp_board_add_boards" xml:space="preserve"><value>Ajoute un forum à la liste.</value></data>
+  <data name="PrivilegeHelp_board_move_boards" xml:space="preserve"><value>Change la place d’un forum dans la liste.</value></data>
+  <data name="PrivilegeHelp_board_rename_boards" xml:space="preserve"><value>Change le nom d’un forum.</value></data>
+  <data name="PrivilegeHelp_board_delete_boards" xml:space="preserve"><value>Supprime un forum avec tous ses fils.</value></data>
+  <data name="PrivilegeHelp_board_set_board_info" xml:space="preserve"><value>Décide qui peut lire et écrire dans chaque forum.</value></data>
+  <data name="PrivilegeHelp_board_get_board_info" xml:space="preserve"><value>Voit qui peut lire et écrire dans chaque forum.</value></data>
+  <data name="PrivilegeHelp_board_add_threads" xml:space="preserve"><value>Ouvre un nouveau fil dans un forum où il peut écrire.</value></data>
+  <data name="PrivilegeHelp_board_move_threads" xml:space="preserve"><value>Déplace un fil vers un autre forum.</value></data>
+  <data name="PrivilegeHelp_board_add_posts" xml:space="preserve"><value>Ajoute une réponse à un fil.</value></data>
+  <data name="PrivilegeHelp_board_edit_own_threads_and_posts" xml:space="preserve"><value>Corrige ce qu’il a écrit lui-même.</value></data>
+  <data name="PrivilegeHelp_board_edit_all_threads_and_posts" xml:space="preserve"><value>Change ce que les autres ont écrit : pour les modérateurs.</value></data>
+  <data name="PrivilegeHelp_board_delete_own_threads_and_posts" xml:space="preserve"><value>Supprime ce qu’il a écrit lui-même.</value></data>
+  <data name="PrivilegeHelp_board_delete_all_threads_and_posts" xml:space="preserve"><value>Supprime ce que les autres ont écrit : pour les modérateurs.</value></data>
+  <data name="PrivilegeHelp_board_add_reactions" xml:space="preserve"><value>Ajoute un emoji sous un message d’un forum.</value></data>
+  <data name="PrivilegeHelp_file_list_files" xml:space="preserve"><value>Ouvre les dossiers du serveur.</value></data>
+  <data name="PrivilegeHelp_file_get_info" xml:space="preserve"><value>Taille, dates, commentaire et type d’un fichier ou d’un dossier.</value></data>
+  <data name="PrivilegeHelp_file_search_files" xml:space="preserve"><value>Trouve des fichiers par leur nom dans tous les dossiers qu’il peut ouvrir.</value></data>
+  <data name="PrivilegeHelp_file_create_directories" xml:space="preserve"><value>Ajoute un dossier là où il peut écrire.</value></data>
+  <data name="PrivilegeHelp_file_create_links" xml:space="preserve"><value>Fait apparaître un fichier ou un dossier à un second endroit.</value></data>
+  <data name="PrivilegeHelp_file_move_files" xml:space="preserve"><value>Déplace des fichiers et des dossiers vers un autre dossier.</value></data>
+  <data name="PrivilegeHelp_file_rename_files" xml:space="preserve"><value>Change le nom des fichiers et des dossiers.</value></data>
+  <data name="PrivilegeHelp_file_set_type" xml:space="preserve"><value>Fait d’un dossier un dossier d’envoi, une boîte de dépôt ou un dossier ordinaire.</value></data>
+  <data name="PrivilegeHelp_file_set_comment" xml:space="preserve"><value>Écrit le commentaire affiché avec un fichier.</value></data>
+  <data name="PrivilegeHelp_file_set_permissions" xml:space="preserve"><value>Décide qui peut lire et écrire dans une boîte de dépôt.</value></data>
+  <data name="PrivilegeHelp_file_set_executable" xml:space="preserve"><value>Permet de lancer un fichier une fois téléchargé.</value></data>
+  <data name="PrivilegeHelp_file_set_label" xml:space="preserve"><value>Donne une couleur à un fichier ou à un dossier.</value></data>
+  <data name="PrivilegeHelp_file_delete_files" xml:space="preserve"><value>Supprime des fichiers et des dossiers du serveur, pour tout le monde.</value></data>
+  <data name="PrivilegeHelp_file_access_all_dropboxes" xml:space="preserve"><value>Lit ce que les autres ont déposé dans les boîtes de dépôt, quels que soient leurs droits.</value></data>
+  <data name="PrivilegeHelp_file_recursive_list_depth_limit" xml:space="preserve"><value>Combien de niveaux de dossiers une liste peut parcourir, pour télécharger ou synchroniser un dossier entier. 0 : aucune limite.</value></data>
+  <data name="PrivilegeHelp_transfer_download_files" xml:space="preserve"><value>Copie des fichiers du serveur vers son ordinateur.</value></data>
+  <data name="PrivilegeHelp_transfer_upload_files" xml:space="preserve"><value>Envoie des fichiers dans les dossiers d’envoi et les boîtes de dépôt.</value></data>
+  <data name="PrivilegeHelp_transfer_upload_directories" xml:space="preserve"><value>Envoie un dossier entier d’un coup.</value></data>
+  <data name="PrivilegeHelp_transfer_upload_anywhere" xml:space="preserve"><value>Envoie des fichiers en dehors des dossiers d’envoi aussi.</value></data>
+  <data name="PrivilegeHelp_transfer_download_limit" xml:space="preserve"><value>Combien de téléchargements peuvent avoir lieu en même temps. 0 : aucune limite.</value></data>
+  <data name="PrivilegeHelp_transfer_upload_limit" xml:space="preserve"><value>Combien d’envois peuvent avoir lieu en même temps. 0 : aucune limite.</value></data>
+  <data name="PrivilegeHelp_transfer_download_speed_limit" xml:space="preserve"><value>La vitesse de tous ses téléchargements réunis. 0 : aucune limite.</value></data>
+  <data name="PrivilegeHelp_transfer_upload_speed_limit" xml:space="preserve"><value>La vitesse de tous ses envois réunis. 0 : aucune limite.</value></data>
+  <data name="PrivilegeHelp_attachment_upload" xml:space="preserve"><value>Joint une image ou un fichier à un message ou à un post.</value></data>
+  <data name="PrivilegeHelp_file_sync_sync_files" xml:space="preserve"><value>Garde pareils un dossier du serveur et un dossier de son ordinateur.</value></data>
+  <data name="PrivilegeHelp_file_sync_delete_remote" xml:space="preserve"><value>Un fichier supprimé sur son ordinateur l’est aussi sur le serveur.</value></data>
+  <data name="PrivilegeHelp_account_change_password" xml:space="preserve"><value>Choisit un nouveau mot de passe pour ce compte.</value></data>
+  <data name="PrivilegeHelp_account_list_accounts" xml:space="preserve"><value>Voit les noms de tous les comptes et groupes.</value></data>
+  <data name="PrivilegeHelp_account_read_accounts" xml:space="preserve"><value>Ouvre un compte ou un groupe pour voir ses droits.</value></data>
+  <data name="PrivilegeHelp_account_create_users" xml:space="preserve"><value>Ajoute un compte avec un mot de passe.</value></data>
+  <data name="PrivilegeHelp_account_edit_users" xml:space="preserve"><value>Change les noms, mots de passe et droits des comptes.</value></data>
+  <data name="PrivilegeHelp_account_delete_users" xml:space="preserve"><value>Supprime un compte ; qui l’utilise est déconnecté.</value></data>
+  <data name="PrivilegeHelp_account_create_groups" xml:space="preserve"><value>Ajoute un groupe de droits.</value></data>
+  <data name="PrivilegeHelp_account_edit_groups" xml:space="preserve"><value>Change les droits d’un groupe, et donc de tous ses membres.</value></data>
+  <data name="PrivilegeHelp_account_delete_groups" xml:space="preserve"><value>Supprime un groupe ; ses membres perdent ce qu’il leur donnait.</value></data>
+  <data name="PrivilegeHelp_account_raise_account_privileges" xml:space="preserve"><value>Sans lui, un administrateur ne peut donner que les droits qu’il a.</value></data>
+  <data name="PrivilegeHelp_log_view_log" xml:space="preserve"><value>Lit le journal technique du serveur, avec les adresses et les identifiants.</value></data>
+  <data name="PrivilegeHelp_events_view_events" xml:space="preserve"><value>Qui s’est connecté, a envoyé, supprimé ou changé quoi, et quand.</value></data>
+  <data name="PrivilegeHelp_settings_get_settings" xml:space="preserve"><value>Lit le nom, la description et les réglages du serveur.</value></data>
+  <data name="PrivilegeHelp_settings_set_settings" xml:space="preserve"><value>Change le nom, la bannière et le fonctionnement du serveur.</value></data>
+  <data name="PrivilegeHelp_banlist_get_bans" xml:space="preserve"><value>Liste les adresses refusées.</value></data>
+  <data name="PrivilegeHelp_banlist_add_bans" xml:space="preserve"><value>Refuse une adresse, pour un temps ou pour toujours.</value></data>
+  <data name="PrivilegeHelp_banlist_delete_bans" xml:space="preserve"><value>Laisse de nouveau se connecter une adresse refusée.</value></data>
+  <data name="PrivilegeHelp_tracker_list_servers" xml:space="preserve"><value>Quand ce serveur est un annuaire : voit les serveurs qui y sont inscrits.</value></data>
+  <data name="PrivilegeHelp_tracker_register_servers" xml:space="preserve"><value>Quand ce serveur est un annuaire : y inscrit son propre serveur.</value></data>
+  <data name="Account_AllowShown.Content" xml:space="preserve"><value>Tout permettre</value></data>
+  <data name="Account_AllowShown.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Permet toutes les permissions de la liste, parmi celles que vous pouvez donner</value></data>
+  <data name="Account_RefuseShown.Content" xml:space="preserve"><value>Ne rien permettre</value></data>
+  <data name="Account_RefuseShown.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Retire toutes les permissions de la liste ; celles données par un groupe restent</value></data>
+  <data name="AccountMenu_NewUserLike" xml:space="preserve"><value>Nouveau compte comme celui-ci…</value></data>
+  <data name="AccountMenu_NewGroupLike" xml:space="preserve"><value>Nouveau groupe comme celui-ci…</value></data>
+  <data name="Limit_ByGroup" xml:space="preserve"><value>Le groupe {0} fixe {1} : la plus stricte des deux s’applique.</value></data>
+  <data name="Settings_Name.Description" xml:space="preserve"><value>Affiché dans la liste des serveurs et en haut de chaque fenêtre.</value></data>
+  <data name="Settings_Description.Description" xml:space="preserve"><value>Une phrase ou deux sur ce qu’est ce serveur, montrées avant de se connecter.</value></data>
+  <data name="Settings_DirectoriesAbout.Text" xml:space="preserve"><value>Un annuaire est un serveur qui en liste d’autres, pour qu’on les trouve. Ce serveur s’inscrit dans chaque annuaire ci-dessous, dans la catégorie choisie.</value></data>
+  <data name="Settings_IsTrackerAbout.Text" xml:space="preserve"><value>D’autres serveurs peuvent alors s’inscrire ici, dans ces catégories, si l’un de vos comptes le leur permet.</value></data>
 </root>

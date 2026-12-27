@@ -119,6 +119,42 @@ internal sealed class ChargeTests
         Check.That(model.OnlyLevel is null && model.Log.Count == 7);
     }
 
+    public void TheLogIsReadByPeriodFromALevelUpAndAroundALine()
+    {
+        var (stage, model) = At(AdministrationPart.Log);
+        using var _ = stage;
+        var now = stage.Clock.GetUtcNow().ToUnixTimeMilliseconds();
+        const long Minute = 60_000;
+        stage.Tell(new LogEvent([new(now - 3 * 24 * 60 * Minute, 3, "ancienne"), new(now - 90 * Minute, 1, "avant"), new(now - 20 * Minute, 2, "attention"), new(now - 18 * Minute, 0, "détail"), new(now - Minute, 3, "erreur")], true));
+        string Told() => string.Join(' ', model.Log.Select(line => line.Text));
+        model.OnlyLevel = 2;
+        Check.Same("erreur attention ancienne", Told(), "a level keeps the more serious ones too");
+        model.LogPeriod = LogPeriod.LastHour;
+        Check.Same("erreur attention", Told());
+        model.LogPeriod = LogPeriod.Last7Days;
+        Check.Same("erreur attention ancienne", Told());
+        model.ShowAround(model.Log.Single(line => line.Text == "attention"));
+        Check.That(model.LogPeriod == LogPeriod.Around && model.OnlyLevel is null, "around a line, every level");
+        Check.Same("détail attention", Told());
+        model.LogPeriod = LogPeriod.Day;
+        model.LogDay = stage.Clock.GetLocalNow().Date.AddDays(-3);
+        Check.That(model.Log.All(line => line.Text == "ancienne"), "one day alone");
+    }
+
+    public void LookingAtSomethingIsHiddenUntilAskedFor()
+    {
+        var (stage, model) = At(AdministrationPart.Acts);
+        using var _ = stage;
+        stage.Tell(new ActsEvent([Act(30, "file.listed_directory"), Act(20, "file.deleted"), Act(10, "board.got_thread")]));
+        Check.Same("20", Shown(model));
+        model.History.ShowsConsultations = true;
+        Check.Same("30 20 10", Shown(model));
+        model.History.ShowsConsultations = false;
+        model.Search = "zzz";
+        model.History.Shelf.TakeWay();
+        Check.That(model.History.ShowsConsultations && model.Acts.Count == 3, "showing all shows them too");
+    }
+
     public void TheAccountsFollowWhatOthersDo()
     {
         var (stage, model) = At(AdministrationPart.Accounts);

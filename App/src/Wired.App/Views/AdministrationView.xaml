@@ -32,7 +32,8 @@
       </StackPanel>
     </DataTemplate>
     <DataTemplate x:Key="LogTemplate" x:DataType="vm:LogLineModel">
-      <Grid ColumnSpacing="12" Padding="0,3">
+      <Grid ColumnSpacing="12" Padding="0,3" Background="Transparent">
+        <Grid.ContextFlyout><MenuFlyout Opening="LogMenuOpening" /></Grid.ContextFlyout>
         <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
         <TextBlock Text="{x:Bind Time}" Style="{StaticResource QuietText}" />
         <StackPanel Grid.Column="1">
@@ -42,7 +43,8 @@
       </Grid>
     </DataTemplate>
     <DataTemplate x:Key="ActTemplate" x:DataType="vm:ActModel">
-      <Grid ColumnSpacing="12" Padding="0,4">
+      <Grid ColumnSpacing="12" Padding="0,4" Background="Transparent">
+        <Grid.ContextFlyout><MenuFlyout Opening="ActMenuOpening" /></Grid.ContextFlyout>
         <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
         <TextBlock Text="{x:Bind Time}" Style="{StaticResource QuietText}" />
         <StackPanel Grid.Column="1">
@@ -69,6 +71,8 @@
     <ScrollViewer x:Name="Filters" Grid.Row="2" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Padding="16,0,12,8">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <c:PickList x:Name="Period" /><c:PickList x:Name="NickFilter" /><c:PickList x:Name="LoginFilter" /><c:PickList x:Name="AddressFilter" /><c:PickList x:Name="CategoryFilter" />
+        <CheckBox x:Name="Consultations" x:Uid="Acts_Consultations" Click="ConsultationsClicked" VerticalAlignment="Center" />
+        <c:PickList x:Name="LogPeriodFilter" /><CalendarDatePicker x:Name="LogDay" x:Uid="Log_Day" DateChanged="LogDayChanged" VerticalAlignment="Center" />
         <c:PickList x:Name="LevelFilter" /><c:PickList x:Name="KindFilter" />
       </StackPanel>
     </ScrollViewer>
@@ -99,6 +103,7 @@
         </Grid>
         <StackPanel Style="{StaticResource CardStack}">
           <TextBlock x:Uid="Settings_PartTrackers" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock x:Uid="Settings_DirectoriesAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
           <ToggleSwitch x:Name="Registers" x:Uid="Settings_Registers" />
           <ItemsControl x:Name="Trackers" x:Uid="Settings_Trackers">
             <ItemsControl.ItemTemplate>
@@ -122,6 +127,7 @@
           </ItemsControl>
           <Button x:Name="AddTracker" x:Uid="Settings_TrackerAdd" Click="AddTrackerClicked" />
           <ToggleSwitch x:Name="IsTracker" x:Uid="Settings_IsTracker" />
+          <TextBlock x:Uid="Settings_IsTrackerAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
           <TextBox x:Name="Categories" x:Uid="Settings_Categories" AcceptsReturn="True" />
         </StackPanel>
         <TextBlock x:Name="Outcome" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />

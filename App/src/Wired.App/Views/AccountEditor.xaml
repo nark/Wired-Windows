@@ -39,6 +39,10 @@
       <Grid Grid.ColumnSpan="2" Margin="0,0,12,0">
         <Grid.ColumnDefinitions><ColumnDefinition Width="1000*" MaxWidth="420" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
         <AutoSuggestBox x:Name="Search" x:Uid="Account_Search" QueryIcon="Find" TextChanged="SearchChanged" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+          <Button x:Uid="Account_AllowShown" Style="{StaticResource QuietButton}" Click="AllowShownClicked" />
+          <Button x:Uid="Account_RefuseShown" Style="{StaticResource QuietButton}" Click="RefuseShownClicked" />
+        </StackPanel>
       </Grid>
       <TextBlock Text="{x:Bind Draft.GroupsProblem, Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Draft.GroupsProblem), Mode=OneWay}" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
       <ListView x:Name="Categories" x:Uid="Account_Categories" Grid.Row="2" ItemsSource="{x:Bind Draft.Privileges}" SelectionChanged="CategoryChosen">
@@ -63,6 +67,7 @@
             <CheckBox IsChecked="{x:Bind IsOn, Mode=TwoWay}" IsEnabled="{x:Bind CanGive}" HorizontalAlignment="Stretch" VerticalContentAlignment="Top" Padding="8,6,8,8" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
               <StackPanel Spacing="1">
                 <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" FontWeight="{x:Bind c:Boarding.Weight(IsChanged), Mode=OneWay}" />
+                <TextBlock Text="{x:Bind Help}" Visibility="{x:Bind HasHelp}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
                 <TextBlock Text="{x:Bind InheritedText, Mode=OneWay}" Visibility="{x:Bind IsInherited, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
                 <!-- Said by a sign and by words, not by a colour. -->
                 <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind IsRisky}">
@@ -82,7 +87,16 @@
         <TextBlock Text="{x:Bind Draft.LimitsAbout}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
         <ItemsControl x:Name="LimitRows" x:Uid="Account_Limits" ItemsSource="{x:Bind Draft.Limits}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:LimitChoice"><TextBox Header="{x:Bind Title}" AutomationProperties.Name="{x:Bind Title}" Text="{x:Bind Typed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="14" InputScope="Number" Width="320" HorizontalAlignment="Left" Margin="0,0,0,12" /></DataTemplate>
+            <DataTemplate x:DataType="vm:LimitChoice">
+              <StackPanel Spacing="4" Margin="0,0,0,12">
+                <TextBox Header="{x:Bind Title}" AutomationProperties.Name="{x:Bind Title}" Text="{x:Bind Typed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="14" InputScope="Number" Width="320" HorizontalAlignment="Left" />
+                <TextBlock Text="{x:Bind Help}" Style="{StaticResource QuietText}" TextWrapping="Wrap" MaxWidth="480" HorizontalAlignment="Left" />
+                <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind HasGroupNote, Mode=OneWay}">
+                  <FontIcon Glyph="&#xE946;" FontSize="12" />
+                  <TextBlock Text="{x:Bind GroupNote, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" MaxWidth="480" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </StackPanel>
