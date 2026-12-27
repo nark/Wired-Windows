@@ -14,12 +14,12 @@
     <Deterministic>true</Deterministic>
     <!-- The version of all the Wired applications, and the build number that comes with it: 0 until it is known.
          These two lines are the only place to change. A tag is v<WiredVersion>+<WiredBuild>. -->
-    <WiredVersion>3.0-beta.28</WiredVersion>
-    <WiredBuild>55</WiredBuild>
+    <WiredVersion>3.0-beta.29</WiredVersion>
+    <WiredBuild>56</WiredBuild>
     <!-- Where the signed list of versions is, and the public half of the key that signs it: without a key, Wired does not
          look for updates and does not speak of them. See "Updates" in docs/architecture.md. -->
     <WiredUpdateFeed Condition="'$(WiredUpdateFeed)' == ''">https://wired.read-write.fr/appcasts/client-windows.xml</WiredUpdateFeed>
-    <WiredUpdateKey Condition="'$(WiredUpdateKey)' == ''"></WiredUpdateKey>
+    <WiredUpdateKey Condition="'$(WiredUpdateKey)' == ''">0AYQPmIclvEhkhS8ON3GB/C/pAHyC8hz6tLJ71doZFI=</WiredUpdateKey>
     <Version>$(WiredVersion)</Version>
     <!-- What the program shows and tells. windows-package.ps1 adds the commit. -->
     <InformationalVersion>$(WiredVersion)+$(WiredBuild)</InformationalVersion>
