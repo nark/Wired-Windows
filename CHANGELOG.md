@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [3.0-beta.30+57] - 2026-12-28
 
 ### Bug Fixes
+- The menu of an event reads the account through a public property ([`46f62aa`](https://github.com/nark/Wired-Windows/commit/46f62aac853749e4ed6a7f78e2392fd721cb1ee8))
+
 - Counts without plurals, the files tile not greyed, the consultations beside the search ([`6620368`](https://github.com/nark/Wired-Windows/commit/6620368c0b4d08abe8e546cc74108676f8c87abe))
 
 
