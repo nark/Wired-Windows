@@ -201,7 +201,8 @@ internal sealed class KeyboardPage
             // Tab alone, or with Shift, keeps moving from control to control.
             if (e.Key == VirtualKey.Tab && (modifiers & ~KeyModifiers.Shift) == 0) { page.Stop(); return; }
             e.Handled = true;
-            if (modifiers == 0 && e.Key == VirtualKey.Escape) { page.Stop(); return; }
+            // A moment later: the window, which closes on Escape, must still see that it was for the shortcut.
+            if (modifiers == 0 && e.Key == VirtualKey.Escape) { key.DispatcherQueue.TryEnqueue(() => { if (page.listening == this) page.Stop(); }); return; }
             if (modifiers == 0 && e.Key is VirtualKey.Back or VirtualKey.Delete)
             {
                 page.listening = null;
