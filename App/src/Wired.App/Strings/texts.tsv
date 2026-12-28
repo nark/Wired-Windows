@@ -993,6 +993,29 @@ Keys_Tab	Tab	Tab
 Keys_Escape	Esc	Échap
 Keys_Delete	Del	Suppr
 Keys_Backspace	Backspace	Retour arrière
+Keys_None	None	Aucun
+Keys_Lost	No shortcut	Sans raccourci
+Keys_Listening	Type the shortcut…	Tapez le raccourci…
+Keys_Button	{0}: {1}. Press to choose another shortcut.	{0} : {1}. Appuyez pour choisir un autre raccourci.
+Keys_FixedName	{0}: {1}, kept by Windows.	{0} : {1}, gardé par Windows.
+Keys_Fixed	Kept by Windows: it cannot be changed.	Gardé par Windows : il ne peut pas être changé.
+Keys_Holder	“{0}” (menu {1})	« {0} » (menu {1})
+Keys_Taken	{0} is already taken by {1}.	{0} est déjà pris par {1}.
+Keys_Reserved	{0} belongs to Windows or to the editing of text: choose another shortcut.	{0} appartient à Windows ou à l’édition du texte : choisissez un autre raccourci.
+Keys_Cancel	Cancel	Annuler
+Keys_Replace	Replace	Remplacer
+Keys_Reset	Reset	Rétablir
+Keys_ResetName	Reset the shortcut of {0}	Rétablir le raccourci de {0}
+Keys_ResetAllTitle	Reset all the shortcuts?	Rétablir tous les raccourcis ?
+Keys_ResetAllText	Every action gets back its shortcut of the start. Those you chose are lost.	Chaque action retrouve son raccourci d’origine. Ceux que vous avez choisis sont perdus.
+Keys_ResetAllButton	Reset All	Tout rétablir
+KeysPage_About.Text	Every shortcut, in the order of the menus. Click one to type another: Esc gives up, Backspace or Del leaves the action without a shortcut.	Tous les raccourcis, rangés comme les menus. Cliquez sur un raccourci pour en taper un autre : Échap annule, Retour arrière ou Suppr le retire.
+KeysPage_Search.PlaceholderText	Search for an action or a key	Chercher une action ou une touche
+KeysPage_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search for an action or a key	Chercher une action ou une touche
+KeysPage_Sections.Text	The shortcuts of a section (Messages, Boards, Files) only work while it is shown: Ctrl+R replies in Messages and in Boards, without conflict.	Les raccourcis d’une section (Messages, Forums, Fichiers) n’agissent que quand elle est affichée : Ctrl+R répond dans Messages comme dans Forums, sans conflit.
+KeysPage_NoneFound.Text	No action and no key match.	Aucune action ni touche ne correspond.
+KeysPage_ResetAll.Content	Reset All…	Tout rétablir…
+KeysPage_Others.Text	Other keys	Autres touches
 MenuBar_Name	Menus	Menus
 MenuBar_Undo	Undo	Annuler
 MenuBar_Redo	Redo	Rétablir
@@ -1000,22 +1023,9 @@ MenuBar_Cut	Cut	Couper
 MenuBar_Copy	Copy	Copier
 MenuBar_Paste	Paste	Coller
 MenuBar_SelectAll	Select All	Tout sélectionner
-Keys_Sections	Chats, messages, boards, files, administration, information	Discussions, messages, forums, fichiers, administration, informations
-Keys_Servers	Next server; with Shift, the one before	Serveur suivant ; avec Maj, le précédent
-Keys_Search	Search in the page on screen	Chercher dans la page à l’écran
-Keys_Add	Add a server	Ajouter un serveur
-Keys_Connect	Connect	Se connecter
-Keys_Disconnect	Disconnect	Se déconnecter
-Keys_Transfers	Transfers	Transferts
-Keys_Topic	Topic of the chat	Sujet du salon
-Keys_Announce	Announcements	Annonces
-Keys_Pane	Show or hide the sections	Montrer ou cacher les sections
-Keys_Settings	Settings	Réglages
 Keys_Recall	While writing: what you sent before	En écrivant : ce que vous avez déjà envoyé
 Keys_React	On a message: react	Sur un message : réagir
 Keys_Fold	On a board or a folder: unfold, fold, or go to the next column	Sur un forum ou un dossier : déplier, replier, ou changer de colonne
-Keys_Folders	Files: back, forward, enclosing folder	Fichiers : précédent, suivant, dossier parent
-Keys_Files	Files: rename, read again	Fichiers : renommer, actualiser
 SmartBoard_WordsAbout.Text	Looks in the subject and in every post of a thread. Several words: all of them, in any order.	Cherche dans le titre et dans tous les messages d’un sujet. Plusieurs mots : tous, dans n’importe quel ordre.
 SmartBoard_Refine.Text	To narrow it down	Pour préciser
 SmartBoard_OneReadWords	No unread thread contains “{0}”. One that contains it is read.	Aucun sujet non lu ne contient « {0} ». Un sujet qui le contient est lu.
@@ -1147,7 +1157,6 @@ Errors_Clear.Content	Forget them all	Tout oublier
 Errors_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Errors, the last first	Erreurs, la dernière en premier
 Errors_About.Text	What did not work with a server, with its date, is kept a month on this computer, closed for your Windows account.	Ce qui n’a pas marché avec un serveur est gardé un mois sur cet ordinateur, avec sa date, fermé pour votre compte Windows.
 Errors_Show.Content	Show the errors…	Montrer les erreurs…
-Keys_Errors	What did not work	Ce qui n’a pas marché
 Identity_Verified	Verified: this server proved that it holds this identity. To be sure that it is the right one, compare it with the one its owner gives you.	Vérifiée : ce serveur a prouvé que cette identité est la sienne. Pour être sûr que c’est la bonne, comparez-la à celle que donne son propriétaire.
 Identity_None	This server proves no identity.	Ce serveur ne prouve aucune identité.
 Identity_Forgotten	Forgotten: the next connection will record the identity shown then.	Oubliée : la prochaine connexion enregistrera l’identité montrée alors.
@@ -1317,7 +1326,6 @@ Archive_NotFound	No day of this chat contains “{0}”.	Aucun jour de ce salon 
 Archive_None	Nothing was kept of this chat yet.	Rien n’a encore été gardé de ce salon.
 Archive_NotKept	The chats are not kept on this computer. The settings can change that, page “Chats”.	Les discussions ne sont pas gardées sur cet ordinateur. Cela se change dans les réglages, page « Discussions ».
 ChatMenu_History	History…	Historique…
-Keys_History	History of the chats	Historique des discussions
 Reason_files_not_changed	The text is changed, not its files: this server is older than 3.0 beta 28, and cannot do it.	Le texte est modifié, pas ses fichiers : ce serveur est antérieur à la 3.0 bêta 28, et ne sait pas le faire.
 Preview_MorePages	The first {0} pages of {1}	Les {0} premières pages sur {1}
 Picture_Player	Player	Lecteur
@@ -1335,7 +1343,6 @@ Closing_AllButton	Quit	Quitter
 Closing_Window	The window of {0} closes too, and all the servers are disconnected. It comes back the next time.	La fenêtre de {0} se ferme aussi, et tous les serveurs sont déconnectés. Elle reviendra la prochaine fois.
 Closing_Windows	The windows of {0} close too, and all the servers are disconnected. They come back the next time.	Les fenêtres de {0} se ferment aussi, et tous les serveurs sont déconnectés. Elles reviendront la prochaine fois.
 Closing_Transfers	A transfer is under way.	Un transfert est en cours.
-Keys_Windows	Open the server in its own window; close that window	Ouvrir le serveur dans sa fenêtre ; fermer cette fenêtre
 Links_AskTitle	Open wired:// addresses with Wired?	Ouvrir les adresses wired:// avec Wired ?
 Links_AskText	A wired:// address on a page or in a message can bring you straight to a server. Wired always asks before it connects or downloads anything.	Une adresse wired:// sur une page ou dans un message peut vous mener droit à un serveur. Wired demande toujours avant de se connecter ou de télécharger.
 Links_AskOther	At the moment, {0} opens them. It would no longer do so, until you turn this off.	En ce moment, c’est {0} qui les ouvre. Il ne le ferait plus, jusqu’à ce que vous désactiviez ce réglage.
@@ -1357,7 +1364,6 @@ Transcript_Mention.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name
 Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Go to the next mention (Ctrl+Shift+M)	Aller à la mention suivante (Ctrl+Maj+M)
 Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
 Nicks_Spoken	{0}, {1} of {2}	{0}, {1} sur {2}
-Keys_Mention	Next message that mentions you	Prochain message qui vous mentionne
 Keys_Complete	While writing: the people to mention; the end of a name	En écrivant : les personnes à mentionner ; la fin d’un pseudo
 # Searching in a folder
 Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Where to search	Où chercher
@@ -1610,6 +1616,5 @@ Card_NotAllowedFile	You are not allowed to see this file.	Vous n’avez pas le d
 Card_NotAllowedBoard	You are not allowed to read this board.	Vous n’avez pas le droit de lire ce forum.
 Card_FileGone	This file no longer exists	Ce fichier n’existe plus
 Card_PostGone	This post no longer exists	Ce post n’existe plus
-Keys_Chat	Chat about what is selected: a thread, a file or a folder	Discuter de ce qui est sélectionné : un thread, un fichier ou un dossier
 Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Download	Télécharger
 ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Recipient	Destinataire

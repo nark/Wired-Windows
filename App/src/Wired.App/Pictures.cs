@@ -175,6 +175,7 @@ internal static class Pictures
             server.Section = Section.Chat;
             return shown.Strip.Items.Count == 8 && able.All(count => count > 5) ? menus : throw new InvalidOperationException($"{shown.Strip.Items.Count} menus, {string.Join(' ', able)} actions");
         });
+        Try("PreferencesView, keyboard", () => { var view = new Views.PreferencesView(model); view.ShowPage("Keyboard"); return view; });
         Try("LinkRegistry", () =>
         {
             // Not the scheme of Wired: nothing of the user is touched.

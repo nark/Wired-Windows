@@ -102,7 +102,17 @@
 
         <StackPanel x:Name="Keyboard" Spacing="16" Visibility="Collapsed">
           <TextBlock x:Uid="Preferences_Keys" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
-          <StackPanel x:Name="KeyRows" Style="{StaticResource CardStack}" />
+          <TextBlock x:Uid="KeysPage_About" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBox x:Name="KeySearch" x:Uid="KeysPage_Search" MaxLength="60" />
+          <TextBlock x:Uid="KeysPage_Sections" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+          <!-- A heading and a card for each menu, in their order: made by KeyboardPage.cs. -->
+          <StackPanel x:Name="KeyMenus" Spacing="16" />
+          <TextBlock x:Name="NoKeyFound" x:Uid="KeysPage_NoneFound" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="Collapsed" />
+          <Button x:Name="ResetKeys" x:Uid="KeysPage_ResetAll" />
+          <StackPanel Style="{StaticResource CardStack}">
+            <TextBlock x:Uid="KeysPage_Others" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+            <StackPanel x:Name="KeyRows" Spacing="8" />
+          </StackPanel>
         </StackPanel>
 
         <StackPanel x:Name="About" Spacing="16" Visibility="Collapsed">

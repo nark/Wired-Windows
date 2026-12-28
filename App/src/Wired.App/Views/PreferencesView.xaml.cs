@@ -35,7 +35,8 @@ public sealed partial class PreferencesView : UserControl, ISheet
         MakeEvents(now.Told);
         (Version.Text, Parts.Text) = (Desk.Texts.Format("Preferences_Version", Desk.Version), Desk.Texts.Format("Preferences_Parts", Environment.Version, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture));
         Licences.Visibility = Paint.ShownIf(Directory.Exists(LicencesPath));
-        foreach (var (keys, what) in Shortcuts) KeyRows.Children.Add(Row(Desk.Texts.Format("Keys_Press", keys), Desk.Texts[what]));
+        foreach (var (keys, what) in OtherKeys) KeyRows.Children.Add(Row(Desk.Texts.Format("Keys_Press", keys), Desk.Texts[what]));
+        keyboard = new(model.Shortcuts, KeyMenus, KeySearch, NoKeyFound, ResetKeys, this);
         Pages.SelectedItem = Pages.MenuItems[0];
         Show();
         foreach (var choice in new[] { Notifies, ShowsText, WebPictures, Smileys, Keeps }) choice.Toggled += (_, _) => Take();
@@ -82,13 +83,14 @@ public sealed partial class PreferencesView : UserControl, ISheet
         model.Preferences = model.Preferences with { Tidings = new(Chosen(told), Chosen(flashing), Chosen(inChat), Chosen(sounding)) };
     }
 
-    /// <summary>Those of the whole window, then of a page. The usual ones of Windows are not repeated.</summary>
-    private static readonly (string Keys, string What)[] Shortcuts =
+    /// <summary>Those of the lists and of the fields, that are not in the menus and are not changed.</summary>
+    private static readonly (string Keys, string What)[] OtherKeys =
     [
-        ("Ctrl+1 … 6", "Keys_Sections"), ("Ctrl+Tab", "Keys_Servers"), ("Ctrl+Shift+N, Ctrl+W", "Keys_Windows"), ("Ctrl+F", "Keys_Search"), ("Ctrl+N", "Keys_Add"), ("Ctrl+Shift+K", "Keys_Connect"), ("Ctrl+D", "Keys_Disconnect"),
-        ("Ctrl+J", "Keys_Transfers"), ("Ctrl+H", "Keys_History"), ("Ctrl+Shift+T", "Keys_Topic"), ("Ctrl+Shift+D", "Keys_Chat"), ("Ctrl+Shift+M", "Keys_Mention"), ("@, Tab", "Keys_Complete"), ("Ctrl+Shift+B", "Keys_Announce"), ("Ctrl+Shift+S", "Keys_Pane"), ("Ctrl+Shift+E", "Keys_Errors"), ("Ctrl+,", "Keys_Settings"),
-        ("Ctrl+↑, Ctrl+↓", "Keys_Recall"), ("R", "Keys_React"), ("←, →", "Keys_Fold"), ("Alt+←, Alt+→, Alt+↑", "Keys_Folders"), ("F2, F5", "Keys_Files"),
+        ("Ctrl+↑, Ctrl+↓", "Keys_Recall"), ("@, Tab", "Keys_Complete"), ("R", "Keys_React"), ("←, →", "Keys_Fold"),
     ];
+
+    private readonly KeyboardPage keyboard;
+    bool ISheet.KeepsEscape => keyboard.IsListening;
 
     private static Grid Row(string keys, string what)
     {
@@ -103,7 +105,7 @@ public sealed partial class PreferencesView : UserControl, ISheet
     public event Action? Done;
 #pragma warning restore CS0067
     /// <summary>Closed in the middle of a word: what was written counts.</summary>
-    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); }
+    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); keyboard.Gone(); }
 
     private void PageChosen(NavigationView sender, NavigationViewSelectionChangedEventArgs e)
     {

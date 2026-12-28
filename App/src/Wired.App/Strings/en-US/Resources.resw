@@ -999,6 +999,29 @@
   <data name="Keys_Escape" xml:space="preserve"><value>Esc</value></data>
   <data name="Keys_Delete" xml:space="preserve"><value>Del</value></data>
   <data name="Keys_Backspace" xml:space="preserve"><value>Backspace</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>None</value></data>
+  <data name="Keys_Lost" xml:space="preserve"><value>No shortcut</value></data>
+  <data name="Keys_Listening" xml:space="preserve"><value>Type the shortcut…</value></data>
+  <data name="Keys_Button" xml:space="preserve"><value>{0}: {1}. Press to choose another shortcut.</value></data>
+  <data name="Keys_FixedName" xml:space="preserve"><value>{0}: {1}, kept by Windows.</value></data>
+  <data name="Keys_Fixed" xml:space="preserve"><value>Kept by Windows: it cannot be changed.</value></data>
+  <data name="Keys_Holder" xml:space="preserve"><value>“{0}” (menu {1})</value></data>
+  <data name="Keys_Taken" xml:space="preserve"><value>{0} is already taken by {1}.</value></data>
+  <data name="Keys_Reserved" xml:space="preserve"><value>{0} belongs to Windows or to the editing of text: choose another shortcut.</value></data>
+  <data name="Keys_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Keys_Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Keys_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Keys_ResetName" xml:space="preserve"><value>Reset the shortcut of {0}</value></data>
+  <data name="Keys_ResetAllTitle" xml:space="preserve"><value>Reset all the shortcuts?</value></data>
+  <data name="Keys_ResetAllText" xml:space="preserve"><value>Every action gets back its shortcut of the start. Those you chose are lost.</value></data>
+  <data name="Keys_ResetAllButton" xml:space="preserve"><value>Reset All</value></data>
+  <data name="KeysPage_About.Text" xml:space="preserve"><value>Every shortcut, in the order of the menus. Click one to type another: Esc gives up, Backspace or Del leaves the action without a shortcut.</value></data>
+  <data name="KeysPage_Search.PlaceholderText" xml:space="preserve"><value>Search for an action or a key</value></data>
+  <data name="KeysPage_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search for an action or a key</value></data>
+  <data name="KeysPage_Sections.Text" xml:space="preserve"><value>The shortcuts of a section (Messages, Boards, Files) only work while it is shown: Ctrl+R replies in Messages and in Boards, without conflict.</value></data>
+  <data name="KeysPage_NoneFound.Text" xml:space="preserve"><value>No action and no key match.</value></data>
+  <data name="KeysPage_ResetAll.Content" xml:space="preserve"><value>Reset All…</value></data>
+  <data name="KeysPage_Others.Text" xml:space="preserve"><value>Other keys</value></data>
   <data name="MenuBar_Name" xml:space="preserve"><value>Menus</value></data>
   <data name="MenuBar_Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="MenuBar_Redo" xml:space="preserve"><value>Redo</value></data>
@@ -1006,22 +1029,9 @@
   <data name="MenuBar_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="MenuBar_Paste" xml:space="preserve"><value>Paste</value></data>
   <data name="MenuBar_SelectAll" xml:space="preserve"><value>Select All</value></data>
-  <data name="Keys_Sections" xml:space="preserve"><value>Chats, messages, boards, files, administration, information</value></data>
-  <data name="Keys_Servers" xml:space="preserve"><value>Next server; with Shift, the one before</value></data>
-  <data name="Keys_Search" xml:space="preserve"><value>Search in the page on screen</value></data>
-  <data name="Keys_Add" xml:space="preserve"><value>Add a server</value></data>
-  <data name="Keys_Connect" xml:space="preserve"><value>Connect</value></data>
-  <data name="Keys_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
-  <data name="Keys_Transfers" xml:space="preserve"><value>Transfers</value></data>
-  <data name="Keys_Topic" xml:space="preserve"><value>Topic of the chat</value></data>
-  <data name="Keys_Announce" xml:space="preserve"><value>Announcements</value></data>
-  <data name="Keys_Pane" xml:space="preserve"><value>Show or hide the sections</value></data>
-  <data name="Keys_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Keys_Recall" xml:space="preserve"><value>While writing: what you sent before</value></data>
   <data name="Keys_React" xml:space="preserve"><value>On a message: react</value></data>
   <data name="Keys_Fold" xml:space="preserve"><value>On a board or a folder: unfold, fold, or go to the next column</value></data>
-  <data name="Keys_Folders" xml:space="preserve"><value>Files: back, forward, enclosing folder</value></data>
-  <data name="Keys_Files" xml:space="preserve"><value>Files: rename, read again</value></data>
   <data name="SmartBoard_WordsAbout.Text" xml:space="preserve"><value>Looks in the subject and in every post of a thread. Several words: all of them, in any order.</value></data>
   <data name="SmartBoard_Refine.Text" xml:space="preserve"><value>To narrow it down</value></data>
   <data name="SmartBoard_OneReadWords" xml:space="preserve"><value>No unread thread contains “{0}”. One that contains it is read.</value></data>
@@ -1153,7 +1163,6 @@
   <data name="Errors_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Errors, the last first</value></data>
   <data name="Errors_About.Text" xml:space="preserve"><value>What did not work with a server, with its date, is kept a month on this computer, closed for your Windows account.</value></data>
   <data name="Errors_Show.Content" xml:space="preserve"><value>Show the errors…</value></data>
-  <data name="Keys_Errors" xml:space="preserve"><value>What did not work</value></data>
   <data name="Identity_Verified" xml:space="preserve"><value>Verified: this server proved that it holds this identity. To be sure that it is the right one, compare it with the one its owner gives you.</value></data>
   <data name="Identity_None" xml:space="preserve"><value>This server proves no identity.</value></data>
   <data name="Identity_Forgotten" xml:space="preserve"><value>Forgotten: the next connection will record the identity shown then.</value></data>
@@ -1323,7 +1332,6 @@
   <data name="Archive_None" xml:space="preserve"><value>Nothing was kept of this chat yet.</value></data>
   <data name="Archive_NotKept" xml:space="preserve"><value>The chats are not kept on this computer. The settings can change that, page “Chats”.</value></data>
   <data name="ChatMenu_History" xml:space="preserve"><value>History…</value></data>
-  <data name="Keys_History" xml:space="preserve"><value>History of the chats</value></data>
   <data name="Reason_files_not_changed" xml:space="preserve"><value>The text is changed, not its files: this server is older than 3.0 beta 28, and cannot do it.</value></data>
   <data name="Preview_MorePages" xml:space="preserve"><value>The first {0} pages of {1}</value></data>
   <data name="Picture_Player" xml:space="preserve"><value>Player</value></data>
@@ -1341,7 +1349,6 @@
   <data name="Closing_Window" xml:space="preserve"><value>The window of {0} closes too, and all the servers are disconnected. It comes back the next time.</value></data>
   <data name="Closing_Windows" xml:space="preserve"><value>The windows of {0} close too, and all the servers are disconnected. They come back the next time.</value></data>
   <data name="Closing_Transfers" xml:space="preserve"><value>A transfer is under way.</value></data>
-  <data name="Keys_Windows" xml:space="preserve"><value>Open the server in its own window; close that window</value></data>
   <data name="Links_AskTitle" xml:space="preserve"><value>Open wired:// addresses with Wired?</value></data>
   <data name="Links_AskText" xml:space="preserve"><value>A wired:// address on a page or in a message can bring you straight to a server. Wired always asks before it connects or downloads anything.</value></data>
   <data name="Links_AskOther" xml:space="preserve"><value>At the moment, {0} opens them. It would no longer do so, until you turn this off.</value></data>
@@ -1362,7 +1369,6 @@
   <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Go to the next mention (Ctrl+Shift+M)</value></data>
   <data name="Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
   <data name="Nicks_Spoken" xml:space="preserve"><value>{0}, {1} of {2}</value></data>
-  <data name="Keys_Mention" xml:space="preserve"><value>Next message that mentions you</value></data>
   <data name="Keys_Complete" xml:space="preserve"><value>While writing: the people to mention; the end of a name</value></data>
   <data name="Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Where to search</value></data>
   <data name="Files_Everywhere.Text" xml:space="preserve"><value>Whole server</value></data>
@@ -1612,7 +1618,6 @@
   <data name="Card_NotAllowedBoard" xml:space="preserve"><value>You are not allowed to read this board.</value></data>
   <data name="Card_FileGone" xml:space="preserve"><value>This file no longer exists</value></data>
   <data name="Card_PostGone" xml:space="preserve"><value>This post no longer exists</value></data>
-  <data name="Keys_Chat" xml:space="preserve"><value>Chat about what is selected: a thread, a file or a folder</value></data>
   <data name="Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Download</value></data>
   <data name="ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recipient</value></data>
 </root>

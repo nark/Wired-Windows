@@ -999,6 +999,29 @@
   <data name="Keys_Escape" xml:space="preserve"><value>Échap</value></data>
   <data name="Keys_Delete" xml:space="preserve"><value>Suppr</value></data>
   <data name="Keys_Backspace" xml:space="preserve"><value>Retour arrière</value></data>
+  <data name="Keys_None" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Keys_Lost" xml:space="preserve"><value>Sans raccourci</value></data>
+  <data name="Keys_Listening" xml:space="preserve"><value>Tapez le raccourci…</value></data>
+  <data name="Keys_Button" xml:space="preserve"><value>{0} : {1}. Appuyez pour choisir un autre raccourci.</value></data>
+  <data name="Keys_FixedName" xml:space="preserve"><value>{0} : {1}, gardé par Windows.</value></data>
+  <data name="Keys_Fixed" xml:space="preserve"><value>Gardé par Windows : il ne peut pas être changé.</value></data>
+  <data name="Keys_Holder" xml:space="preserve"><value>« {0} » (menu {1})</value></data>
+  <data name="Keys_Taken" xml:space="preserve"><value>{0} est déjà pris par {1}.</value></data>
+  <data name="Keys_Reserved" xml:space="preserve"><value>{0} appartient à Windows ou à l’édition du texte : choisissez un autre raccourci.</value></data>
+  <data name="Keys_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Keys_Replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="Keys_Reset" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Keys_ResetName" xml:space="preserve"><value>Rétablir le raccourci de {0}</value></data>
+  <data name="Keys_ResetAllTitle" xml:space="preserve"><value>Rétablir tous les raccourcis ?</value></data>
+  <data name="Keys_ResetAllText" xml:space="preserve"><value>Chaque action retrouve son raccourci d’origine. Ceux que vous avez choisis sont perdus.</value></data>
+  <data name="Keys_ResetAllButton" xml:space="preserve"><value>Tout rétablir</value></data>
+  <data name="KeysPage_About.Text" xml:space="preserve"><value>Tous les raccourcis, rangés comme les menus. Cliquez sur un raccourci pour en taper un autre : Échap annule, Retour arrière ou Suppr le retire.</value></data>
+  <data name="KeysPage_Search.PlaceholderText" xml:space="preserve"><value>Chercher une action ou une touche</value></data>
+  <data name="KeysPage_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chercher une action ou une touche</value></data>
+  <data name="KeysPage_Sections.Text" xml:space="preserve"><value>Les raccourcis d’une section (Messages, Forums, Fichiers) n’agissent que quand elle est affichée : Ctrl+R répond dans Messages comme dans Forums, sans conflit.</value></data>
+  <data name="KeysPage_NoneFound.Text" xml:space="preserve"><value>Aucune action ni touche ne correspond.</value></data>
+  <data name="KeysPage_ResetAll.Content" xml:space="preserve"><value>Tout rétablir…</value></data>
+  <data name="KeysPage_Others.Text" xml:space="preserve"><value>Autres touches</value></data>
   <data name="MenuBar_Name" xml:space="preserve"><value>Menus</value></data>
   <data name="MenuBar_Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="MenuBar_Redo" xml:space="preserve"><value>Rétablir</value></data>
@@ -1006,22 +1029,9 @@
   <data name="MenuBar_Copy" xml:space="preserve"><value>Copier</value></data>
   <data name="MenuBar_Paste" xml:space="preserve"><value>Coller</value></data>
   <data name="MenuBar_SelectAll" xml:space="preserve"><value>Tout sélectionner</value></data>
-  <data name="Keys_Sections" xml:space="preserve"><value>Discussions, messages, forums, fichiers, administration, informations</value></data>
-  <data name="Keys_Servers" xml:space="preserve"><value>Serveur suivant ; avec Maj, le précédent</value></data>
-  <data name="Keys_Search" xml:space="preserve"><value>Chercher dans la page à l’écran</value></data>
-  <data name="Keys_Add" xml:space="preserve"><value>Ajouter un serveur</value></data>
-  <data name="Keys_Connect" xml:space="preserve"><value>Se connecter</value></data>
-  <data name="Keys_Disconnect" xml:space="preserve"><value>Se déconnecter</value></data>
-  <data name="Keys_Transfers" xml:space="preserve"><value>Transferts</value></data>
-  <data name="Keys_Topic" xml:space="preserve"><value>Sujet du salon</value></data>
-  <data name="Keys_Announce" xml:space="preserve"><value>Annonces</value></data>
-  <data name="Keys_Pane" xml:space="preserve"><value>Montrer ou cacher les sections</value></data>
-  <data name="Keys_Settings" xml:space="preserve"><value>Réglages</value></data>
   <data name="Keys_Recall" xml:space="preserve"><value>En écrivant : ce que vous avez déjà envoyé</value></data>
   <data name="Keys_React" xml:space="preserve"><value>Sur un message : réagir</value></data>
   <data name="Keys_Fold" xml:space="preserve"><value>Sur un forum ou un dossier : déplier, replier, ou changer de colonne</value></data>
-  <data name="Keys_Folders" xml:space="preserve"><value>Fichiers : précédent, suivant, dossier parent</value></data>
-  <data name="Keys_Files" xml:space="preserve"><value>Fichiers : renommer, actualiser</value></data>
   <data name="SmartBoard_WordsAbout.Text" xml:space="preserve"><value>Cherche dans le titre et dans tous les messages d’un sujet. Plusieurs mots : tous, dans n’importe quel ordre.</value></data>
   <data name="SmartBoard_Refine.Text" xml:space="preserve"><value>Pour préciser</value></data>
   <data name="SmartBoard_OneReadWords" xml:space="preserve"><value>Aucun sujet non lu ne contient « {0} ». Un sujet qui le contient est lu.</value></data>
@@ -1153,7 +1163,6 @@
   <data name="Errors_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Erreurs, la dernière en premier</value></data>
   <data name="Errors_About.Text" xml:space="preserve"><value>Ce qui n’a pas marché avec un serveur est gardé un mois sur cet ordinateur, avec sa date, fermé pour votre compte Windows.</value></data>
   <data name="Errors_Show.Content" xml:space="preserve"><value>Montrer les erreurs…</value></data>
-  <data name="Keys_Errors" xml:space="preserve"><value>Ce qui n’a pas marché</value></data>
   <data name="Identity_Verified" xml:space="preserve"><value>Vérifiée : ce serveur a prouvé que cette identité est la sienne. Pour être sûr que c’est la bonne, comparez-la à celle que donne son propriétaire.</value></data>
   <data name="Identity_None" xml:space="preserve"><value>Ce serveur ne prouve aucune identité.</value></data>
   <data name="Identity_Forgotten" xml:space="preserve"><value>Oubliée : la prochaine connexion enregistrera l’identité montrée alors.</value></data>
@@ -1323,7 +1332,6 @@
   <data name="Archive_None" xml:space="preserve"><value>Rien n’a encore été gardé de ce salon.</value></data>
   <data name="Archive_NotKept" xml:space="preserve"><value>Les discussions ne sont pas gardées sur cet ordinateur. Cela se change dans les réglages, page « Discussions ».</value></data>
   <data name="ChatMenu_History" xml:space="preserve"><value>Historique…</value></data>
-  <data name="Keys_History" xml:space="preserve"><value>Historique des discussions</value></data>
   <data name="Reason_files_not_changed" xml:space="preserve"><value>Le texte est modifié, pas ses fichiers : ce serveur est antérieur à la 3.0 bêta 28, et ne sait pas le faire.</value></data>
   <data name="Preview_MorePages" xml:space="preserve"><value>Les {0} premières pages sur {1}</value></data>
   <data name="Picture_Player" xml:space="preserve"><value>Lecteur</value></data>
@@ -1341,7 +1349,6 @@
   <data name="Closing_Window" xml:space="preserve"><value>La fenêtre de {0} se ferme aussi, et tous les serveurs sont déconnectés. Elle reviendra la prochaine fois.</value></data>
   <data name="Closing_Windows" xml:space="preserve"><value>Les fenêtres de {0} se ferment aussi, et tous les serveurs sont déconnectés. Elles reviendront la prochaine fois.</value></data>
   <data name="Closing_Transfers" xml:space="preserve"><value>Un transfert est en cours.</value></data>
-  <data name="Keys_Windows" xml:space="preserve"><value>Ouvrir le serveur dans sa fenêtre ; fermer cette fenêtre</value></data>
   <data name="Links_AskTitle" xml:space="preserve"><value>Ouvrir les adresses wired:// avec Wired ?</value></data>
   <data name="Links_AskText" xml:space="preserve"><value>Une adresse wired:// sur une page ou dans un message peut vous mener droit à un serveur. Wired demande toujours avant de se connecter ou de télécharger.</value></data>
   <data name="Links_AskOther" xml:space="preserve"><value>En ce moment, c’est {0} qui les ouvre. Il ne le ferait plus, jusqu’à ce que vous désactiviez ce réglage.</value></data>
@@ -1362,7 +1369,6 @@
   <data name="Transcript_Mention.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Aller à la mention suivante (Ctrl+Maj+M)</value></data>
   <data name="Composer_Nicks.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Personnes</value></data>
   <data name="Nicks_Spoken" xml:space="preserve"><value>{0}, {1} sur {2}</value></data>
-  <data name="Keys_Mention" xml:space="preserve"><value>Prochain message qui vous mentionne</value></data>
   <data name="Keys_Complete" xml:space="preserve"><value>En écrivant : les personnes à mentionner ; la fin d’un pseudo</value></data>
   <data name="Files_Scope.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Où chercher</value></data>
   <data name="Files_Everywhere.Text" xml:space="preserve"><value>Tout le serveur</value></data>
@@ -1612,7 +1618,6 @@
   <data name="Card_NotAllowedBoard" xml:space="preserve"><value>Vous n’avez pas le droit de lire ce forum.</value></data>
   <data name="Card_FileGone" xml:space="preserve"><value>Ce fichier n’existe plus</value></data>
   <data name="Card_PostGone" xml:space="preserve"><value>Ce post n’existe plus</value></data>
-  <data name="Keys_Chat" xml:space="preserve"><value>Discuter de ce qui est sélectionné : un thread, un fichier ou un dossier</value></data>
   <data name="Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Télécharger</value></data>
   <data name="ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Destinataire</value></data>
 </root>

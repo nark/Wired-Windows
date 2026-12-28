@@ -17,6 +17,8 @@ internal interface ISheet
     event Action? Done;
     /// <summary>The window is gone.</summary>
     void Gone();
+    /// <summary>Escape is for it now, rather than for closing the window: a shortcut being typed.</summary>
+    bool KeepsEscape => false;
 }
 
 /// <summary>
@@ -74,7 +76,7 @@ internal sealed partial class Sheet : Window
         Desk.Mark(AppWindow);
 
         var escape = new KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
-        escape.Invoked += (_, e) => { e.Handled = true; Leave(); };
+        escape.Invoked += (_, e) => { if (sheet.KeepsEscape) return; e.Handled = true; Leave(); };
         root.KeyboardAccelerators.Add(escape);
         // The key is not worth a bubble over the whole window.
         root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
