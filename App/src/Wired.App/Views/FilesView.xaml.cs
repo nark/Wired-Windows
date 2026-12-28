@@ -243,7 +243,9 @@ public sealed partial class FilesView : UserControl
     private void TransfersClicked(object sender, RoutedEventArgs e) => Desk.ShowTransfers();
 #pragma warning restore CA1822
 
-    private async void SendClicked(object sender, RoutedEventArgs e) => await Send(Desk.PickFiles, Files?.Path);
+    private void SendClicked(object sender, RoutedEventArgs e) => SendFiles();
+    /// <summary>Files chosen in Windows, into the folder shown.</summary>
+    internal async void SendFiles() => await Send(Desk.PickFiles, Files?.Path);
     private async void SendFolderClicked(object sender, RoutedEventArgs e) => await Send(PickFolder, Files?.Path);
     private static async Task<IReadOnlyList<string>> PickFolder() => await Desk.PickFolder() is { } folder ? [folder] : [];
 

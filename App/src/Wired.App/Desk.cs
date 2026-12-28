@@ -46,6 +46,8 @@ internal static class Desk
     /// <summary>The window of what did not work.</summary>
     public static event Action? ErrorsAsked;
     public static void ShowErrors() => ErrorsAsked?.Invoke();
+    /// <summary>Closes the main window, and the program with it, with the same questions.</summary>
+    public static Action Quit { get; set; } = () => { };
     /// <summary>Shows a picture large.</summary>
     public static event Action<AttachmentModel>? PictureAsked;
     public static void Show(AttachmentModel picture) => PictureAsked?.Invoke(picture);

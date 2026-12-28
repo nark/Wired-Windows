@@ -59,7 +59,6 @@ internal sealed class Hands
         problem.Visibility = Visibility.Collapsed;
         view.Texts = texts;
         Serve();
-        AddKeys();
     }
 
     private ServerModel? Server => view.Server;
@@ -92,7 +91,14 @@ internal sealed class Hands
     // Windows for what does not fit in a dialog
 
     public void ShowErrors() => Sheet.Show("errors", 720, 520, () => new ErrorsView(model.Errors));
-    public void ShowPreferences() { if (model.CanConnect) Sheet.Show("preferences", 780, 620, () => new PreferencesView(model)); }
+    public void ShowPreferences(string? page = null)
+    {
+        if (!model.CanConnect) return;
+        Sheet.Show("preferences", 780, 620, () => new PreferencesView(model));
+        if (page is not null) Sheet.Find<PreferencesView>("preferences")?.ShowPage(page);
+    }
+    /// <summary>Under their button in the main window; in a window of their own in that of a server.</summary>
+    public void LookAtTransfers() => lookAtTransfers();
     public void ShowTransfers() => Sheet.Show("transfers", 620, 520, () => new TransfersView(model.Transfers, isApart: true));
     public void ShowHistory(ChatModel? chat) => Sheet.Show("history", 900, 640, () => new ArchiveView(new ArchiveModel(model, Server, chat is { IsPrivate: false } ? chat.Id : 1)));
     public void Edit(ServerDraft draft)
@@ -195,35 +201,6 @@ internal sealed class Hands
             case ContentDialogResult.Secondary: Edit(request.Add()); break;
             default: request.Refuse(); break;
         }
-    }
-
-    // The keys of every window that shows a server
-
-    /// <summary>With Ctrl.</summary>
-    public void Key(VirtualKey key, Action act, bool isShift = false)
-    {
-        var made = new KeyboardAccelerator { Key = key, Modifiers = isShift ? VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift : VirtualKeyModifiers.Control };
-        made.Invoked += (_, e) => { e.Handled = true; act(); };
-        root.KeyboardAccelerators.Add(made);
-    }
-
-    private void AddKeys()
-    {
-        foreach (var section in Enum.GetValues<Section>()) Key(VirtualKey.Number1 + (int)section, () => { if (Server is { ShowsEmpty: false } server && model.CanConnect && (section != Section.Administration || server.Administration.IsAllowed)) server.Section = section; });
-        Key(VirtualKey.F, view.FocusSearch);
-        Key(VirtualKey.H, () => ShowHistory(Server?.SelectedChat));
-        Key(VirtualKey.J, () => { if (model.CanConnect) lookAtTransfers(); });
-        Key(VirtualKey.E, ShowErrors, isShift: true);
-        Key(VirtualKey.K, () => { if (Server is { } server && server.Connect.CanExecute(null)) server.Connect.Execute(null); }, isShift: true);
-        // As on the Mac: Ctrl+D disconnects, Ctrl+Shift+D chats about what is selected.
-        Key(VirtualKey.D, () => { if (Server is { } server && server.Disconnect.CanExecute(null)) server.Disconnect.Execute(null); });
-        Key(VirtualKey.T, view.AskTopic, isShift: true);
-        Key(VirtualKey.D, view.ChatAboutSelection, isShift: true);
-        Key(VirtualKey.M, () => Server?.GoToMention(), isShift: true);
-        Key(VirtualKey.B, () => { if (Server is { Messages.CanAnnounce: true } server) server.Messages.ShowAnnouncements(); }, isShift: true);
-        Key(VirtualKey.S, () => { if (Server is not null) view.TogglePane(); }, isShift: true);
-        // The comma: as in the terminal and the code editors of Windows. It has no name.
-        Key((VirtualKey)188, ShowPreferences);
     }
 }
 

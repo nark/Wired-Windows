@@ -5,10 +5,12 @@
              xmlns:views="using:Wired.Desktop.Views">
   <!-- All of the window of one server. The keys are not worth a bubble over it. -->
   <Grid x:Name="Root" KeyboardAcceleratorPlacementMode="Hidden">
-    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
     <TitleBar x:Name="Bar" IsPaneToggleButtonVisible="True" PaneToggleRequested="PaneToggleRequested" />
-    <InfoBar x:Name="Problem" Grid.Row="1" IsClosable="False" />
-    <Grid Grid.Row="2" BorderThickness="0,1,0,0" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+    <!-- Made from the catalogue of the actions, by Menus.cs. -->
+    <MenuBar x:Name="MenuStrip" Grid.Row="1" />
+    <InfoBar x:Name="Problem" Grid.Row="2" IsClosable="False" />
+    <Grid Grid.Row="3" BorderThickness="0,1,0,0" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
       <views:ServerView x:Name="Shown" />
     </Grid>
   </Grid>

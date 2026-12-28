@@ -192,17 +192,38 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal void TogglePane() => Sections.IsPaneOpen = !Sections.IsPaneOpen;
 
     /// <summary>What is selected on the page on screen: the thread in the boards, the one file or folder in the files.</summary>
+    internal SharedItem? Selection() => server?.Section switch
+    {
+        Section.Boards when server.Boards.SelectedThread is { } thread => SharedItem.Of(thread),
+        Section.Files when server.Files.Shown is { } file => SharedItem.Of(file),
+        _ => null,
+    };
+
     internal void ChatAboutSelection()
     {
-        if (server is not { IsOnline: true } here) return;
-        SharedItem? item = here.Section switch
-        {
-            Section.Boards when here.Boards.SelectedThread is { } thread => SharedItem.Of(thread),
-            Section.Files when here.Files.Shown is { } file => SharedItem.Of(file),
-            _ => null,
-        };
-        if (item is not null) ChatAboutAsked?.Invoke(here, item);
+        if (server is { IsOnline: true } here && Selection() is { } item) ChatAboutAsked?.Invoke(here, item);
     }
+
+    // What the menus ask for, of the server shown.
+
+    internal MessagesView? MessagesShown => Messages;
+    internal BoardsView? BoardsShown => Boards;
+    internal FilesView? FilesShown => Files;
+    internal void AskPassword() { if (server is { CanChangePassword: true }) PasswordAsked?.Invoke(server); }
+    internal void AskPublicChat() { if (server is { CanCreatePublic: true }) PublicChatAsked?.Invoke(server); }
+    internal void AskGuest() { if (server?.SelectedChat is { CanInvite: true } chat) GuestAsked?.Invoke(chat); }
+    internal void AskNewMessage() { if (server?.Messages is { CanStart: true } messages) NewMessageAsked?.Invoke(messages); }
+    internal void AskRemoveTalk() { if (server?.Messages is { Selected: { } talk } messages) RemoveTalkAsked?.Invoke(messages, talk); }
+    internal void AskNewThread() { if (server?.Boards is { CanStart: true } boards) NewThreadAsked?.Invoke(boards); }
+    internal void AskBoard(BoardModel? board, string act) { if (server is not null) BoardAsked?.Invoke(server.Boards, board, act); }
+    internal void AskMove(ThreadModel thread) { if (server is not null) MoveThreadAsked?.Invoke(server.Boards, thread); }
+    internal void AskDelete(ThreadModel thread) { if (server is not null) DeleteThreadAsked?.Invoke(server.Boards, thread); }
+    internal void AskEdit(PostModel post) => EditPostAsked?.Invoke(post);
+    internal void AskFolder() { if (server?.Files is { CanCreate: true } files) FolderAsked?.Invoke(files, files.Path); }
+    internal void AskRename(FileModel file) { if (server is not null) FileNameAsked?.Invoke(server.Files, file); }
+    internal void AskDelete(IReadOnlyList<FileModel> chosen) { if (server is not null) DeleteFilesAsked?.Invoke(server.Files, chosen); }
+    internal void AskCard(FileModel file) { if (server is not null) FileCardAsked?.Invoke(server.Files, file); }
+    internal void AskPreview(FileModel file) { if (server is not null) FilePreviewAsked?.Invoke(server.Files, file); }
 
     private void KeepClicked(object sender, RoutedEventArgs e) => server?.KeepAsFavourite();
     private void ForgetClicked(object sender, RoutedEventArgs e) { if (server is not null) ForgetAsked?.Invoke(server); }

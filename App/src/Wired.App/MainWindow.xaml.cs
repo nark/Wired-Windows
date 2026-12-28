@@ -39,7 +39,8 @@ public sealed partial class MainWindow : Window
         (Desk.Window, Desk.Main, Desk.Near) = (AppWindow.Id, AppWindow, AppWindow);
         Hands = new(model, this, () => Desktop.Hands.ComeForward(this), Root, Problem, Shown, LookAtTransfers);
         Openings = new(model, Hands, Root, App.Links is { } links ? new(model, links) : null);
-        Hands.Key(Windows.System.VirtualKey.N, () => { if (model.Selected is { } server) model.TakeApart(server); }, isShift: true);
+        Menus = new(model, Hands, Shown, this, Root, MenuStrip, Close, Move);
+        Desk.Quit = Close;
         Desk.ServerAsked += link => model.Follow(link.OriginalString);
         Desk.SharedAsked += address => model.FollowShared(address);
         Desk.ErrorsAsked += Hands.ShowErrors;
@@ -93,6 +94,7 @@ public sealed partial class MainWindow : Window
         PowerManager.SystemSuspendStatusChanged += power;
         Closed += (_, _) =>
         {
+            Menus.Gone();
             NetworkInformation.NetworkStatusChanged -= network;
             PowerManager.SystemSuspendStatusChanged -= power;
             Openings.CloseAll();
@@ -119,6 +121,7 @@ public sealed partial class MainWindow : Window
     };
 
     private Hands Hands { get; }
+    private Menus Menus { get; }
     /// <summary>The windows of the servers that were taken out of this one.</summary>
     internal Openings Openings { get; }
 
@@ -168,9 +171,8 @@ public sealed partial class MainWindow : Window
         Model.Selected = server;
     }
 
-    private void Move(int by, KeyboardAcceleratorInvokedEventArgs e)
+    private void Move(int by)
     {
-        e.Handled = true;
         // Among those of this window.
         var here = Model.Servers.Where(server => !server.IsApart).ToList();
         if (here.Count > 0 && Model.Selected is { } selected) Model.Selected = here[(here.IndexOf(selected) + by + here.Count) % here.Count];
@@ -187,9 +189,6 @@ public sealed partial class MainWindow : Window
     }
 
     private void PaneToggleRequested(TitleBar sender, object e) => Shown.TogglePane();
-    private void NextInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) => Move(1, e);
-    private void PreviousInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) => Move(-1, e);
-    private void AddInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; Hands.Edit(Model.NewDraft()); }
     private void PreferencesClicked(object sender, RoutedEventArgs e) => Hands.ShowPreferences();
 
     // Under its button for a glance; in a window of its own for who follows them.

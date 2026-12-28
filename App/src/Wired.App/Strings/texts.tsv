@@ -993,6 +993,13 @@ Keys_Tab	Tab	Tab
 Keys_Escape	Esc	Échap
 Keys_Delete	Del	Suppr
 Keys_Backspace	Backspace	Retour arrière
+MenuBar_Name	Menus	Menus
+MenuBar_Undo	Undo	Annuler
+MenuBar_Redo	Redo	Rétablir
+MenuBar_Cut	Cut	Couper
+MenuBar_Copy	Copy	Copier
+MenuBar_Paste	Paste	Coller
+MenuBar_SelectAll	Select All	Tout sélectionner
 Keys_Sections	Chats, messages, boards, files, administration, information	Discussions, messages, forums, fichiers, administration, informations
 Keys_Servers	Next server; with Shift, the one before	Serveur suivant ; avec Maj, le précédent
 Keys_Search	Search in the page on screen	Chercher dans la page à l’écran

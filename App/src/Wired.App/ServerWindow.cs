@@ -30,6 +30,7 @@ internal sealed partial class ServerWindow : Window
         server.PropertyChanged += ServerChanged;
         page.View.Server = server;
         var taskbar = new Taskbar(model, WinRT.Interop.WindowNative.GetWindowHandle(this), server);
+        var menus = new Menus(model, page.Hands, page.View, this, page.Whole, page.Strip, page.Close, move: null);
         Activated += (_, change) =>
         {
             var isActive = change.WindowActivationState != WindowActivationState.Deactivated;
@@ -44,6 +45,7 @@ internal sealed partial class ServerWindow : Window
             // Out of this page before it is in another.
             Trouble.Guard(() => page.View.Server = null, "the end of a window");
             taskbar.Dispose();
+            menus.Gone();
             OneDialog.Gone(this);
             if (Desk.Near == AppWindow && Desk.Main is { } main) (Desk.Window, Desk.Near) = (main.Id, main);
             Gone?.Invoke();

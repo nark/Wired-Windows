@@ -19,6 +19,7 @@ public sealed partial class BoardsView : UserControl
     public BoardsView()
     {
         InitializeComponent();
+        PostList.GotFocus += PostTouched;
         Composer.TakeDrops();
         writing = DispatcherQueue.CreateTimer();
         (writing.Interval, writing.IsRepeating) = (TimeSpan.FromSeconds(0.6), false);
@@ -30,6 +31,16 @@ public sealed partial class BoardsView : UserControl
 
     internal BoardsModel? Boards => server?.Boards;
     internal ListView Posts => PostList;
+
+    // From the menus
+
+    /// <summary>The post the keyboard was on last, in the thread shown.</summary>
+    private PostModel? touched;
+    private void PostTouched(object sender, RoutedEventArgs e) => touched = (e.OriginalSource as ListViewItem)?.Content as PostModel ?? (e.OriginalSource as FrameworkElement)?.DataContext as PostModel ?? touched;
+    /// <summary>That one, or the first of the thread.</summary>
+    internal PostModel? Touched => Boards is { } boards && touched is not null && boards.Posts.Contains(touched) ? touched : Boards?.Posts.FirstOrDefault();
+    internal void Reply() => Composer.FocusInput();
+    internal void Quote() { if (Boards is { CanReply: true } boards && Touched is { } post) { boards.Quote(post); Composer.FocusInput(); } }
 
     internal ServerModel? Server
     {

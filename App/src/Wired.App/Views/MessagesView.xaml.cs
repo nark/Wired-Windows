@@ -25,6 +25,8 @@ public sealed partial class MessagesView : UserControl
     private readonly Controls.Finder finder;
     /// <summary>Ctrl+F.</summary>
     internal void FocusSearch() => FindField.Focus(FocusState.Keyboard);
+    /// <summary>Where the answer to the conversation shown is written.</summary>
+    internal void Reply() => Composer.FocusInput();
 
     internal ConversationsModel? Messages => server?.Messages;
     internal ConversationModel? Talk => talk;
@@ -78,6 +80,5 @@ public sealed partial class MessagesView : UserControl
     private void BackClicked(object sender, RoutedEventArgs e) { if (Messages is not null) Messages.Selected = null; }
     private void AnnouncementsClicked(object sender, RoutedEventArgs e) => Messages?.ShowAnnouncements();
     private void NewClicked(object sender, RoutedEventArgs e) { if (Messages is not null) NewAsked?.Invoke(Messages); }
-    private void AllKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e) { if (e.Key == Windows.System.VirtualKey.Delete && Messages is not null && All.SelectedItem is ConversationModel chosen) { e.Handled = true; RemoveAsked?.Invoke(Messages, chosen); } }
     private void RemoveClicked(object sender, RoutedEventArgs e) { if (Messages is not null) RemoveAsked?.Invoke(Messages, (ConversationModel)((FrameworkElement)sender).Tag); }
 }

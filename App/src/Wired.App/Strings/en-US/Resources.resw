@@ -999,6 +999,13 @@
   <data name="Keys_Escape" xml:space="preserve"><value>Esc</value></data>
   <data name="Keys_Delete" xml:space="preserve"><value>Del</value></data>
   <data name="Keys_Backspace" xml:space="preserve"><value>Backspace</value></data>
+  <data name="MenuBar_Name" xml:space="preserve"><value>Menus</value></data>
+  <data name="MenuBar_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="MenuBar_Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="MenuBar_Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="MenuBar_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="MenuBar_Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="MenuBar_SelectAll" xml:space="preserve"><value>Select All</value></data>
   <data name="Keys_Sections" xml:space="preserve"><value>Chats, messages, boards, files, administration, information</value></data>
   <data name="Keys_Servers" xml:space="preserve"><value>Next server; with Shift, the one before</value></data>
   <data name="Keys_Search" xml:space="preserve"><value>Search in the page on screen</value></data>

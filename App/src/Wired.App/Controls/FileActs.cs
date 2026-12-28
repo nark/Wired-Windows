@@ -154,25 +154,22 @@ internal sealed class FileActs
 
     // The keys
 
+    /// <summary>A name being typed in a list, where Space is a letter rather than a look at the file.</summary>
+    private static TypeAhead? Typing;
+    public static bool IsTyping => Typing?.IsTyping == true;
+
+    /// <summary>Those of the menu Files (Alt+arrows, F2, F5, Delete, Space…) are in Menus.cs, where the user may change them.</summary>
     private void KeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (e.Key != VirtualKey.Space) Typing = null;
         var (chosen, isAlt, isControl) = (Chosen, Keys.IsDown(VirtualKey.Menu), Keys.IsDown(VirtualKey.Control));
         if (page.Files is not { } files || Keys.IsDown(VirtualKey.Shift) || isControl) return;
         switch (e.Key)
         {
-            case VirtualKey.Left when isAlt: files.GoBack(); break;
-            case VirtualKey.Right when isAlt: files.GoForward(); break;
-            case VirtualKey.Up when isAlt: files.GoUp(); break;
-            case VirtualKey.Enter when isAlt && chosen is [{ CanLook: true } one]: page.Look(one); break;
             case VirtualKey.Left when !isAlt: if (!page.Step(list, -1)) return; break;
             case VirtualKey.Right when !isAlt: if (!page.Step(list, 1)) return; break;
             case VirtualKey.Enter when chosen.Count > 0: if (chosen is [var only]) page.Open(only); else page.Fetch(chosen); break;
-            // In the middle of a name, it is a letter.
-            case VirtualKey.Space when !typed.IsTyping && chosen.Find(file => file.CanPreview) is { } seen: page.Preview(seen); break;
             case VirtualKey.Back: files.GoUp(); break;
-            case VirtualKey.F5: files.Reload(); break;
-            case VirtualKey.F2 when chosen is [{ CanRename: true } renamed]: page.Rename(renamed); break;
-            case VirtualKey.Delete when chosen.Count > 0 && chosen.TrueForAll(file => file.CanDelete): page.Delete(chosen); break;
             default: return;
         }
         e.Handled = true;
@@ -181,6 +178,7 @@ internal sealed class FileActs
     private void Typed(UIElement sender, CharacterReceivedRoutedEventArgs e)
     {
         if (Keys.IsDown(VirtualKey.Control) || Keys.IsDown(VirtualKey.Menu) || e.Character == ' ' && !typed.IsTyping) return;
+        Typing = typed;
         var at = typed.Find(e.Character, [.. list.Items.Select(item => fileOf(item)?.Name ?? "")], list.SelectedIndex);
         if (at < 0) return;
         e.Handled = true;

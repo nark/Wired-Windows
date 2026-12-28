@@ -152,8 +152,8 @@ internal static class Captures
         await Shoot(window, "server-info");
 
         await Apart("preferences", 780, 620, () => new Views.PreferencesView(model));
-        await Apart("settings-events", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowForPicture("Notices"));
-        await Apart("about", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowForPicture("About"));
+        await Apart("settings-events", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowPage("Notices"));
+        await Apart("about", 780, 620, () => new Views.PreferencesView(model), prepare: view => view.ShowPage("About"));
         model.Preferences = model.Preferences with { Directories = [new(Guid.NewGuid(), "Green Tracker", "tracker.example", ServerDraft.DefaultPort, "guest")] };
         await Apart("trackers", 560, 640, () =>
         {

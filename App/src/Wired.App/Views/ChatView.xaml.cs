@@ -172,6 +172,9 @@ public sealed partial class ChatView : UserControl
         PeopleToggle.IsChecked = wantsPeople && HasRoom;
     }
 
+    /// <summary>From the menus, as from its button.</summary>
+    internal void TogglePeople() { PeopleToggle.IsChecked = !PeopleToggle.IsChecked; PeopleClicked(PeopleToggle, new RoutedEventArgs()); }
+
     private void PeopleClicked(object sender, RoutedEventArgs e)
     {
         if (HasRoom)

@@ -155,6 +155,26 @@ internal static class Pictures
             pages[0].Hands.Tell("a", "b", () => { });
             return pages;
         });
+        // The menus of a window, made from the catalogue, in each section; a shortcut changed, then all of them given back.
+        Try("Menus", () =>
+        {
+            var shown = new Views.ServerPage(model, model, () => { }, () => { });
+            shown.View.Server = server;
+            var menus = new Menus(model, shown.Hands, shown.View, null, shown.Whole, shown.Strip, () => { }, null);
+            var able = Enum.GetValues<Section>().Select(section => { server.Section = section; return menus.Weigh(); }).ToList();
+            var before = menus.Look("chats.leave");
+            model.Shortcuts.Set("chats.leave", Shortcut.Parse("ctrl+alt+Q"));
+            var after = menus.Look("chats.leave");
+            model.Shortcuts.Set("edit.chat_about", Shortcut.Parse("ctrl+D"));
+            var (taken, lost) = (menus.Look("edit.chat_about"), menus.Look("connection.disconnect"));
+            model.Shortcuts.ResetAll();
+            if (before is not ("", > 30) || after != ("Ctrl+Alt+Q", before.Keys + 1) || taken.Said != "Ctrl+D" || lost.Said != "" || menus.Look("connection.disconnect").Said != "Ctrl+D" || shown.Whole.KeyboardAccelerators.Count != before.Keys)
+                throw new InvalidOperationException($"{before} {after} {taken} {lost} {menus.Look("connection.disconnect")} {shown.Whole.KeyboardAccelerators.Count}");
+            menus.Gone();
+            shown.View.Server = null;
+            server.Section = Section.Chat;
+            return shown.Strip.Items.Count == 8 && able.All(count => count > 5) ? menus : throw new InvalidOperationException($"{shown.Strip.Items.Count} menus, {string.Join(' ', able)} actions");
+        });
         Try("LinkRegistry", () =>
         {
             // Not the scheme of Wired: nothing of the user is touched.

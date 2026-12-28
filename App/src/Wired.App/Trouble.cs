@@ -71,6 +71,14 @@ internal static class Trouble
 #pragma warning restore CA1031
     }
 
+    /// <summary>False when it went wrong.</summary>
+    public static bool Guard(Func<bool> question, string where)
+    {
+        var answer = false;
+        Guard(() => { answer = question(); }, where);
+        return answer;
+    }
+
     /// <summary>An error in the queue of a window ends the program, and no event of the application tells of it.</summary>
     public static void Later(this DispatcherQueue queue, Action action, string where, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) => queue.TryEnqueue(priority, () => Guard(action, where));
 }
