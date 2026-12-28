@@ -39,6 +39,10 @@ internal sealed partial class ActionTests
         Check.That(Catalog.Actions.Count > 60 && Catalog.Actions.All(action => Catalog.MenuOf(action) is not null && action.Titles.ContainsKey("en") && action.Titles.ContainsKey("fr")));
         Check.That(!Catalog.ActionsOn(ActionCatalog.Windows).Any(action => action.Id is "app.about" or "app.settings"));
         Check.That(Catalog.ActionsOn(ActionCatalog.Windows).Any(action => action.Id == "connection.quit"));
+        // A submenu of the favourites: no command, no key, not among the shortcuts of the settings.
+        var favourites = Catalog.Actions.Where(action => action.IsSubmenu).ToList();
+        Check.Same("connection.open_bookmark connection.open_bookmark_new_window", string.Join(' ', favourites.Select(action => action.Id)));
+        Check.That(favourites.All(action => action.Submenu == "favorites" && action.Mac is null && action.Windows is null && Table().Find(action.Id) is null));
     }
 
     public void EveryShortcutOfTheCatalogueIsWrittenAsItIsRead()

@@ -140,7 +140,8 @@ public sealed class AppModel : Observable, IDisposable
     internal bool IsOnScreen(ServerModel server) => server.IsApart || selected == server;
 
     /// <summary>To the window that shows it, which comes in front.</summary>
-    internal void Bring(ServerModel server) { if (!server.IsApart) Selected = server; ForwardAsked?.Invoke(server); }
+    /// <summary>On screen: chosen in the main window, or its own window brought in front.</summary>
+    public void Bring(ServerModel server) { if (!server.IsApart) Selected = server; ForwardAsked?.Invoke(server); }
 
     /// <summary>For the window, when the application ends.</summary>
     public void Leaving(WindowPlace? window)

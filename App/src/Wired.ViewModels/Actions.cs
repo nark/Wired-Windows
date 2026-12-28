@@ -105,8 +105,10 @@ public sealed record CatalogMenu(string Id, IReadOnlyDictionary<string, string> 
 
 /// <summary>An action of the catalogue: where it is in the menus, where it works, its shortcut on each system.</summary>
 /// <param name="Scope">"global", or the section where it works: chats, messages, boards, files.</param>
-public sealed record CatalogAction(string Id, string Menu, int Group, IReadOnlyDictionary<string, string> Titles, string Scope, string? Mac, string? Windows, IReadOnlyList<string>? Platforms)
+/// <param name="Submenu">What a submenu lists ("favorites"): such an action is no command, and has no shortcut.</param>
+public sealed record CatalogAction(string Id, string Menu, int Group, IReadOnlyDictionary<string, string> Titles, string Scope, string? Mac, string? Windows, IReadOnlyList<string>? Platforms, string? Submenu = null)
 {
+    public bool IsSubmenu => Submenu is not null;
     public const string Everywhere = "global";
     public bool IsGlobal => Scope == Everywhere;
     public bool IsOn(string platform) => Platforms is null || Platforms.Contains(platform);
@@ -151,7 +153,7 @@ public sealed class ActionCatalog
         static IReadOnlyList<string>? List(JsonElement element, string name) => element.TryGetProperty(name, out var value) ? [.. value.EnumerateArray().Select(item => item.GetString() ?? "")] : null;
         var menus = root.GetProperty("menus").EnumerateArray().Select(menu => new CatalogMenu(Text(menu, "id")!, Words(menu.GetProperty("title")), menu.TryGetProperty("windowsTitle", out var windows) ? Words(windows) : null, List(menu, "platforms"))).ToList();
         var actions = root.GetProperty("actions").EnumerateArray().Select(action => new CatalogAction(Text(action, "id")!, Text(action, "menu")!, action.GetProperty("group").GetInt32(), Words(action.GetProperty("title")),
-            Text(action, "scope") ?? CatalogAction.Everywhere, Text(action, "mac"), Text(action, "windows"), List(action, "platforms"))).ToList();
+            Text(action, "scope") ?? CatalogAction.Everywhere, Text(action, "mac"), Text(action, "windows"), List(action, "platforms"), Text(action, "submenu"))).ToList();
         var reserved = root.GetProperty("reserved").EnumerateObject().ToDictionary(system => system.Name, system => (IReadOnlyList<Shortcut>)[.. system.Value.EnumerateArray().Select(key => Shortcut.Parse(key.GetString())).OfType<Shortcut>()]);
         return new(root.GetProperty("version").GetInt32(), menus, actions, reserved);
     }
@@ -193,12 +195,12 @@ public sealed class ShortcutTable
     {
         (this.catalog, this.platform, this.keep, this.chosen) = (catalog, platform, keep, new(chosen));
         var outside = leftOut.ToHashSet();
-        Actions = [.. catalog.ActionsOn(platform).Where(action => !outside.Contains(action.Id))];
+        Actions = [.. catalog.ActionsOn(platform).Where(action => !outside.Contains(action.Id) && !action.IsSubmenu)];
     }
 
     public ActionCatalog Catalog => catalog;
     public string Platform => platform;
-    /// <summary>Those of this client, in the order of the menus.</summary>
+    /// <summary>Those of this client, in the order of the menus; a submenu is no action of its own, and has no key.</summary>
     public IReadOnlyList<CatalogAction> Actions { get; }
     public event Action? Changed;
 

@@ -34,6 +34,8 @@ internal sealed class Menus
     private readonly List<(CatalogAction Action, MenuFlyoutItem Item)> items = [];
     private readonly List<(MenuFlyoutItem Item, Func<TextBox, bool> Can, Action<TextBox> Do)> editing = [];
     private readonly List<KeyboardAccelerator> keys = [];
+    private readonly Dictionary<string, Action<ServerModel>> lists;
+    private readonly List<(string Id, MenuFlyoutSubItem Item)> submenus = [];
     /// <summary>The field the user was writing in before going to the menus.</summary>
     private WeakReference<TextBox>? writing;
 
@@ -44,6 +46,7 @@ internal sealed class Menus
         (this.model, this.hands, this.view, this.window, this.root, this.bar, this.close, this.move) = (model, hands, view, window, root, bar, close, move);
         isMain = move is not null;
         acts = Table();
+        lists = Lists();
         Make();
         Bind();
         model.Shortcuts.Changed += Rebind;
@@ -148,6 +151,19 @@ internal sealed class Menus
         ["help.about"] = new(() => model.CanConnect, () => hands.ShowPreferences("About")),
     };
 
+    /// <summary>The submenus of the catalogue: what each does with the favourite chosen in it.</summary>
+    private Dictionary<string, Action<ServerModel>> Lists() => new()
+    {
+        // In the main window, or in its own if it has one; connected if it is not.
+        ["connection.open_bookmark"] = server => { model.Bring(server); Connect(server); },
+        ["connection.open_bookmark_new_window"] = server => { model.TakeApart(server); Connect(server); },
+    };
+
+    private static void Connect(ServerModel server) { if (server.Connect.CanExecute(null)) server.Connect.Execute(null); }
+
+    /// <summary>Those kept in the list of servers, in its order.</summary>
+    private List<ServerModel> Favourites => [.. model.Servers.Where(server => !server.IsTemporary)];
+
     private void FullScreen()
     {
         if (window?.AppWindow is { } shown) shown.SetPresenter(shown.Presenter.Kind == AppWindowPresenterKind.FullScreen ? AppWindowPresenterKind.Overlapped : AppWindowPresenterKind.FullScreen);
@@ -165,9 +181,16 @@ internal sealed class Menus
             void Separate(int now) { if (group is { } former && former != now) shown.Items.Add(new MenuFlyoutSeparator()); group = now; }
             // Those of Windows for the text being written, first, as in every program.
             if (menu.Id == "edit") { MakeEditing(shown); group = 0; }
-            foreach (var action in table.Actions.Where(action => action.Menu == menu.Id && acts.ContainsKey(action.Id)))
+            foreach (var action in table.Catalog.ActionsOn(ActionCatalog.Windows).Where(action => action.Menu == menu.Id && (acts.ContainsKey(action.Id) || lists.ContainsKey(action.Id))))
             {
                 Separate(action.Group);
+                if (action.IsSubmenu)
+                {
+                    var list = new MenuFlyoutSubItem { Text = action.Title(Language) };
+                    submenus.Add((action.Id, list));
+                    shown.Items.Add(list);
+                    continue;
+                }
                 var item = new MenuFlyoutItem { Text = action.Title(Language) };
                 var act = acts[action.Id];
                 item.Click += (_, _) => { if (act.Can()) Trouble.Guard(act.Do, $"the menu {action.Id}"); };
@@ -216,15 +239,29 @@ internal sealed class Menus
     private void Refresh()
     {
         foreach (var (action, item) in items) item.IsEnabled = Trouble.Guard(acts[action.Id].Can, "what the menus can do");
+        foreach (var (id, list) in submenus) Fill(list, lists[id]);
         var field = Writing;
         foreach (var (item, can, _) in editing) item.IsEnabled = field is not null && can(field);
+    }
+
+    private void Fill(MenuFlyoutSubItem list, Action<ServerModel> open)
+    {
+        list.Items.Clear();
+        var favourites = model.CanConnect ? Favourites : [];
+        foreach (var server in favourites)
+        {
+            var item = new MenuFlyoutItem { Text = server.Name };
+            item.Click += (_, _) => { if (model.Servers.Contains(server)) Trouble.Guard(() => open(server), "a favourite of the menus"); };
+            list.Items.Add(item);
+        }
+        list.IsEnabled = favourites.Count > 0;
     }
 
     /// <summary>For the checks of the screens: how many can be done now.</summary>
     internal int Weigh()
     {
         Refresh();
-        return items.Count(one => one.Item.IsEnabled);
+        return items.Count(one => one.Item.IsEnabled) + submenus.Sum(one => one.Item.Items.Count);
     }
 
     /// <summary>For the checks of the screens: the shortcut said beside an action, and the number of keys listened for.</summary>
