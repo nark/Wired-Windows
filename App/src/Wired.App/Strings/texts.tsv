@@ -1559,14 +1559,14 @@ Dashboard_Open_Settings	Show settings	Voir les réglages
 Dashboard_Open_Dashboard	Dashboard	Tableau de bord
 Chat_ActionMenu	Chat…	Discuter…
 Chat_CopyLink	Copy Link	Copier le lien
-Chat_AboutThread	Chat About This Thread	Discuter de ce thread
-Chat_AboutPost	Chat About This Post	Discuter de ce post
+Chat_AboutThread	Chat About This Thread	Discuter de cette discussion
+Chat_AboutPost	Chat About This Post	Discuter de ce message
 Chat_AboutFile	Chat About This File	Discuter de ce fichier
 Chat_AboutFolder	Chat About This Folder	Discuter de ce dossier
 Chat_FileNotSent	The file is not sent: each person sees it according to their rights.	Le fichier n’est pas envoyé : chacun le verra selon ses droits.
-Chat_PostNotCopied	The post is not copied: each person sees it according to their rights.	Le post n’est pas copié : chacun le verra selon ses droits.
-Chat_PublicChat	Public Chat	Chat public
-Chat_NewPrivate	New private chat with…	Nouvelle discussion privée avec…
+Chat_PostNotCopied	The post is not copied: each person sees it according to their rights.	Le message n’est pas copié : chacun le verra selon ses droits.
+Chat_PublicChat	Public Chat	Salon public
+Chat_NewPrivate	New private chat with…	Nouveau salon privé avec…
 Chat_PrivateMessage	Private message to…	Message privé à…
 Chat_ChooseUser	Choose a user	Choisir un utilisateur
 Chat_LinkElsewhere	This link is about a server you are not connected to. Connect to it first.	Ce lien concerne un serveur auquel vous n’êtes pas connecté. Connectez-vous d’abord à ce serveur.
@@ -1581,20 +1581,20 @@ ChatAbout_Copy.Content	Copy Link	Copier le lien
 Boards_ChatThread.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discuter
 Boards_ChatThread.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discuter
 Boards_ChatPost.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discuter
-Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Talk about this post in a chat or a private message	Discuter de ce post dans un chat ou par message privé
+Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Talk about this post in a chat or a private message	Discuter de ce message dans un salon ou par message privé
 Files_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discuter
 Files_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discuter
-Card_Thread	Thread	Thread
-Card_ThreadBy	Thread by {0} · {1}	Thread de {0} · {1}
-Card_PostBy	Post by {0} · {1}	Post de {0} · {1}
+Card_Thread	Thread	Discussion
+Card_ThreadBy	Thread by {0} · {1}	Discussion de {0} · {1}
+Card_PostBy	Post by {0} · {1}	Message de {0} · {1}
 Card_ShowInFiles	Show in Files	Afficher dans Fichiers
-Card_OpenThread	Open Thread	Ouvrir le thread
-Card_OpenPost	Open Post	Ouvrir le post
+Card_OpenThread	Open Thread	Ouvrir la discussion
+Card_OpenPost	Open Post	Ouvrir le message
 Card_NotAvailable	Content Not Available	Contenu non accessible
 Card_NotAllowedFile	You are not allowed to see this file.	Vous n’avez pas le droit de voir ce fichier.
 Card_NotAllowedBoard	You are not allowed to read this board.	Vous n’avez pas le droit de lire ce forum.
 Card_FileGone	This file no longer exists	Ce fichier n’existe plus
-Card_PostGone	This post no longer exists	Ce post n’existe plus
-Keys_Chat	Chat about what is selected: a thread, a file or a folder	Discuter de ce qui est sélectionné : un thread, un fichier ou un dossier
+Card_PostGone	This post no longer exists	Ce message n’existe plus
+Keys_Chat	Chat about what is selected: a thread, a file or a folder	Discuter de ce qui est sélectionné : une discussion, un fichier ou un dossier
 Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Download	Télécharger
 ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Recipient	Destinataire
