@@ -190,6 +190,21 @@ public sealed class AppModel : Observable, IDisposable
         return true;
     }
 
+    /// <summary>
+    /// A thread, a post, a file or a folder, from a link in a message: shown on the server it was said on, or on the connected one it
+    /// names. A file of a server one is not on is asked for as the wired:// addresses are.
+    /// </summary>
+    public bool FollowShared(string address)
+    {
+        if (SharedLink.Parse(address) is not { } link) { Tell(Texts["Link_Invalid"]); return false; }
+        var server = link.Server is not { } named ? Current is { IsOnline: true } here ? here : null
+            : Servers.FirstOrDefault(one => one.IsOnline && one.Address.Equals(named, StringComparison.OrdinalIgnoreCase));
+        if (server is not null) { server.Show(link.OnItsServer); return true; }
+        if (link is { Server: not null, Path: not null }) return Follow("wired" + link.ToString()["wired3".Length..]);
+        Tell(Texts["Chat_LinkElsewhere"]);
+        return false;
+    }
+
     // Servers one only passes by
 
     /// <summary>Connects without adding to the favourites: gone when Wired closes, with nothing written. One that is known is used as it is.</summary>

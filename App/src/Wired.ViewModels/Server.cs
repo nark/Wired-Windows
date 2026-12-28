@@ -78,6 +78,7 @@ public sealed class ServerModel : Observable
         stateText = Texts["State_Offline"];
         Messages = new(this);
         Boards = new(this);
+        Sharing = new(this);
         Transfers = new(this);
         (ChatSearch, MessageSearch) = (new(this, isPrivate: false), new(this, isPrivate: true));
         Files = new(this);
@@ -112,6 +113,8 @@ public sealed class ServerModel : Observable
         time.ToLocalTime() is var local && local.Date == Clock.GetLocalNow().Date ? local.ToString("t", CultureInfo.CurrentCulture) : $"{local.ToString("d", CultureInfo.CurrentCulture)} {local.ToString("t", CultureInfo.CurrentCulture)}";
     public ConversationsModel Messages { get; }
     public BoardsModel Boards { get; }
+    /// <summary>The cards of what is talked about in the chats and the messages.</summary>
+    public Sharing Sharing { get; }
     public FilesModel Files { get; }
     public AdministrationModel Administration { get; }
     /// <summary>The servers this one knows, when it is a tracker. Null: not asked, or not told.</summary>
@@ -340,6 +343,7 @@ public sealed class ServerModel : Observable
         awaited = null;
         (IsChangePending, isPasswordPending) = (false, false);
         requests.Clear();
+        coded.Clear();
         Question = null;
         Lost();
         SetState(ServerState.Offline, Texts["State_Offline"]);
@@ -358,6 +362,7 @@ public sealed class ServerModel : Observable
         Boards.ConnectionLost();
         Administration.ConnectionLost();
         Files.ConnectionLost();
+        Sharing.ConnectionLost();
         Transfers.Refresh();
     }
 
@@ -423,6 +428,31 @@ public sealed class ServerModel : Observable
         var request = session == 0 ? 0 : app.Bridge.Send(session, command);
         if (request == 0) { then?.Invoke(Reason(session == 0 ? "not_connected" : "busy")); return; }
         if (then is not null) requests[request] = then;
+    }
+
+    private readonly Dictionary<ulong, Action<string?>> coded = [];
+
+    /// <summary>As <see cref="Ask"/>, with the name of the error rather than what to tell: for what is decided by it.</summary>
+    internal void AskWithCode(BridgeCommand command, Action<string?> then)
+    {
+        var request = session == 0 ? 0 : app.Bridge.Send(session, command);
+        if (request == 0) { then(session == 0 ? "not_connected" : "busy"); return; }
+        coded[request] = then;
+    }
+
+    // What is shared in the chats
+
+    /// <summary>"host", or "host:port" when it is not the usual port: as a link said outside Wired names this server.</summary>
+    public string LinkTo(SharedLink link) => (link with { Server = Address }).ToString();
+
+    /// <summary>Shows what a link points to on this server: the post in the boards, the file in the files.</summary>
+    public void Show(SharedLink link)
+    {
+        if (link.Path is { } path) { ShowFile(path.Length > 1 ? path.TrimEnd('/') : path); return; }
+        if (link.Thread is not { } thread) return;
+        app.Bring(this);
+        Section = Section.Boards;
+        Boards.Show(thread, link.Post, link.Board);
     }
 
     /// <summary>The settings changed: those who see the user see it at once.</summary>
@@ -688,11 +718,11 @@ public sealed class ServerModel : Observable
             case BoardsEvent e: Boards.Apply(e); break;
             case BoardChangedEvent e: Boards.Apply(e); break;
             case ThreadsEvent e: Boards.Apply(e); break;
-            case ThreadPostsEvent e: Boards.Apply(e); break;
+            case ThreadPostsEvent e: Sharing.Apply(e); Boards.Apply(e); break;
             case ThreadChangedEvent e: Boards.Apply(e); break;
-            case FilesEvent e: Files.Apply(e); break;
+            case FilesEvent e: Sharing.Apply(e); Files.Apply(e); break;
             case FilesChangedEvent e: Files.Apply(e); break;
-            case FilesInfoEvent e: Files.Apply(e); break;
+            case FilesInfoEvent e: Sharing.Apply(e); Files.Apply(e); break;
             case FilesFoundEvent e: Files.Apply(e); break;
             case FilesPreviewedEvent e: Files.Apply(e); break;
             case BoardsFoundEvent e: Boards.Apply(e); break;
@@ -732,12 +762,12 @@ public sealed class ServerModel : Observable
                 Messages.Announced(e);
                 if (e.Person.Id != UserId && !(app.IsShowing(this) && section == Section.Chat)) Notices.Add(Happening.Announced, Notices.KeyOf(this, "announcement"), $"{e.Person.Nick} — {Name}", e.Text);
                 break;
-            case RequestDoneEvent e: if (requests.Remove(e.Request, out var done)) done(null); break;
-            case RequestFailedEvent e: if (requests.Remove(e.Request, out var failed)) failed(Reason(e.Code)); break;
+            case RequestDoneEvent e: if (requests.Remove(e.Request, out var done)) done(null); else if (coded.Remove(e.Request, out var plain)) plain(null); break;
+            case RequestFailedEvent e: if (requests.Remove(e.Request, out var failed)) failed(Reason(e.Code)); else if (coded.Remove(e.Request, out var named)) named(e.Code); break;
         }
     }
 
-    private ChatModel? Chat(uint id) => Chats.FirstOrDefault(chat => chat.Id == id);
+    internal ChatModel? Chat(uint id) => Chats.FirstOrDefault(chat => chat.Id == id);
 
     /// <summary>Told as the user chose: a notification, and a line in the main chat.</summary>
     internal void Happened(Happening what, string kind, string title, string text, string? line = null, string id = "")
@@ -897,6 +927,7 @@ public sealed class ServerModel : Observable
         Boards.Begin();
         app.AskShown(this);
         FetchAwaited();
+        Sharing.Again();
     }
 
     /// <summary>From a notification.</summary>

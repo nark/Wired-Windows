@@ -22,7 +22,7 @@ public static partial class MessageText
     /// <summary>Beyond, the text is shown as it is: looking for marks in it would hold the window.</summary>
     private const int LongestStyled = 16_000;
 
-    private const string Address = @"(?:https?|wired)://[^\s<>""]+";
+    private const string Address = @"(?:https?|wired3?)://[^\s<>""]+";
 
     [GeneratedRegex(@"```(?:[\w+-]*\n)?(?<block>.+?)```", RegexOptions.Singleline, 100)] private static partial Regex Fence();
 
@@ -103,9 +103,9 @@ public static partial class MessageText
         return url;
     }
 
-    /// <summary>Null for what would open anything else than a page or a server.</summary>
+    /// <summary>Null for what would open anything else than a page, a server, or what is shared on a server: a thread or a file, opened in Wired.</summary>
     public static Uri? LinkTo(string address) =>
-        Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "wired" && uri!.Host.Length > 0 ? uri : null;
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) && (uri.Scheme is "http" or "https" or "wired" && uri.Host.Length > 0 || uri.Scheme == "wired3" && SharedLink.Parse(address) is not null) ? uri : null;
 
     [GeneratedRegex(@"!?\[[^\]\n]*\]\(attachment://[^)\s]*\)[ \t]*\n?", RegexOptions.IgnoreCase, 100)] private static partial Regex Place();
 

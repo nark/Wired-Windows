@@ -120,7 +120,8 @@ public abstract class Talk : Observable, IComposer
     private protected abstract string NoticeKey { get; }
     private protected virtual string NoticeTitle(Said said) => $"{said.Nick} — {Server.Name}";
     private protected virtual void Announce(Said said) => Server.Notices.Add(Happening.Private, NoticeKey, NoticeTitle(said), TextOf(said));
-    private protected static string TextOf(Said said) => said.Text.Length > 0 ? said.Text : string.Join(", ", said.Attachments.Select(file => file.Name));
+    /// <summary>What it shares goes by its title.</summary>
+    private protected string TextOf(Said said) => said.Text.Length > 0 ? SharedLink.ByTitle(said.Text, Server.Texts) : string.Join(", ", said.Attachments.Select(file => file.Name));
 
     internal virtual void Read()
     {

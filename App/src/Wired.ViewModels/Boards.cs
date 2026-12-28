@@ -120,6 +120,7 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
 
     /// <summary>The first post is the thread itself: who wrote it, and when, is in the list.</summary>
     private bool IsThread => post.Id.Length == 0;
+    internal ThreadModel Thread => thread;
     public string Id => post.Id;
     public string Nick => IsThread ? thread.Nick : post.Nick;
     public bool IsOwn => IsThread ? thread.IsOwn : post.Own;
@@ -203,12 +204,30 @@ public sealed partial class BoardsModel : Observable, IComposer
     }
 
     /// <summary>A thread, on one of its posts or on the first: asked for from elsewhere. One that is not known leads to the boards alone.</summary>
-    internal void Show(string id, string? post)
+    internal void Show(string id, string? post, string? board = null)
     {
-        if (threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is not { } found) return;
+        if (Summary(id) is not { } found)
+        {
+            // A link names its board: the thread is looked for there once its list is read.
+            if (board is null || !IsBoard(board)) return;
+            if (IsSearching) Find("");
+            Open(new HitModel(server, new BoardHit(board, id, "", "", 0, "", post)));
+            return;
+        }
         if (IsSearching) Find("");
         Open(new HitModel(server, new BoardHit(found.Board, found.Id, found.Subject, found.Nick, found.Time, "", post)));
     }
+
+    // What a card of the chats needs to know, without changing what is on screen
+
+    internal ThreadSummary? Summary(string id) => threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    internal bool IsBoard(string path) => Boards.Any(item => !item.IsSmart && item.Path == path);
+    internal bool KnowsThreadsOf(string board) => threadsOf.ContainsKey(board);
+    internal bool KnowsAllThreads => hasAll;
+    internal bool IsReadingAll => isAskingAll;
+
+    /// <summary>The threads of one board. <paramref name="then"/> gets null, or the name of the error.</summary>
+    internal void AskThreads(string board, Action<string?> then) => server.AskWithCode(new BoardThreadsCommand(board), then);
 
     public Shelf BoardShelf { get; }
     public Shelf ThreadShelf { get; }
@@ -727,6 +746,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // A board nobody spoke of is empty.
         foreach (var item in Boards) threadsOf.TryAdd(item.Path, []);
         CountUnread();
+        server.Sharing.Again();
         if (smart is not null && beingRead is null) ShowSmart(isOver: true);
     }
 
@@ -739,8 +759,8 @@ public sealed partial class BoardsModel : Observable, IComposer
         ListAgain();
         CountUnread();
         Refresh();
-        if (Boards.Count == 0) return;
-        if (!hasAll) AskAll(); else foreach (var item in Boards.Where(item => !threadsOf.ContainsKey(item.Path))) AskOne(item.Path);
+        if (Boards.Count > 0) { if (!hasAll) AskAll(); else foreach (var item in Boards.Where(item => !threadsOf.ContainsKey(item.Path))) AskOne(item.Path); }
+        server.Sharing.Again();
     }
 
     internal void Apply(ThreadsEvent e)
@@ -748,7 +768,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         if (e.First) comingOf[e.Board] = [];
         // The end of a list that another answer has replaced meanwhile: what is known is whole already.
         if (comingOf.TryGetValue(e.Board, out var coming)) coming.AddRange(e.Threads);
-        if (e.Last && comingOf.Remove(e.Board, out var whole)) threadsOf[e.Board] = whole;
+        if (e.Last && comingOf.Remove(e.Board, out var whole)) { threadsOf[e.Board] = whole; server.Sharing.Again(); }
         ShowIfSmart(e);
         if (e.Last) CountUnread(e.Board);
         if (smart is not null || board?.Path != e.Board) return;

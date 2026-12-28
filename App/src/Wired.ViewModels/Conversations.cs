@@ -41,7 +41,7 @@ public sealed class ConversationModel : Talk
     public string? Standing => !Server.IsOnline || Presence != Presence.Absent ? null : Server.Texts.Format(CanLeaveMessages ? "Conversation_Away" : "Conversation_Gone", Nick);
     public bool HasStanding => Standing is not null;
 
-    public string Preview => messages.LastOrDefault() is not { } last ? "" : last.Text.Length > 0 ? last.Text.ReplaceLineEndings(" ") : last.Readable ? string.Join(", ", last.Attachments.Select(attachment => attachment.Name)) : Server.Texts["Conversation_Unreadable"];
+    public string Preview => messages.LastOrDefault() is not { } last ? "" : last.Text.Length > 0 ? SharedLink.ByTitle(last.Text, Server.Texts).ReplaceLineEndings(" ") : last.Readable ? string.Join(", ", last.Attachments.Select(attachment => attachment.Name)) : Server.Texts["Conversation_Unreadable"];
     public long LastTime => messages.LastOrDefault()?.Time ?? 0;
     public string LastTimeText => messages.Count == 0 ? "" : Server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(LastTime));
     public string AccessibleRow => $"{AccessibleName}, {Server.Texts[IsConnected ? "Person_Connected" : "Person_NotConnected"]}, {Preview}";
@@ -51,7 +51,7 @@ public sealed class ConversationModel : Talk
     private StoredConversation Stored => new(Id, Nick, Login, Unread, messages);
 
     private Said Display(StoredMessage message) => new(message.Id, 0, message.Own ? "" : message.Nick, message.Readable ? message.Text : Server.Texts["Conversation_Unreadable"], message.Own,
-        DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), Picture: message.Own ? null : Server.PersonIcon(User), Note: message is { Offline: true, Own: true } ? Server.Texts["Conversation_Left"] : null, Web: message.Readable ? WebPicture.In(Server, message.Text) : null);
+        DateTimeOffset.FromUnixTimeMilliseconds(message.Time), Server.Joined(message.Attachments), Picture: message.Own ? null : Server.PersonIcon(User), Note: message is { Offline: true, Own: true } ? Server.Texts["Conversation_Left"] : null, Web: message.Readable ? WebPicture.In(Server, message.Text) : null, Sharing: message.Readable ? Server.Sharing : null);
 
     private protected override string NoticeKey => Notices.KeyOf(Server, "message", Id);
     /// <summary>An announcement has a notification of its own.</summary>

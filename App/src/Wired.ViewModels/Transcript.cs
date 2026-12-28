@@ -12,7 +12,7 @@ public sealed record Portrait(string Nick, byte[]? Picture)
 }
 
 /// <summary>What is known of a message, wherever it comes from.</summary>
-public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null)
+public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null, Sharing? Sharing = null)
 {
     /// <summary>It names the user, who is told where.</summary>
     public bool IsMention => Naming is not null;
@@ -22,6 +22,9 @@ public sealed record Said(string Id, uint Person, string Nick, string Text, bool
 /// A line of a chat or of a conversation. Its text does not change; how it touches its neighbours
 /// does, and people who come one after the other share one line.
 /// </summary>
+/// <summary>Words of a message that come after something it shares.</summary>
+public sealed record TextPart(IReadOnlyList<TextPiece> Pieces);
+
 public sealed class Line : Observable
 {
     private readonly ITexts texts;
@@ -37,7 +40,7 @@ public sealed class Line : Observable
     internal List<string>? Nicks { get; init; }
     internal bool IsArrival { get; init; }
 
-    public string Text { get => text; internal set { if (Set(ref text, value)) { pieces = null; Changed(nameof(Pieces)); } } }
+    public string Text { get => text; internal set { if (Set(ref text, value)) { (pieces, isCut, parts) = (null, false, null); Changed(nameof(Pieces)); } } }
     /// <summary>Those that were looked for, and are shown where they are.</summary>
     public string Words { get; internal set { if (!Set(ref field, value)) return; pieces = null; Changed(nameof(Pieces)); } } = "";
     public string Nick => Said?.Nick ?? "";
@@ -49,9 +52,32 @@ public sealed class Line : Observable
     public Portrait? Portrait => Said is null ? null : new(Said.Nick, Said.Picture);
     public string TimeText => Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
     public IReadOnlyList<TextPiece> Pieces => pieces ??= Kind == LineKind.Message || Kind == LineKind.Action ? Words.Length > 0 ? MessageText.Mark([new(false, Named)], Words)[0].Pieces : Named : [new(text)];
-    private IReadOnlyList<TextPiece> Named => Said?.Naming is { } find ? MessageText.Name(MessageText.Pieces(text), find) : MessageText.Pieces(text);
-    public bool IsLargeEmoji => Kind == LineKind.Message && MessageText.IsShortEmoji(text);
-    public bool HasText => text.Length > 0;
+    private IReadOnlyList<TextPiece> Named => Said?.Naming is { } find ? MessageText.Name(MessageText.Pieces(Bubbled), find) : MessageText.Pieces(Bubbled);
+    public bool IsLargeEmoji => Kind == LineKind.Message && MessageText.IsShortEmoji(Bubbled);
+    /// <summary>There are words to show in a bubble.</summary>
+    public bool HasText => Bubbled.Length > 0;
+
+    // What it shares: the words before it in the bubble, then each thing as a card, and the words after it
+
+    private IReadOnlyList<SharedPiece>? shared;
+    private bool isCut;
+    private IReadOnlyList<SharedPiece>? Shared
+    {
+        get
+        {
+            if (!isCut) (shared, isCut) = (Kind == LineKind.Message && Said?.Sharing is not null ? SharedLink.SharedIn(text) : null, true);
+            return shared;
+        }
+    }
+    /// <summary>The words of the bubble: all of them, or those before the first thing shared.</summary>
+    private string Bubbled => Shared is [{ Link: null, Text: { } first }, ..] ? first : Shared is null ? text : "";
+    private IReadOnlyList<object>? parts;
+    /// <summary>After the bubble: cards (<see cref="SharedCard"/>) and words (<see cref="TextPart"/>).</summary>
+    public IReadOnlyList<object> Parts => parts ??= Shared is not { } shared || Said?.Sharing is not { } sharing ? []
+        : [.. shared.SkipWhile((piece, at) => at == 0 && piece.Link is null).Select(piece => piece.Link is { } link ? sharing.Card(piece.Title, link) : (object)new TextPart(MessageText.Pieces(piece.Text ?? "")))];
+    public bool HasParts => Shared is not null;
+    /// <summary>What it shares, by its title.</summary>
+    private string Plain => Shared is null ? text : SharedLink.ByTitle(text, texts);
     /// <summary>Null where nobody can react: a notice, a private message.</summary>
     public ReactionsModel? Reactions => Said?.Reactions;
     public IReadOnlyList<AttachmentModel> Attachments => Said?.Attachments ?? [];
@@ -74,7 +100,7 @@ public sealed class Line : Observable
     /// <summary>What a screen reader says: who, when and what, even where the name is not written.</summary>
     public string Spoken => Kind switch
     {
-        LineKind.Message => (IsMention ? texts["Line_Mentions"] + " " : "") + texts.Format(HasAttachments ? "Line_SpokenFiles" : "Line_Spoken", IsOwn ? texts["Line_You"] : Nick, TimeText, Text, AttachmentText),
+        LineKind.Message => (IsMention ? texts["Line_Mentions"] + " " : "") + texts.Format(HasAttachments ? "Line_SpokenFiles" : "Line_Spoken", IsOwn ? texts["Line_You"] : Nick, TimeText, Plain, AttachmentText),
         LineKind.Action => (IsMention ? texts["Line_Mentions"] + " " : "") + Acted,
         _ => Text,
     };
