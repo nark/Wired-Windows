@@ -202,7 +202,7 @@ public sealed partial class AdministrationView : UserControl
         var menu = (MenuFlyout)sender!;
         menu.Items.Clear();
         if (menu.Target.DataContext is not ActModel act || Model is not { } model) return;
-        var (login, address) = (act.Act.Login, act.Address);
+        var (login, address) = (act.Login, act.Address);
         if (login.Length > 0) Item(menu, "ActMenu_OnlyAccount", true, () => { model.History.Login.Chosen = login; ShowFilters(); });
         if (address.Length > 0) Item(menu, "ActMenu_OnlyAddress", true, () => { model.History.Address.Chosen = address; ShowFilters(); });
         Item(menu, "LineMenu_Copy", true, () => Desk.Copy(act.ToString()));

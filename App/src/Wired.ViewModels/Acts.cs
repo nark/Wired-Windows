@@ -11,6 +11,7 @@ public sealed class ActModel(ServerModel server, ServerAct act, string what)
     public string Who => act.Login.Length > 0 && act.Login != act.Nick ? $"{act.Nick} ({act.Login})" : act.Nick;
     public string Text => act.Parameters.Any(part => part.Length > 0) ? $"{what} — {string.Join(", ", act.Parameters.Where(part => part.Length > 0))}" : what;
     public string Address => act.Address;
+    public string Login => act.Login;
     /// <summary>The first word of its name: "file", "account"…</summary>
     internal string Category => act.Kind.IndexOf('.', StringComparison.Ordinal) is > 0 and var dot ? act.Kind[..dot] : "";
     public override string ToString() => $"{Time}, {Who}, {Text}, {Address}";
