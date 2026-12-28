@@ -215,10 +215,10 @@ internal sealed class Hands
         Key(VirtualKey.J, () => { if (model.CanConnect) lookAtTransfers(); });
         Key(VirtualKey.E, ShowErrors, isShift: true);
         Key(VirtualKey.K, () => { if (Server is { } server && server.Connect.CanExecute(null)) server.Connect.Execute(null); }, isShift: true);
-        Key(VirtualKey.D, () => { if (Server is { } server && server.Disconnect.CanExecute(null)) server.Disconnect.Execute(null); }, isShift: true);
+        // As on the Mac: Ctrl+D disconnects, Ctrl+Shift+D chats about what is selected.
+        Key(VirtualKey.D, () => { if (Server is { } server && server.Disconnect.CanExecute(null)) server.Disconnect.Execute(null); });
         Key(VirtualKey.T, view.AskTopic, isShift: true);
-        // Ctrl+Shift+D, that of the Mac, disconnects here.
-        Key(VirtualKey.C, view.ChatAboutSelection, isShift: true);
+        Key(VirtualKey.D, view.ChatAboutSelection, isShift: true);
         Key(VirtualKey.M, () => Server?.GoToMention(), isShift: true);
         Key(VirtualKey.B, () => { if (Server is { Messages.CanAnnounce: true } server) server.Messages.ShowAnnouncements(); }, isShift: true);
         Key(VirtualKey.S, () => { if (Server is not null) view.TogglePane(); }, isShift: true);

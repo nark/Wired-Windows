@@ -85,8 +85,8 @@ public sealed partial class PreferencesView : UserControl, ISheet
     /// <summary>Those of the whole window, then of a page. The usual ones of Windows are not repeated.</summary>
     private static readonly (string Keys, string What)[] Shortcuts =
     [
-        ("Ctrl+1 … 6", "Keys_Sections"), ("Ctrl+Tab", "Keys_Servers"), ("Ctrl+Shift+N, Ctrl+W", "Keys_Windows"), ("Ctrl+F", "Keys_Search"), ("Ctrl+N", "Keys_Add"), ("Ctrl+Shift+K", "Keys_Connect"), ("Ctrl+Shift+D", "Keys_Disconnect"),
-        ("Ctrl+J", "Keys_Transfers"), ("Ctrl+H", "Keys_History"), ("Ctrl+Shift+T", "Keys_Topic"), ("Ctrl+Shift+C", "Keys_Chat"), ("Ctrl+Shift+M", "Keys_Mention"), ("@, Tab", "Keys_Complete"), ("Ctrl+Shift+B", "Keys_Announce"), ("Ctrl+Shift+S", "Keys_Pane"), ("Ctrl+Shift+E", "Keys_Errors"), ("Ctrl+,", "Keys_Settings"),
+        ("Ctrl+1 … 6", "Keys_Sections"), ("Ctrl+Tab", "Keys_Servers"), ("Ctrl+Shift+N, Ctrl+W", "Keys_Windows"), ("Ctrl+F", "Keys_Search"), ("Ctrl+N", "Keys_Add"), ("Ctrl+Shift+K", "Keys_Connect"), ("Ctrl+D", "Keys_Disconnect"),
+        ("Ctrl+J", "Keys_Transfers"), ("Ctrl+H", "Keys_History"), ("Ctrl+Shift+T", "Keys_Topic"), ("Ctrl+Shift+D", "Keys_Chat"), ("Ctrl+Shift+M", "Keys_Mention"), ("@, Tab", "Keys_Complete"), ("Ctrl+Shift+B", "Keys_Announce"), ("Ctrl+Shift+S", "Keys_Pane"), ("Ctrl+Shift+E", "Keys_Errors"), ("Ctrl+,", "Keys_Settings"),
         ("Ctrl+↑, Ctrl+↓", "Keys_Recall"), ("R", "Keys_React"), ("←, →", "Keys_Fold"), ("Alt+←, Alt+→, Alt+↑", "Keys_Folders"), ("F2, F5", "Keys_Files"),
     ];
 
