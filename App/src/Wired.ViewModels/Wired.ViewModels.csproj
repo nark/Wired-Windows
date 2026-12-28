@@ -11,6 +11,8 @@
     <PackageReference Include="NetSparkleUpdater.SparkleUpdater" Version="3.1.0" />
     <ProjectReference Include="..\Wired.Bridge\Wired.Bridge.csproj" />
     <InternalsVisibleTo Include="Wired.Tests" />
+    <!-- The copy of the catalogue of the actions of WiredSwift: Scripts/actions.sh brings it up to date. -->
+    <EmbeddedResource Include="actions.json" LogicalName="actions.json" />
     <!-- For Pictures.cs, which is never published. -->
     <InternalsVisibleTo Include="Wired" Condition="'$(Pictures)' == 'true'" />
   </ItemGroup>

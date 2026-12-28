@@ -95,6 +95,10 @@ public sealed record Preferences
     public FileOrder FileOrder { get; init; }
     public bool IsFileOrderReversed { get; init; }
 
+    /// <summary>The shortcuts the user chose, by the number of the action in the catalogue: "" for none. The others are those of the catalogue.</summary>
+    public IReadOnlyDictionary<string, string> Shortcuts { get; init; } = NoShortcuts;
+    private static readonly Dictionary<string, string> NoShortcuts = [];
+
     // The updates
     public bool ChecksUpdates { get; init; } = true;
     /// <summary>Null: as the version that runs.</summary>

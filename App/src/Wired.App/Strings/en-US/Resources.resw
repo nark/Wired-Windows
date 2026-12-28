@@ -991,6 +991,14 @@
   <data name="Preferences_PageKeys.Content" xml:space="preserve"><value>Keyboard</value></data>
   <data name="Preferences_Keys.Text" xml:space="preserve"><value>Keyboard</value></data>
   <data name="Keys_Press" xml:space="preserve"><value>{0}</value></data>
+  <data name="Keys_Language" xml:space="preserve"><value>en</value></data>
+  <data name="Keys_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="Keys_Enter" xml:space="preserve"><value>Enter</value></data>
+  <data name="Keys_Space" xml:space="preserve"><value>Space</value></data>
+  <data name="Keys_Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Keys_Escape" xml:space="preserve"><value>Esc</value></data>
+  <data name="Keys_Delete" xml:space="preserve"><value>Del</value></data>
+  <data name="Keys_Backspace" xml:space="preserve"><value>Backspace</value></data>
   <data name="Keys_Sections" xml:space="preserve"><value>Chats, messages, boards, files, administration, information</value></data>
   <data name="Keys_Servers" xml:space="preserve"><value>Next server; with Shift, the one before</value></data>
   <data name="Keys_Search" xml:space="preserve"><value>Search in the page on screen</value></data>

@@ -266,6 +266,9 @@ public sealed class AppModel : Observable, IDisposable
 
     public Notices Notices { get; }
 
+    /// <summary>The shortcut of each action, for every window: a change is written at once.</summary>
+    public ShortcutTable Shortcuts => field ??= ClientActions.Table(preferences.Shortcuts, chosen => Preferences = preferences with { Shortcuts = chosen });
+
     public Preferences Preferences
     {
         get => preferences;

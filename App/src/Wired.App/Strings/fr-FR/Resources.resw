@@ -991,6 +991,14 @@
   <data name="Preferences_PageKeys.Content" xml:space="preserve"><value>Clavier</value></data>
   <data name="Preferences_Keys.Text" xml:space="preserve"><value>Clavier</value></data>
   <data name="Keys_Press" xml:space="preserve"><value>{0}</value></data>
+  <data name="Keys_Language" xml:space="preserve"><value>fr</value></data>
+  <data name="Keys_Shift" xml:space="preserve"><value>Maj</value></data>
+  <data name="Keys_Enter" xml:space="preserve"><value>Entrée</value></data>
+  <data name="Keys_Space" xml:space="preserve"><value>Espace</value></data>
+  <data name="Keys_Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Keys_Escape" xml:space="preserve"><value>Échap</value></data>
+  <data name="Keys_Delete" xml:space="preserve"><value>Suppr</value></data>
+  <data name="Keys_Backspace" xml:space="preserve"><value>Retour arrière</value></data>
   <data name="Keys_Sections" xml:space="preserve"><value>Discussions, messages, forums, fichiers, administration, informations</value></data>
   <data name="Keys_Servers" xml:space="preserve"><value>Serveur suivant ; avec Maj, le précédent</value></data>
   <data name="Keys_Search" xml:space="preserve"><value>Chercher dans la page à l’écran</value></data>

@@ -985,6 +985,14 @@ Drop_Join	Join to the message	Joindre au message
 Preferences_PageKeys.Content	Keyboard	Clavier
 Preferences_Keys.Text	Keyboard	Clavier
 Keys_Press	{0}	{0}
+Keys_Language	en	fr
+Keys_Shift	Shift	Maj
+Keys_Enter	Enter	Entrée
+Keys_Space	Space	Espace
+Keys_Tab	Tab	Tab
+Keys_Escape	Esc	Échap
+Keys_Delete	Del	Suppr
+Keys_Backspace	Backspace	Retour arrière
 Keys_Sections	Chats, messages, boards, files, administration, information	Discussions, messages, forums, fichiers, administration, informations
 Keys_Servers	Next server; with Shift, the one before	Serveur suivant ; avec Maj, le précédent
 Keys_Search	Search in the page on screen	Chercher dans la page à l’écran
