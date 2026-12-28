@@ -1561,14 +1561,14 @@
   <data name="Dashboard_Open_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="Chat_ActionMenu" xml:space="preserve"><value>Discuter…</value></data>
   <data name="Chat_CopyLink" xml:space="preserve"><value>Copier le lien</value></data>
-  <data name="Chat_AboutThread" xml:space="preserve"><value>Discuter de cette discussion</value></data>
-  <data name="Chat_AboutPost" xml:space="preserve"><value>Discuter de ce message</value></data>
+  <data name="Chat_AboutThread" xml:space="preserve"><value>Discuter de ce thread</value></data>
+  <data name="Chat_AboutPost" xml:space="preserve"><value>Discuter de ce post</value></data>
   <data name="Chat_AboutFile" xml:space="preserve"><value>Discuter de ce fichier</value></data>
   <data name="Chat_AboutFolder" xml:space="preserve"><value>Discuter de ce dossier</value></data>
   <data name="Chat_FileNotSent" xml:space="preserve"><value>Le fichier n’est pas envoyé : chacun le verra selon ses droits.</value></data>
-  <data name="Chat_PostNotCopied" xml:space="preserve"><value>Le message n’est pas copié : chacun le verra selon ses droits.</value></data>
-  <data name="Chat_PublicChat" xml:space="preserve"><value>Salon public</value></data>
-  <data name="Chat_NewPrivate" xml:space="preserve"><value>Nouveau salon privé avec…</value></data>
+  <data name="Chat_PostNotCopied" xml:space="preserve"><value>Le post n’est pas copié : chacun le verra selon ses droits.</value></data>
+  <data name="Chat_PublicChat" xml:space="preserve"><value>Chat public</value></data>
+  <data name="Chat_NewPrivate" xml:space="preserve"><value>Nouvelle discussion privée avec…</value></data>
   <data name="Chat_PrivateMessage" xml:space="preserve"><value>Message privé à…</value></data>
   <data name="Chat_ChooseUser" xml:space="preserve"><value>Choisir un utilisateur</value></data>
   <data name="Chat_LinkElsewhere" xml:space="preserve"><value>Ce lien concerne un serveur auquel vous n’êtes pas connecté. Connectez-vous d’abord à ce serveur.</value></data>
@@ -1583,21 +1583,21 @@
   <data name="Boards_ChatThread.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discuter</value></data>
   <data name="Boards_ChatThread.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter</value></data>
   <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discuter</value></data>
-  <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter de ce message dans un salon ou par message privé</value></data>
+  <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter de ce post dans un chat ou par message privé</value></data>
   <data name="Files_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discuter</value></data>
   <data name="Files_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter</value></data>
-  <data name="Card_Thread" xml:space="preserve"><value>Discussion</value></data>
-  <data name="Card_ThreadBy" xml:space="preserve"><value>Discussion de {0} · {1}</value></data>
-  <data name="Card_PostBy" xml:space="preserve"><value>Message de {0} · {1}</value></data>
+  <data name="Card_Thread" xml:space="preserve"><value>Thread</value></data>
+  <data name="Card_ThreadBy" xml:space="preserve"><value>Thread de {0} · {1}</value></data>
+  <data name="Card_PostBy" xml:space="preserve"><value>Post de {0} · {1}</value></data>
   <data name="Card_ShowInFiles" xml:space="preserve"><value>Afficher dans Fichiers</value></data>
-  <data name="Card_OpenThread" xml:space="preserve"><value>Ouvrir la discussion</value></data>
-  <data name="Card_OpenPost" xml:space="preserve"><value>Ouvrir le message</value></data>
+  <data name="Card_OpenThread" xml:space="preserve"><value>Ouvrir le thread</value></data>
+  <data name="Card_OpenPost" xml:space="preserve"><value>Ouvrir le post</value></data>
   <data name="Card_NotAvailable" xml:space="preserve"><value>Contenu non accessible</value></data>
   <data name="Card_NotAllowedFile" xml:space="preserve"><value>Vous n’avez pas le droit de voir ce fichier.</value></data>
   <data name="Card_NotAllowedBoard" xml:space="preserve"><value>Vous n’avez pas le droit de lire ce forum.</value></data>
   <data name="Card_FileGone" xml:space="preserve"><value>Ce fichier n’existe plus</value></data>
-  <data name="Card_PostGone" xml:space="preserve"><value>Ce message n’existe plus</value></data>
-  <data name="Keys_Chat" xml:space="preserve"><value>Discuter de ce qui est sélectionné : une discussion, un fichier ou un dossier</value></data>
+  <data name="Card_PostGone" xml:space="preserve"><value>Ce post n’existe plus</value></data>
+  <data name="Keys_Chat" xml:space="preserve"><value>Discuter de ce qui est sélectionné : un thread, un fichier ou un dossier</value></data>
   <data name="Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Télécharger</value></data>
   <data name="ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Destinataire</value></data>
 </root>
