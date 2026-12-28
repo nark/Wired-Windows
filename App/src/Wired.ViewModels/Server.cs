@@ -750,7 +750,7 @@ public sealed class ServerModel : Observable
                 InvitationsChanged();
                 Happened(Happening.Invited, "invitation", Name, invitations.Last().Text, invitations.Last().Text);
                 break;
-            case ChatDeclinedEvent e: Chat(e.Chat)?.Transcript.Notice(Texts.Format("Invitation_Declined", e.Nick.Length > 0 ? e.Nick : Texts["Chat_UnknownPerson"])); break;
+            case ChatDeclinedEvent e: Chat(e.Chat)?.Declined(e.Nick); Chat(e.Chat)?.Transcript.Notice(Texts.Format("Invitation_Declined", e.Nick.Length > 0 ? e.Nick : Texts["Chat_UnknownPerson"])); break;
             case ChatTypingChangedEvent e: Chat(e.Chat)?.Apply(e); break;
             case ChatsEvent e: Apply(e); break;
             case ChatPeopleEvent e: Chat(e.Chat)?.SetPeople(e.People); break;

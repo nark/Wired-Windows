@@ -168,7 +168,7 @@ public sealed record ChatAboutPlace(ChatAboutKind Kind, uint Chat, string Label)
 }
 
 /// <summary>The Chat window: where to talk about a thread, a post, a file or a folder, with a few words.</summary>
-public sealed class ChatAbout : Observable
+public sealed partial class ChatAbout : Observable
 {
     private readonly ServerModel server;
     private ChatAboutPlace? place;
@@ -256,9 +256,13 @@ public sealed class ChatAbout : Observable
                 {
                     if (problem is not null) { Ended(problem); return; }
                     if (server.Chats.LastOrDefault(one => one.IsPrivate && !known.Contains(one.Id)) is not { } made) { Ended(server.Reason("chat_not_found")); return; }
-                    (server.SelectedChat, server.Section) = (made, Section.Chat);
+                    // The server gives a message only to those in the chat at that moment: it waits in the field of the new chat
+                    // until the invited have come or said no, then goes by itself.
+                    made.Draft = text;
                     foreach (var guest in guests) made.Invite(guest, refused => { if (refused is not null) server.Say(refused); });
-                    server.Ask(new ChatSayCommand(made.Id, text), Ended);
+                    (server.SelectedChat, server.Section) = (made, Section.Chat);
+                    SendWhenInvitedHaveAnswered(server, made, text, [.. Invited], Patience);
+                    Ended(null);
                 });
                 break;
             case ChatAboutKind.PrivateMessage:
@@ -272,6 +276,29 @@ public sealed class ChatAbout : Observable
                 });
                 break;
         }
+    }
+}
+
+public sealed partial class ChatAbout
+{
+    internal static readonly TimeSpan Patience = TimeSpan.FromSeconds(90);
+
+    /// <summary>
+    /// Sends what waits in a new private chat once every invited person has joined or declined, or after a while to those who
+    /// have come. Sent by hand meanwhile, changed, or nobody to read it: it stays in the field.
+    /// </summary>
+    internal static void SendWhenInvitedHaveAnswered(ServerModel server, ChatModel chat, string text, IReadOnlyList<PersonModel> invited, TimeSpan patience)
+    {
+        var deadline = server.Clock.GetUtcNow() + patience;
+        bool IsPresent(PersonModel person) => chat.People.Any(present => present.Id == person.Id);
+        void Look()
+        {
+            var answered = invited.All(person => IsPresent(person) || chat.HasDeclined(person.Nick));
+            if (!answered && server.Clock.GetUtcNow() < deadline && server.IsOnline) { server.Thread.PostAfter(TimeSpan.FromMilliseconds(300), Look); return; }
+            if (chat.Draft != text || !invited.Any(IsPresent) || !server.IsOnline) return;
+            server.Ask(new ChatSayCommand(chat.Id, text), problem => { if (problem is null) { if (chat.Draft == text) chat.Draft = ""; } else server.Say(problem); });
+        }
+        Look();
     }
 }
 

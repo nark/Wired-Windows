@@ -194,6 +194,70 @@ internal sealed class ChatAboutTests
         Check.Same($"Mac SE — wired3:///?board=Old%20Macs/Classic&thread={Thread}&post={Post}", stage.Sent<ConversationSendCommand>().Text);
     }
 
+    /// <summary>A new private chat: the server gives a message only to those there, so it waits in the field for the invited.</summary>
+    private static (Stage Stage, ChatModel Chat) Invited()
+    {
+        var stage = new Stage();
+        Boards(stage);
+        var about = new ChatAbout(stage.Server, new SharedItem(SharedKind.Thread, "Mac SE", SharedLink.ToThread(Board, Thread, null), "Bob"));
+        about.Place = about.Places.First(place => place.Kind == ChatAboutKind.NewPrivateChat);
+        string? told = "nothing yet";
+        about.Send(problem => told = problem);
+        stage.Tell(new ChatsEvent([new(1, "Main", true, false, false), new(2, "Other", false, false, false), new(3, "", true, false, false, null, true)]));
+        stage.Tell(new ChatPeopleEvent(3, [Stage.Me]));
+        stage.Answer();
+        Check.That(told is null);
+        var chat = stage.Server.Chats.First(chat => chat.Id == 3);
+        Check.Same(2u, stage.Sent<ChatInviteCommand>().User);
+        Check.That(stage.Server.SelectedChat == chat);
+        return (stage, chat);
+    }
+
+    public void ANewPrivateChatWaitsForTheInvitedThenSpeaks()
+    {
+        var (stage, chat) = Invited();
+        using var _ = stage;
+        var line = $"Mac SE — wired3:///?board=Old%20Macs/Classic&thread={Thread}";
+        Check.Same(line, chat.Draft);
+        stage.Thread.Advance(5);
+        Check.Same(0, stage.Count<ChatSayCommand>());
+        stage.Tell(new ChatPeopleEvent(3, [Stage.Me, Stage.Bob]));
+        stage.Thread.Advance(1);
+        Check.Same(line, stage.Sent<ChatSayCommand>().Text);
+        Check.Same(3u, stage.Sent<ChatSayCommand>().Chat);
+        stage.Answer();
+        Check.Same("", chat.Draft);
+    }
+
+    public void NobodyCameOrTheWordsChangedTheyStayInTheField()
+    {
+        var (stage, chat) = Invited();
+        using (stage)
+        {
+            // Said no: everyone has answered, and nobody is there to read.
+            stage.Tell(new ChatDeclinedEvent(3, "Bob"));
+            stage.Thread.Advance(1);
+            Check.Same(0, stage.Count<ChatSayCommand>());
+            Check.That(chat.Draft.Length > 0);
+        }
+        var (again, other) = Invited();
+        using (again)
+        {
+            other.Draft += " and more";
+            again.Tell(new ChatPeopleEvent(3, [Stage.Me, Stage.Bob]));
+            again.Thread.Advance(1);
+            Check.Same(0, again.Count<ChatSayCommand>());
+        }
+        var (late, waiting) = Invited();
+        using (late)
+        {
+            // Nobody answered in time.
+            late.Thread.Advance(91);
+            Check.Same(0, late.Count<ChatSayCommand>());
+            Check.That(waiting.Draft.Length > 0);
+        }
+    }
+
     public void APrivateMessageListShowsTheTitle()
     {
         using var stage = new Stage();

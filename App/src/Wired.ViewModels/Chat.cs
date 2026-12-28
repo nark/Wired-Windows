@@ -158,6 +158,11 @@ public sealed class ChatModel : Talk
     public bool CanSetTopic => CanWrite && Server.May("wired.account.chat.set_topic");
 
     public LongList<PersonModel> People { get; } = [];
+
+    // Who said no to the invitation to this chat, by the name the server gives.
+    private readonly HashSet<string> declined = new(StringComparer.Ordinal);
+    internal void Declined(string nick) => declined.Add(nick);
+    internal bool HasDeclined(string nick) => declined.Contains(nick);
     /// <summary>The accounts belong to the server, not to a private chat between a few people.</summary>
     public IReadOnlyList<Recipient> Absent => IsPrivate ? [] : Server.Messages.Absent;
     public void WriteTo(Recipient person) => Server.Messages.Start(person, problem => { if (problem is not null) Server.Say(problem); });
