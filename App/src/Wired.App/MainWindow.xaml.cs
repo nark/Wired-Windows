@@ -41,6 +41,7 @@ public sealed partial class MainWindow : Window
         Openings = new(model, Hands, Root, App.Links is { } links ? new(model, links) : null);
         Hands.Key(Windows.System.VirtualKey.N, () => { if (model.Selected is { } server) model.TakeApart(server); }, isShift: true);
         Desk.ServerAsked += link => model.Follow(link.OriginalString);
+        Desk.SharedAsked += address => model.FollowShared(address);
         Desk.ErrorsAsked += Hands.ShowErrors;
         Desk.ShowTrackers = FindServers;
         Desk.TransfersAsked += Hands.ShowTransfers;

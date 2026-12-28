@@ -35,6 +35,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<BoardsModel, ThreadModel>? DeleteThreadAsked;
     internal event Action<PostModel>? EditPostAsked;
     internal event Action<PostModel>? DeletePostAsked;
+    internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
     internal ITexts? Texts { get; set; }
     internal ChatView ChatShown => Chat;
 
@@ -131,6 +132,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
             Boards.DeleteThreadAsked += (boards, thread) => DeleteThreadAsked?.Invoke(boards, thread);
             Boards.EditAsked += post => EditPostAsked?.Invoke(post);
             Boards.DeleteAsked += post => DeletePostAsked?.Invoke(post);
+            Boards.ChatAboutAsked += (here, item) => ChatAboutAsked?.Invoke(here, item);
         }
         if (section == Section.Files && Files is null)
         {
@@ -141,6 +143,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
             Files.DeleteAsked += (files, chosen) => DeleteFilesAsked?.Invoke(files, chosen);
             Files.PreviewAsked += (files, file) => FilePreviewAsked?.Invoke(files, file);
             Files.CardAsked += (files, file) => FileCardAsked?.Invoke(files, file);
+            Files.ChatAboutAsked += (here, item) => ChatAboutAsked?.Invoke(here, item);
         }
         if (section == Section.Administration && Administration is null)
         {
@@ -187,6 +190,19 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal void AskTopic() { if (server is { SelectedChat: { CanSetTopic: true } chat }) { server.Section = Section.Chat; OnTopic(chat); } }
 
     internal void TogglePane() => Sections.IsPaneOpen = !Sections.IsPaneOpen;
+
+    /// <summary>What is selected on the page on screen: the thread in the boards, the one file or folder in the files.</summary>
+    internal void ChatAboutSelection()
+    {
+        if (server is not { IsOnline: true } here) return;
+        SharedItem? item = here.Section switch
+        {
+            Section.Boards when here.Boards.SelectedThread is { } thread => SharedItem.Of(thread),
+            Section.Files when here.Files.Shown is { } file => SharedItem.Of(file),
+            _ => null,
+        };
+        if (item is not null) ChatAboutAsked?.Invoke(here, item);
+    }
 
     private void KeepClicked(object sender, RoutedEventArgs e) => server?.KeepAsFavourite();
     private void ForgetClicked(object sender, RoutedEventArgs e) { if (server is not null) ForgetAsked?.Invoke(server); }

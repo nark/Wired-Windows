@@ -16,10 +16,14 @@ internal static class Desk
     public static ITexts Texts { get; set; } = new Texts();
     /// <summary>A wired:// address was clicked in Wired itself.</summary>
     public static event Action<Uri>? ServerAsked;
+    /// <summary>A thread, a post, a file or a folder of a server, from a link in a message.</summary>
+    public static event Action<string>? SharedAsked;
 
     public static async Task Follow(Uri link)
     {
-        if (link.Scheme == "wired") ServerAsked?.Invoke(link); else await Windows.System.Launcher.LaunchUriAsync(link);
+        // What is shared on a server is shown in Wired, never handed to another program.
+        if (link.Scheme == "wired3") SharedAsked?.Invoke(link.OriginalString);
+        else if (link.Scheme == "wired") ServerAsked?.Invoke(link); else await Windows.System.Launcher.LaunchUriAsync(link);
     }
 
     public static void Copy(string text)

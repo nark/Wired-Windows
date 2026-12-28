@@ -7,7 +7,7 @@
   <Grid x:Name="Ground" SizeChanged="GroundSizeChanged">
     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
     <Grid Padding="12,10,12,6" ColumnSpacing="2">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
       <Button x:Uid="Files_Back" Style="{StaticResource QuietButton}" Click="BackClicked" IsEnabled="{x:Bind Files.CanGoBack, Mode=OneWay}"><FontIcon Glyph="&#xE72B;" FontSize="14" /></Button>
       <Button x:Uid="Files_Forward" Grid.Column="1" Style="{StaticResource QuietButton}" Click="ForwardClicked" IsEnabled="{x:Bind Files.CanGoForward, Mode=OneWay}"><FontIcon Glyph="&#xE72A;" FontSize="14" /></Button>
       <Button x:Name="UpButton" x:Uid="Files_Up" Grid.Column="2" Style="{StaticResource QuietButton}" Click="UpClicked" IsEnabled="{x:Bind Files.CanGoUp, Mode=OneWay}"><FontIcon Glyph="&#xE74A;" FontSize="14" /></Button>
@@ -21,6 +21,7 @@
       </BreadcrumbBar>
       <AutoSuggestBox x:Name="Search" x:Uid="Files_Search" Grid.Column="5" Width="224" VerticalAlignment="Center" QueryIcon="Find" QuerySubmitted="SearchSubmitted" TextChanged="SearchChanged" Visibility="{x:Bind Files.CanSearch, Mode=OneWay}" />
       <Button x:Name="LayoutButton" x:Uid="Files_Layout" Grid.Column="6" Style="{StaticResource QuietButton}" Margin="4,0,0,0" Click="LayoutClicked"><FontIcon x:Name="LayoutIcon" Glyph="&#xE8FD;" FontSize="16" /></Button>
+      <Button x:Uid="Files_Chat" Grid.Column="9" Style="{StaticResource QuietButton}" Margin="4,0,0,0" Click="ChatClicked" IsEnabled="{x:Bind Files.HasShown, Mode=OneWay}"><FontIcon Glyph="&#xE8BD;" FontSize="16" /></Button>
       <Button x:Uid="Files_New" Grid.Column="7" Style="{StaticResource QuietButton}" Click="NewClicked" IsEnabled="{x:Bind Files.CanCreate, Mode=OneWay}"><FontIcon Glyph="&#xE8F4;" FontSize="16" /></Button>
       <DropDownButton x:Uid="Files_Send" Grid.Column="8" IsEnabled="{x:Bind Files.CanUpload, Mode=OneWay}">
         <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE898;" FontSize="14" /><TextBlock x:Name="SendWord" x:Uid="Files_SendText" /></StackPanel>

@@ -148,6 +148,7 @@ internal sealed class Hands
             var (title, text) = post.HasSubject ? (texts["DeleteThread_Title"], texts["DeleteThread_Text"]) : (texts["DeletePost_Title"], texts["DeletePost_Text"]);
             if (await IsSure(title, text, texts["Delete_Button"])) post.Delete(Refused);
         };
+        view.ChatAboutAsked += async (server, item) => await Ask(new ChatAboutDialog(new ChatAbout(server, item)));
         view.NewThreadAsked += boards => Sheet.Show($"thread:{boards.GetHashCode()}:{boards.SelectedBoard?.Path}", 640, 560, () => new PostEditor(boards));
     }
 
@@ -216,6 +217,8 @@ internal sealed class Hands
         Key(VirtualKey.K, () => { if (Server is { } server && server.Connect.CanExecute(null)) server.Connect.Execute(null); }, isShift: true);
         Key(VirtualKey.D, () => { if (Server is { } server && server.Disconnect.CanExecute(null)) server.Disconnect.Execute(null); }, isShift: true);
         Key(VirtualKey.T, view.AskTopic, isShift: true);
+        // Ctrl+Shift+D, that of the Mac, disconnects here.
+        Key(VirtualKey.C, view.ChatAboutSelection, isShift: true);
         Key(VirtualKey.M, () => Server?.GoToMention(), isShift: true);
         Key(VirtualKey.B, () => { if (Server is { Messages.CanAnnounce: true } server) server.Messages.ShowAnnouncements(); }, isShift: true);
         Key(VirtualKey.S, () => { if (Server is not null) view.TogglePane(); }, isShift: true);

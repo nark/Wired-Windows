@@ -101,6 +101,29 @@ public sealed partial class BoardsView : UserControl
         }, menu.Target);
     }
 
+    // Talking about a thread or a post in a chat
+
+    internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
+
+    /// <summary>"Chat…" and "Copy Link", at the top of a menu, apart from the rest.</summary>
+    private void Share(object? sender, SharedItem item)
+    {
+        var (menu, at) = ((MenuFlyout)sender!, 0);
+        if (server is not { } here) return;
+        void Item(string key, Action action)
+        {
+            var made = new MenuFlyoutItem { Text = Desk.Texts[key] };
+            made.Click += (_, _) => action();
+            menu.Items.Insert(at++, made);
+        }
+        if (here.IsOnline) Item("Chat_ActionMenu", () => ChatAboutAsked?.Invoke(here, item));
+        Item("Chat_CopyLink", () => Desk.Copy(here.LinkTo(item.Link)));
+        if (menu.Items.Count > at) menu.Items.Insert(at, new MenuFlyoutSeparator());
+    }
+
+    private void ChatThreadClicked(object sender, RoutedEventArgs e) { if (server is { } here && Boards?.SelectedThread is { } thread) ChatAboutAsked?.Invoke(here, SharedItem.Of(thread)); }
+    private void ChatPostClicked(object sender, RoutedEventArgs e) { if (server is { } here && ((FrameworkElement)sender).Tag is PostModel post) ChatAboutAsked?.Invoke(here, SharedItem.Of(post)); }
+
     private void PostMenuOpening(object? sender, object e) => Fill(sender, (item, target) =>
     {
         if (target.DataContext is not PostModel post) return;
@@ -112,6 +135,7 @@ public sealed partial class BoardsView : UserControl
         item("LineMenu_Copy", true, () => Desk.Copy(part.Length > 0 ? part : post.EditedText));
         item("PostMenu_Edit", post.CanEdit, () => EditAsked?.Invoke(post));
         item(post.HasSubject ? "PostMenu_DeleteThread" : "PostMenu_Delete", post.CanDelete, () => DeleteAsked?.Invoke(post));
+        Share(sender, SharedItem.Of(post));
     });
 
     internal event Action<BoardsModel, BoardModel?, string>? BoardAsked;
@@ -163,10 +187,13 @@ public sealed partial class BoardsView : UserControl
         if (target.DataContext is not ThreadModel thread) return;
         item("ThreadMenu_Read", thread.IsUnread, () => Boards?.SetUnread(thread, isUnread: false));
         item("ThreadMenu_Unread", !thread.IsUnread, () => Boards?.SetUnread(thread, isUnread: true));
-        if (Boards is not { } boards) return;
-        item("ThreadMenu_Edit", boards.CanEditThread(thread), () => boards.WithFirstPost(thread, post => EditAsked?.Invoke(post)));
-        item("ThreadMenu_Move", Boards is { CanMoveThreads: true }, () => MoveThreadAsked?.Invoke(Boards!, thread));
-        item("PostMenu_DeleteThread", boards.CanDeleteThread(thread), () => DeleteThreadAsked?.Invoke(boards, thread));
+        if (Boards is { } boards)
+        {
+            item("ThreadMenu_Edit", boards.CanEditThread(thread), () => boards.WithFirstPost(thread, post => EditAsked?.Invoke(post)));
+            item("ThreadMenu_Move", Boards is { CanMoveThreads: true }, () => MoveThreadAsked?.Invoke(Boards!, thread));
+            item("PostMenu_DeleteThread", boards.CanDeleteThread(thread), () => DeleteThreadAsked?.Invoke(boards, thread));
+        }
+        Share(sender, SharedItem.Of(thread));
     });
 
     internal event Action<BoardsModel, ThreadModel>? DeleteThreadAsked;

@@ -31,6 +31,16 @@ public sealed partial class LineTemplates : DataTemplateSelector
     protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
 }
 
+/// <summary>What comes after the first words of a message that shares something: a card, or words.</summary>
+public sealed partial class PartTemplates : DataTemplateSelector
+{
+    public DataTemplate? Card { get; set; }
+    public DataTemplate? Words { get; set; }
+
+    protected override DataTemplate? SelectTemplateCore(object item) => item is SharedCard ? Card : Words;
+    protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
+}
+
 /// <summary>The outline of a bubble: round, but tighter where it touches the one before or after it.</summary>
 public static class Bubble
 {

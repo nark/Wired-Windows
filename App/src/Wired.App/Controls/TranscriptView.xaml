@@ -11,6 +11,21 @@
     <SolidColorBrush x:Key="OwnFill" />
     <SolidColorBrush x:Key="OwnInk" />
 
+    <!-- What a message shares, after its first words: cards, and the words that come between them. -->
+    <DataTemplate x:Key="CardTemplate" x:DataType="vm:SharedCard"><c:SharedCardView Source="{x:Bind}" /></DataTemplate>
+    <DataTemplate x:Key="TheirWordsTemplate" x:DataType="vm:TextPart">
+      <Border c:Marking.Of="0" Padding="12,7,12,8" CornerRadius="16" HorizontalAlignment="Left">
+        <TextBlock c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="OwnWordsTemplate" x:DataType="vm:TextPart">
+      <Border Background="{StaticResource OwnFill}" Padding="12,7,12,8" CornerRadius="16" HorizontalAlignment="Right">
+        <TextBlock Foreground="{StaticResource OwnInk}" c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" HighContrastAdjustment="None" />
+      </Border>
+    </DataTemplate>
+    <c:PartTemplates x:Key="TheirParts" Card="{StaticResource CardTemplate}" Words="{StaticResource TheirWordsTemplate}" />
+    <c:PartTemplates x:Key="OwnParts" Card="{StaticResource CardTemplate}" Words="{StaticResource OwnWordsTemplate}" />
+
     <DataTemplate x:Key="TheirTemplate" x:DataType="vm:Line">
       <Grid Margin="{x:Bind c:Bubble.Gap(JoinsAbove), Mode=OneWay}" ColumnSpacing="8">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -29,6 +44,9 @@
             <TextBlock c:Rich.IsTinted="{x:Bind IsTinted}" c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" />
           </Border>
           <TextBlock Text="{x:Bind Text}" FontSize="40" Visibility="{x:Bind IsLargeEmoji}" />
+          <ItemsControl ItemsSource="{x:Bind Parts}" ItemTemplateSelector="{StaticResource TheirParts}" Visibility="{x:Bind HasParts}" HorizontalAlignment="Left" IsTabStop="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -58,6 +76,9 @@
           <TextBlock Foreground="{StaticResource OwnInk}" c:Rich.Pieces="{x:Bind Pieces}" TextWrapping="Wrap" IsTextSelectionEnabled="True" ContextFlyout="{StaticResource LineMenu}" HighContrastAdjustment="None" />
         </Border>
         <TextBlock Text="{x:Bind Text}" FontSize="40" HorizontalAlignment="Right" Visibility="{x:Bind IsLargeEmoji}" />
+          <ItemsControl ItemsSource="{x:Bind Parts}" ItemTemplateSelector="{StaticResource OwnParts}" Visibility="{x:Bind HasParts}" HorizontalAlignment="Right" IsTabStop="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}" HorizontalAlignment="Right">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>

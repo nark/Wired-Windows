@@ -1559,4 +1559,45 @@
   <data name="Dashboard_Open_Bans" xml:space="preserve"><value>Show bans</value></data>
   <data name="Dashboard_Open_Settings" xml:space="preserve"><value>Show settings</value></data>
   <data name="Dashboard_Open_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Chat_ActionMenu" xml:space="preserve"><value>Chat…</value></data>
+  <data name="Chat_CopyLink" xml:space="preserve"><value>Copy Link</value></data>
+  <data name="Chat_AboutThread" xml:space="preserve"><value>Chat About This Thread</value></data>
+  <data name="Chat_AboutPost" xml:space="preserve"><value>Chat About This Post</value></data>
+  <data name="Chat_AboutFile" xml:space="preserve"><value>Chat About This File</value></data>
+  <data name="Chat_AboutFolder" xml:space="preserve"><value>Chat About This Folder</value></data>
+  <data name="Chat_FileNotSent" xml:space="preserve"><value>The file is not sent: each person sees it according to their rights.</value></data>
+  <data name="Chat_PostNotCopied" xml:space="preserve"><value>The post is not copied: each person sees it according to their rights.</value></data>
+  <data name="Chat_PublicChat" xml:space="preserve"><value>Public Chat</value></data>
+  <data name="Chat_NewPrivate" xml:space="preserve"><value>New private chat with…</value></data>
+  <data name="Chat_PrivateMessage" xml:space="preserve"><value>Private message to…</value></data>
+  <data name="Chat_ChooseUser" xml:space="preserve"><value>Choose a user</value></data>
+  <data name="Chat_LinkElsewhere" xml:space="preserve"><value>This link is about a server you are not connected to. Connect to it first.</value></data>
+  <data name="ChatAboutDialog.PrimaryButtonText" xml:space="preserve"><value>Chat</value></data>
+  <data name="ChatAboutDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChatAbout_Where.Header" xml:space="preserve"><value>Where</value></data>
+  <data name="ChatAbout_Invite.Content" xml:space="preserve"><value>Invite</value></data>
+  <data name="ChatAbout_Uninvite.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Remove from the invitation</value></data>
+  <data name="ChatAbout_Comment.Header" xml:space="preserve"><value>Your message (optional)</value></data>
+  <data name="ChatAbout_Preview.Text" xml:space="preserve"><value>Preview</value></data>
+  <data name="ChatAbout_Copy.Content" xml:space="preserve"><value>Copy Link</value></data>
+  <data name="Boards_ChatThread.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chat</value></data>
+  <data name="Boards_ChatThread.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Chat</value></data>
+  <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chat</value></data>
+  <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Talk about this post in a chat or a private message</value></data>
+  <data name="Files_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chat</value></data>
+  <data name="Files_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Chat</value></data>
+  <data name="Card_Thread" xml:space="preserve"><value>Thread</value></data>
+  <data name="Card_ThreadBy" xml:space="preserve"><value>Thread by {0} · {1}</value></data>
+  <data name="Card_PostBy" xml:space="preserve"><value>Post by {0} · {1}</value></data>
+  <data name="Card_ShowInFiles" xml:space="preserve"><value>Show in Files</value></data>
+  <data name="Card_OpenThread" xml:space="preserve"><value>Open Thread</value></data>
+  <data name="Card_OpenPost" xml:space="preserve"><value>Open Post</value></data>
+  <data name="Card_NotAvailable" xml:space="preserve"><value>Content Not Available</value></data>
+  <data name="Card_NotAllowedFile" xml:space="preserve"><value>You are not allowed to see this file.</value></data>
+  <data name="Card_NotAllowedBoard" xml:space="preserve"><value>You are not allowed to read this board.</value></data>
+  <data name="Card_FileGone" xml:space="preserve"><value>This file no longer exists</value></data>
+  <data name="Card_PostGone" xml:space="preserve"><value>This post no longer exists</value></data>
+  <data name="Keys_Chat" xml:space="preserve"><value>Chat about what is selected: a thread, a file or a folder</value></data>
+  <data name="Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Download</value></data>
+  <data name="ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recipient</value></data>
 </root>

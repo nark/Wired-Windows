@@ -23,6 +23,8 @@ public sealed partial class FilesView : UserControl
     internal event Action<FilesModel, IReadOnlyList<FileModel>>? DeleteAsked;
     internal event Action<FilesModel, FileModel>? CardAsked;
     internal event Action<FilesModel, FileModel>? PreviewAsked;
+    /// <summary>To talk about a file or a folder in a chat.</summary>
+    internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
     internal ITexts? Texts { get; set; }
 
     public FilesView()
@@ -236,6 +238,7 @@ public sealed partial class FilesView : UserControl
     private void ReloadClicked(object sender, RoutedEventArgs e) => Files?.Reload();
     private void CrumbClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs e) { if (e.Item is Crumb crumb) Files?.Go(crumb.Path); }
     private void NewClicked(object sender, RoutedEventArgs e) { if (Files is { } files) FolderAsked?.Invoke(files, files.Path); }
+    private void ChatClicked(object sender, RoutedEventArgs e) { if (server is { } here && Files?.Shown is { } one) ChatAboutAsked?.Invoke(here, SharedItem.Of(one)); }
 #pragma warning disable CA1822 // The code made from the XAML calls it on the view.
     private void TransfersClicked(object sender, RoutedEventArgs e) => Desk.ShowTransfers();
 #pragma warning restore CA1822
@@ -288,6 +291,13 @@ public sealed partial class FilesView : UserControl
             Add(item);
         }
         var one = chosen is [var only] ? only : null;
+        if (one is not null && server is { } here)
+        {
+            var shared = SharedItem.Of(one);
+            Item("Chat_ActionMenu", here.IsOnline, () => ChatAboutAsked?.Invoke(here, shared));
+            Item("Chat_CopyLink", true, () => Desk.Copy(here.LinkTo(shared.Link)));
+            isApart = true;
+        }
         Item("FileMenu_Open", one is { IsFolder: true }, () => files.Open(one!));
         Item("FileMenu_Download", chosen.Any(file => file.CanDownload), () => Fetch(chosen));
         Item("FileMenu_Preview", one is { CanPreview: true }, () => Preview(one!));

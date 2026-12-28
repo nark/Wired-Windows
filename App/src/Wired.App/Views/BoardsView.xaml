@@ -110,7 +110,11 @@
           <ListView.Header>
             <StackPanel Padding="0,12,0,4" Spacing="2" MaxWidth="720">
               <Button x:Uid="View_Back" Style="{StaticResource QuietButton}" Click="BackToThreads" Visibility="{x:Bind Inner.IsNarrow, Mode=OneWay}"><FontIcon Glyph="&#xE72B;" FontSize="14" /></Button>
-              <TextBlock Text="{x:Bind Boards.SelectedThread.Subject, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level2" />
+              <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Boards.SelectedThread.Subject, Mode=OneWay}" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.HeadingLevel="Level2" />
+                <Button x:Uid="Boards_ChatThread" Grid.Column="1" Style="{StaticResource QuietButton}" VerticalAlignment="Top" Click="ChatThreadClicked"><FontIcon Glyph="&#xE8BD;" FontSize="16" /></Button>
+              </Grid>
               <TextBlock Text="{x:Bind Boards.SelectedThread.RepliesText, Mode=OneWay}" Style="{StaticResource QuietText}" />
             </StackPanel>
           </ListView.Header>
@@ -131,10 +135,13 @@
                   <TextBlock Text="{x:Bind Nick}" c:Rich.Nick="{x:Bind Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" />
                 </StackPanel>
-                <Button x:Uid="Boards_PostMenu" Grid.Column="2" Style="{StaticResource QuietButton}">
-                  <FontIcon Glyph="&#xE712;" FontSize="14" />
-                  <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
-                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Uid="Boards_ChatPost" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Click="ChatPostClicked"><FontIcon Glyph="&#xE8BD;" FontSize="14" /></Button>
+                  <Button x:Uid="Boards_PostMenu" Style="{StaticResource QuietButton}">
+                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                    <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="PostMenuOpening" /></Button.Flyout>
+                  </Button>
+                </StackPanel>
                 <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="8">
                   <StackPanel Spacing="8" c:Rich.Blocks="{x:Bind Blocks}"><StackPanel.ContextFlyout><MenuFlyout Opening="PostMenuOpening" /></StackPanel.ContextFlyout></StackPanel>
           <ItemsControl ItemsSource="{x:Bind Attachments}" Visibility="{x:Bind HasAttachments}">
