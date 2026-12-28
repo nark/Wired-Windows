@@ -2,6 +2,21 @@
 
 All notable changes to Wired Client for Windows are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+## [3.0-beta.30+57] - 2026-12-28
+
+### Bug Fixes
+- Counts without plurals, the files tile not greyed, the consultations beside the search ([`6620368`](https://github.com/nark/Wired-Windows/commit/6620368c0b4d08abe8e546cc74108676f8c87abe))
+
+
+### Documentation
+- Notes of 3.0 beta 30 ([`69229ab`](https://github.com/nark/Wired-Windows/commit/69229abd0c8b0d6807804b7b7b9a35df747a48d2))
+
+
+### Features
+- A dashboard first in the administration ([`bb1074f`](https://github.com/nark/Wired-Windows/commit/bb1074fc271e7be113c332c2bb590ed656526f75))
+
+- Log by period and level, quieter events, permission help ([`b6db8ae`](https://github.com/nark/Wired-Windows/commit/b6db8aee441bc684700e94cca5ea93ac7ee024ec))
+
 ## [3.0-beta.29+56] - 2026-12-27
 
 ### Bug Fixes
