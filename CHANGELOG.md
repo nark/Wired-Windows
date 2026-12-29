@@ -2,6 +2,41 @@
 
 All notable changes to Wired Client for Windows are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+## [3.0-beta.31+58] - 2026-12-29
+
+### Bug Fixes
+- Escape that gives up a shortcut does not close the settings ([`f40996a`](https://github.com/nark/Wired-Windows/commit/f40996aa8bbfeea6bf973abc4965d7e52ce91ede))
+
+- The French words of this client: discussion, message, salon ([`f30ab45`](https://github.com/nark/Wired-Windows/commit/f30ab456cd8222395a85e69e84ee2b69a4d37d5e))
+
+- A new private chat gets its card once the invited have answered ([`5a3945c`](https://github.com/nark/Wired-Windows/commit/5a3945ca2386c393557dd0208d5fba94c8bbe3d3))
+
+
+### Documentation
+- Notes of 3.0 beta 31 ([`7bdc8ea`](https://github.com/nark/Wired-Windows/commit/7bdc8eabbb1fbfd527dfcb70666f56e25a6fda2b))
+
+
+### Features
+- The catalogue without Ctrl+Alt on Windows ([`c6ca57d`](https://github.com/nark/Wired-Windows/commit/c6ca57d59ba58657dc54c8e5d8c94a200ccc2fc4))
+
+- Connexion › Open Favorite, in this window or in a new one ([`a6da088`](https://github.com/nark/Wired-Windows/commit/a6da0881e6bed664f4162a11fbff2ee939e6f692))
+
+- Every shortcut can be changed, in Settings › Keyboard ([`c4de968`](https://github.com/nark/Wired-Windows/commit/c4de9689b09c02347bc717125ed60747e0e334fa))
+
+- A menu bar by feature, under the title bar of each window ([`2a28845`](https://github.com/nark/Wired-Windows/commit/2a28845dc7da2b4a90ad4cb658d9ff891902f430))
+
+- The catalogue of the actions, and the shortcuts the user chooses ([`0464ec4`](https://github.com/nark/Wired-Windows/commit/0464ec42600f2aa8d8472e54a52c9a2b1d38a665))
+
+- The shortcuts of the Mac: Ctrl+D disconnects, Ctrl+Shift+D chats ([`a5dd1a9`](https://github.com/nark/Wired-Windows/commit/a5dd1a9a41ad3c93dd2baeb40bc4a1de0e24db4b))
+
+- Chat about a thread, a post, a file or a folder ([`6aad7ab`](https://github.com/nark/Wired-Windows/commit/6aad7ab46c291f8d0a453a486bf91909d047cf91))
+
+- Links to threads, posts, files and folders, read as every client ([`c4f3ed2`](https://github.com/nark/Wired-Windows/commit/c4f3ed2cfe5279fbaf0500db44b9c3ddb7590161))
+
+
+### Other
+- Revert "fix(chat): the French words of this client: discussion, message, salon" ([`3fcb5ee`](https://github.com/nark/Wired-Windows/commit/3fcb5eef26537b07544e0abd4513e273fae100e6))
+
 ## [3.0-beta.30+57] - 2026-12-28
 
 ### Bug Fixes
