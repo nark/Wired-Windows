@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Wired.Bridge;
 using Wired.ViewModels;
+using Wired.ViewModels.Demo;
 
 namespace Wired.Tests;
 
@@ -85,6 +86,18 @@ internal sealed class ChatAboutTests
         var line = chat.Transcript.Lines.Last(line => line.Said is not null);
         Check.That(line.HasParts);
         return line.Parts.OfType<SharedCard>().Single();
+    }
+
+    /// <summary>The pictures of the website show it: the demonstration answers what the card asks.</summary>
+    public void TheDemonstrationSharesAThreadInItsChat()
+    {
+        var (store, thread) = (new DemoStore(), new HandThread());
+        using var model = new AppModel(new DemoBridge { IsQuiet = true }, store, store, store, store, new KeyTexts(), thread);
+        model.Start();
+        thread.Run();
+        var card = model.Servers[0].Chats[0].Transcript.Lines.SelectMany(line => line.Parts.OfType<SharedCard>()).Single();
+        thread.Run();
+        Check.That(card is { State: CardState.Thread, HasTrail: true, HasDetail: true } && card.Replies.Length > 0 && card.Heading.Contains("Théo", StringComparison.Ordinal), $"{card.State} {card.Heading}");
     }
 
     public void AThreadSaidInAChatIsACard()

@@ -10,7 +10,8 @@ import pathlib
 import sys
 
 NAMES = ('public-chat', 'private-messages', 'boards', 'files', 'server-info', 'administration', 'accounts-permissions', 'favorite-edit', 'file-info',
-         'identity-changed', 'identity-refused', 'new-board', 'new-connection', 'settings-events', 'trackers', 'transfers', 'user-menu')
+         'identity-changed', 'identity-refused', 'new-board', 'new-connection', 'settings-events', 'trackers', 'transfers', 'user-menu',
+         'chat-about', 'chat-card')
 # At 175 %: the corners of a window and of a dialog are of 8 points.
 CORNER = 14
 SIDE, ABOVE, BELOW = 80, 52, 108

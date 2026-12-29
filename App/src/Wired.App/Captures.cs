@@ -93,6 +93,8 @@ internal static class Captures
             return;
         }
         await Shoot(window, "public-chat", 1_500);
+        // A thread of the boards shared in the chat, as a card: the server was asked what it is.
+        await Shoot(window, "chat-card", 600);
         await Menu(window, garden.Chats[0].People.First(person => person.Nick == "Oskar"));
 
         garden.Section = Section.Messages;
@@ -105,6 +107,17 @@ internal static class Captures
         await Task.Delay(400);
         garden.Boards.SelectedThread = garden.Boards.Threads.First(thread => thread.HasReplies);
         await Shoot(window, "boards", 1_500);
+        if (garden.Boards.SelectedThread is { } shared)
+        {
+            var words = After("--language") == "fr" ? "À lire avant samedi." : "Worth a read before Saturday.";
+            await Ask(window, new Views.ChatAboutDialog(new ChatAbout(garden, SharedItem.Of(shared))), "chat-about", isAlone: false, prepare: dialog =>
+            {
+                static bool IsComment(DependencyObject element) => element is TextBox { Name: "Comment" };
+                var comment = Within(dialog, IsComment) ?? Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(dialog.XamlRoot).Select(popup => popup.Child is { } child ? Within(child, IsComment) : null).FirstOrDefault(found => found is not null);
+                if (comment is TextBox field) (field.Text, field.SelectionStart) = (words, words.Length);
+                else Note("no comment field for chat-about");
+            });
+        }
         await Ask(window, new Views.BoardDialog(garden.Boards, null, garden.Boards.NewRights), "new-board", isAlone: false);
 
         garden.Section = Section.Files;
@@ -220,12 +233,13 @@ internal static class Captures
         await Task.Delay(300);
     }
 
-    private static async Task Ask(MainWindow window, ContentDialog dialog, string name, bool isAlone)
+    private static async Task Ask(MainWindow window, ContentDialog dialog, string name, bool isAlone, Action<ContentDialog>? prepare = null)
     {
         var root = (FrameworkElement)window.Content;
         dialog.XamlRoot = root.XamlRoot;
         var shown = dialog.ShowAsync();
         await Task.Delay(900);
+        if (prepare is not null) { prepare(dialog); await Task.Delay(500); }
         Windows.Foundation.Rect? place = null;
         if (isAlone)
         {

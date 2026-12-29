@@ -207,6 +207,9 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         Say(id, 4, "🍵", hours: 0.99);
         Tell(id, new ChatMessageEvent(1, false, session.Self, T("Parfait.", "Perfect."), true, Ago(0.5), []));
         Tell(id, new ChatMessageEvent(1, false, session.Self, T("Je note pour la prochaine fois : `ficelle`, étiquettes, et de quoi réparer la porte de la cabane, qui ne ferme plus depuis l’orage.", "Noted for the next time: `string`, labels, and something to repair the door of the shed, which has not closed since the storm."), true, Ago(0.49), []));
+        // Someone shares a thread of the boards: the client shows a card of it.
+        var door = SharedLink.Line(T("La porte de la cabane", "The door of the shed"), SharedLink.ToThread(T("Jardin", "Garden"), ShedDoor, null));
+        Say(id, 2, T("Théo en a parlé sur les forums, j’ai deux charnières pour samedi :", "Théo asked on the boards, I have two hinges for Saturday:") + "\n" + door, hours: 0.45);
         Say(id, 1, "👍", hours: 0.4);
         if (!IsQuiet && session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal))
         {
@@ -647,10 +650,17 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             var first = session.Posts[session.Threads[T("Jardin", "Garden")][0].Id];
             first[2] = first[2] with { Attachments = [Picture(T("oignons.png", "onions.png"), 2)] };
             AddThread(session, T("Jardin", "Garden"), T("La porte de la cabane", "The door of the shed"), "Théo", 30, false, T("Elle ne ferme plus depuis l’orage. Quelqu’un a une charnière ?", "It has not closed since the storm. Has anyone got a hinge?"), ("Mirabelle", 28, T("J’en ai deux, je les apporte samedi.", "I have two, I will bring them on Saturday.")));
+            // Shared in the public chat: always the same.
+            var shed = session.Threads[T("Jardin", "Garden")];
+            session.Posts.Remove(shed[^1].Id, out var posts);
+            (shed[^1], session.Posts[ShedDoor]) = (shed[^1] with { Id = ShedDoor }, posts!);
             AddThread(session, T("Jardin/Semis", "Garden/Seeds"), T("Échange de graines", "Swapping seeds"), "佐藤", 200, false, "紫蘇の種があります。\nI have shiso seeds to share.");
         }
         TellBoards(session);
     }
+
+    /// <summary>The thread shared in the public chat.</summary>
+    private const string ShedDoor = "5EED0D00-0000-4000-8000-000000000002";
 
     private void TellBoards(Session session) => Tell(session.Id, new BoardsEvent([.. session.Boards]));
 
