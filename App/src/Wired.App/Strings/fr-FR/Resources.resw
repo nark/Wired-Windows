@@ -21,10 +21,10 @@
   <data name="Chat_Renamed" xml:space="preserve"><value>{0} s’appelle maintenant {1}</value></data>
   <data name="Chat_joined" xml:space="preserve"><value>{0} a rejoint la discussion.</value></data>
   <data name="Chat_left" xml:space="preserve"><value>{0} a quitté la discussion.</value></data>
-  <data name="Chat_kicked" xml:space="preserve"><value>{0} a été exclu(e) du salon</value></data>
+  <data name="Chat_kicked" xml:space="preserve"><value>{0} a été exclu(e) de la discussion</value></data>
   <data name="Chat_banned" xml:space="preserve"><value>{0} a été banni(e)</value></data>
   <data name="Chat_disconnected" xml:space="preserve"><value>{0} a été déconnecté(e)</value></data>
-  <data name="Chat_kicked_by" xml:space="preserve"><value>{0} a été exclu(e) du salon par {1}</value></data>
+  <data name="Chat_kicked_by" xml:space="preserve"><value>{0} a été exclu(e) de la discussion par {1}</value></data>
   <data name="Chat_banned_by" xml:space="preserve"><value>{0} a été banni(e) par {1}</value></data>
   <data name="Chat_disconnected_by" xml:space="preserve"><value>{0} a été déconnecté(e) par {1}</value></data>
   <data name="Chat_Broadcast" xml:space="preserve"><value>Annonce de {0} : {1}</value></data>
@@ -58,8 +58,8 @@
   <data name="Reason_not_supported" xml:space="preserve"><value>Ce serveur est trop ancien pour cela.</value></data>
   <data name="Reason_too_long" xml:space="preserve"><value>C’est trop long pour être envoyé.</value></data>
   <data name="Reason_empty" xml:space="preserve"><value>Il n’y a rien à envoyer.</value></data>
-  <data name="Reason_not_on_chat" xml:space="preserve"><value>Vous n’êtes pas dans ce salon.</value></data>
-  <data name="Reason_chat_not_found" xml:space="preserve"><value>Ce salon n’existe plus.</value></data>
+  <data name="Reason_not_on_chat" xml:space="preserve"><value>Vous n’êtes pas dans cette discussion.</value></data>
+  <data name="Reason_chat_not_found" xml:space="preserve"><value>Cette discussion n’existe plus.</value></data>
   <data name="Draft_InvalidAddress" xml:space="preserve"><value>Ce n’est pas une adresse : exemple.org ou exemple.org:4871</value></data>
   <data name="Draft_TitleNew" xml:space="preserve"><value>Ajouter un serveur</value></data>
   <data name="Draft_TitleEdit" xml:space="preserve"><value>Modifier le serveur</value></data>
@@ -72,9 +72,9 @@
   <data name="Menu_Disconnect.Text" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Menu_Edit.Text" xml:space="preserve"><value>Modifier…</value></data>
   <data name="Menu_Remove.Text" xml:space="preserve"><value>Retirer…</value></data>
-  <data name="Section_ChatWord.Text" xml:space="preserve"><value>Discussion</value></data>
-  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discussion</value></data>
-  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Section_ChatWord.Text" xml:space="preserve"><value>Discussions</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discussions</value></data>
+  <data name="Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discussions</value></data>
   <data name="Section_Messages.Content" xml:space="preserve"><value>Messages</value></data>
   <data name="Section_BoardsWord.Text" xml:space="preserve"><value>Forums</value></data>
   <data name="Section_Boards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Forums</value></data>
@@ -89,8 +89,8 @@
   <data name="Server_FirstContact.Message" xml:space="preserve"><value>L’identité de ce serveur a été enregistrée : Wired vous préviendra si elle change.</value></data>
   <data name="Question_Bar.Title" xml:space="preserve"><value>L’identité de ce serveur a changé</value></data>
   <data name="Question_Look.Content" xml:space="preserve"><value>Voir le changement…</value></data>
-  <data name="Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Salons</value></data>
-  <data name="Chat_Join.Content" xml:space="preserve"><value>Rejoindre ce salon</value></data>
+  <data name="Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discussions</value></data>
+  <data name="Chat_Join.Content" xml:space="preserve"><value>Rejoindre cette discussion</value></data>
   <data name="Info_Address.Header" xml:space="preserve"><value>Adresse</value></data>
   <data name="Info_Version.Header" xml:space="preserve"><value>Version</value></data>
   <data name="Info_Encryption.Header" xml:space="preserve"><value>Chiffrement</value></data>
@@ -135,9 +135,9 @@
   <data name="Person_AccessibleIdle" xml:space="preserve"><value>{0}, absent(e), {1}</value></data>
   <data name="Person_Connected" xml:space="preserve"><value>Connecté(e)</value></data>
   <data name="Person_NotConnected" xml:space="preserve"><value>Non connecté(e)</value></data>
-  <data name="Chat_NotIn" xml:space="preserve"><value>Vous n’êtes pas dans ce salon.</value></data>
-  <data name="Chat_Gone" xml:space="preserve"><value>Ce salon a été supprimé du serveur. Ses messages restent ici jusqu’à ce que vous le fermiez.</value></data>
-  <data name="Chat_Joining" xml:space="preserve"><value>Entrée dans le salon…</value></data>
+  <data name="Chat_NotIn" xml:space="preserve"><value>Vous n’êtes pas dans cette discussion.</value></data>
+  <data name="Chat_Gone" xml:space="preserve"><value>Cette discussion a été supprimée du serveur. Ses messages restent ici jusqu’à ce que vous la fermiez.</value></data>
+  <data name="Chat_Joining" xml:space="preserve"><value>Entrée dans la discussion…</value></data>
   <data name="Chat_Typing" xml:space="preserve"><value>{0} écrit…</value></data>
   <data name="Chat_TypingTwo" xml:space="preserve"><value>{0} et {1} écrivent…</value></data>
   <data name="Chat_TypingMany" xml:space="preserve"><value>Plusieurs personnes écrivent…</value></data>
@@ -150,10 +150,10 @@
   <data name="Command_me" xml:space="preserve"><value>Dire ce que vous faites</value></data>
   <data name="Command_nick" xml:space="preserve"><value>Changer de pseudo</value></data>
   <data name="Command_status" xml:space="preserve"><value>Changer votre statut</value></data>
-  <data name="Command_topic" xml:space="preserve"><value>Choisir le sujet du salon</value></data>
+  <data name="Command_topic" xml:space="preserve"><value>Choisir le sujet de la discussion</value></data>
   <data name="Command_broadcast" xml:space="preserve"><value>Envoyer une annonce à tout le monde</value></data>
   <data name="Command_stats" xml:space="preserve"><value>Voir les statistiques du serveur</value></data>
-  <data name="Command_clear" xml:space="preserve"><value>Vider ce salon sur votre écran</value></data>
+  <data name="Command_clear" xml:space="preserve"><value>Vider cette discussion sur votre écran</value></data>
   <data name="Command_afk" xml:space="preserve"><value>Vous montrer absent(e)</value></data>
   <data name="Command_help" xml:space="preserve"><value>Voir ces commandes</value></data>
   <data name="Stats_Up" xml:space="preserve"><value>En marche depuis {0}</value></data>
@@ -176,15 +176,15 @@
   <data name="Conversation_Unreadable" xml:space="preserve"><value>Ce message est chiffré pour une clé que cet ordinateur n’a pas. Il reste sur le serveur.</value></data>
   <data name="App_MessageNotSaved" xml:space="preserve"><value>Un message n’a pas pu être enregistré sur cet ordinateur. Le serveur le garde et le renverra.</value></data>
   <data name="Board_None" xml:space="preserve"><value>Ce serveur n’a pas de forum que vous puissiez lire.</value></data>
-  <data name="Board_NoThread" xml:space="preserve"><value>Pas encore de sujet dans ce forum.</value></data>
-  <data name="Board_NoPost" xml:space="preserve"><value>Ce sujet est vide.</value></data>
+  <data name="Board_NoThread" xml:space="preserve"><value>Pas encore de fil dans ce forum.</value></data>
+  <data name="Board_NoPost" xml:space="preserve"><value>Ce fil est vide.</value></data>
   <data name="Board_NoSubject" xml:space="preserve"><value>(sans titre)</value></data>
   <data name="Board_OneReply" xml:space="preserve"><value>1 réponse</value></data>
   <data name="Board_Replies" xml:space="preserve"><value>{0} réponses</value></data>
   <data name="Board_Unread" xml:space="preserve"><value>Non lu</value></data>
   <data name="Board_Edited" xml:space="preserve"><value>(modifié)</value></data>
   <data name="Reason_board_not_found" xml:space="preserve"><value>Ce forum n’existe plus.</value></data>
-  <data name="Reason_thread_not_found" xml:space="preserve"><value>Ce sujet n’existe plus.</value></data>
+  <data name="Reason_thread_not_found" xml:space="preserve"><value>Ce fil n’existe plus.</value></data>
   <data name="Reason_user_not_found" xml:space="preserve"><value>Cette personne est partie.</value></data>
   <data name="Reason_correspondent_gone" xml:space="preserve"><value>Cette personne est partie : aucun message ne peut lui être laissé.</value></data>
   <data name="Reason_no_offline_key" xml:space="preserve"><value>Cette personne n’a pas encore utilisé un programme capable de recevoir des messages en son absence.</value></data>
@@ -205,7 +205,7 @@
   <data name="View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Retour</value></data>
   <data name="View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Retour</value></data>
   <data name="Chat_JoinItem.Text" xml:space="preserve"><value>Rejoindre</value></data>
-  <data name="Chat_LeaveItem.Text" xml:space="preserve"><value>Quitter ce salon</value></data>
+  <data name="Chat_LeaveItem.Text" xml:space="preserve"><value>Quitter cette discussion</value></data>
   <data name="Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Voir le sujet</value></data>
   <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Personnes</value></data>
   <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Voir les personnes</value></data>
@@ -218,13 +218,13 @@
   <data name="Messages_Remove.Text" xml:space="preserve"><value>Supprimer cette conversation…</value></data>
   <data name="Messages_Choose.Text" xml:space="preserve"><value>Choisissez une conversation, ou écrivez à quelqu’un.</value></data>
   <data name="Boards_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Forums</value></data>
-  <data name="Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sujets</value></data>
-  <data name="Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Messages du sujet</value></data>
-  <data name="Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nouveau sujet</value></data>
-  <data name="Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Nouveau sujet</value></data>
+  <data name="Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fils</value></data>
+  <data name="Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Messages du fil</value></data>
+  <data name="Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nouveau fil</value></data>
+  <data name="Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Nouveau fil</value></data>
   <data name="Boards_ChooseBoard.Text" xml:space="preserve"><value>Choisissez un forum.</value></data>
-  <data name="Boards_ChooseThread.Text" xml:space="preserve"><value>Choisissez un sujet.</value></data>
-  <data name="Board_Reply" xml:space="preserve"><value>Répondre à ce sujet</value></data>
+  <data name="Boards_ChooseThread.Text" xml:space="preserve"><value>Choisissez un fil.</value></data>
+  <data name="Board_Reply" xml:space="preserve"><value>Répondre à ce fil</value></data>
   <data name="RemoveTalk_Title" xml:space="preserve"><value>Supprimer la conversation avec {0} ?</value></data>
   <data name="RemoveTalk_Dialog.PrimaryButtonText" xml:space="preserve"><value>Supprimer</value></data>
   <data name="RemoveTalk_Dialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
@@ -371,13 +371,13 @@
   <data name="LineMenu_Copy" xml:space="preserve"><value>Copier</value></data>
   <data name="PersonMenu_Write" xml:space="preserve"><value>Envoyer un message</value></data>
   <data name="PersonMenu_About" xml:space="preserve"><value>À propos de cette personne</value></data>
-  <data name="PersonMenu_Invite" xml:space="preserve"><value>Inviter dans un salon privé</value></data>
-  <data name="PersonMenu_Kick" xml:space="preserve"><value>Exclure de ce salon…</value></data>
+  <data name="PersonMenu_Invite" xml:space="preserve"><value>Inviter dans une discussion privée</value></data>
+  <data name="PersonMenu_Kick" xml:space="preserve"><value>Exclure de cette discussion…</value></data>
   <data name="PersonMenu_Disconnect" xml:space="preserve"><value>Déconnecter…</value></data>
   <data name="PersonMenu_Ban" xml:space="preserve"><value>Bannir…</value></data>
-  <data name="Moderation_Kick" xml:space="preserve"><value>Exclure {0} du salon ?</value></data>
+  <data name="Moderation_Kick" xml:space="preserve"><value>Exclure {0} de la discussion ?</value></data>
   <data name="Moderation_KickButton" xml:space="preserve"><value>Exclure</value></data>
-  <data name="Moderation_KickText" xml:space="preserve"><value>{0} quitte le salon « {1} », et reste sur le serveur.</value></data>
+  <data name="Moderation_KickText" xml:space="preserve"><value>{0} quitte la discussion « {1} », et reste sur le serveur.</value></data>
   <data name="Moderation_Disconnect" xml:space="preserve"><value>Déconnecter {0} ?</value></data>
   <data name="Moderation_DisconnectButton" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="Moderation_DisconnectText" xml:space="preserve"><value>La connexion de {0} à {1} est coupée. Cette personne peut revenir aussitôt.</value></data>
@@ -392,27 +392,27 @@
   <data name="Moderation_Reason.Header" xml:space="preserve"><value>Raison (facultative)</value></data>
   <data name="Moderation_Seen.Text" xml:space="preserve"><value>Cette personne et celles qui sont là voient la raison.</value></data>
   <data name="ModerationDialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
-  <data name="Invitation_Bar.Title" xml:space="preserve"><value>Salon privé</value></data>
-  <data name="Invitation_Text" xml:space="preserve"><value>{0} vous invite dans un salon privé.</value></data>
+  <data name="Invitation_Bar.Title" xml:space="preserve"><value>Discussion privée</value></data>
+  <data name="Invitation_Text" xml:space="preserve"><value>{0} vous invite à une discussion privée.</value></data>
   <data name="Invitation_Declined" xml:space="preserve"><value>{0} a décliné l’invitation.</value></data>
   <data name="Invitation_Join.Content" xml:space="preserve"><value>Rejoindre</value></data>
   <data name="Invitation_Decline.Content" xml:space="preserve"><value>Décliner</value></data>
-  <data name="Chat_Private" xml:space="preserve"><value>Salon privé</value></data>
+  <data name="Chat_Private" xml:space="preserve"><value>Discussion privée</value></data>
   <data name="Chat_PrivateWith" xml:space="preserve"><value>Privé — {0}</value></data>
-  <data name="Chat_PrivateGone" xml:space="preserve"><value>Ce salon privé est terminé. Ses messages restent ici jusqu’à ce que vous le fermiez.</value></data>
+  <data name="Chat_PrivateGone" xml:space="preserve"><value>Cette discussion privée est terminée. Ses messages restent ici jusqu’à ce que vous la fermiez.</value></data>
   <data name="ChatMenu_Topic" xml:space="preserve"><value>Sujet…</value></data>
   <data name="ChatMenu_Invite" xml:space="preserve"><value>Inviter quelqu’un…</value></data>
-  <data name="ChatMenu_Leave" xml:space="preserve"><value>Quitter ce salon</value></data>
-  <data name="ChatMenu_Delete" xml:space="preserve"><value>Supprimer ce salon…</value></data>
-  <data name="ChatMenu_NewPrivate" xml:space="preserve"><value>Nouveau salon privé</value></data>
-  <data name="ChatMenu_NewPublic" xml:space="preserve"><value>Nouveau salon public…</value></data>
-  <data name="ChatNameDialog.Title" xml:space="preserve"><value>Nouveau salon public</value></data>
+  <data name="ChatMenu_Leave" xml:space="preserve"><value>Quitter cette discussion</value></data>
+  <data name="ChatMenu_Delete" xml:space="preserve"><value>Supprimer ce chat public…</value></data>
+  <data name="ChatMenu_NewPrivate" xml:space="preserve"><value>Nouvelle discussion privée</value></data>
+  <data name="ChatMenu_NewPublic" xml:space="preserve"><value>Nouveau chat public…</value></data>
+  <data name="ChatNameDialog.Title" xml:space="preserve"><value>Nouveau chat public</value></data>
   <data name="ChatNameDialog.PrimaryButtonText" xml:space="preserve"><value>Créer</value></data>
   <data name="ChatNameDialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
   <data name="ChatName_About.Text" xml:space="preserve"><value>Tout le monde le voit sur le serveur et peut le rejoindre.</value></data>
-  <data name="Guest_Title" xml:space="preserve"><value>Inviter dans ce salon</value></data>
+  <data name="Guest_Title" xml:space="preserve"><value>Inviter dans cette discussion</value></data>
   <data name="Guest_Button" xml:space="preserve"><value>Inviter</value></data>
-  <data name="DeleteChat_Title" xml:space="preserve"><value>Supprimer le salon « {0} » ?</value></data>
+  <data name="DeleteChat_Title" xml:space="preserve"><value>Supprimer le chat public « {0} » ?</value></data>
   <data name="DeleteChat_Text" xml:space="preserve"><value>Il disparaît pour tout le monde.</value></data>
   <data name="Delete_Button" xml:space="preserve"><value>Supprimer</value></data>
   <data name="ConfirmDialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
@@ -432,17 +432,17 @@
   <data name="PostMenu_React" xml:space="preserve"><value>Réagir…</value></data>
   <data name="PostMenu_Edit" xml:space="preserve"><value>Modifier…</value></data>
   <data name="PostMenu_Delete" xml:space="preserve"><value>Supprimer ce message…</value></data>
-  <data name="PostMenu_DeleteThread" xml:space="preserve"><value>Supprimer la discussion…</value></data>
+  <data name="PostMenu_DeleteThread" xml:space="preserve"><value>Supprimer le fil…</value></data>
   <data name="ThreadMenu_Read" xml:space="preserve"><value>Marquer comme lue</value></data>
   <data name="ThreadMenu_Unread" xml:space="preserve"><value>Marquer comme non lue</value></data>
   <data name="Boards_PostMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions sur ce message</value></data>
   <data name="Boards_AllRead.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tout marquer comme lu</value></data>
   <data name="Boards_AllRead.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tout marquer comme lu</value></data>
-  <data name="PostDialog_Thread" xml:space="preserve"><value>Modifier la discussion</value></data>
+  <data name="PostDialog_Thread" xml:space="preserve"><value>Modifier le fil</value></data>
   <data name="PostDialog_Post" xml:space="preserve"><value>Modifier le message</value></data>
   <data name="DeletePost_Title" xml:space="preserve"><value>Supprimer ce message ?</value></data>
   <data name="DeletePost_Text" xml:space="preserve"><value>Il disparaît pour tout le monde. C’est définitif.</value></data>
-  <data name="DeleteThread_Title" xml:space="preserve"><value>Supprimer cette discussion ?</value></data>
+  <data name="DeleteThread_Title" xml:space="preserve"><value>Supprimer ce fil ?</value></data>
   <data name="DeleteThread_Text" xml:space="preserve"><value>Toutes ses réponses disparaissent avec elle, pour tout le monde. C’est définitif.</value></data>
   <data name="Files_SendFiles.Text" xml:space="preserve"><value>Des fichiers…</value></data>
   <data name="Files_SendFolder.Text" xml:space="preserve"><value>Un dossier…</value></data>
@@ -466,7 +466,7 @@
   <data name="Preferences_Folder.Content" xml:space="preserve"><value>Choisir un dossier…</value></data>
   <data name="Preferences_UsualFolder.Content" xml:space="preserve"><value>Celui de Windows</value></data>
   <data name="Reason_post_not_found" xml:space="preserve"><value>Ce message n’existe plus.</value></data>
-  <data name="Reason_already_on_chat" xml:space="preserve"><value>Cette personne est déjà dans le salon.</value></data>
+  <data name="Reason_already_on_chat" xml:space="preserve"><value>Cette personne est déjà dans la discussion.</value></data>
   <data name="Reason_invalid_message" xml:space="preserve"><value>Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.</value></data>
   <data name="Reason_cannot_be_disconnected" xml:space="preserve"><value>Cette personne ne peut pas être déconnectée.</value></data>
   <data name="Preferences_About.Text" xml:space="preserve"><value>Rien ne surgit tant que Wired est au premier plan, sauf quand quelqu’un vous mentionne ailleurs que dans ce que vous lisez.</value></data>
@@ -498,9 +498,9 @@
   <data name="Privilege_banlist_delete_bans" xml:space="preserve"><value>Lever des bannissements</value></data>
   <data name="Privilege_banlist_get_bans" xml:space="preserve"><value>Voir les bannissements</value></data>
   <data name="Privilege_board_add_boards" xml:space="preserve"><value>Créer des forums</value></data>
-  <data name="Privilege_board_add_posts" xml:space="preserve"><value>Répondre aux discussions</value></data>
+  <data name="Privilege_board_add_posts" xml:space="preserve"><value>Répondre aux fils</value></data>
   <data name="Privilege_board_add_reactions" xml:space="preserve"><value>Réagir aux messages</value></data>
-  <data name="Privilege_board_add_threads" xml:space="preserve"><value>Ouvrir des discussions</value></data>
+  <data name="Privilege_board_add_threads" xml:space="preserve"><value>Ouvrir des fils</value></data>
   <data name="Privilege_board_delete_all_threads_and_posts" xml:space="preserve"><value>Supprimer les messages de tous</value></data>
   <data name="Privilege_board_delete_boards" xml:space="preserve"><value>Supprimer des forums</value></data>
   <data name="Privilege_board_delete_own_threads_and_posts" xml:space="preserve"><value>Supprimer ses messages</value></data>
@@ -508,16 +508,16 @@
   <data name="Privilege_board_edit_own_threads_and_posts" xml:space="preserve"><value>Modifier ses messages</value></data>
   <data name="Privilege_board_get_board_info" xml:space="preserve"><value>Voir les droits des forums</value></data>
   <data name="Privilege_board_move_boards" xml:space="preserve"><value>Déplacer des forums</value></data>
-  <data name="Privilege_board_move_threads" xml:space="preserve"><value>Déplacer des discussions</value></data>
+  <data name="Privilege_board_move_threads" xml:space="preserve"><value>Déplacer des fils</value></data>
   <data name="Privilege_board_read_boards" xml:space="preserve"><value>Lire les forums</value></data>
   <data name="Privilege_board_rename_boards" xml:space="preserve"><value>Renommer des forums</value></data>
   <data name="Privilege_board_search_boards" xml:space="preserve"><value>Chercher dans les forums</value></data>
   <data name="Privilege_board_set_board_info" xml:space="preserve"><value>Changer les droits des forums</value></data>
   <data name="Privilege_chat_add_reactions" xml:space="preserve"><value>Réagir aux messages</value></data>
-  <data name="Privilege_chat_create_chats" xml:space="preserve"><value>Ouvrir des salons privés</value></data>
-  <data name="Privilege_chat_create_public_chats" xml:space="preserve"><value>Créer des salons publics</value></data>
-  <data name="Privilege_chat_delete_public_chats" xml:space="preserve"><value>Supprimer des salons publics</value></data>
-  <data name="Privilege_chat_kick_users" xml:space="preserve"><value>Exclure d’un salon</value></data>
+  <data name="Privilege_chat_create_chats" xml:space="preserve"><value>Ouvrir des discussions privées</value></data>
+  <data name="Privilege_chat_create_public_chats" xml:space="preserve"><value>Créer des chats publics</value></data>
+  <data name="Privilege_chat_delete_public_chats" xml:space="preserve"><value>Supprimer des chats publics</value></data>
+  <data name="Privilege_chat_kick_users" xml:space="preserve"><value>Exclure d’une discussion</value></data>
   <data name="Privilege_chat_set_topic" xml:space="preserve"><value>Changer le sujet</value></data>
   <data name="Privilege_events_view_events" xml:space="preserve"><value>Voir l’historique du serveur</value></data>
   <data name="Privilege_file_access_all_dropboxes" xml:space="preserve"><value>Ouvrir toutes les boîtes de dépôt</value></data>
@@ -589,18 +589,18 @@
   <data name="Act_message_broadcasted" xml:space="preserve"><value>A envoyé une annonce</value></data>
   <data name="Act_board_got_boards" xml:space="preserve"><value>A ouvert les forums</value></data>
   <data name="Act_board_got_threads" xml:space="preserve"><value>A ouvert un forum</value></data>
-  <data name="Act_board_got_thread" xml:space="preserve"><value>A lu une discussion</value></data>
+  <data name="Act_board_got_thread" xml:space="preserve"><value>A lu un fil</value></data>
   <data name="Act_board_added_board" xml:space="preserve"><value>A créé un forum</value></data>
   <data name="Act_board_renamed_board" xml:space="preserve"><value>A renommé un forum</value></data>
   <data name="Act_board_moved_board" xml:space="preserve"><value>A déplacé un forum</value></data>
   <data name="Act_board_deleted_board" xml:space="preserve"><value>A supprimé un forum</value></data>
   <data name="Act_board_got_board_info" xml:space="preserve"><value>A regardé les droits d’un forum</value></data>
   <data name="Act_board_set_board_info" xml:space="preserve"><value>A changé les droits d’un forum</value></data>
-  <data name="Act_board_added_thread" xml:space="preserve"><value>A ouvert une discussion</value></data>
-  <data name="Act_board_edited_thread" xml:space="preserve"><value>A modifié une discussion</value></data>
-  <data name="Act_board_moved_thread" xml:space="preserve"><value>A déplacé une discussion</value></data>
-  <data name="Act_board_deleted_thread" xml:space="preserve"><value>A supprimé une discussion</value></data>
-  <data name="Act_board_added_post" xml:space="preserve"><value>A répondu à une discussion</value></data>
+  <data name="Act_board_added_thread" xml:space="preserve"><value>A ouvert un fil</value></data>
+  <data name="Act_board_edited_thread" xml:space="preserve"><value>A modifié un fil</value></data>
+  <data name="Act_board_moved_thread" xml:space="preserve"><value>A déplacé un fil</value></data>
+  <data name="Act_board_deleted_thread" xml:space="preserve"><value>A supprimé un fil</value></data>
+  <data name="Act_board_added_post" xml:space="preserve"><value>A répondu à un fil</value></data>
   <data name="Act_board_edited_post" xml:space="preserve"><value>A modifié un message</value></data>
   <data name="Act_board_deleted_post" xml:space="preserve"><value>A supprimé un message</value></data>
   <data name="Act_board_searched" xml:space="preserve"><value>A cherché dans les forums</value></data>
@@ -708,14 +708,14 @@
   <data name="BoardMenu_Rights" xml:space="preserve"><value>Droits…</value></data>
   <data name="BoardMenu_Delete" xml:space="preserve"><value>Supprimer…</value></data>
   <data name="Board_DeleteTitle" xml:space="preserve"><value>Supprimer le forum « {0} » ?</value></data>
-  <data name="Board_DeleteText" xml:space="preserve"><value>Toutes ses discussions disparaissent avec lui, pour tout le monde. C’est définitif.</value></data>
+  <data name="Board_DeleteText" xml:space="preserve"><value>Tous ses fils disparaissent avec lui, pour tout le monde. C’est définitif.</value></data>
   <data name="ThreadMenu_Move" xml:space="preserve"><value>Déplacer dans un autre forum…</value></data>
   <data name="PlaceDialog.PrimaryButtonText" xml:space="preserve"><value>Déplacer</value></data>
   <data name="PlaceDialog.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
   <data name="PlaceDialog_Title" xml:space="preserve"><value>Déplacer « {0} »</value></data>
   <data name="Place_List.Header" xml:space="preserve"><value>Vers</value></data>
-  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ordre des discussions</value></data>
-  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ordre des discussions</value></data>
+  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ordre des fils</value></data>
+  <data name="Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ordre des fils</value></data>
   <data name="Order_LastAnswer" xml:space="preserve"><value>Dernière réponse d’abord</value></data>
   <data name="Order_Newest" xml:space="preserve"><value>Les plus récentes d’abord</value></data>
   <data name="Order_Subject" xml:space="preserve"><value>Par titre</value></data>
@@ -742,9 +742,9 @@
   <data name="Messages_Announcements.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Annonces</value></data>
   <data name="Chat_KeptFiles" xml:space="preserve"><value>Joint : {0}</value></data>
   <data name="Transcript_Older.Content" xml:space="preserve"><value>Messages précédents</value></data>
-  <data name="Preferences_Chats.Text" xml:space="preserve"><value>Salons</value></data>
+  <data name="Preferences_Chats.Text" xml:space="preserve"><value>Discussions</value></data>
   <data name="Preferences_Smileys.Header" xml:space="preserve"><value>Changer :) en emoji</value></data>
-  <data name="Preferences_Keeps.Header" xml:space="preserve"><value>Garder les salons publics sur cet ordinateur</value></data>
+  <data name="Preferences_Keeps.Header" xml:space="preserve"><value>Garder les chats publics sur cet ordinateur</value></data>
   <data name="Preferences_KeepsAbout.Text" xml:space="preserve"><value>Chiffrés pour votre compte Windows. Ceux qui y parlent ne savent pas que vous les gardez.</value></data>
   <data name="Preferences_ForgetChats.Content" xml:space="preserve"><value>Effacer ce qui est gardé</value></data>
   <data name="Tracker_Detail" xml:space="preserve"><value>{0} personnes, {1} fichiers, {2}</value></data>
@@ -846,7 +846,7 @@
   <data name="Preferences_Title" xml:space="preserve"><value>Réglages</value></data>
   <data name="Preferences_PageYou.Content" xml:space="preserve"><value>Vous</value></data>
   <data name="Preferences_PageNotices.Content" xml:space="preserve"><value>Notifications</value></data>
-  <data name="Preferences_PageChats.Content" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Preferences_PageChats.Content" xml:space="preserve"><value>Discussions</value></data>
   <data name="Preferences_PageDownloads.Content" xml:space="preserve"><value>Transferts</value></data>
   <data name="Preferences_PageAbout.Content" xml:space="preserve"><value>À propos</value></data>
   <data name="Preferences_PageAboutTitle.Text" xml:space="preserve"><value>À propos de Wired</value></data>
@@ -862,7 +862,7 @@
   <data name="File_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Parties</value></data>
   <data name="File_TabGeneral.Text" xml:space="preserve"><value>Général</value></data>
   <data name="File_TabRights.Text" xml:space="preserve"><value>Droits</value></data>
-  <data name="Thread_New" xml:space="preserve"><value>Nouveau sujet</value></data>
+  <data name="Thread_New" xml:space="preserve"><value>Nouveau fil</value></data>
   <data name="Thread_Publish" xml:space="preserve"><value>Publier</value></data>
   <data name="Picture_Save.Content" xml:space="preserve"><value>Enregistrer dans Téléchargements</value></data>
   <data name="Tracker_Title" xml:space="preserve"><value>Annuaires</value></data>
@@ -871,7 +871,7 @@
   <data name="Settings_PartTransfers.Text" xml:space="preserve"><value>Transferts</value></data>
   <data name="Settings_PartTrackers.Text" xml:space="preserve"><value>Annuaires</value></data>
   <data name="PrivilegeGroup_basic" xml:space="preserve"><value>Essentiel</value></data>
-  <data name="PrivilegeGroup_chat" xml:space="preserve"><value>Salons</value></data>
+  <data name="PrivilegeGroup_chat" xml:space="preserve"><value>Discussions</value></data>
   <data name="PrivilegeGroup_files" xml:space="preserve"><value>Fichiers</value></data>
   <data name="PrivilegeGroup_messages" xml:space="preserve"><value>Messages</value></data>
   <data name="PrivilegeGroup_transfers" xml:space="preserve"><value>Transferts</value></data>
@@ -1032,14 +1032,14 @@
   <data name="Keys_Recall" xml:space="preserve"><value>En écrivant : ce que vous avez déjà envoyé</value></data>
   <data name="Keys_React" xml:space="preserve"><value>Sur un message : réagir</value></data>
   <data name="Keys_Fold" xml:space="preserve"><value>Sur un forum ou un dossier : déplier, replier, ou changer de colonne</value></data>
-  <data name="SmartBoard_WordsAbout.Text" xml:space="preserve"><value>Cherche dans le titre et dans tous les messages d’un sujet. Plusieurs mots : tous, dans n’importe quel ordre.</value></data>
+  <data name="SmartBoard_WordsAbout.Text" xml:space="preserve"><value>Cherche dans le titre et dans tous les messages d’un fil. Plusieurs mots : tous, dans n’importe quel ordre.</value></data>
   <data name="SmartBoard_Refine.Text" xml:space="preserve"><value>Pour préciser</value></data>
-  <data name="SmartBoard_OneReadWords" xml:space="preserve"><value>Aucun sujet non lu ne contient « {0} ». Un sujet qui le contient est lu.</value></data>
-  <data name="SmartBoard_ReadWords" xml:space="preserve"><value>Aucun sujet non lu ne contient « {0} ». {1} sujets qui le contiennent sont lus.</value></data>
-  <data name="SmartBoard_OneReadAll" xml:space="preserve"><value>Aucun sujet non lu ne correspond : {0}. Un sujet qui correspond est lu.</value></data>
-  <data name="SmartBoard_ReadAll" xml:space="preserve"><value>Aucun sujet non lu ne correspond : {0}. {1} qui correspondent sont lus.</value></data>
-  <data name="SmartBoard_NoneWords" xml:space="preserve"><value>Aucun sujet de ce serveur ne contient « {0} ».</value></data>
-  <data name="SmartBoard_NoneAll" xml:space="preserve"><value>Aucun sujet de ce serveur ne correspond : {0}.</value></data>
+  <data name="SmartBoard_OneReadWords" xml:space="preserve"><value>Aucun fil non lu ne contient « {0} ». Un fil qui le contient est lu.</value></data>
+  <data name="SmartBoard_ReadWords" xml:space="preserve"><value>Aucun fil non lu ne contient « {0} ». {1} fils qui le contiennent sont lus.</value></data>
+  <data name="SmartBoard_OneReadAll" xml:space="preserve"><value>Aucun fil non lu ne correspond : {0}. Un fil qui correspond est lu.</value></data>
+  <data name="SmartBoard_ReadAll" xml:space="preserve"><value>Aucun fil non lu ne correspond : {0}. {1} qui correspondent sont lus.</value></data>
+  <data name="SmartBoard_NoneWords" xml:space="preserve"><value>Aucun fil de ce serveur ne contient « {0} ».</value></data>
+  <data name="SmartBoard_NoneAll" xml:space="preserve"><value>Aucun fil de ce serveur ne correspond : {0}.</value></data>
   <data name="SmartBoard_ShowRead" xml:space="preserve"><value>Montrer aussi les lus</value></data>
   <data name="SmartBoard_SaysWords" xml:space="preserve"><value>contient « {0} »</value></data>
   <data name="SmartBoard_SaysSubject" xml:space="preserve"><value>titre : {0}</value></data>
@@ -1245,17 +1245,17 @@
   <data name="Happening_Mentioned" xml:space="preserve"><value>Mention dans une discussion</value></data>
   <data name="Happening_MentionedOnBoard" xml:space="preserve"><value>Mention sur un forum</value></data>
   <data name="Happening_Watched" xml:space="preserve"><value>Message qui contient un mot surveillé</value></data>
-  <data name="Happening_Invited" xml:space="preserve"><value>Invitation à un salon privé</value></data>
+  <data name="Happening_Invited" xml:space="preserve"><value>Invitation à une discussion privée</value></data>
   <data name="Happening_Announced" xml:space="preserve"><value>Annonce</value></data>
-  <data name="Happening_ChatSaid" xml:space="preserve"><value>Tout message d’un salon</value></data>
-  <data name="Happening_ChatReacted" xml:space="preserve"><value>Réaction dans un salon</value></data>
-  <data name="Happening_Posted" xml:space="preserve"><value>Nouveau sujet ou réponse dans les forums</value></data>
+  <data name="Happening_ChatSaid" xml:space="preserve"><value>Tout message d’une discussion</value></data>
+  <data name="Happening_ChatReacted" xml:space="preserve"><value>Réaction dans une discussion</value></data>
+  <data name="Happening_Posted" xml:space="preserve"><value>Nouveau fil ou réponse dans les forums</value></data>
   <data name="Happening_PostReacted" xml:space="preserve"><value>Réaction dans les forums</value></data>
   <data name="Happening_TransferDone" xml:space="preserve"><value>Transfert terminé</value></data>
   <data name="Happening_TransferStarted" xml:space="preserve"><value>Transfert commencé</value></data>
   <data name="Happening_ServerLost" xml:space="preserve"><value>Serveur coupé</value></data>
   <data name="Happening_ServerOnline" xml:space="preserve"><value>Serveur connecté</value></data>
-  <data name="Happening_Fault" xml:space="preserve"><value>Erreur, ou exclusion d’un salon</value></data>
+  <data name="Happening_Fault" xml:space="preserve"><value>Erreur, ou exclusion d’une discussion</value></data>
   <data name="Happening_Arrived" xml:space="preserve"><value>Quelqu’un arrive</value></data>
   <data name="Happening_Left" xml:space="preserve"><value>Quelqu’un part</value></data>
   <data name="Happening_Renamed" xml:space="preserve"><value>Quelqu’un change de nom</value></data>
@@ -1322,14 +1322,14 @@
   <data name="Thread_Keep.Text" xml:space="preserve"><value>Fichiers de ce message</value></data>
   <data name="Chat_AtStartItem.Text" xml:space="preserve"><value>Rejoindre à la connexion</value></data>
   <data name="Archive_Title" xml:space="preserve"><value>Historique des discussions</value></data>
-  <data name="Archive_Where.Header" xml:space="preserve"><value>Salon</value></data>
-  <data name="Archive_Search.PlaceholderText" xml:space="preserve"><value>Chercher dans ce salon</value></data>
-  <data name="Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chercher dans ce salon</value></data>
+  <data name="Archive_Where.Header" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Archive_Search.PlaceholderText" xml:space="preserve"><value>Chercher dans cette discussion</value></data>
+  <data name="Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chercher dans cette discussion</value></data>
   <data name="Archive_Days.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Jours</value></data>
   <data name="Archive_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ce qui a été dit</value></data>
   <data name="Archive_Looking" xml:space="preserve"><value>Lecture de ce qui a été gardé…</value></data>
-  <data name="Archive_NotFound" xml:space="preserve"><value>Aucun jour de ce salon ne contient « {0} ».</value></data>
-  <data name="Archive_None" xml:space="preserve"><value>Rien n’a encore été gardé de ce salon.</value></data>
+  <data name="Archive_NotFound" xml:space="preserve"><value>Aucun jour de cette discussion ne contient « {0} ».</value></data>
+  <data name="Archive_None" xml:space="preserve"><value>Rien n’a encore été gardé de cette discussion.</value></data>
   <data name="Archive_NotKept" xml:space="preserve"><value>Les discussions ne sont pas gardées sur cet ordinateur. Cela se change dans les réglages, page « Discussions ».</value></data>
   <data name="ChatMenu_History" xml:space="preserve"><value>Historique…</value></data>
   <data name="Reason_files_not_changed" xml:space="preserve"><value>Le texte est modifié, pas ses fichiers : ce serveur est antérieur à la 3.0 bêta 28, et ne sait pas le faire.</value></data>
@@ -1338,7 +1338,7 @@
   <data name="Transfers_GiveUp" xml:space="preserve"><value>Abandonner ? Ce qui est déjà arrivé est jeté.</value></data>
   <data name="Transfers_GiveUpMany" xml:space="preserve"><value>Abandonner {0} transferts ? Ce qui est déjà arrivé est jeté.</value></data>
   <data name="Transfers_GiveUpButton" xml:space="preserve"><value>Abandonner</value></data>
-  <data name="HitMenu_Open" xml:space="preserve"><value>Voir dans son sujet</value></data>
+  <data name="HitMenu_Open" xml:space="preserve"><value>Voir dans son fil</value></data>
   <data name="Server_Apart" xml:space="preserve"><value>dans sa fenêtre</value></data>
   <data name="Menu_Apart.Text" xml:space="preserve"><value>Ouvrir dans sa fenêtre</value></data>
   <data name="Menu_Back.Text" xml:space="preserve"><value>Remettre dans la fenêtre principale</value></data>
@@ -1445,12 +1445,12 @@
   <data name="PrivilegeHelp_user_ban_users" xml:space="preserve"><value>Déconnecte quelqu’un et refuse son adresse pour un temps ou pour toujours.</value></data>
   <data name="PrivilegeHelp_user_cannot_be_disconnected" xml:space="preserve"><value>Personne ne peut déconnecter, exclure ou bannir ce compte : à garder aux administrateurs.</value></data>
   <data name="PrivilegeHelp_user_get_users" xml:space="preserve"><value>Ouvre le moniteur : qui est connecté, d’où, et ce qu’il fait.</value></data>
-  <data name="PrivilegeHelp_chat_kick_users" xml:space="preserve"><value>Fait quitter le salon public à quelqu’un, qui reste connecté.</value></data>
-  <data name="PrivilegeHelp_chat_set_topic" xml:space="preserve"><value>Change le sujet affiché en haut d’un salon.</value></data>
-  <data name="PrivilegeHelp_chat_create_chats" xml:space="preserve"><value>Invite des personnes dans un salon que seules elles voient.</value></data>
-  <data name="PrivilegeHelp_chat_create_public_chats" xml:space="preserve"><value>Ajoute un salon que tout le monde peut rejoindre.</value></data>
-  <data name="PrivilegeHelp_chat_delete_public_chats" xml:space="preserve"><value>Supprime un salon public et ce qui s’y est dit.</value></data>
-  <data name="PrivilegeHelp_chat_add_reactions" xml:space="preserve"><value>Ajoute un emoji sous un message d’un salon.</value></data>
+  <data name="PrivilegeHelp_chat_kick_users" xml:space="preserve"><value>Fait quitter le chat public à quelqu’un, qui reste connecté.</value></data>
+  <data name="PrivilegeHelp_chat_set_topic" xml:space="preserve"><value>Change le sujet affiché en haut d’une discussion.</value></data>
+  <data name="PrivilegeHelp_chat_create_chats" xml:space="preserve"><value>Invite des personnes dans une discussion que seules elles voient.</value></data>
+  <data name="PrivilegeHelp_chat_create_public_chats" xml:space="preserve"><value>Ajoute un chat public que tout le monde peut rejoindre.</value></data>
+  <data name="PrivilegeHelp_chat_delete_public_chats" xml:space="preserve"><value>Supprime un chat public et ce qui s’y est dit.</value></data>
+  <data name="PrivilegeHelp_chat_add_reactions" xml:space="preserve"><value>Ajoute un emoji sous un message d’une discussion.</value></data>
   <data name="PrivilegeHelp_message_send_messages" xml:space="preserve"><value>Écrit à une personne à la fois.</value></data>
   <data name="PrivilegeHelp_message_send_offline_messages" xml:space="preserve"><value>Écrit à un compte qui n’est pas connecté ; il les lit à son retour.</value></data>
   <data name="PrivilegeHelp_user_list_offline_users" xml:space="preserve"><value>Liste les comptes qui ne sont pas connectés, pour leur écrire.</value></data>
@@ -1582,7 +1582,7 @@
   <data name="Dashboard_Open_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="Chat_ActionMenu" xml:space="preserve"><value>Discuter…</value></data>
   <data name="Chat_CopyLink" xml:space="preserve"><value>Copier le lien</value></data>
-  <data name="Chat_AboutThread" xml:space="preserve"><value>Discuter de ce thread</value></data>
+  <data name="Chat_AboutThread" xml:space="preserve"><value>Discuter de ce fil</value></data>
   <data name="Chat_AboutPost" xml:space="preserve"><value>Discuter de ce post</value></data>
   <data name="Chat_AboutFile" xml:space="preserve"><value>Discuter de ce fichier</value></data>
   <data name="Chat_AboutFolder" xml:space="preserve"><value>Discuter de ce dossier</value></data>
@@ -1607,11 +1607,11 @@
   <data name="Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter de ce post dans un chat ou par message privé</value></data>
   <data name="Files_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Discuter</value></data>
   <data name="Files_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Discuter</value></data>
-  <data name="Card_Thread" xml:space="preserve"><value>Thread</value></data>
-  <data name="Card_ThreadBy" xml:space="preserve"><value>Thread de {0} · {1}</value></data>
+  <data name="Card_Thread" xml:space="preserve"><value>Fil</value></data>
+  <data name="Card_ThreadBy" xml:space="preserve"><value>Fil de {0} · {1}</value></data>
   <data name="Card_PostBy" xml:space="preserve"><value>Post de {0} · {1}</value></data>
   <data name="Card_ShowInFiles" xml:space="preserve"><value>Afficher dans Fichiers</value></data>
-  <data name="Card_OpenThread" xml:space="preserve"><value>Ouvrir le thread</value></data>
+  <data name="Card_OpenThread" xml:space="preserve"><value>Ouvrir le fil</value></data>
   <data name="Card_OpenPost" xml:space="preserve"><value>Ouvrir le post</value></data>
   <data name="Card_NotAvailable" xml:space="preserve"><value>Contenu non accessible</value></data>
   <data name="Card_NotAllowedFile" xml:space="preserve"><value>Vous n’avez pas le droit de voir ce fichier.</value></data>
@@ -1625,7 +1625,7 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Chercher dans les discussions, messages, forums, fichiers, personnes…</value></data>
   <data name="Search_Servers" xml:space="preserve"><value>Serveurs</value></data>
   <data name="Search_People" xml:space="preserve"><value>Personnes</value></data>
-  <data name="Search_Chats" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Search_Chats" xml:space="preserve"><value>Discussions</value></data>
   <data name="Search_Messages" xml:space="preserve"><value>Messages</value></data>
   <data name="Search_Boards" xml:space="preserve"><value>Forums</value></data>
   <data name="Search_Files" xml:space="preserve"><value>Fichiers</value></data>
@@ -1647,10 +1647,10 @@
   <data name="Search_ActShowInChat" xml:space="preserve"><value>Afficher dans la discussion</value></data>
   <data name="Search_ActHistory" xml:space="preserve"><value>Historique des discussions</value></data>
   <data name="Search_ActShowMessage" xml:space="preserve"><value>Afficher le message</value></data>
-  <data name="Search_ActOpenThread" xml:space="preserve"><value>Ouvrir le sujet</value></data>
+  <data name="Search_ActOpenThread" xml:space="preserve"><value>Ouvrir le fil</value></data>
   <data name="Search_ActOpenPost" xml:space="preserve"><value>Ouvrir le post</value></data>
   <data name="Search_ActShowInFiles" xml:space="preserve"><value>Afficher dans Fichiers</value></data>
-  <data name="Search_ActPrivateChat" xml:space="preserve"><value>Salon privé</value></data>
+  <data name="Search_ActPrivateChat" xml:space="preserve"><value>Discussion privée</value></data>
   <data name="Search_ActChatAbout" xml:space="preserve"><value>Discuter…</value></data>
   <data name="Search_ActDownload" xml:space="preserve"><value>Télécharger</value></data>
   <data name="Search_FactAddress" xml:space="preserve"><value>Adresse</value></data>
@@ -1663,8 +1663,8 @@
   <data name="Search_FactTopic" xml:space="preserve"><value>Sujet</value></data>
   <data name="Search_FactPeople" xml:space="preserve"><value>Personnes</value></data>
   <data name="Search_FactKind" xml:space="preserve"><value>Type</value></data>
-  <data name="Search_PrivateChat" xml:space="preserve"><value>Salon privé</value></data>
-  <data name="Search_PublicChat" xml:space="preserve"><value>Salon public</value></data>
+  <data name="Search_PrivateChat" xml:space="preserve"><value>Discussion privée</value></data>
+  <data name="Search_PublicChat" xml:space="preserve"><value>Chat public</value></data>
   <data name="Search_FactMessages" xml:space="preserve"><value>Messages</value></data>
   <data name="Search_Last" xml:space="preserve"><value>Dernier message</value></data>
   <data name="Search_FactPath" xml:space="preserve"><value>Chemin</value></data>
