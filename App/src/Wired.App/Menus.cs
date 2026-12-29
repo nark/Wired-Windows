@@ -94,6 +94,7 @@ internal sealed class Menus
         ["edit.copy_link"] = new(() => view.Selection() is not null, () => { if (Server is { } server && view.Selection() is { } item) Desk.Copy(server.LinkTo(item.Link)); }),
         ["edit.chat_about"] = new(() => Server is { IsOnline: true } && view.Selection() is not null, view.ChatAboutSelection),
         ["edit.find"] = new(() => Server is not null && model.CanConnect, view.FocusSearch),
+        ["edit.search_everywhere"] = new(() => model.CanConnect, Desk.ShowSearch),
 
         ["view.section.chats"] = new(() => MayShow(Section.Chat), () => Show(Section.Chat)),
         ["view.section.messages"] = new(() => MayShow(Section.Messages), () => Show(Section.Messages)),

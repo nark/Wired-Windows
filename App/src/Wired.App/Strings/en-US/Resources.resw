@@ -1620,4 +1620,59 @@
   <data name="Card_PostGone" xml:space="preserve"><value>This post no longer exists</value></data>
   <data name="Card_Download.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Download</value></data>
   <data name="ChatAbout_Recipient.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recipient</value></data>
+  <data name="KeysPage_SearchAnywhere.Header" xml:space="preserve"><value>Search Everywhere from any program</value></data>
+  <data name="Search_Title" xml:space="preserve"><value>Search Everywhere</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Search chats, messages, boards, files, people…</value></data>
+  <data name="Search_Servers" xml:space="preserve"><value>Servers</value></data>
+  <data name="Search_People" xml:space="preserve"><value>People</value></data>
+  <data name="Search_Chats" xml:space="preserve"><value>Chat</value></data>
+  <data name="Search_Messages" xml:space="preserve"><value>Messages</value></data>
+  <data name="Search_Boards" xml:space="preserve"><value>Boards</value></data>
+  <data name="Search_Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Search_All" xml:space="preserve"><value>All</value></data>
+  <data name="Search_AllServers" xml:space="preserve"><value>All servers</value></data>
+  <data name="Search_ServerFilter" xml:space="preserve"><value>Server</value></data>
+  <data name="Search_Looking" xml:space="preserve"><value>Searching…</value></data>
+  <data name="Search_TypeMore" xml:space="preserve"><value>Type at least two letters.</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>No results</value></data>
+  <data name="Search_ShowAll" xml:space="preserve"><value>Show all {0}</value></data>
+  <data name="Search_Empty" xml:space="preserve"><value>Search every connected server at once: chats, private messages, boards, files, people, favourites. The private messages and the chats kept on this computer are searched too, connected or not.</value></data>
+  <data name="Search_Recent" xml:space="preserve"><value>Recent searches</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Search_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Search_Favourite" xml:space="preserve"><value>Favourite</value></data>
+  <data name="Search_ActShow" xml:space="preserve"><value>Show</value></data>
+  <data name="Search_ActConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Search_ActMessage" xml:space="preserve"><value>Send a message</value></data>
+  <data name="Search_ActShowInChat" xml:space="preserve"><value>Show in the chat</value></data>
+  <data name="Search_ActHistory" xml:space="preserve"><value>Chat history</value></data>
+  <data name="Search_ActShowMessage" xml:space="preserve"><value>Show the message</value></data>
+  <data name="Search_ActOpenThread" xml:space="preserve"><value>Open the thread</value></data>
+  <data name="Search_ActOpenPost" xml:space="preserve"><value>Open the post</value></data>
+  <data name="Search_ActShowInFiles" xml:space="preserve"><value>Show in Files</value></data>
+  <data name="Search_ActPrivateChat" xml:space="preserve"><value>Private chat</value></data>
+  <data name="Search_ActChatAbout" xml:space="preserve"><value>Chat…</value></data>
+  <data name="Search_ActDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="Search_FactAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="Search_FactLogin" xml:space="preserve"><value>Login</value></data>
+  <data name="Search_FactState" xml:space="preserve"><value>State</value></data>
+  <data name="Search_FactAbout" xml:space="preserve"><value>About</value></data>
+  <data name="Search_FactStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Search_FactIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="Search_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Search_FactTopic" xml:space="preserve"><value>Topic</value></data>
+  <data name="Search_FactPeople" xml:space="preserve"><value>People</value></data>
+  <data name="Search_FactKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Search_PrivateChat" xml:space="preserve"><value>Private chat</value></data>
+  <data name="Search_PublicChat" xml:space="preserve"><value>Public chat</value></data>
+  <data name="Search_FactMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="Search_Last" xml:space="preserve"><value>Last message</value></data>
+  <data name="Search_FactPath" xml:space="preserve"><value>Path</value></data>
+  <data name="Search_FactSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Search_Items" xml:space="preserve"><value>{0} items</value></data>
+  <data name="Search_FactModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Search_AnywhereNote" xml:space="preserve"><value>{0} opens the search even when Wired is not in front.</value></data>
+  <data name="Search_AnywhereNone" xml:space="preserve"><value>Search Everywhere has no shortcut: give it one above.</value></data>
+  <data name="Search_AnywhereTaken" xml:space="preserve"><value>Windows refused: {0} is already used by another program. Choose another shortcut for Search Everywhere above, then try again.</value></data>
+  <data name="Search_AnywhereRefused" xml:space="preserve"><value>Windows refused {0} for the whole system.</value></data>
 </root>

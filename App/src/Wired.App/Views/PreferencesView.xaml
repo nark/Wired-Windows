@@ -110,6 +110,10 @@
           <TextBlock x:Name="NoKeyFound" x:Uid="KeysPage_NoneFound" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="Collapsed" />
           <Button x:Name="ResetKeys" x:Uid="KeysPage_ResetAll" />
           <StackPanel Style="{StaticResource CardStack}">
+            <ToggleSwitch x:Name="SearchAnywhere" x:Uid="KeysPage_SearchAnywhere" />
+            <TextBlock x:Name="SearchAnywhereNote" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Style="{StaticResource CardStack}">
             <TextBlock x:Uid="KeysPage_Others" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel x:Name="KeyRows" Spacing="8" />
           </StackPanel>

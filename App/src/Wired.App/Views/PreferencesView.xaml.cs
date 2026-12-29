@@ -37,6 +37,14 @@ public sealed partial class PreferencesView : UserControl, ISheet
         Licences.Visibility = Paint.ShownIf(Directory.Exists(LicencesPath));
         foreach (var (keys, what) in OtherKeys) KeyRows.Children.Add(Row(Desk.Texts.Format("Keys_Press", keys), Desk.Texts[what]));
         keyboard = new(model.Shortcuts, KeyMenus, KeySearch, NoKeyFound, ResetKeys, this);
+        ShowAnywhere();
+        SearchAnywhere.Toggled += (_, _) =>
+        {
+            if (SearchAnywhere.IsOn == model.Preferences.SearchesFromAnywhere) return;
+            model.Preferences = model.Preferences with { SearchesFromAnywhere = SearchAnywhere.IsOn };
+            SystemShortcut.Refresh(isAsked: true);
+        };
+        SystemShortcut.Changed += ShowAnywhere;
         Pages.SelectedItem = Pages.MenuItems[0];
         Show();
         foreach (var choice in new[] { Notifies, ShowsText, WebPictures, Smileys, Keeps }) choice.Toggled += (_, _) => Take();
@@ -90,6 +98,13 @@ public sealed partial class PreferencesView : UserControl, ISheet
     ];
 
     private readonly KeyboardPage keyboard;
+
+    /// <summary>Search Everywhere from any program: as it is, and why Windows refused it.</summary>
+    private void ShowAnywhere()
+    {
+        SearchAnywhere.IsOn = model.Preferences.SearchesFromAnywhere;
+        SearchAnywhereNote.Text = SystemShortcut.Note();
+    }
     bool ISheet.KeepsEscape => keyboard.IsListening;
 
     private static Grid Row(string keys, string what)
@@ -105,7 +120,7 @@ public sealed partial class PreferencesView : UserControl, ISheet
     public event Action? Done;
 #pragma warning restore CS0067
     /// <summary>Closed in the middle of a word: what was written counts.</summary>
-    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); keyboard.Gone(); }
+    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); keyboard.Gone(); SystemShortcut.Changed -= ShowAnywhere; }
 
     private void PageChosen(NavigationView sender, NavigationViewSelectionChangedEventArgs e)
     {

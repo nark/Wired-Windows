@@ -69,6 +69,10 @@ internal static class Desk
         using var _ = Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = false });
     }
 
+    /// <summary>The panel of Search Everywhere, shown or put away.</summary>
+    public static event Action? SearchAsked;
+    public static void ShowSearch() => SearchAsked?.Invoke();
+
     /// <summary>The main window, whatever was over it.</summary>
     public static event Action? ForwardAsked;
     public static void ComeForward() => ForwardAsked?.Invoke();

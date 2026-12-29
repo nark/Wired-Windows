@@ -101,6 +101,14 @@ internal sealed class Hands
     public void LookAtTransfers() => lookAtTransfers();
     public void ShowTransfers() => Sheet.Show("transfers", 620, 520, () => new TransfersView(model.Transfers, isApart: true));
     public void ShowHistory(ChatModel? chat) => Sheet.Show("history", 900, 640, () => new ArchiveView(new ArchiveModel(model, Server, chat is { IsPrivate: false } ? chat.Id : 1)));
+    /// <summary>From Search Everywhere: a day of a chat, with the words found in it.</summary>
+    public void ShowHistory(ServerModel server, uint chat, DateOnly day, string words)
+    {
+        Sheet.Show("history", 900, 640, () => new ArchiveView(new ArchiveModel(model, server, chat)));
+        Sheet.Find<ArchiveView>("history")?.Model.GoTo(server, chat, day, words);
+    }
+    /// <summary>A thread or a post, said in a chat or in a message.</summary>
+    public async void ChatAbout(ServerModel server, SharedItem item) => await Ask(new ChatAboutDialog(new ChatAbout(server, item)));
     public void Edit(ServerDraft draft)
     {
         if (model.CanConnect) Sheet.Show($"server:{(draft.IsNew ? draft.Address : draft.Id)}", 560, 700, () => new ServerEditor(draft, model.Save, model.ConnectOnly));
@@ -154,7 +162,7 @@ internal sealed class Hands
             var (title, text) = post.HasSubject ? (texts["DeleteThread_Title"], texts["DeleteThread_Text"]) : (texts["DeletePost_Title"], texts["DeletePost_Text"]);
             if (await IsSure(title, text, texts["Delete_Button"])) post.Delete(Refused);
         };
-        view.ChatAboutAsked += async (server, item) => await Ask(new ChatAboutDialog(new ChatAbout(server, item)));
+        view.ChatAboutAsked += ChatAbout;
         view.NewThreadAsked += boards => Sheet.Show($"thread:{boards.GetHashCode()}:{boards.SelectedBoard?.Path}", 640, 560, () => new PostEditor(boards));
     }
 

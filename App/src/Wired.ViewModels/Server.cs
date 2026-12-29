@@ -125,6 +125,8 @@ public sealed class ServerModel : Observable
     internal event Action? StateTold;
     public TransfersModel Transfers { get; }
     public TalkSearch ChatSearch { get; }
+    /// <summary>What a search of the boards or of the files gave, for Search Everywhere too.</summary>
+    internal event Action<BridgeEvent>? Found;
     public TalkSearch MessageSearch { get; }
     public TransfersCenter AllTransfers => app.Transfers;
     public bool HasTransfers => Transfers.HasRunning;
@@ -723,9 +725,9 @@ public sealed class ServerModel : Observable
             case FilesEvent e: Sharing.Apply(e); Files.Apply(e); break;
             case FilesChangedEvent e: Files.Apply(e); break;
             case FilesInfoEvent e: Sharing.Apply(e); Files.Apply(e); break;
-            case FilesFoundEvent e: Files.Apply(e); break;
+            case FilesFoundEvent e: Files.Apply(e); Found?.Invoke(e); break;
             case FilesPreviewedEvent e: Files.Apply(e); break;
-            case BoardsFoundEvent e: Boards.Apply(e); break;
+            case BoardsFoundEvent e: Boards.Apply(e); Found?.Invoke(e); break;
             case TransferEvent e: Transfers.Apply(e); break;
             case AttachmentShownEvent e: Apply(e); break;
             case AttachmentSavedEvent e: Each(e.Attachment, model => model.Saved(e.Path)); break;

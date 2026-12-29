@@ -40,6 +40,15 @@ public sealed partial class MainWindow : Window
         Hands = new(model, this, () => Desktop.Hands.ComeForward(this), Root, Problem, Shown, LookAtTransfers);
         Openings = new(model, Hands, Root, App.Links is { } links ? new(model, links) : null);
         Menus = new(model, Hands, Shown, this, Root, MenuStrip, Close, Move);
+        // Search Everywhere shows what it found in the window of its server.
+        var searching = new SearchActions(model)
+        {
+            ChatAbout = (server, item) => Openings.Of(server).ChatAbout(server, item),
+            History = Hands.ShowHistory,
+            DownloadFolder = () => Desk.Downloads,
+        };
+        Desk.SearchAsked += () => QuickSearchWindow.Toggle(model, searching);
+        SystemShortcut.Start(model, WinRT.Interop.WindowNative.GetWindowHandle(this), () => QuickSearchWindow.Toggle(model, searching));
         Desk.Quit = Close;
         Desk.ServerAsked += link => model.Follow(link.OriginalString);
         Desk.SharedAsked += address => model.FollowShared(address);
@@ -95,6 +104,8 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             Menus.Gone();
+            SystemShortcut.Stop();
+            QuickSearchWindow.End();
             NetworkInformation.NetworkStatusChanged -= network;
             PowerManager.SystemSuspendStatusChanged -= power;
             Openings.CloseAll();

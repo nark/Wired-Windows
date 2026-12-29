@@ -99,6 +99,14 @@ public sealed record Preferences
     public IReadOnlyDictionary<string, string> Shortcuts { get; init; } = NoShortcuts;
     private static readonly Dictionary<string, string> NoShortcuts = [];
 
+    // Search Everywhere
+    /// <summary>Its shortcut opens it even when another program is in front. Not unless it is asked for: Windows gives that key to Wired alone.</summary>
+    public bool SearchesFromAnywhere { get; init; }
+    /// <summary>The last searches that led somewhere, the last first.</summary>
+    public IReadOnlyList<string> RecentSearches { get; init; } = [];
+    /// <summary>Where its window was, as the user moved and pulled it.</summary>
+    public WindowPlace? SearchPlace { get; init; }
+
     // The updates
     public bool ChecksUpdates { get; init; } = true;
     /// <summary>Null: as the version that runs.</summary>

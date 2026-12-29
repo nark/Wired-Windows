@@ -35,7 +35,7 @@ public sealed class ArchiveModel : Observable
     }
 
     /// <summary>Those that were seen, and the main one, which every server has.</summary>
-    private static IEnumerable<ArchiveRoom> RoomsOf(ServerModel server)
+    internal static IEnumerable<ArchiveRoom> RoomsOf(ServerModel server)
     {
         var start = $"{server.Saved.Id:N}/";
         var known = server.App.Preferences.KnownChats.Where(line => line.StartsWith(start, StringComparison.Ordinal)).Select(line => line[start.Length..].Split('/', 2))
@@ -65,9 +65,22 @@ public sealed class ArchiveModel : Observable
     private static bool Fits(KeptLine line, string[] wanted) => wanted.Length > 0 && wanted.All(word => line.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase) || line.Nick.Contains(word, StringComparison.CurrentCultureIgnoreCase));
     private string[] Wanted => Words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
+    /// <summary>The day to show once they are read, rather than the one shown now.</summary>
+    private DateOnly? wantedDay;
+
+    /// <summary>From Search Everywhere: a chat, a day, and the words found that day.</summary>
+    public void GoTo(ServerModel server, uint chat, DateOnly day, string words)
+    {
+        if (Rooms.FirstOrDefault(room => room.Server == server && room.Chat == chat) is not { } place) return;
+        wantedDay = day;
+        if (Words != words.Trim()) { Words = words.Trim(); Changed(nameof(Words)); }
+        if (Room == place) ReadDays(); else Room = place;
+    }
+
     private void ReadDays()
     {
-        var (turn, former) = (++askedDays, Day?.Day);
+        var (turn, former) = (++askedDays, wantedDay ?? Day?.Day);
+        wantedDay = null;
         if (Room is not { } room) { Show([]); return; }
         var (wanted, days) = (Wanted, new List<ArchiveDay>());
         (IsLooking, Days, Day) = (true, [], null);

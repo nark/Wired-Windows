@@ -30,7 +30,13 @@ public sealed partial class ArchiveView : UserControl, ISheet
 #pragma warning restore CS0067
     void ISheet.Gone() => Model.PropertyChanged -= Changed;
 
-    private void Changed(object? sender, PropertyChangedEventArgs e) { if (e.PropertyName is nameof(ArchiveModel.Day) or nameof(ArchiveModel.Lines)) Show(); }
+    private void Changed(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ArchiveModel.Day) or nameof(ArchiveModel.Lines)) Show();
+        // Asked from Search Everywhere.
+        else if (e.PropertyName == nameof(ArchiveModel.Room) && Model.Room is { } room && Model.Rooms.ToList().IndexOf(room) is var index && Where.SelectedIndex != index) Where.SelectedIndex = index;
+        else if (e.PropertyName == nameof(ArchiveModel.Words) && Search.Text.Trim() != Model.Words) Search.Text = Model.Words;
+    }
 
     private void Show()
     {

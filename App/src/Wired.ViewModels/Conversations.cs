@@ -48,6 +48,8 @@ public sealed class ConversationModel : Talk
     public override string ToString() => AccessibleRow;
 
     internal void Save() => Server.History.Save(Server.Saved.Id, Stored);
+    /// <summary>The messages as they are kept, for Search Everywhere.</summary>
+    internal IReadOnlyList<StoredMessage> Kept => messages;
     private StoredConversation Stored => new(Id, Nick, Login, Unread, messages);
 
     private Said Display(StoredMessage message) => new(message.Id, 0, message.Own ? "" : message.Nick, message.Readable ? message.Text : Server.Texts["Conversation_Unreadable"], message.Own,
