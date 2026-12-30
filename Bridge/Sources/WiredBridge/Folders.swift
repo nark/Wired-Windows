@@ -135,16 +135,28 @@ final class FolderDownload: FolderTransfer {
 
     init(id: UInt64, remote: String, local: String, origin: String?, session: Session, means: Means) {
         let mark = Data("\(session.account.address)\n\(remote)\nfolder".utf8).sha256().toHexString().prefix(12)
-        let name = Self.name(of: remote, session)
+        let name = Self.name(of: remote, origin, session)
         working = URL(fileURLWithPath: local, isDirectory: true).appendingPathComponent(LocalFileName.usable(for: "\(name.prefix(100)).\(mark).wiredpart"), isDirectory: true)
         plan = Plan(folders: [working], items: [])
-        super.init(id: id, remote: remote, local: local, name: Clean.fileName(ofPath: remote), isUpload: false, origin: origin, session: session, means: means)
+        super.init(id: id, remote: remote, local: local, name: Self.shown(remote, origin) ?? Clean.fileName(ofPath: remote), isUpload: false, origin: origin, session: session, means: means)
         snapshot.localPath = working.path
     }
 
     /// Of the server, for its first folder.
-    private static func name(of remote: String, _ session: Session) -> String {
-        LocalFiles.usable(remote.split(separator: "/").last.map(String.init) ?? session.account.host)
+    private static func name(of remote: String, _ origin: String?, _ session: Session) -> String {
+        LocalFiles.usable(shown(remote, origin) ?? remote.split(separator: "/").last.map(String.init) ?? session.account.host)
+    }
+
+    /// The folder that holds all a linked server shares has the name of that server, as on screen: the server
+    /// calls it "Shared by The Workshop", unless it was given another name. Never hidden. Nil for any other folder.
+    static func shown(_ remote: String, _ origin: String?) -> String? {
+        let steps = remote.split(separator: "/")
+        guard let origin, let folder = steps.first, steps.count == 1 else { return nil }
+        let usual = "Shared by " + origin.replacingOccurrences(of: "/", with: "-")
+        let end = folder.dropFirst(usual.count)
+        guard folder.hasPrefix(usual), end.isEmpty || end.hasPrefix(" (") else { return nil }
+        let name = (origin + end).drop { $0 == "." || $0 == " " }
+        return name.isEmpty ? "_" : String(name)
     }
 
     // MARK: What there is
@@ -235,7 +247,7 @@ final class FolderDownload: FolderTransfer {
     override func clean() { Self.disk.async { [working] in try? FileManager.default.removeItem(at: working) } }
 
     override func complete() -> String? {
-        guard let placed = LocalFiles.place(working, as: Self.name(of: remote, session), in: URL(fileURLWithPath: local, isDirectory: true)) else { return "cannot_write" }
+        guard let placed = LocalFiles.place(working, as: Self.name(of: remote, snapshot.origin, session), in: URL(fileURLWithPath: local, isDirectory: true)) else { return "cannot_write" }
         snapshot.localPath = placed.path
         snapshot.name = placed.lastPathComponent
         return nil

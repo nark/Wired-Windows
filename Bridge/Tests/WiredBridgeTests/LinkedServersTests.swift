@@ -384,6 +384,17 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertEqual(done.text("origin"), "Bridge Trial")
         XCTAssertEqual(try Data(contentsOf: local.appendingPathComponent("Plans/Lathes/Headstock.pdf")), content)
 
+        // All that server shares: under its name, as on screen.
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "transfer.download", ["path": root, "folder": local.path, "whole": true, "origin": "Bridge Trial"]))
+        XCTAssertEqual(try bridge.wait(lea, "transfer", after: before) { ["finished", "failed"].contains($0.text("state")) }.text("name"), "Bridge Trial")
+        XCTAssertEqual(try Data(contentsOf: local.appendingPathComponent("Bridge Trial/Plans/Lathes/Headstock.pdf")), content)
+        XCTAssertEqual(FolderDownload.shown("/Shared by a-b (host)", "a/b"), "a/b (host)")
+        XCTAssertEqual(FolderDownload.shown("/Shared by ..Hidden", "..Hidden"), "Hidden")
+        for (path, origin) in [("/The neighbours", "A"), ("/Shared by A/Plans", "A"), ("/Shared by Alone", "A"), ("/Shared by A", nil)] as [(String, String?)] {
+            XCTAssertNil(FolderDownload.shown(path, origin), path)
+        }
+
         // No longer shared.
         XCTAssertNil(try bridge.outcome(paul, "folder.share", ["path": "/Plans", "links": []]))
         XCTAssertTrue(eventually(20) { (try? self.files(self.lea, "/").contains { $0["origin"] != nil }) == false })
