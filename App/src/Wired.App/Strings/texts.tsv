@@ -1783,6 +1783,7 @@ Linked_NoChatFiles	Files cannot be sent to {0}.	On ne peut pas envoyer de fichie
 Linked_FilesStay	Files are not sent to {0}.	Les fichiers ne sont pas envoyés à {0}.
 Linked_TooLong	This text is too long to be sent to {0}.	Ce texte est trop long pour être envoyé à {0}.
 Linked_UserOf	User of {0}	Utilisateur de {0}
+Linked_OwnChanged	You, changed on {0}	Vous, modifié sur {0}
 Linked_NoFiles	Files cannot be joined in the boards of {0}.	On ne peut pas joindre de fichier dans les forums de {0}.
 Linked_PublishTitle	Publish on {0}?	Publier sur {0} ?
 Linked_PublishText	Its users will read it under your nickname.	Ses utilisateurs le liront sous votre pseudo.

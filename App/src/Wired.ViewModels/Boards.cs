@@ -89,7 +89,9 @@ public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Obs
     public string Subject => summary.Subject.Length > 0 ? summary.Subject : server.Texts["Board_NoSubject"];
     public string Nick => summary.Nick;
     /// <summary>With their server, when it is another one: "Paul · The Workshop".</summary>
-    public string Author => Signed(summary.Nick, summary.Author);
+    public string Author => Signed(server, summary.Nick, summary.Own, summary.Author);
+    /// <summary>One's own text with another server beside it: it was changed there.</summary>
+    internal static string Signed(ServerModel server, string nick, bool isOwn, string? origin) => isOwn && origin is { Length: > 0 } ? server.Texts.Format("Linked_OwnChanged", origin) : Signed(nick, origin);
     /// <summary>Of another server: there is no writing to them here.</summary>
     public bool IsFromAfar => summary.Author is not null;
     internal static string Signed(string nick, string? origin) => origin is { Length: > 0 } ? $"{nick} · {origin}" : nick;
@@ -175,8 +177,10 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     internal ThreadModel Thread => thread;
     public string Id => post.Id;
     public string Nick => IsThread ? thread.Nick : post.Nick;
-    public string Author => IsThread ? thread.Author : ThreadModel.Signed(post.Nick, post.Author);
-    public bool IsFromAfar => IsThread ? thread.IsFromAfar : post.Author is not null;
+    /// <summary>The list does not say that the text of a thread was changed on another server: its text does.</summary>
+    private string? From => IsThread ? thread.Summary.Author ?? post.Author : post.Author;
+    public string Author => ThreadModel.Signed(server, Nick, IsOwn, From);
+    public bool IsFromAfar => From is not null;
     public bool IsOwn => IsThread ? thread.IsOwn : post.Own;
     public Portrait Portrait => new(Nick, server.Icon(post.Icon));
     public DateTimeOffset Time => IsThread ? thread.Started : DateTimeOffset.FromUnixTimeMilliseconds(post.Time);
@@ -967,6 +971,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // Someone of the same name on another server is someone else.
         var isOwn = e.Own ?? (e.Author is null && e.Nick == server.CurrentNick);
         ThreadSummary? moved = null;
+        string? retitled = null;
         var isKnown = false;
         foreach (var (path, known) in threadsOf)
         {
@@ -988,6 +993,8 @@ public sealed partial class BoardsModel : Observable, IComposer
                     known[index] = known[index] with { LastReply = null, LastReplyTime = null };
                     if (wasRead) Mark(known[index] with { Replies = e.Replies ?? 0, LastReply = e.LastReply, LastReplyTime = e.LastReplyTime });
                 }
+                // The other server changed it, and only the list says whose words they are now.
+                if (IsShared(path) && e.Subject is not null && e.Subject != former.Subject) retitled = path;
                 known[index] = known[index] with
                 {
                     Subject = e.Subject ?? known[index].Subject, Replies = e.Replies ?? known[index].Replies, LastReply = e.LastReply ?? (e.Change == "replied" ? $"{e.Replies} at {server.Clock.GetUtcNow().ToUnixTimeMilliseconds()}" : known[index].LastReply),
@@ -1009,6 +1016,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         }
         // Of one that is not known, the whole board tells.
         else if (!isKnown && e.Change is not "deleted" && e.Board is { } unknown && Boards.Any(item => item.Path == unknown)) AskOne(unknown);
+        if (retitled is not null) AskOne(retitled);
         ShowThread(e.Thread);
         // On screen, it is read. One's own words name nobody.
         if (e is { Mention: true, Change: "added" or "replied" } && !isOwn && !(server.IsShowingBoards && thread?.Id == e.Thread))

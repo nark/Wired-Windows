@@ -130,9 +130,10 @@ public sealed class LinkedServersModel : Observable
         List<LinkedServerModel> now = [.. e.Links.OrderBy(link => link.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(link => link.Created)
             .Select(link => former.GetValueOrDefault(link.Id) is { } same && same.IsSame(link) ? same : new LinkedServerModel(server, link))];
         if (!now.SequenceEqual(All)) { All.Replace(now); Offers.Replace(now.Where(one => one.HasOffer)); }
+        // Both sides see at once what the other shares: a new one was invited here when an invitation goes as it comes.
+        var isUsed = Invitations.Any(one => e.Invitations.All(left => left.Id != one.Id));
         Invitations.Replace(e.Invitations.OrderBy(one => one.Created).Select(one => new InvitationModel(server, one)));
-        // The one that accepts sees at once what the other shares: a new one that is not shown is the answer to an invitation of ours.
-        if (known is { } before) foreach (var one in now.Where(one => !one.IsShown && !before.Contains(one.Id))) server.App.Announce(server.Texts.Format("Linked_Accepted", one.Name, one.Address), server);
+        if (known is { } before && isUsed) foreach (var one in now.Where(one => !before.Contains(one.Id))) server.App.Announce(server.Texts.Format("Linked_Accepted", one.Name, one.Address), server);
         known = now.Select(one => one.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Shelf.Loaded(All.Count + Invitations.Count > 0);
         Refresh();

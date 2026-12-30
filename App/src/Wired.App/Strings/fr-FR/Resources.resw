@@ -1784,6 +1784,7 @@
   <data name="Linked_FilesStay" xml:space="preserve"><value>Les fichiers ne sont pas envoyés à {0}.</value></data>
   <data name="Linked_TooLong" xml:space="preserve"><value>Ce texte est trop long pour être envoyé à {0}.</value></data>
   <data name="Linked_UserOf" xml:space="preserve"><value>Utilisateur de {0}</value></data>
+  <data name="Linked_OwnChanged" xml:space="preserve"><value>Vous, modifié sur {0}</value></data>
   <data name="Linked_NoFiles" xml:space="preserve"><value>On ne peut pas joindre de fichier dans les forums de {0}.</value></data>
   <data name="Linked_PublishTitle" xml:space="preserve"><value>Publier sur {0} ?</value></data>
   <data name="Linked_PublishText" xml:space="preserve"><value>Ses utilisateurs le liront sous votre pseudo.</value></data>

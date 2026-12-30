@@ -68,11 +68,15 @@ internal sealed class LinkedServerTests
         // Those that are there at the first look are not news, shown or not.
         var links = Run(stage, Link("1", "Old", shown: false));
         Check.Same(0, told.Count);
-        // The one whose invitation we accepted is shown at once: we know of it.
-        stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine")], []));
+        // The one whose invitation we accepted: we know of it.
+        stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine")], [new("I1", "ours.example", 5, 9), new("I2", "ours.example", 6, 9)]));
         Check.Same(0, told.Count);
-        stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine"), Link("3", "New", shown: false)], []));
+        // Both see at once what the other shares: an invitation of ours that goes as a link comes was accepted.
+        stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine"), Link("3", "New")], [new("I2", "ours.example", 6, 9)]));
         Check.Same("Linked_Accepted(New,NEW.example)", string.Join('|', told));
+        // Cancelled, it is not.
+        stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine"), Link("3", "New")], []));
+        Check.Same(1, told.Count);
         // Hidden later, or told again: nothing new. Nor is it an error.
         stage.Tell(new LinksEvent([Link("1", "Old", shown: false), Link("2", "Mine", shown: false), Link("3", "New", shown: false)], []));
         Check.Same(1, told.Count);
@@ -382,6 +386,23 @@ internal sealed class LinkedServerTests
         Check.That(!boards.CanEditThread(boards.SelectedThread!) && !boards.CanDeleteThread(boards.SelectedThread!));
     }
 
+    public void OnesOwnChangedThereIsNoLongerTheirWords()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage, isOwn: true);
+        stage.Tell(new PrivilegesEvent([.. Boarding, "wired.account.board.edit_own_threads_and_posts", "wired.account.board.delete_own_threads_and_posts"]));
+        // The list does not say it of the text of a thread: the text does.
+        stage.Tell(new ThreadPostsEvent("T1", [new("", "", "text", true, 0, [], Author: "The/Workshop"), new("P2", "Me", "more", true, 6, [], Author: "The/Workshop"), new("P3", "Me", "mine", true, 7, [])], true, true, false));
+        Check.Same("Linked_OwnChanged(The/Workshop)|Linked_OwnChanged(The/Workshop)|Me", string.Join('|', boards.Posts.Select(post => post.Author)));
+        Check.That(boards.Posts.All(post => post.IsOwn) && boards.Posts[1] is { CanEdit: true, CanDelete: true, IsFromAfar: true } && !boards.Posts[2].IsFromAfar);
+        // Another subject: only the list says whose words it is now.
+        var before = stage.Count<BoardThreadsCommand>();
+        stage.Tell(new ThreadChangedEvent("changed", "T1", There, "yours", Author: "The/Workshop"));
+        Check.Same(1, stage.Count<BoardThreadsCommand>() - before);
+        stage.Tell(new ThreadsEvent(There, [new("T1", There, "yours", "Me", true, 1, 5, Author: "The/Workshop")], true, true, false));
+        Check.Same("Linked_OwnChanged(The/Workshop) True", $"{boards.SelectedThread!.Author} {boards.CanEditThread(boards.SelectedThread!)}");
+    }
+
     public void TheFirstTimeOneIsAsked()
     {
         using var stage = new Stage();
@@ -637,6 +658,24 @@ internal sealed class LinkedServerTests
         Check.Same(2, stage.Count<BoardsOpenCommand>() - before);
         stage.Tell(new BoardsEvent(Shared));
         Check.Same(2, stage.Count<BoardsOpenCommand>() - before);
+    }
+
+    public void ManyChangesElsewhereReadTheOpenThreadAgain()
+    {
+        using var stage = new Stage();
+        var boards = Read(stage);
+        Open(stage, There, "T1");
+        var before = stage.Count<ThreadOpenCommand>();
+        // Of another board: nothing to read again.
+        stage.Tell(new BoardChangedEvent("Alpha"));
+        stage.Tell(new BoardsEvent(Shared));
+        Check.Same(0, stage.Count<ThreadOpenCommand>() - before);
+        stage.Tell(new BoardChangedEvent("Shared by The-Workshop"));
+        stage.Tell(new BoardsEvent(Shared));
+        Check.Same(1, stage.Count<ThreadOpenCommand>() - before);
+        Check.Same(2, boards.Posts.Count);
+        stage.Tell(new ThreadPostsEvent("T1", [new("", "", "text", false, 0, []), new("P2", "Paul", "changed", false, 6, [], Author: "The/Workshop")], true, true, false));
+        Check.Same("text|changed", string.Join('|', boards.Posts.Select(post => post.Text)));
     }
 
     public void AReactionElsewhereIsAskedForAgain()

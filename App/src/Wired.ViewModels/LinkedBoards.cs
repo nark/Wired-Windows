@@ -148,6 +148,12 @@ public sealed partial class BoardsModel
         var again = Boards.Where(item => branches.Any(branch => item.Path == branch || item.Path.StartsWith(branch + "/", StringComparison.Ordinal))).Select(item => item.Path).ToList();
         branches.Clear();
         if (Boards.Count == 0) return;
+        // Many changes are told at once, without saying which: the thread that is open may be one of them.
+        if (thread is { } open && again.Contains(open.Summary.Board) && SharedBoard(open.Summary.Board) is { IsAway: false })
+        {
+            foreach (var post in Posts) post.Expire();
+            PostShelf.Load();
+        }
         if (!hasAll && !isAskingAll) { AskAll(); return; }
         // Those that came while all of them are being read are not in the answer.
         string[] wanted = [.. Boards.Select(item => item.Path).Where(path => !threadsOf.ContainsKey(path) && !(isAskingAll && askedFor.Contains(path))).Union(again)];
