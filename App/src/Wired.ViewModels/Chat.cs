@@ -16,12 +16,15 @@ public sealed class PersonModel(ServerModel server, Person person) : Observable
     /// <summary>That of the account, chosen by those in charge: see AccountColor.</summary>
     public uint Color => person.Color;
     public Portrait Portrait => new(person.Nick, server.Icon(person.Icon));
-    public string AccessibleName => server.Texts.Format(person.Idle ? "Person_AccessibleIdle" : "Person_Accessible", person.Nick, person.Status).TrimEnd(',', ' ');
+    public string AccessibleName => server.Texts.Format(person.Idle ? "Person_AccessibleIdle" : "Person_Accessible", person.Nick, person.Status).TrimEnd(',', ' ') + (IsHidden ? ", " + server.Texts["Hiding_Hidden"] : "");
+    /// <summary>The user does not want to see what they write. They stay in the list, to be shown again.</summary>
+    public bool IsHidden => !IsSelf && server.Hides(person.Nick, user: person.Id);
+    internal void Refresh() => Changed(string.Empty);
     public override string ToString() => AccessibleName;
 
     // What someone in charge can do. Never on oneself, and shown to those who may.
-    public bool CanBeWritten => !IsSelf;
-    public bool CanBeInvited => !IsSelf && server.IsOnline && server.May("wired.account.chat.create_chats");
+    public bool CanBeWritten => !IsSelf && !IsHidden;
+    public bool CanBeInvited => !IsSelf && !IsHidden && server.IsOnline && server.May("wired.account.chat.create_chats");
     public bool CanBeKicked(ChatModel chat) => !IsSelf && chat.IsJoined && (chat.IsPrivate || server.May("wired.account.chat.kick_users"));
     public bool CanBeDisconnected => !IsSelf && server.May("wired.account.user.disconnect_users");
     public bool CanBeBanned => !IsSelf && server.May("wired.account.user.ban_users");
@@ -64,10 +67,23 @@ public sealed class ChatModel : Talk
         }
         Leave = new Command(() => server.Leave(this), () => server.IsOnline && this.chat.Joined);
         // In the order they came, as the list beside the chat.
-        Completion = new(server.App.Bridge, server.Texts, () => [.. People.Where(person => !person.IsSelf).Select(person => person.Nick)]);
+        Completion = new(server.App.Bridge, server.Texts, () => [.. People.Where(person => !person.IsSelf && !person.IsHidden).Select(person => person.Nick)]);
     }
 
     public override NickCompletion? Completion { get; }
+
+    /// <summary>Someone was hidden, or shown again: what they said goes, or comes back where it was.</summary>
+    internal void HidingChanged()
+    {
+        var former = (Unread, Mentions);
+        Transcript.HideAgain();
+        foreach (var person in People) person.Refresh();
+        foreach (var model in reactions.Values) model.HideAgain();
+        (Mentions, Unread) = (Transcript.NewMentions, Transcript.News + reactionsUnread.Count(nick => !Server.Hides(nick)));
+        if (Unread < former.Unread) Server.Notices.Remove(NoticeKey);
+        if (Mentions < former.Mentions) Server.Notices.Remove(MentionKey);
+        foreach (var name in new[] { nameof(TypingText), nameof(HasTyping), nameof(ShowsWelcome) }) Changed(name);
+    }
 
     private void Told(string? problem) => SendProblem = problem;
 
@@ -116,7 +132,7 @@ public sealed class ChatModel : Talk
         if (string.IsNullOrEmpty(message) || IsPrivate) return null;
         if (reactions.TryGetValue(message, out var known)) return known;
         var made = new ReactionsModel(Server.Texts, () => CanWrite && Server.May("wired.account.chat.add_reactions"),
-            (emoji, isAdded, then) => Server.Ask(new ChatReactCommand(Id, message, emoji, isAdded), then));
+            (emoji, isAdded, then) => Server.Ask(new ChatReactCommand(Id, message, emoji, isAdded), then)) { Hides = nick => Server.Hides(nick) };
         made.Refused += Server.Say;
         reactions[message] = made;
         reactionOrder.Enqueue(message);
@@ -127,19 +143,22 @@ public sealed class ChatModel : Talk
     internal void Apply(ChatReactionsEvent e) { if (reactions.TryGetValue(e.Message, out var known)) known.Apply(e.Reactions); }
     internal void Apply(ChatReactionChangedEvent e) { if (reactions.TryGetValue(e.Message, out var known)) known.Change(e.Emoji, e.Count, e.Added, e.Nick, isMine: false); Reacted(e); }
 
-    private int reactionsUnread;
+    /// <summary>Who reacted since the chat was read.</summary>
+    private readonly List<string> reactionsUnread = [];
 
     /// <summary>Someone else's reaction is news, as on the Mac; taken back, it is none any more.</summary>
     private void Reacted(ChatReactionChangedEvent e)
     {
         if (e.Nick.Length == 0 || e.Nick == Server.CurrentNick) return;
-        if (!e.Added) { if (reactionsUnread > 0) { reactionsUnread--; Unread = Math.Max(0, Unread - 1); } return; }
-        if (!Server.IsShowing(this)) { reactionsUnread++; Unread++; }
+        var isHidden = Server.Hides(e.Nick);
+        if (!e.Added) { if (reactionsUnread.Remove(e.Nick) && !isHidden) Unread = Math.Max(0, Unread - 1); return; }
+        if (!Server.IsShowing(this)) { reactionsUnread.Add(e.Nick); if (!isHidden) Unread++; }
+        if (isHidden) return;
         var text = Server.Texts.Format("Told_Reacted", e.Nick, e.Emoji);
-        Server.Happened(Happening.ChatReacted, "chat", $"{Name} — {Server.Name}", text, text, Id.ToString(CultureInfo.InvariantCulture));
+        Server.Happened(Happening.ChatReacted, "chat", $"{Name} — {Server.Name}", text, text, Id.ToString(CultureInfo.InvariantCulture), (0, e.Nick));
     }
 
-    internal override void Read() { reactionsUnread = 0; base.Read(); Server.Notices.Remove(MentionKey); }
+    internal override void Read() { reactionsUnread.Clear(); base.Read(); Server.Notices.Remove(MentionKey); }
 
     public uint Id => chat.Id;
     public string Name => IsPrivate ? PrivateName : chat.Name.Length > 0 ? chat.Name : Server.Name;
@@ -243,7 +262,7 @@ public sealed class ChatModel : Talk
             whats.Insert(0, Happening.Mentioned);
             // In the main chat it is a line already.
             if (Id != 1 && Server.App.Preferences.Told.InChat.Contains(Happening.Mentioned) && Server.Chats.FirstOrDefault(chat => chat.Id == 1) is { } main)
-                main.Transcript.Notice(Server.Texts.Format("Told_Mentioned", said.Nick, Name, TextOf(said)));
+                main.Transcript.Notice(Server.Texts.Format("Told_Mentioned", said.Nick, Name, TextOf(said)), said.Person, said.Nick);
             if (Server.App.Preferences.Told.Notified.Contains(Happening.Mentioned))
             {
                 Server.Notices.Add(whats, MentionKey, Server.Texts.Format("Notice_Mentioned", said.Nick), TextOf(said), $"{MentionKey}/{said.Time.ToUnixTimeMilliseconds()}/{said.Id}", $"{Name} · {Server.Name}", showsInFront: true);
@@ -311,6 +330,7 @@ public sealed class ChatModel : Talk
     internal void SetPeople(IReadOnlyList<Person> people)
     {
         // In the order they came, as everywhere in Wired: the servers number people as they arrive.
+        foreach (var person in people) if (person.Id != Server.UserId) Server.HiddenPeople.Follow(person.Id, person.Nick);
         People.Replace(people.OrderBy(person => person.Id).Select(person => new PersonModel(Server, person)));
         PeopleChanged();
     }
@@ -331,11 +351,12 @@ public sealed class ChatModel : Talk
         var isPresent = change.Change is "joined" or "changed";
         if (isPresent)
         {
+            if (change.Person.Id != Server.UserId) Server.HiddenPeople.Follow(change.Person.Id, change.Person.Nick);
             var (former, formerStatus) = (known?.Nick, known?.Status);
             // Another name, status or picture moves nobody. Who comes, comes last.
             if (known is not null) known.Update(change.Person); else People.Add(new(Server, change.Person));
-            if (former is not null && former != change.Person.Nick) Tell(Happening.Renamed, Server.Texts.Format("Chat_Renamed", former, change.Person.Nick));
-            else if (formerStatus is not null && formerStatus != change.Person.Status) Tell(Happening.StatusChanged, Server.Texts.Format("Told_Status", change.Person.Nick, change.Person.Status));
+            if (former is not null && former != change.Person.Nick) Tell(Happening.Renamed, Server.Texts.Format("Chat_Renamed", former, change.Person.Nick), change.Person);
+            else if (formerStatus is not null && formerStatus != change.Person.Status) Tell(Happening.StatusChanged, Server.Texts.Format("Told_Status", change.Person.Nick, change.Person.Status), change.Person);
         }
         else
         {
@@ -348,16 +369,21 @@ public sealed class ChatModel : Talk
         if (change.Change is "joined" or "left")
         {
             var isArrival = change.Change == "joined";
+            // Of someone hidden, under the nickname they were hidden by.
+            var hidden = change.Person.Id == Server.UserId ? null : Server.HiddenPeople.Find(change.Person.Nick, user: change.Person.Id);
+            // In no chat any more: their number is given to others.
+            if (!isArrival) Server.PersonLeft(change.Person.Id);
             var what = isArrival ? Happening.Arrived : Happening.Left;
-            if (Server.App.Preferences.Told.InChat.Contains(what)) Transcript.CameOrLeft(change.Person.Nick, isArrival);
+            if (Server.App.Preferences.Told.InChat.Contains(what)) Transcript.CameOrLeft(hidden?.Nick ?? change.Person.Nick, isArrival);
             // One who connects comes in the main chat first: once is enough.
-            if (Id == 1 && change.Person.Id != Server.UserId) Server.Notices.Add(what, Notices.KeyOf(Server, "people"), Server.Name, Server.Texts.Format(isArrival ? "Chat_joined" : "Chat_left", change.Person.Nick));
+            if (Id == 1 && change.Person.Id != Server.UserId && hidden is null) Server.Notices.Add(what, Notices.KeyOf(Server, "people"), Server.Name, Server.Texts.Format(isArrival ? "Chat_joined" : "Chat_left", change.Person.Nick));
         }
         else
         {
             var text = change.By is { Length: > 0 } by ? Server.Texts.Format($"Chat_{change.Change}_by", change.Person.Nick, by) : Server.Texts.Format($"Chat_{change.Change}", change.Person.Nick);
             var whole = change.Reason is { Length: > 0 } reason ? $"{text} — {reason}" : text;
-            Transcript.Notice(whole);
+            Transcript.Notice(whole, change.Person.Id == Server.UserId ? 0 : change.Person.Id, change.Person.Id == Server.UserId ? null : change.Person.Nick);
+            Server.PersonLeft(change.Person.Id);
             // Told where one is: this chat may not be on screen.
             if (change.Person.Id == Server.UserId) { Server.Say($"{Name} : {whole}"); Server.Notices.Add(Happening.Fault, NoticeKey, $"{Name} — {Server.Name}", whole); }
         }
@@ -365,10 +391,11 @@ public sealed class ChatModel : Talk
     }
 
     /// <summary>A line here when the user wishes one; a notification once, from the main chat.</summary>
-    private void Tell(Happening what, string text)
+    private void Tell(Happening what, string text, Person person)
     {
-        if (Server.App.Preferences.Told.InChat.Contains(what)) Transcript.Notice(text);
-        if (Id == 1) Server.Notices.Add(what, Notices.KeyOf(Server, "people"), Server.Name, text);
+        var isSelf = person.Id == Server.UserId;
+        if (Server.App.Preferences.Told.InChat.Contains(what)) Transcript.Notice(text, isSelf ? 0 : person.Id, isSelf ? null : person.Nick);
+        if (Id == 1 && (isSelf || !Server.Hides(person.Nick, user: person.Id))) Server.Notices.Add(what, Notices.KeyOf(Server, "people"), Server.Name, text);
     }
 
     internal void Apply(ChatTopicChangedEvent change)
@@ -377,7 +404,7 @@ public sealed class ChatModel : Talk
         var isNews = topic.Length > 0 && topic != change.Text && change.Nick.Length > 0;
         (topic, topicBy) = (change.Text, change.Nick);
         foreach (var name in new[] { nameof(Topic), nameof(HasTopic), nameof(TopicLine), nameof(TopicBy) }) Changed(name);
-        if (isNews) Transcript.Notice(change.Text.Length > 0 ? Server.Texts.Format("Chat_TopicChanged", change.Nick, TopicLine) : Server.Texts.Format("Chat_TopicRemoved", change.Nick));
+        if (isNews) Transcript.Notice(change.Text.Length > 0 ? Server.Texts.Format("Chat_TopicChanged", change.Nick, TopicLine) : Server.Texts.Format("Chat_TopicRemoved", change.Nick), 0, change.Nick == Server.CurrentNick ? null : change.Nick);
     }
 
     internal void Apply(ChatMessageEvent message)
@@ -392,15 +419,16 @@ public sealed class ChatModel : Talk
 
     // Who is writing
 
-    public string TypingText => typing.Count switch
+    private List<string> Typists => [.. typing.Where(one => !Server.Hides(one.Value.Nick, user: one.Key)).Select(one => one.Value.Nick)];
+    public string TypingText => Typists switch
     {
-        0 => "",
-        1 => Server.Texts.Format("Chat_Typing", typing.Values.First().Nick),
-        2 => Server.Texts.Format("Chat_TypingTwo", typing.Values.First().Nick, typing.Values.Last().Nick),
+        [] => "",
+        [var only] => Server.Texts.Format("Chat_Typing", only),
+        [var first, var second] => Server.Texts.Format("Chat_TypingTwo", first, second),
         _ => Server.Texts["Chat_TypingMany"],
     };
 
-    public bool HasTyping => typing.Count > 0;
+    public bool HasTyping => Typists.Count > 0;
 
     internal void Apply(ChatTypingChangedEvent change) => Typing(change.User, change.Nick, change.Typing);
 
@@ -426,6 +454,7 @@ public sealed class ChatModel : Talk
     {
         (wasCut, isStarted) = (true, false);
         People.Clear();
+        Transcript.ForgetNumbers();
         typing.Clear();
         teller.Forget();
         Refresh();

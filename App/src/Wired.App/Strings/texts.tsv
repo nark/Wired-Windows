@@ -1779,3 +1779,35 @@ Linked_Quoted	“{0}”	« {0} »
 Linked_RightsWarning	This board is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.	Ce forum est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.
 Reason_link_not_found	This server is no longer linked.	Ce serveur n’est plus lié.
 Reason_link_unreachable	The other server cannot be reached at the moment.	L’autre serveur est injoignable pour le moment.
+Hiding_Hide	Hide “{0}”	Masquer « {0} »
+Hiding_Show	Show “{0}” Again	Afficher de nouveau « {0} »
+Hiding_Hidden	Hidden	Masqué
+Hiding_Card	You hid the person who wrote this.	Vous avez masqué la personne qui a écrit ceci.
+Hiding_About	Wired hides this nickname on this server. Nobody is told.	Wired masque ce pseudo sur ce serveur. Personne n’en est averti.
+Hiding_AboutAll	Wired hides these nicknames, whoever has them. Nobody is told.	Wired masque ces pseudos, quelle que soit la personne qui les porte. Personne n’en est averti.
+Hiding_Nobody	Nobody is hidden.	Personne n’est masqué.
+Hiding_Title.Text	Hidden People	Personnes masquées
+Hiding_ShowAgain.Content	Show Again	Afficher de nouveau
+Preferences_PageHidden.Content	Hidden People	Personnes masquées
+Report_Menu	Report…	Signaler…
+Report_Title	Report “{0}”	Signaler « {0} »
+Report_Reason.Header	Reason	Motif
+Report_Reason.PlaceholderText	Choose…	Choisir…
+Report_Spam	Spam	Spam
+Report_Harassment	Harassment	Harcèlement
+Report_HateOrViolence	Hate or Violence	Haine ou violence
+Report_SexualContent	Sexual Content	Contenu sexuel
+Report_IllegalContent	Illegal Content	Contenu illégal
+Report_Other	Other	Autre
+Report_Comment.Header	Comment (optional)	Commentaire (facultatif)
+Report_AlsoHide.Content	Also hide this person	Masquer aussi cette personne
+Report_Send	Send Report	Envoyer le signalement
+Report_Cancel	Cancel	Annuler
+Report_Copy	Copy	Copier
+Report_Done	Done	Terminé
+Report_About	The report goes to those who look after this server, with your nickname and this text.	Le signalement va aux responsables de ce serveur, avec votre pseudo et ce texte.
+Report_NotReceived	This server does not receive reports. Contact the person who looks after it.	Ce serveur ne reçoit pas les signalements. Contactez la personne qui s’en occupe.
+Report_TooMany	Too many reports were sent. Try again in ten minutes.	Trop de signalements ont été envoyés. Réessayez dans dix minutes.
+Report_Lost	The report was not sent: the connection is lost.	Le signalement n’a pas été envoyé : la connexion est perdue.
+Report_NotSent	The report was not sent.	Le signalement n’a pas été envoyé.
+Report_Gone	This text is no longer on the server.	Ce texte n’est plus sur le serveur.

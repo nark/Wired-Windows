@@ -13,13 +13,17 @@ public abstract class Talk : Observable, IComposer
     protected Talk(ServerModel server)
     {
         Server = server;
-        Transcript = new(server.Texts, server.Clock) { IsLookedAt = () => server.IsShowing(this) };
+        Transcript = new(server.Texts, server.Clock) { IsLookedAt = () => server.IsShowing(this), Hidden = HidesLines ? (user, nick) => server.HiddenPeople.Find(nick, user: user == 0 ? null : user) : null };
         Files = new(server.Texts, server.Thread);
         Files.PropertyChanged += (_, _) => Send!.Refresh();
         Send = new Command(SendDraft, () => CanWrite && (draft.Trim().Length > 0 || Files.HasAny) && !isSending && Files.IsSettled);
     }
 
     protected ServerModel Server { get; }
+    public ServerModel On => Server;
+    /// <summary>Several people write here, some of whom may be hidden.</summary>
+    private bool HidesLines => this is ChatModel;
+    private protected bool IsHiddenLine(Said said) => HidesLines && !said.IsOwn && Server.Hides(said.Nick, user: said.Person == 0 ? null : said.Person);
     public Transcript Transcript { get; }
     public abstract string Title { get; }
     public abstract bool CanWrite { get; }
@@ -106,9 +110,11 @@ public abstract class Talk : Observable, IComposer
     /// <summary>Something said by someone else, or by oneself, just now.</summary>
     protected void Hear(Said said)
     {
+        // It waits, and nothing tells of it.
+        if (IsHiddenLine(said)) { Transcript.Add(said, isNew: true); return; }
         var isSeen = said.IsOwn || Server.IsShowing(this);
         if (!isSeen && unread == 0) Transcript.MarkUnread();
-        Transcript.Add(said);
+        Transcript.Add(said, isNew: !isSeen);
         if (isSeen) return;
         if (said.IsMention) Mentions++;
         Unread++;
@@ -126,6 +132,7 @@ public abstract class Talk : Observable, IComposer
     internal virtual void Read()
     {
         Mentions = 0;
+        Transcript.AllRead();
         Transcript.LookAgain();
         Unread = 0;
         Server.Notices.Remove(NoticeKey);

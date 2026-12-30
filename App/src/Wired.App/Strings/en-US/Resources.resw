@@ -1780,4 +1780,36 @@
   <data name="Linked_RightsWarning" xml:space="preserve"><value>This board is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.</value></data>
   <data name="Reason_link_not_found" xml:space="preserve"><value>This server is no longer linked.</value></data>
   <data name="Reason_link_unreachable" xml:space="preserve"><value>The other server cannot be reached at the moment.</value></data>
+  <data name="Hiding_Hide" xml:space="preserve"><value>Hide “{0}”</value></data>
+  <data name="Hiding_Show" xml:space="preserve"><value>Show “{0}” Again</value></data>
+  <data name="Hiding_Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Hiding_Card" xml:space="preserve"><value>You hid the person who wrote this.</value></data>
+  <data name="Hiding_About" xml:space="preserve"><value>Wired hides this nickname on this server. Nobody is told.</value></data>
+  <data name="Hiding_AboutAll" xml:space="preserve"><value>Wired hides these nicknames, whoever has them. Nobody is told.</value></data>
+  <data name="Hiding_Nobody" xml:space="preserve"><value>Nobody is hidden.</value></data>
+  <data name="Hiding_Title.Text" xml:space="preserve"><value>Hidden People</value></data>
+  <data name="Hiding_ShowAgain.Content" xml:space="preserve"><value>Show Again</value></data>
+  <data name="Preferences_PageHidden.Content" xml:space="preserve"><value>Hidden People</value></data>
+  <data name="Report_Menu" xml:space="preserve"><value>Report…</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>Report “{0}”</value></data>
+  <data name="Report_Reason.Header" xml:space="preserve"><value>Reason</value></data>
+  <data name="Report_Reason.PlaceholderText" xml:space="preserve"><value>Choose…</value></data>
+  <data name="Report_Spam" xml:space="preserve"><value>Spam</value></data>
+  <data name="Report_Harassment" xml:space="preserve"><value>Harassment</value></data>
+  <data name="Report_HateOrViolence" xml:space="preserve"><value>Hate or Violence</value></data>
+  <data name="Report_SexualContent" xml:space="preserve"><value>Sexual Content</value></data>
+  <data name="Report_IllegalContent" xml:space="preserve"><value>Illegal Content</value></data>
+  <data name="Report_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Report_Comment.Header" xml:space="preserve"><value>Comment (optional)</value></data>
+  <data name="Report_AlsoHide.Content" xml:space="preserve"><value>Also hide this person</value></data>
+  <data name="Report_Send" xml:space="preserve"><value>Send Report</value></data>
+  <data name="Report_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Report_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Report_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Report_About" xml:space="preserve"><value>The report goes to those who look after this server, with your nickname and this text.</value></data>
+  <data name="Report_NotReceived" xml:space="preserve"><value>This server does not receive reports. Contact the person who looks after it.</value></data>
+  <data name="Report_TooMany" xml:space="preserve"><value>Too many reports were sent. Try again in ten minutes.</value></data>
+  <data name="Report_Lost" xml:space="preserve"><value>The report was not sent: the connection is lost.</value></data>
+  <data name="Report_NotSent" xml:space="preserve"><value>The report was not sent.</value></data>
+  <data name="Report_Gone" xml:space="preserve"><value>This text is no longer on the server.</value></data>
 </root>

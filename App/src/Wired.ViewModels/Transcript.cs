@@ -32,13 +32,27 @@ public sealed class Line : Observable
     private string text;
     private IReadOnlyList<TextPiece>? pieces;
 
-    internal Line(ITexts texts, LineKind kind, DateTimeOffset time, string text, Said? said = null) => (this.texts, Kind, Time, this.text, Said) = (texts, kind, time, text, said);
+    internal Line(ITexts texts, LineKind kind, DateTimeOffset time, string text, Said? said = null)
+    {
+        (this.texts, Kind, Time, this.text, Said) = (texts, kind, time, text, said);
+        if (said is { IsOwn: false }) (Who, Whose) = (said.Person, said.Nick);
+    }
 
     public LineKind Kind { get; }
     public DateTimeOffset Time { get; }
     public Said? Said { get; }
     internal List<string>? Nicks { get; init; }
     internal bool IsArrival { get; init; }
+
+    // For those the user does not want to see
+
+    /// <summary>Whom it is about, and under which nickname: that of the message, or the one they were hidden by.</summary>
+    internal uint Who { get; set; }
+    internal string Whose { get; set; } = "";
+    /// <summary>Its place among all of them, on screen or not.</summary>
+    internal long Order { get; set; }
+    /// <summary>It came when nobody was looking, and was not read since.</summary>
+    internal bool IsNew { get; set; }
 
     public string Text { get => text; internal set { if (Set(ref text, value)) { (pieces, isCut, parts) = (null, false, null); Changed(nameof(Pieces)); } } }
     /// <summary>Those that were looked for, and are shown where they are.</summary>
@@ -135,6 +149,79 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     /// <summary>The messages in memory, on screen or not.</summary>
     internal IEnumerable<Said> Everything() => before.Concat(Lines).Select(line => line.Said).OfType<Said>();
 
+    // What is not to be seen: put aside, and back in its place when its author is shown again
+
+    /// <summary>Someone hidden, by their number or by their nickname. Null where nobody is: a private message goes with its conversation.</summary>
+    internal Func<uint, string, HiddenPerson?>? Hidden { get; init; }
+    private readonly List<Line> aside = [];
+    internal IEnumerable<Said> PutAside => aside.Select(line => line.Said).OfType<Said>();
+    private long newest, oldest;
+
+    private bool IsHidden(string nick) => Hidden?.Invoke(0, nick) is not null;
+    private bool IsHidden(Line line)
+    {
+        if (Hidden is null) return false;
+        if (line.Nicks is { } nicks) return nicks.TrueForAll(IsHidden);
+        if (line.Whose.Length == 0 || Hidden(line.Who, line.Whose) is not { } person) return false;
+        // Once they have left, only the nickname they were hidden by tells it.
+        line.Whose = person.Nick;
+        return true;
+    }
+
+    /// <summary>The numbers of those who were there are given to others.</summary>
+    internal void ForgetNumbers(uint? user = null) { foreach (var line in before.Concat(Lines).Concat(aside)) if (user is null || line.Who == user) line.Who = 0; }
+
+    internal int News => before.Concat(Lines).Count(line => line.IsNew);
+    internal int NewMentions => before.Concat(Lines).Count(line => line is { IsNew: true, IsMention: true });
+    /// <summary>What is hidden was not seen.</summary>
+    internal void AllRead() { foreach (var line in before.Concat(Lines)) line.IsNew = false; }
+
+    /// <summary>Someone was hidden, or shown again.</summary>
+    internal void HideAgain()
+    {
+        if (Hidden is null) return;
+        var shown = before.Concat(Lines).Where(line => line.Kind != LineKind.Day).ToList();
+        var (gone, back) = (shown.Where(IsHidden).ToHashSet(), aside.Where(line => !IsHidden(line)).ToHashSet());
+        foreach (var line in shown.Concat(back)) if (line.Nicks is { } nicks && !gone.Contains(line)) line.Text = Crowd(nicks, line.IsArrival);
+        if (gone.Count == 0 && back.Count == 0) return;
+        var first = Lines.FirstOrDefault(line => line.Kind != LineKind.Day)?.Order ?? long.MaxValue;
+        aside.RemoveAll(back.Contains);
+        aside.AddRange(gone);
+        aside.Sort((one, other) => one.Order.CompareTo(other.Order));
+        List<Line> whole = [.. shown.Where(line => !gone.Contains(line)).Concat(back).OrderBy(line => line.Order)];
+        // Nothing new is left under the mark.
+        if (whole.FindIndex(line => line.Kind == LineKind.Unread) is >= 0 and var mark && !whole.Skip(mark).Any(line => line.IsNew)) whole.RemoveAt(mark);
+        var made = ByDay(whole, before.Concat(Lines).Where(line => line.Kind == LineKind.Day));
+        var at = made.FindIndex(line => line.Kind != LineKind.Day && line.Order >= first);
+        at = Math.Max(0, Math.Min(at < 0 ? made.Count : at, made.Count - Page));
+        if (at > 0 && made[at - 1].Kind == LineKind.Day) at--;
+        before.Clear();
+        before.AddRange(made.Take(at));
+        borrowed = null;
+        Lines.Become(made.Skip(at).ToList());
+        Head();
+        var seen = toSee.Count;
+        toSee.RemoveAll(gone.Contains);
+        toSee.AddRange(back.Where(line => line is { IsNew: true, IsMention: true }));
+        toSee.Sort((one, other) => one.Order.CompareTo(other.Order));
+        if (seen > 0 || toSee.Count > 0) MentionsChanged?.Invoke();
+    }
+
+    /// <summary>With the heading of each day, those there are when they still serve.</summary>
+    private List<Line> ByDay(IReadOnlyList<Line> lines, IEnumerable<Line> headings)
+    {
+        var known = headings.DistinctBy(line => Day(line.Time)).ToDictionary(line => Day(line.Time));
+        var made = new List<Line>();
+        foreach (var line in lines)
+        {
+            if (made.Count == 0 || Day(made[^1].Time) != Day(line.Time)) made.Add(known.Remove(Day(line.Time), out var heading) ? heading : DayOf(line));
+            Touch(made[^1], line);
+            made.Add(line);
+        }
+        if (made.Count > 0) made[^1].JoinsBelow = false;
+        return made;
+    }
+
     /// <summary>One to be brought into view, until the view has done it.</summary>
     public Line? Wanted { get; set; }
     public event Action? WantedChanged;
@@ -216,9 +303,11 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     /// <summary>Someone reads back: nothing is taken from under their eyes.</summary>
     public bool IsReadingBack { get; set; }
 
-    public void Add(Said said) => Append(new(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said));
+    /// <param name="isNew">Nobody is looking.</param>
+    public void Add(Said said, bool isNew = false) => Append(new(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said) { IsNew = isNew });
 
-    public void Notice(string text) => Append(new(texts, LineKind.Notice, clock.GetUtcNow(), text));
+    /// <param name="nick">Whom it is about, if it is not to be read when they are hidden.</param>
+    public void Notice(string text, uint user = 0, string? nick = null) => Append(new(texts, LineKind.Notice, clock.GetUtcNow(), text) { Who = user, Whose = nick ?? "" });
 
     /// <summary>
     /// People who come, or who leave, one after the other share one line: on a busy server these
@@ -227,7 +316,7 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     public void CameOrLeft(string nick, bool isArrival)
     {
         var now = clock.GetUtcNow();
-        if (Lines.LastOrDefault() is { Nicks: { } nicks } last && last.IsArrival == isArrival && Day(last.Time) == Day(now))
+        if (Lines.LastOrDefault() is { Nicks: { } nicks } last && last.IsArrival == isArrival && Day(last.Time) == Day(now) && !IsHidden(nick))
         {
             nicks.Remove(nick);
             nicks.Add(nick);
@@ -237,8 +326,11 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
         Append(new(texts, LineKind.Notice, now, Crowd([nick], isArrival)) { Nicks = [nick], IsArrival = isArrival });
     }
 
-    private string Crowd(List<string> nicks, bool isArrival)
+    private string Crowd(List<string> all, bool isArrival)
     {
+        // Of one that is put aside, all of them are hidden.
+        var nicks = all.Where(nick => !IsHidden(nick)).ToList();
+        if (nicks.Count == 0) nicks = all;
         var key = isArrival ? "Chat_joined" : "Chat_left";
         if (nicks.Count == 1) return texts.Format(key, nicks[0]);
         var shown = nicks.Count > 4 ? [.. nicks.Take(3), texts.Format("List_Others", nicks.Count - 3)] : nicks;
@@ -268,6 +360,7 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     {
         Lines.Clear();
         before.Clear();
+        aside.Clear();
         (older, borrowed, FillsItself, Wanted) = (0, null, false, null);
         if (toSee.Count > 0) { toSee.Clear(); MentionsChanged?.Invoke(); }
     }
@@ -290,7 +383,7 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     private bool ReadFormer()
     {
         if (Former?.Invoke() is not { } day) return HasFormer = false;
-        var made = Made(day);
+        var made = Made(day, oldest -= day.Count);
         // Read back in the day that is under way: it has one heading, not two.
         if (made.Count > 0)
         {
@@ -347,7 +440,9 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     /// <summary>From the beginning: messages kept from another day, or one that came late.</summary>
     public void Replace(IEnumerable<Said> all)
     {
-        var made = Made([.. all.OrderBy(said => said.Time).TakeLast(Maximum)]);
+        aside.Clear();
+        var made = Made([.. all.OrderBy(said => said.Time).TakeLast(Maximum)], 0);
+        newest = Maximum;
         before.Clear();
         borrowed = null;
         var from = Math.Max(0, made.Count - Page);
@@ -357,23 +452,24 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     }
 
     /// <summary>With the heading of each day. The first line is always one.</summary>
-    private List<Line> Made(IReadOnlyList<Said> all)
+    private List<Line> Made(IReadOnlyList<Said> all, long order)
     {
-        var made = new List<Line>();
-        foreach (var said in all)
-        {
-            var line = new Line(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said);
-            if (made.Count == 0 || Day(made[^1].Time) != Day(line.Time)) made.Add(DayOf(line));
-            Touch(made[^1], line);
-            made.Add(line);
-        }
-        return made;
+        List<Line> lines = [.. all.Select(said => new Line(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said) { Order = order++ })];
+        aside.InsertRange(0, lines.Where(IsHidden));
+        return ByDay([.. lines.Where(line => !IsHidden(line))], []);
     }
 
     private static DateOnly Day(DateTimeOffset time) => DateOnly.FromDateTime(time.LocalDateTime);
 
     private void Append(Line line)
     {
+        line.Order = ++newest;
+        if (IsHidden(line))
+        {
+            aside.Add(line);
+            if (aside.Count > Maximum * 2) aside.RemoveRange(0, Maximum);
+            return;
+        }
         if (line.IsOwn) RemoveMark();
         // A few at a time: the list on screen moves at each removal.
         if (Lines.Count >= ShownAtMost + Page && !IsReadingBack) PutAway(Lines.Count - ShownAtMost, atOnce: false);
@@ -423,7 +519,7 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     /// <summary>Midnight: what was today is yesterday.</summary>
     internal void DayChanged()
     {
-        foreach (var line in Lines.Concat(before)) if (line.Kind == LineKind.Day) line.Text = DayText(line.Time);
+        foreach (var line in Lines.Concat(before).ToList()) if (line.Kind == LineKind.Day) line.Text = DayText(line.Time);
     }
 }
 

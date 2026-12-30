@@ -189,7 +189,7 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
         Tell(id, new TrustRecordedEvent(address, Fingerprint("b07c"), Fingerprint("e8e4"), true));
         Tell(id, new ConnectionEvent("online", address, 0, 0));
         Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Graines, outils et rendez-vous. Un serveur inventé.", "Seeds, tools and meetings. An invented server."),
-                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : HasLinks ? "3.6" : "3.5", HasLinks ? "3.6" : "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4")));
+                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : HasLinks ? "3.6" : "3.5", HasLinks ? "3.6" : "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4"), Reports: true));
         Tell(id, new PrivilegesEvent(Privileges));
         TellChats(session);
         Tell(id, new ChatPeopleEvent(1, [session.Self, .. Troupe]));

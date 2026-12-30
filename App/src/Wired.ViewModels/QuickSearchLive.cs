@@ -71,7 +71,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
     private IEnumerable<SearchResult> People(SearchQuery query)
     {
         foreach (var server in Online)
-            foreach (var person in server.Everyone().Where(person => !person.IsSelf))
+            foreach (var person in server.Everyone().Where(person => !person.IsSelf && !person.IsHidden))
             {
                 if (SearchMatcher.Score(person.Nick, [person.Status], query) is not { } score) continue;
                 yield return new(SearchSection.People, server.Saved.Id, server.Name, person.Nick, new PersonTarget(server, person), person.Id.ToString(CultureInfo.InvariantCulture))
@@ -126,9 +126,10 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
         List<ArchiveRoom> rooms = [.. app.Servers.Where(server => !server.IsTemporary).SelectMany(ArchiveModel.RoomsOf)];
         if (rooms.Count == 0) return false;
         // What is in memory was found already.
-        HashSet<string> there = [.. Online.SelectMany(server => server.Chats.SelectMany(chat => chat.Transcript.Everything().Select(said => Signature(server.Saved.Id, chat.Id, said.Time.ToUnixTimeMilliseconds(), said.Text))))];
+        HashSet<string> there = [.. Online.SelectMany(server => server.Chats.SelectMany(chat => chat.Transcript.Everything().Concat(chat.Transcript.PutAside).Select(said => Signature(server.Saved.Id, chat.Id, said.Time.ToUnixTimeMilliseconds(), said.Text))))];
         var names = rooms.ToDictionary(room => room, room => room.Server.Chat(room.Chat) is { IsGone: false } open ? open.Name : room.Name);
         var you = Texts["Line_You"];
+        var hidden = rooms.Select(room => room.Server).Distinct().ToDictionary(server => server, server => server.HiddenPeople.Now());
         List<(ArchiveRoom Room, KeptLine Line, int Score)> lines = [];
         app.Thread.Aside(() =>
         {
@@ -139,6 +140,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
                     if (isStale() || lines.Count >= KeptMost) break;
                     foreach (var line in app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Reverse())
                     {
+                        if (!line.Own && hidden[room.Server](line.Nick)) continue;
                         if (SearchMatcher.Score(KeptText(line), [line.Own ? "" : line.Nick], query) is not { } score) continue;
                         if (there.Contains(Signature(room.Server.Saved.Id, room.Chat, line.Time, line.Text))) continue;
                         lines.Add((room, line, score));
@@ -211,7 +213,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
             switch (told)
             {
                 case BoardsFoundEvent e when section == SearchSection.Boards && e.Text == query.Text:
-                    End([.. e.Hits.Select(hit => Post(model, hit, query))]);
+                    End([.. e.Hits.Where(hit => !model.Boards.IsHidden(hit)).Select(hit => Post(model, hit, query))]);
                     break;
                 case FilesFoundEvent e when section == SearchSection.Files && e.Text == query.Text && e.Folder is null:
                     if (e.First) coming.Clear();
@@ -444,7 +446,8 @@ public sealed class SearchActions(AppModel app)
         }
         var day = DateOnly.FromDateTime(line.Time.ToLocalTime().DateTime);
         IReadOnlyList<KeptLine> kept = [];
-        app.Thread.Aside(() => kept = app.History.ChatDay(line.Server.Saved.Id, $"chat-{line.Chat}", day), () =>
+        var isHidden = line.Server.HiddenPeople.Now();
+        app.Thread.Aside(() => kept = [.. app.History.ChatDay(line.Server.Saved.Id, $"chat-{line.Chat}", day).Where(one => one.Own || !isHidden(one.Nick))], () =>
         {
             var index = kept.ToList().FindIndex(one => one.Time == time && one.Text == line.Raw);
             if (index < 0) { then([new(line.Nick, line.Text, true)]); return; }

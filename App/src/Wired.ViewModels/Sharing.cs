@@ -4,7 +4,7 @@ using Wired.Bridge;
 
 namespace Wired.ViewModels;
 
-public enum CardState { Loading, Thread, File, NotAllowed, Gone }
+public enum CardState { Loading, Thread, File, NotAllowed, Gone, Hidden }
 
 /// <summary>
 /// A thread, a post, a file or a folder talked about in a chat or a private message. What it shows is asked of the server with
@@ -32,7 +32,7 @@ public sealed class SharedCard : Observable
     public bool IsFile => Link.Path is not null;
     public bool IsFolder { get; private set; }
     public bool IsLoading => State == CardState.Loading;
-    public bool IsUnavailable => State is CardState.NotAllowed or CardState.Gone;
+    public bool IsUnavailable => State is CardState.NotAllowed or CardState.Gone or CardState.Hidden;
 
     /// <summary>"Board › Subject".</summary>
     public string Trail { get; private set; } = "";
@@ -115,6 +115,8 @@ public sealed class SharedCard : Observable
             });
             return;
         }
+        about = (summary.Nick, summary.Author);
+        if (IsHidden) { Become(CardState.Hidden); return; }
         isAsking = true;
         server.Sharing.Posts(summary.Id, (posts, code) =>
         {
@@ -125,6 +127,8 @@ public sealed class SharedCard : Observable
             var shown = post ?? (posts.Count > 0 ? posts[0] : null);
             // The first post is the thread: its author and its time are those of the thread.
             var isBody = shown is null || shown.Id.Length == 0;
+            by = isBody ? null : (shown!.Nick, shown.Author);
+            if (IsHidden) { Become(CardState.Hidden); return; }
             var author = isBody || shown!.Nick.Length == 0 ? ThreadModel.Signed(summary.Nick, summary.Author) : ThreadModel.Signed(shown.Nick, shown.Author);
             var time = DateTimeOffset.FromUnixTimeMilliseconds(isBody ? summary.Time : shown!.Time).ToLocalTime();
             var subject = summary.Subject.Length > 0 ? summary.Subject : server.Texts["Board_NoSubject"];
@@ -134,6 +138,20 @@ public sealed class SharedCard : Observable
             Replies = summary.Replies == 1 ? server.Texts["Board_OneReply"] : server.Texts.Format("Board_Replies", summary.Replies);
             Become(CardState.Thread);
         });
+    }
+
+    /// <summary>Who began the thread, and who wrote the post.</summary>
+    private (string Nick, string? Origin)? about, by;
+    private bool IsHidden => about is { } first && server.Hides(first.Nick, first.Origin) || by is { } writer && server.Hides(writer.Nick, writer.Origin);
+
+    /// <summary>What someone hidden wrote does not come back by a card; shown again, it does.</summary>
+    internal void HidingChanged()
+    {
+        if (State is not (CardState.Thread or CardState.Hidden) || State == CardState.Hidden == IsHidden) return;
+        if (IsHidden) { Become(CardState.Hidden); return; }
+        (Trail, Detail, Replies, Heading, Glyph) = ("", "", "", Title ?? FallbackName, "\uE8BD");
+        Become(CardState.Loading);
+        Load();
     }
 
     /// <summary>By the name of the error the server gave: refused, or no longer there. The rest is asked again later.</summary>
@@ -150,6 +168,9 @@ public sealed class SharedCard : Observable
         {
             case CardState.NotAllowed:
                 (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts["Card_NotAvailable"], server.Texts[IsFile ? "Card_NotAllowedFile" : "Card_NotAllowedBoard"], "", "\uE72E");
+                break;
+            case CardState.Hidden:
+                (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts["Hiding_Hidden"], server.Texts["Hiding_Card"], "", "\uED1A");
                 break;
             case CardState.Gone:
                 (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts[IsFile ? "Card_FileGone" : "Card_PostGone"], Title ?? "", "", "\uE74D");
@@ -186,7 +207,7 @@ public sealed partial class ChatAbout : Observable
         Places = [.. publicChats.Select(one => new ChatAboutPlace(ChatAboutKind.PublicChat, one.Id, one.Id == 1 && publicChats.Count == 1 ? texts["Chat_PublicChat"] : one.Name)),
                   .. privateChats.Select(one => new ChatAboutPlace(ChatAboutKind.PrivateChat, one.Id, one.Name)),
                   new(ChatAboutKind.NewPrivateChat, 0, texts["Chat_NewPrivate"]), new(ChatAboutKind.PrivateMessage, 0, texts["Chat_PrivateMessage"])];
-        Others = [.. (server.Chat(1)?.People ?? []).Where(person => !person.IsSelf).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
+        Others = [.. (server.Chat(1)?.People ?? []).Where(person => !person.IsSelf && !person.IsHidden).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
         // The author is the first one asked, when they are here.
         if (item.Author is { } author && Others.FirstOrDefault(person => person.Nick == author) is { } present) { Invited.Add(present); recipient = present; }
         // The chat it comes from, or else the one on screen, is the likely one.
@@ -320,7 +341,7 @@ public sealed class Sharing(ServerModel server)
     public SharedCard Card(string? title, SharedLink link, bool isPreview = false)
     {
         var card = new SharedCard(server, title, link.OnItsServer, isPreview);
-        if (cards.Count > 200) cards.RemoveAll(kept => !kept.TryGetTarget(out var alive) || !alive.IsLoading);
+        if (cards.Count > 200) cards.RemoveAll(kept => !kept.TryGetTarget(out _));
         cards.Add(new(card));
         card.Load();
         return card;
@@ -331,6 +352,8 @@ public sealed class Sharing(ServerModel server)
     {
         foreach (var kept in cards.ToList()) if (kept.TryGetTarget(out var card) && card.IsLoading) card.Load();
     }
+
+    internal void HidingChanged() { foreach (var kept in cards.ToList()) if (kept.TryGetTarget(out var card)) card.HidingChanged(); }
 
     internal void ConnectionLost()
     {

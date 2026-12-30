@@ -27,6 +27,8 @@ public sealed class ArchiveModel : Observable
     private readonly AppModel app;
     private int askedDays, askedLines;
 
+    public AppModel App => app;
+
     public ArchiveModel(AppModel app, ServerModel? server = null, uint chat = 1)
     {
         this.app = app;
@@ -84,13 +86,14 @@ public sealed class ArchiveModel : Observable
         if (Room is not { } room) { Show([]); return; }
         var (wanted, days) = (Wanted, new List<ArchiveDay>());
         (IsLooking, Days, Day) = (true, [], null);
+        var isHidden = room.Server.HiddenPeople.Now();
         Tell();
         app.Thread.Aside(() =>
         {
             foreach (var day in app.History.ChatDays(room.Server.Saved.Id, room.Key).OrderDescending())
             {
                 if (turn != Volatile.Read(ref askedDays)) return;
-                var found = wanted.Length == 0 ? 0 : app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Count(line => Fits(line, wanted));
+                var found = wanted.Length == 0 ? 0 : app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Count(line => (line.Own || !isHidden(line.Nick)) && Fits(line, wanted));
                 if (wanted.Length == 0 || found > 0) days.Add(new(day, found));
             }
         }, () => { if (turn == askedDays) Show(days); });
@@ -111,10 +114,11 @@ public sealed class ArchiveModel : Observable
         if (Room is not { } room || Day is not { } day) return;
         var (wanted, words) = (Wanted, Words);
         IReadOnlyList<KeptLine> read = [];
+        var isHidden = room.Server.HiddenPeople.Now();
         app.Thread.Aside(() => read = app.History.ChatDay(room.Server.Saved.Id, room.Key, day.Day), () =>
         {
             if (turn != askedLines) return;
-            Lines = [.. read.Select(line =>
+            Lines = [.. read.Where(line => line.Own || !isHidden(line.Nick)).Select(line =>
             {
                 var time = DateTimeOffset.FromUnixTimeMilliseconds(line.Time).ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
                 var text = line.Files is { Count: > 0 } files ? $"{line.Text} [{string.Join(", ", files)}]".Trim() : line.Text;
@@ -125,6 +129,9 @@ public sealed class ArchiveModel : Observable
             Changed(nameof(Lines));
         });
     }
+
+    /// <summary>Someone was hidden, or shown again.</summary>
+    public void Again() => ReadDays();
 
     private void Tell() { foreach (var name in new[] { nameof(IsLooking), nameof(Days), nameof(Text) }) Changed(name); }
 }

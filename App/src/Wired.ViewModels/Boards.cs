@@ -238,10 +238,11 @@ public sealed partial class BoardsModel : Observable, IComposer
     public NickCompletion? Completion { get; }
     /// <summary>For a post that is written apart, too: those who write in the thread, the last first, then those who are there.</summary>
     public NickCompletion NewCompletion() => new(server.App.Bridge, server.Texts, () =>
-        [.. Posts.Reverse().Where(post => !post.IsOwn).Select(post => post.Nick).Concat(server.Chats.FirstOrDefault(chat => chat.Id == 1)?.People.Where(person => !person.IsSelf).Select(person => person.Nick) ?? []).Where(nick => nick.Length > 0 && nick != server.CurrentNick).Distinct()]);
+        [.. Posts.Reverse().Where(post => !post.IsOwn).Select(post => post.Nick).Concat(server.Chats.FirstOrDefault(chat => chat.Id == 1)?.People.Where(person => !person.IsSelf && !person.IsHidden).Select(person => person.Nick) ?? []).Where(nick => nick.Length > 0 && nick != server.CurrentNick).Distinct()]);
 
-    /// <summary>The threads with something new that names the user, and the post it is in when it is not the first one. As the Mac, for as long as Wired is open.</summary>
-    private readonly Dictionary<string, string?> named = [];
+    /// <summary>The threads with something new that names the user, the post it is in when it is not the first one, and who wrote it. As the Mac, for as long as Wired is open.</summary>
+    private readonly Dictionary<string, (string? Post, string Nick, string? Origin)> named = [];
+    private bool IsNamed(string thread) => named.TryGetValue(thread, out var by) && !server.Hides(by.Nick, by.Origin);
     /// <summary>In all the boards.</summary>
     public int Mentions { get; private set; }
     public bool HasMentions => Mentions > 0;
@@ -249,7 +250,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     /// <summary>To the one that was answered last.</summary>
     internal void GoToMention()
     {
-        if (threadsOf.Values.SelectMany(all => all).Where(item => named.ContainsKey(item.Id)).OrderByDescending(TimeOf).FirstOrDefault() is { } next) Show(next.Id, named[next.Id]);
+        if (AllSeen.Where(item => IsNamed(item.Id)).OrderByDescending(TimeOf).FirstOrDefault() is { } next) Show(next.Id, named[next.Id].Post);
     }
 
     /// <summary>A thread, on one of its posts or on the first: asked for from elsewhere. One that is not known leads to the boards alone.</summary>
@@ -458,6 +459,8 @@ public sealed partial class BoardsModel : Observable, IComposer
     public bool IsSearching => Search is not null;
     public bool CanSearch => server.IsOnline && server.May("wired.account.board.search_boards");
     public IReadOnlyList<HitModel> Hits { get; private set; } = [];
+    /// <summary>With those of the people the user does not want to see.</summary>
+    private IReadOnlyList<HitModel> found = [];
     public Shelf SearchShelf { get; }
 
     /// <summary>In all the boards one can read. Without a text, back to their list.</summary>
@@ -466,7 +469,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         var wanted = text.Trim();
         if (wanted.Length > 0 && !CanSearch) return;
         Search = wanted.Length > 0 ? wanted : null;
-        Hits = [];
+        (Hits, found) = ([], []);
         SearchShelf.Expire(forgetsContent: true);
         if (IsSearching) SearchShelf.Shown();
         SearchChanged();
@@ -484,7 +487,8 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         ShowIfSmart(e);
         if (e.Text != Search) return;
-        Hits = [.. e.Hits.Select(hit => new HitModel(server, hit))];
+        found = [.. e.Hits.Select(hit => new HitModel(server, hit))];
+        Hits = [.. found.Where(hit => !IsHidden(hit.Hit))];
         SearchShelf.Loaded(Hits.Count > 0);
         SearchChanged();
     }
@@ -674,7 +678,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // Those of another server can be seen, not added to.
         var isReadOnly = this.thread is { } open && open.Id == thread && IsShared(open.Summary.Board);
         var made = new ReactionsModel(server.Texts, () => !isReadOnly && server.IsOnline && server.May("wired.account.board.add_reactions"),
-            (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then));
+            (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then)) { Hides = nick => server.Hides(nick) };
         made.Refused += server.Say;
         return reactions[key] = made;
     }
@@ -695,7 +699,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         if (reactions.TryGetValue(KeyOf(e.Thread, e.Post), out var known)) known.Change(e.Emoji, e.Count, e.Added, e.Nick, isMine: false);
         if (e.Post is null) TellEmojis(e.Thread, all => e.Count == 0 ? [.. all.Where(emoji => emoji != e.Emoji)] : all.Contains(e.Emoji) ? all : [.. all, e.Emoji]);
-        if (!e.Added || e.Nick.Length == 0 || e.Nick == server.CurrentNick) return;
+        if (!e.Added || e.Nick.Length == 0 || e.Nick == server.CurrentNick || server.Hides(e.Nick) || Summary(e.Thread) is { } hidden && IsHidden(hidden)) return;
         // News, as on the Mac, unless one is looking at it.
         if (!(server.IsShowingBoards && thread?.Id == e.Thread) && threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id == e.Thread) is { } answered && !IsUnread(answered))
         {
@@ -706,7 +710,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         }
         var subject = threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id == e.Thread)?.Subject ?? "";
         var text = server.Texts.Format("Told_PostReacted", e.Nick, e.Emoji, subject.Length > 0 ? subject : server.Texts["Board_NoSubject"]);
-        server.Happened(Happening.PostReacted, "board", server.Name, text, text);
+        server.Happened(Happening.PostReacted, "board", server.Name, text, text, by: (0, e.Nick));
     }
 
     // Read or not, by the user's own decision
@@ -714,13 +718,13 @@ public sealed partial class BoardsModel : Observable, IComposer
     public void MarkAllRead()
     {
         // Kept once, however many there are.
-        foreach (var known in threadsOf.Values.SelectMany(known => known)) if (IsUnread(known)) Mark(known, isKept: false);
+        foreach (var known in AllSeen.ToList()) if (IsUnread(known)) Mark(known, isKept: false);
         KeepMarks();
         foreach (var item in Threads) item.IsUnread = false;
         CountUnread();
     }
 
-    private IEnumerable<ThreadSummary> In(BoardModel place) => place.Smart is { } made ? Known(made) : threadsOf.Where(entry => entry.Key == place.Path || entry.Key.StartsWith(place.Path + "/", StringComparison.Ordinal)).SelectMany(entry => entry.Value);
+    private IEnumerable<ThreadSummary> In(BoardModel place) => place.Smart is { } made ? Known(made) : threadsOf.Where(entry => entry.Key == place.Path || entry.Key.StartsWith(place.Path + "/", StringComparison.Ordinal)).SelectMany(entry => Seen(entry.Value));
     public bool HasUnreadIn(BoardModel place) => In(place).Any(IsUnread);
     public bool HasReadIn(BoardModel place) => In(place).Any(item => !IsUnread(item));
 
@@ -812,6 +816,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // A board nobody spoke of is empty.
         foreach (var item in Boards) threadsOf.TryAdd(item.Path, []);
         CountUnread();
+        LookForLastAnswers();
         server.Sharing.Again();
         if (smart is not null && beingRead is null) ShowSmart(isOver: true);
     }
@@ -867,7 +872,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             if (item.Summary != found) item.Summary = found;
             return item;
         }).ToList();
-        foreach (var item in made) (item.IsUnread, item.HasMention) = (IsUnread(item.Summary), named.ContainsKey(item.Id));
+        foreach (var item in made) (item.IsUnread, item.HasMention) = (IsUnread(item.Summary), IsNamed(item.Id));
         Arrange(made);
         if (chosen is not null && !made.Contains(chosen)) SelectedThread = null;
         else if (chosen is not null) Changed(nameof(SelectedThread));
@@ -889,7 +894,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         if (Known() is not { } known) return;
         var at = -1;
         for (var index = 0; index < Threads.Count && at < 0; index++) if (Threads[index].Id == id) at = index;
-        var now = known.Find(found => found.Id == id);
+        var now = known.Find(one => one.Id == id);
         // In a smart board, one more may fit now.
         if (at < 0) { if (smart is not null && now is not null) ShowThreads(); return; }
         var item = Threads[at];
@@ -915,17 +920,19 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     internal void Apply(ThreadPostsEvent e)
     {
+        KeepAnswers(e);
         if (thread is null || thread.Id != e.Thread) return;
         if (e.First) coming.Clear();
         coming.AddRange(e.Posts);
         // The first ones show at once; read again, the page changes when all is there.
         if (!e.Last && (Posts.Count > 0 && !e.First || isReloading)) { isReloading = true; return; }
-        if (!e.Last) { foreach (var post in e.Posts) Posts.Add(new(server, post, thread, Search)); PostShelf.Loaded(true, isOver: false); return; }
+        if (!e.Last) { foreach (var post in e.Posts.Where(post => !IsHidden(post))) Posts.Add(new(server, post, thread, Search)); PostShelf.Loaded(true, isOver: false); return; }
         isReloading = false;
         // Those already shown stay in place: only what changed moves the page.
         var shown = Posts.DistinctBy(post => post.Id).ToDictionary(post => post.Id);
         var before = Posts.Count;
-        Posts.Become([.. coming.DistinctBy(post => post.Id).Select(post => shown.TryGetValue(post.Id, out var known) && known.IsSame(post, Search) ? known : new PostModel(server, post, thread, Search))]);
+        whole = [.. coming.DistinctBy(post => post.Id)];
+        Posts.Become([.. whole.Where(post => !IsHidden(post)).Select(post => shown.TryGetValue(post.Id, out var known) && known.IsSame(post, Search) ? known : new PostModel(server, post, thread, Search))]);
         coming.Clear();
         foreach (var post in Posts) post.ShowAgain();
         PostShelf.Loaded(Posts.Count > 0);
@@ -948,6 +955,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             var index = known.FindIndex(found => found.Id == e.Thread);
             if (index < 0) continue;
             isKnown = true;
+            var former = known[index];
             if (e.Change is "deleted") known.RemoveAt(index);
             else if (e.Change is "moved" && e.Board is not null && e.Board != path) { moved = known[index] with { Board = e.Board }; known.RemoveAt(index); }
             else
@@ -967,6 +975,7 @@ public sealed partial class BoardsModel : Observable, IComposer
                     Subject = e.Subject ?? known[index].Subject, Replies = e.Replies ?? known[index].Replies, LastReply = e.LastReply ?? (e.Change == "replied" ? $"{e.Replies} at {server.Clock.GetUtcNow().ToUnixTimeMilliseconds()}" : known[index].LastReply),
                     LastReplyTime = e.LastReplyTime ?? (e.Change == "replied" ? server.Clock.GetUtcNow().ToUnixTimeMilliseconds() : known[index].LastReplyTime),
                 };
+                if (e.Change == "replied") KeepAnswer(known[index], former, e.Nick, e.Author, isOwn);
                 // What one wrote oneself, here or elsewhere, is not news.
                 if (e.Change == "replied" && isOwn) Mark(known[index]);
             }
@@ -986,7 +995,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // On screen, it is read. One's own words name nobody.
         if (e is { Mention: true, Change: "added" or "replied" } && !isOwn && !(server.IsShowingBoards && thread?.Id == e.Thread))
         {
-            named[e.Thread] = e.Post;
+            named[e.Thread] = (e.Post, e.Nick ?? "", e.Author);
             CountUnread(e.Board);
         }
         SearchAgainSoon();
@@ -1004,6 +1013,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     private void Announce(ThreadChangedEvent e)
     {
         if (e.Change is not ("added" or "replied") || e.Nick is not { Length: > 0 } plain || e.Author is null && plain == server.CurrentNick) return;
+        if (server.Hides(plain, e.Author) || Summary(e.Thread) is { } known && IsHidden(known)) return;
         var nick = ThreadModel.Signed(plain, e.Author);
         var about = e.Subject is { Length: > 0 } subject ? subject : server.Texts["Board_NoSubject"];
         if (e.Mention == true)
@@ -1011,7 +1021,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             // The thread is under the eyes: nothing to tell.
             if (server.IsShowingBoards && thread?.Id == e.Thread) return;
             var told = server.App.Preferences.Told;
-            if (told.InChat.Contains(Happening.MentionedOnBoard) && server.Chats.FirstOrDefault(chat => chat.Id == 1) is { } main) main.Transcript.Notice(server.Texts.Format("Told_MentionedOnBoard", nick, about));
+            if (told.InChat.Contains(Happening.MentionedOnBoard) && server.Chats.FirstOrDefault(chat => chat.Id == 1) is { } main) main.Transcript.Notice(server.Texts.Format("Told_MentionedOnBoard", nick, about), 0, e.Author is null ? plain : null);
             if (told.Notified.Contains(Happening.MentionedOnBoard))
             {
                 var key = Notices.KeyOf(server, "post", e.Thread);
@@ -1019,7 +1029,7 @@ public sealed partial class BoardsModel : Observable, IComposer
                 return;
             }
         }
-        server.Happened(Happening.Posted, "board", $"{nick} — {server.Name}", about, server.Texts.Format("Told_Posted", nick, about));
+        server.Happened(Happening.Posted, "board", $"{nick} — {server.Name}", about, server.Texts.Format("Told_Posted", nick, about), by: (0, e.Author is null ? plain : ""));
     }
 
     internal void ConnectionLost()
@@ -1037,6 +1047,8 @@ public sealed partial class BoardsModel : Observable, IComposer
         askedAt.Clear();
         asked.Clear();
         comingOf.Clear();
+        answers.Clear();
+        comingAnswers.Clear();
         PostShelf.Expire();
         SearchShelf.Expire();
         coming.Clear();
@@ -1081,6 +1093,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     /// </summary>
     private bool IsUnread(ThreadSummary summary)
     {
+        summary = AsSeen(summary);
         var all = Marks();
         if (!all.Threads.TryGetValue(summary.Id, out var read)) return !(summary.Own && summary.Replies == 0) && TimeOf(summary) > all.Since;
         if (read == UnreadByHand) return true;
@@ -1092,6 +1105,8 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     private void Mark(ThreadSummary summary, bool isKept = true)
     {
+        // What is hidden was not read.
+        summary = AsSeen(summary);
         var all = Marks();
         if (all.Last!.TryGetValue(summary.Id, out var last) && last == LastOf(summary) && all.Threads.GetValueOrDefault(summary.Id) == TimeOf(summary)) return;
         (all.Threads[summary.Id], all.Last[summary.Id]) = (TimeOf(summary), LastOf(summary));
@@ -1118,7 +1133,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     private void CountUnread(string? path = null)
     {
         if (path is null) unreadIn.Clear();
-        foreach (var (of, known) in path is null ? threadsOf.AsEnumerable() : threadsOf.Where(entry => entry.Key == path)) unreadIn[of] = known.Count(IsUnread);
+        foreach (var (of, known) in path is null ? threadsOf.AsEnumerable() : threadsOf.Where(entry => entry.Key == path)) unreadIn[of] = Seen(known).Count(IsUnread);
         var totals = new Dictionary<string, int>();
         foreach (var (of, count) in unreadIn.Where(entry => entry.Value > 0))
             for (var place = of; place.Length > 0; place = place.LastIndexOf('/') is > 0 and var end ? place[..end] : "") totals[place] = totals.GetValueOrDefault(place) + count;
@@ -1134,11 +1149,11 @@ public sealed partial class BoardsModel : Observable, IComposer
     /// <summary>Read, a thread names the user no more.</summary>
     private void CountMentions()
     {
-        List<ThreadSummary> known = named.Count == 0 ? [] : [.. threadsOf.Values.SelectMany(all => all).Where(item => named.ContainsKey(item.Id))];
+        List<ThreadSummary> known = named.Count == 0 ? [] : [.. AllSeen.Where(item => IsNamed(item.Id))];
         foreach (var item in known.Where(item => !IsUnread(item))) named.Remove(item.Id);
         known.RemoveAll(item => !named.ContainsKey(item.Id));
         foreach (var item in Boards) item.Mentions = known.Count(one => one.Board == item.Path || one.Board.StartsWith(item.Path + "/", StringComparison.Ordinal));
-        foreach (var item in Threads) item.HasMention = named.ContainsKey(item.Id);
+        foreach (var item in Threads) item.HasMention = IsNamed(item.Id);
         Mentions = known.Count;
         foreach (var name in new[] { nameof(Mentions), nameof(HasMentions) }) Changed(name);
     }

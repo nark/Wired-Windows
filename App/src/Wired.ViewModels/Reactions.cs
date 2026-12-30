@@ -26,6 +26,10 @@ public sealed class ReactionsModel : Observable
 
     internal ReactionsModel(ITexts texts, Func<bool> canReact, Action<string, bool, Action<string?>> react) => (this.texts, this.canReact, this.react) = (texts, canReact, react);
 
+    /// <summary>Those the user does not want to see are not counted.</summary>
+    internal Func<string, bool> Hides { get; init; } = _ => false;
+    internal void HideAgain() { if (all.Count > 0) Show(); }
+
     public IReadOnlyList<ReactionChip> All { get; private set; } = [];
     public bool HasAny => All.Count > 0;
     public bool CanReact => canReact();
@@ -72,9 +76,11 @@ public sealed class ReactionsModel : Observable
     {
         All = [.. all.Select(reaction =>
         {
-            var people = string.Join(", ", reaction.Nicks.Take(20));
-            return new ReactionChip(reaction.Emoji, reaction.Count, reaction.Own, people, texts.Format(reaction.Own ? "Reaction_AccessibleOwn" : "Reaction_Accessible", reaction.Emoji, reaction.Count, people));
-        })];
+            var seen = reaction.Nicks.Where(nick => !Hides(nick)).ToList();
+            var (people, hidden) = (string.Join(", ", seen.Take(20)), (uint)(reaction.Nicks.Count - seen.Count));
+            uint count = reaction.Count > hidden ? reaction.Count - hidden : reaction.Own ? 1u : 0;
+            return new ReactionChip(reaction.Emoji, count, reaction.Own, people, texts.Format(reaction.Own ? "Reaction_AccessibleOwn" : "Reaction_Accessible", reaction.Emoji, count, people));
+        }).Where(chip => chip.Count > 0)];
         Changed(string.Empty);
     }
 

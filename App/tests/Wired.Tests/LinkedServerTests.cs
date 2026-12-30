@@ -350,7 +350,7 @@ internal sealed class LinkedServerTests
         using var stage = new Stage();
         var boards = Read(stage);
         string Rows() => string.Join('|', boards.Listed.Select(item => $"{item.Name} {item.Level}{(item.IsShareRoot ? " title" : "")}{(item.IsFolded ? " folded" : "")}{(item.ShowsUnread ? $" {item.Unread}" : "")}"));
-        Check.Same("Alpha 0|Zeta 0|Linked_BoardName(The/Workshop) 0 title|Tools 0 1", Rows());
+        Check.Same("Alpha 0 1|Zeta 0|Linked_BoardName(The/Workshop) 0 title|Tools 0 1", Rows());
         // The title is no board: what is read stays.
         Open(stage, "Alpha", "O1");
         var title = boards.Listed[2];

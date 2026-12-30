@@ -49,10 +49,17 @@ public sealed class TalkSearch : Observable
         : Hits.Count == 0 ? server.Texts.Format(isPrivate ? "Find_NoMessage" : server.KeepsChats ? "Find_NoChat" : "Find_NoChatNotKept", Words)
         : Hits.Count == 1 ? server.Texts["Find_One"] : server.Texts.Format(Hits.Count >= Most ? "Find_Most" : "Find_Many", Hits.Count);
 
+    /// <summary>Someone was hidden, or shown again.</summary>
+    internal void Again() { if (IsSearching) Look(Words); }
+
     public void Find(string text)
     {
         var words = text.Trim();
-        if (words == Words) return;
+        if (words != Words) Look(words);
+    }
+
+    private void Look(string words)
+    {
         var turn = ++asked;
         (Words, Hits, IsLooking) = (words, [], words.Length > 0);
         if (words.Length > 0)
@@ -75,6 +82,8 @@ public sealed class TalkSearch : Observable
             else
             {
                 List<(ChatModel Chat, KeptLine Line)> former = [];
+                foreach (var chat in server.Chats) foreach (var said in chat.Transcript.PutAside) there.Add((chat.Title, said.Time.ToUnixTimeMilliseconds(), said.Text));
+                var isHidden = server.HiddenPeople.Now();
                 server.Thread.Aside(() =>
                 {
                     foreach (var (chat, history) in kept)
@@ -84,7 +93,7 @@ public sealed class TalkSearch : Observable
                         {
                             // Another search has begun.
                             if (turn != Volatile.Read(ref asked) || count >= Most) break;
-                            if (!Fits(line.Own ? "" : line.Nick, line.Files is { Count: > 0 } files ? $"{line.Text} {string.Join(' ', files)}" : line.Text)) continue;
+                            if (!line.Own && isHidden(line.Nick) || !Fits(line.Own ? "" : line.Nick, line.Files is { Count: > 0 } files ? $"{line.Text} {string.Join(' ', files)}" : line.Text)) continue;
                             former.Add((chat, line));
                             count++;
                         }

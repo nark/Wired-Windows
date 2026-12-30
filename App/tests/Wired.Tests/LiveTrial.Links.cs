@@ -120,6 +120,42 @@ internal sealed partial class LiveTrial
         Open(garden, "/Tools", "Which drill");
         Say(garden.Wait(server => server.Boards.Posts.Any(post => post.Text.Contains("A new answer é", StringComparison.Ordinal))), "and it is read, with its accent");
 
+        // Who else reads it, said to who writes; each server has its section
+        Say(workshop.Wait(server => server.Boards.HasReplyNotice), $"who answers knows who reads: {workshop.Thread.Ask(() => $"{workshop.Server.Boards.SourceText} / {workshop.Server.Boards.ReplyNotice}")}");
+        Say(!garden.Thread.Ask(() => garden.Server.Boards.HasReplyNotice), "nothing to say where one only reads");
+        guest.Do(server => server.Boards.Fold(server.Boards.Boards.First(board => board.IsShareRoot), true));
+        Say(guest.Thread.Ask(() => guest.Server.Boards.Listed.Count(board => board.IsShared) == 1 && guest.Server.Boards.Listed[^1].IsFolded), "a section folds");
+        guest.Do(server => server.Boards.Fold(server.Boards.Boards.First(board => board.IsShareRoot), false));
+
+        // Hidden for one alone, and shown again
+        var paul = new Concerned("Paul", "The Workshop");
+        Open(guest, "/Tools", "Which drill");
+        var seen = guest.Thread.Ask(() => guest.Server.Boards.Posts.Count);
+        guest.Do(server => server.Hide(paul));
+        Say(guest.Thread.Ask(() => guest.Server.Boards.Threads.All(thread => thread.Nick != "Paul") && guest.Server.Boards.SelectedThread is null), "the threads of a hidden person go");
+        Say(garden.Thread.Ask(() => garden.Server.Boards.Threads.Any(thread => thread.Nick == "Paul")), "for nobody else");
+        var listed = guest.Thread.Ask(() => string.Join(", ", guest.Model.Hidden.SelectMany(group => group.People.Select(row => $"{group.Name}: {row.Name}"))));
+        Say(listed.Length > 0, $"the settings have them: {listed}");
+        guest.Do(_ => guest.Model.Hidden[0].People[0].Show());
+        Open(guest, "/Tools", "Which drill");
+        Say(guest.Thread.Ask(() => guest.Server.Boards.Posts.Count) == seen, $"shown again, with {seen} posts");
+        guest.Do(server => server.Hide(new("Lea")));
+        garden.Do(server => { server.Chats[0].Draft = "Said to nobody"; server.Chats[0].Send.Execute(null); });
+        garden.Wait(server => server.Chats[0].Transcript.Lines.Any(line => line.Text == "Said to nobody"));
+        guest.Wait(server => server.Chats[0].Transcript.PutAside.Any(said => said.Text == "Said to nobody"));
+        Say(guest.Thread.Ask(() => guest.Server.Chats[0].Transcript.Lines.All(line => line.Text != "Said to nobody") && guest.Server.Chats[0].People.Any(person => person is { Nick: "Lea", IsHidden: true })), "in the chat, they are there and what they say is not");
+        guest.Do(server => server.ShowAgain(new("Lea")));
+        Say(guest.Thread.Ask(() => guest.Server.Chats[0].Transcript.Lines.Any(line => line.Text == "Said to nobody")), "and it is back");
+
+        // Reported to those who look after this server
+        string? answer = "";
+        var report = guest.Thread.Ask(() => new ReportDraft(guest.Server, guest.Server.About(guest.Server.Boards.SelectedThread!)!) { Reason = ReportReason.Spam, Comment = "An essay é", AlsoHides = false });
+        Say(report is { IsReceived: true, HasQuote: true } && report.Person.Origin == "The Workshop", $"a report is ready: {report.Title}");
+        guest.Do(_ => report.Send(problem => answer = problem ?? "sent"));
+        guest.Wait(_ => answer.Length > 0);
+        Say(answer == "sent", $"it goes: {answer}");
+        Say(garden.Wait(server => server.Messages.All.Any(talk => talk.Transcript.Lines.Any(line => line.Text.Contains("An essay é", StringComparison.Ordinal)))), "and the administrator has it as a private message");
+
         // Cut, and back
         Console.WriteLine("@@ stop workshop");
         Say(garden.Wait(server => Links(server).All[0].IsApart && server.Boards.Boards.Where(board => board.IsShared).All(board => board.IsAway), 90), $"the other server stops: {garden.Thread.Ask(() => $"{Links(garden.Server).All[0].StateText}; {garden.Server.Boards.SourceText}")}");

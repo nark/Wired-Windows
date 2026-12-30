@@ -81,6 +81,9 @@ public sealed record Preferences
     public IReadOnlyList<string> JoinedAtStart { get; init; } = [];
     /// <summary>What was seen of the public chats that are kept: the server, the chat and its name. Their files say nothing of it.</summary>
     public IReadOnlyList<string> KnownChats { get; init; } = [];
+    /// <summary>Those the user does not want to see, by the address of their server. Nobody else knows of it.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<HiddenPerson>> HiddenPeople { get; init; } = NobodyHidden;
+    private static readonly Dictionary<string, IReadOnlyList<HiddenPerson>> NobodyHidden = [];
     /// <summary>Of the lists, as the user pulled them.</summary>
     public IReadOnlyDictionary<string, double> Widths { get; init; } = AsMade;
     /// <summary>The same one for all: two sets of choices are the same when nothing was pulled.</summary>
@@ -132,6 +135,7 @@ public sealed record Preferences
         return this with
         {
             Trackers = [], Directories = [.. Directories.Where(tracker => tracker is { Name: not null, Host.Length: > 0, Login: not null }).Concat(Trackers.Where(address => address is not null).Select(SavedTracker.From).OfType<SavedTracker>())],
+            HiddenPeople = HiddenPeople.Any(one => one.Value is null || one.Value.Any(person => person is not { Nick: not null })) ? HiddenPeople.Where(one => one.Value is not null).ToDictionary(one => one.Key, one => (IReadOnlyList<HiddenPerson>)[.. one.Value.Where(person => person is { Nick: not null })]) : HiddenPeople,
             Highlights = "", WatchedWords = [.. WatchedWords.Where(word => word is { Word.Length: > 0 } && Enum.IsDefined(word.Color)).Concat(words)],
             Smileys = Smileys is null ? null : [.. Smileys.Where(smiley => smiley is { Sign.Length: > 0, Emoji.Length: > 0 })],
         };

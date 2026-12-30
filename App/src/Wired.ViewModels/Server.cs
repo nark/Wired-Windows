@@ -49,7 +49,7 @@ public sealed class TrustQuestion
         fingerprint.Length == 0 ? texts["Trust_None"] : string.Join(' ', fingerprint.Chunk(4).Select(group => new string(group)));
 }
 
-public sealed class ServerModel : Observable
+public sealed partial class ServerModel : Observable
 {
     private readonly AppModel app;
     private readonly Dictionary<ulong, Action<string?>> requests = [];
@@ -76,6 +76,7 @@ public sealed class ServerModel : Observable
         (this.app, this.saved, IsTemporary) = (app, saved, isTemporary);
         palette = ServerPalette.Of(saved.Name);
         stateText = Texts["State_Offline"];
+        HiddenPeople.Take(KeptHidden);
         Messages = new(this);
         Boards = new(this);
         Sharing = new(this);
@@ -355,6 +356,7 @@ public sealed class ServerModel : Observable
     private void Lost()
     {
         privileges = [];
+        HiddenPeople.ForgetEverybodyPresent();
         MustChangePassword = false;
         invitations.Clear();
         InvitationsChanged();
@@ -395,6 +397,7 @@ public sealed class ServerModel : Observable
         if (now.Nick != former.Nick) nick = null;
         if (now.Status != former.Status) status = null;
         if (banner is null) Palette = ServerPalette.Of(now.Name);
+        HiddenMayHaveChanged();
         Changed(string.Empty);
         if (session == 0)
         {
@@ -463,6 +466,7 @@ public sealed class ServerModel : Observable
     {
         var now = app.Preferences;
         if (!ReferenceEquals(now.SmartBoards, former.SmartBoards)) Boards.ListAgain();
+        HiddenMayHaveChanged();
         if (session == 0) return;
         if (!(now.Picture ?? []).AsSpan().SequenceEqual(former.Picture)) Ask(new IdentityPictureCommand(now.Picture));
         // A name given here by a command, or kept for this server, is stronger.
@@ -471,9 +475,10 @@ public sealed class ServerModel : Observable
 
     // Private chats
 
-    private readonly Queue<Invitation> invitations = [];
-    public Invitation? Invitation => invitations.TryPeek(out var first) ? first : null;
-    public bool HasInvitation => invitations.Count > 0;
+    private readonly List<Invitation> invitations = [];
+    /// <summary>That of someone hidden waits, in case they are shown again.</summary>
+    public Invitation? Invitation => invitations.Find(one => !Hides(one.Nick, user: one.User));
+    public bool HasInvitation => Invitation is not null;
     public bool CanCreatePrivate => IsOnline && May("wired.account.chat.create_chats");
     public bool CanCreatePublic => IsOnline && May("wired.account.chat.create_public_chats");
 
@@ -482,7 +487,7 @@ public sealed class ServerModel : Observable
     internal void Answer(Invitation answered, bool isAccepted)
     {
         if (Invitation != answered) return;
-        invitations.Dequeue();
+        invitations.Remove(answered);
         InvitationsChanged();
         if (!HasInvitation) Notices.Remove(Notices.KeyOf(this, "invitation"));
         Ask(new ChatAnswerCommand(answered.Chat, answered.User, isAccepted), problem =>
@@ -555,7 +560,7 @@ public sealed class ServerModel : Observable
     }
 
     /// <summary>Opens the private conversation with someone of the list.</summary>
-    public void WriteTo(PersonModel person) => Messages.Start(new ConversationOpenCommand(person.Id), problem => { if (problem is not null) app.Tell(problem, this); });
+    public void WriteTo(PersonModel person) { if (person.CanBeWritten) Messages.Start(new ConversationOpenCommand(person.Id), problem => { if (problem is not null) app.Tell(problem, this); }); }
 
     /// <summary><paramref name="then"/> gets null when the server does not say.</summary>
     public void AskAbout(PersonModel person, Action<PersonCard?> then)
@@ -757,11 +762,11 @@ public sealed class ServerModel : Observable
             case ThreadReactionsEvent e: Boards.Apply(e); break;
             case ThreadReactionChangedEvent e: Boards.Apply(e); break;
             case ChatInvitationEvent e:
-                invitations.Enqueue(new(this, e));
+                invitations.Add(new(this, e));
                 InvitationsChanged();
-                Happened(Happening.Invited, "invitation", Name, invitations.Last().Text, invitations.Last().Text);
+                if (!Hides(e.Nick, user: e.User)) Happened(Happening.Invited, "invitation", Name, invitations[^1].Text, invitations[^1].Text, by: (e.User, e.Nick));
                 break;
-            case ChatDeclinedEvent e: Chat(e.Chat)?.Declined(e.Nick); Chat(e.Chat)?.Transcript.Notice(Texts.Format("Invitation_Declined", e.Nick.Length > 0 ? e.Nick : Texts["Chat_UnknownPerson"])); break;
+            case ChatDeclinedEvent e: Chat(e.Chat)?.Declined(e.Nick); Chat(e.Chat)?.Transcript.Notice(Texts.Format("Invitation_Declined", e.Nick.Length > 0 ? e.Nick : Texts["Chat_UnknownPerson"]), 0, e.Nick); break;
             case ChatTypingChangedEvent e: Chat(e.Chat)?.Apply(e); break;
             case ChatsEvent e: Apply(e); break;
             case ChatPeopleEvent e: Chat(e.Chat)?.SetPeople(e.People); break;
@@ -781,11 +786,11 @@ public sealed class ServerModel : Observable
     internal ChatModel? Chat(uint id) => Chats.FirstOrDefault(chat => chat.Id == id);
 
     /// <summary>Told as the user chose: a notification, and a line in the main chat.</summary>
-    internal void Happened(Happening what, string kind, string title, string text, string? line = null, string id = "")
+    internal void Happened(Happening what, string kind, string title, string text, string? line = null, string id = "", (uint User, string Nick) by = default)
     {
         // One that is only asked what it knows, for the window of the directories.
         if (!app.Servers.Contains(this)) return;
-        if (line is not null && app.Preferences.Told.InChat.Contains(what) && Chats.FirstOrDefault(chat => chat is { IsPrivate: false, IsGone: false }) is { } chat) chat.Transcript.Notice(line);
+        if (line is not null && app.Preferences.Told.InChat.Contains(what) && Chats.FirstOrDefault(chat => chat is { IsPrivate: false, IsGone: false }) is { } chat) chat.Transcript.Notice(line, by.User, by.Nick);
         Notices.Add(what, Notices.KeyOf(this, kind, id), title, text);
     }
 
@@ -851,7 +856,7 @@ public sealed class ServerModel : Observable
         (state, stateText) = (now, text);
         foreach (var name in new[] { nameof(State), nameof(StateText), nameof(IsOnline), nameof(IsBusy), nameof(ShowsBanner), nameof(ShowsEmpty), nameof(HasNews), nameof(AccessibleName), nameof(CanForgetIdentity), nameof(ForgetsLater), nameof(CanCreatePrivate), nameof(CanCreatePublic), nameof(CanChangePassword) }) Changed(name);
         foreach (var chat in Chats) chat.Refresh();
-        foreach (var conversation in Messages.All) conversation.Refresh();
+        foreach (var conversation in Messages.Every) conversation.Refresh();
         Messages.Changes();
         Boards.Refresh();
         Files.Tell();
@@ -929,7 +934,7 @@ public sealed class ServerModel : Observable
     {
         privileges = [.. e.Names];
         foreach (var chat in Chats) chat.Refresh();
-        foreach (var conversation in Messages.All) conversation.Refresh();
+        foreach (var conversation in Messages.Every) conversation.Refresh();
         foreach (var name in new[] { nameof(CanCreatePrivate), nameof(CanCreatePublic), nameof(CanChangePassword) }) Changed(name);
         Messages.Changes();
         Boards.Refresh();
@@ -1006,6 +1011,6 @@ public sealed class ServerModel : Observable
     internal void DayChanged()
     {
         foreach (var chat in Chats) chat.Transcript.DayChanged();
-        foreach (var conversation in Messages.All) { conversation.Transcript.DayChanged(); conversation.Refresh(); }
+        foreach (var conversation in Messages.Every) { conversation.Transcript.DayChanged(); conversation.Refresh(); }
     }
 }

@@ -1780,4 +1780,36 @@
   <data name="Linked_RightsWarning" xml:space="preserve"><value>Ce forum est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.</value></data>
   <data name="Reason_link_not_found" xml:space="preserve"><value>Ce serveur n’est plus lié.</value></data>
   <data name="Reason_link_unreachable" xml:space="preserve"><value>L’autre serveur est injoignable pour le moment.</value></data>
+  <data name="Hiding_Hide" xml:space="preserve"><value>Masquer « {0} »</value></data>
+  <data name="Hiding_Show" xml:space="preserve"><value>Afficher de nouveau « {0} »</value></data>
+  <data name="Hiding_Hidden" xml:space="preserve"><value>Masqué</value></data>
+  <data name="Hiding_Card" xml:space="preserve"><value>Vous avez masqué la personne qui a écrit ceci.</value></data>
+  <data name="Hiding_About" xml:space="preserve"><value>Wired masque ce pseudo sur ce serveur. Personne n’en est averti.</value></data>
+  <data name="Hiding_AboutAll" xml:space="preserve"><value>Wired masque ces pseudos, quelle que soit la personne qui les porte. Personne n’en est averti.</value></data>
+  <data name="Hiding_Nobody" xml:space="preserve"><value>Personne n’est masqué.</value></data>
+  <data name="Hiding_Title.Text" xml:space="preserve"><value>Personnes masquées</value></data>
+  <data name="Hiding_ShowAgain.Content" xml:space="preserve"><value>Afficher de nouveau</value></data>
+  <data name="Preferences_PageHidden.Content" xml:space="preserve"><value>Personnes masquées</value></data>
+  <data name="Report_Menu" xml:space="preserve"><value>Signaler…</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>Signaler « {0} »</value></data>
+  <data name="Report_Reason.Header" xml:space="preserve"><value>Motif</value></data>
+  <data name="Report_Reason.PlaceholderText" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="Report_Spam" xml:space="preserve"><value>Spam</value></data>
+  <data name="Report_Harassment" xml:space="preserve"><value>Harcèlement</value></data>
+  <data name="Report_HateOrViolence" xml:space="preserve"><value>Haine ou violence</value></data>
+  <data name="Report_SexualContent" xml:space="preserve"><value>Contenu sexuel</value></data>
+  <data name="Report_IllegalContent" xml:space="preserve"><value>Contenu illégal</value></data>
+  <data name="Report_Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="Report_Comment.Header" xml:space="preserve"><value>Commentaire (facultatif)</value></data>
+  <data name="Report_AlsoHide.Content" xml:space="preserve"><value>Masquer aussi cette personne</value></data>
+  <data name="Report_Send" xml:space="preserve"><value>Envoyer le signalement</value></data>
+  <data name="Report_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Report_Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Report_Done" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Report_About" xml:space="preserve"><value>Le signalement va aux responsables de ce serveur, avec votre pseudo et ce texte.</value></data>
+  <data name="Report_NotReceived" xml:space="preserve"><value>Ce serveur ne reçoit pas les signalements. Contactez la personne qui s’en occupe.</value></data>
+  <data name="Report_TooMany" xml:space="preserve"><value>Trop de signalements ont été envoyés. Réessayez dans dix minutes.</value></data>
+  <data name="Report_Lost" xml:space="preserve"><value>Le signalement n’a pas été envoyé : la connexion est perdue.</value></data>
+  <data name="Report_NotSent" xml:space="preserve"><value>Le signalement n’a pas été envoyé.</value></data>
+  <data name="Report_Gone" xml:space="preserve"><value>Ce texte n’est plus sur le serveur.</value></data>
 </root>

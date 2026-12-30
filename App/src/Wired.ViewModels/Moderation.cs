@@ -61,7 +61,7 @@ public sealed class Invitation
     private readonly ServerModel server;
     internal Invitation(ServerModel server, ChatInvitationEvent told)
     {
-        (this.server, Chat, User) = (server, told.Chat, told.User);
+        (this.server, Chat, User, Nick) = (server, told.Chat, told.User, told.Nick);
         Text = server.Texts.Format("Invitation_Text", told.Nick.Length > 0 ? told.Nick : server.Texts["Chat_UnknownPerson"]);
         Accept = new(() => server.Answer(this, isAccepted: true));
         Decline = new(() => server.Answer(this, isAccepted: false));
@@ -69,6 +69,7 @@ public sealed class Invitation
 
     internal uint Chat { get; }
     internal uint User { get; }
+    internal string Nick { get; }
     public string Text { get; }
     public Command Accept { get; }
     public Command Decline { get; }

@@ -220,10 +220,10 @@ public sealed partial class BoardsModel
         ShowSmart(isOver: beingRead is null && toRead.Count == 0);
     }
 
-    private IEnumerable<ThreadSummary> Known(SmartBoard asked) => threadsOf.Where(known => asked.Holds(known.Key)).SelectMany(known => known.Value)
+    private IEnumerable<ThreadSummary> Known(SmartBoard asked) => threadsOf.Where(known => asked.Holds(known.Key)).SelectMany(known => Seen(known.Value))
         .Where(item => asked.Fits(item) && (asked.Words.Length == 0 || asked.IsInSubject(item) || foundIn.GetValueOrDefault(asked.Words)?.Contains(item.Id) == true));
 
     /// <summary>The threads of the board on screen. One that has just been read stays under the eyes of who reads it.</summary>
     private List<ThreadSummary>? Known() => smart is { } asked ? [.. Known(asked).Where(item => !asked.UnreadOnly || item.Id == thread?.Id || IsUnread(item))]
-        : board is not null && threadsOf.TryGetValue(board.Path, out var known) ? known : null;
+        : board is not null && threadsOf.TryGetValue(board.Path, out var known) ? [.. Seen(known)] : null;
 }

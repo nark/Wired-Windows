@@ -57,7 +57,9 @@ public sealed class ConversationModel : Talk
 
     private protected override string NoticeKey => Notices.KeyOf(Server, "message", Id);
     /// <summary>An announcement has a notification of its own.</summary>
-    private protected override bool IsForUser(Said said) => !IsAnnouncements;
+    private protected override bool IsForUser(Said said) => !IsAnnouncements && !IsHidden;
+    /// <summary>The user does not want to see what this person writes. It is kept, and comes back whole.</summary>
+    internal bool IsHidden => !IsAnnouncements && Server.Hides(Nick, login: Login, user: User);
 
     /// <summary>Only text can wait, encrypted, for someone who is away.</summary>
     public override bool CanAttach => base.CanAttach && Presence != Presence.Absent && !IsAnnouncements;
@@ -71,7 +73,9 @@ public sealed class ConversationModel : Talk
     internal void Apply(ConversationEvent e)
     {
         var isRenamed = Nick != e.Nick || Login != e.Login;
-        (Nick, Login, User) = (e.Nick.Length > 0 ? e.Nick : Nick, e.Login ?? Login, e.User);
+        // Of someone hidden who has another nickname for now, the one they were hidden by stays: they are known by it once they have left.
+        var keepsNick = IsHidden && !Server.Hides(e.Nick);
+        (Nick, Login, User) = (e.Nick.Length > 0 && !keepsNick ? e.Nick : Nick, e.Login ?? Login, e.User);
         Presence = e.Presence switch { "connected" => Presence.Connected, "absent" => Presence.Absent, _ => Presence.Unknown };
         if (isRenamed && messages.Count > 0) Server.History.Save(Server.Saved.Id, Stored);
         Refresh();
@@ -90,7 +94,7 @@ public sealed class ConversationModel : Talk
             {
                 messages.Sort((first, second) => first.Time.CompareTo(second.Time));
                 Transcript.Replace(messages.Select(Display));
-                if (!message.Own && !Server.IsShowing(this)) { Unread++; Announce(Display(message)); }
+                if (!message.Own && !Server.IsShowing(this)) { Unread++; if (!IsHidden) Announce(Display(message)); }
             }
             else Hear(Display(message));
             if (messages.Count > Transcript.Maximum) messages.RemoveRange(0, messages.Count - Transcript.Maximum);
@@ -138,7 +142,33 @@ public sealed class ConversationsModel : Observable
     internal ConversationsModel(ServerModel server)
     {
         this.server = server;
-        foreach (var stored in server.History.Conversations(server.Saved.Id).OrderByDescending(stored => stored.Messages.Count > 0 ? stored.Messages[^1].Time : 0)) All.Add(new(server, stored));
+        foreach (var stored in server.History.Conversations(server.Saved.Id).OrderByDescending(stored => stored.Messages.Count > 0 ? stored.Messages[^1].Time : 0))
+        {
+            var made = new ConversationModel(server, stored);
+            if (made.IsHidden) aside.Add(made); else All.Add(made);
+        }
+    }
+
+    /// <summary>With the people the user does not want to see. What they write is kept there, and told to nobody.</summary>
+    private readonly List<ConversationModel> aside = [];
+    internal IEnumerable<ConversationModel> Every => All.Concat(aside);
+
+    internal void HidingChanged()
+    {
+        foreach (var gone in All.Where(conversation => conversation.IsHidden).ToList())
+        {
+            if (selected == gone) Selected = null;
+            All.Remove(gone);
+            aside.Add(gone);
+            server.Notices.Remove(Notices.KeyOf(server, "message", gone.Id));
+        }
+        foreach (var back in aside.Where(conversation => !conversation.IsHidden).ToList())
+        {
+            aside.Remove(back);
+            All.Insert(All.TakeWhile(other => other.LastTime > back.LastTime).Count(), back);
+        }
+        TellAbsent();
+        Changes();
     }
 
     public ObservableCollection<ConversationModel> All { get; } = [];
@@ -160,7 +190,7 @@ public sealed class ConversationsModel : Observable
     public bool HasSelected => selected is not null;
 
     /// <summary>The server becomes one of the favourites: what was only in memory is written.</summary>
-    internal void SaveAll() { foreach (var conversation in All) conversation.Save(); }
+    internal void SaveAll() { foreach (var conversation in Every) conversation.Save(); }
 
     /// <summary>The conversation is on screen: it is read, and the person is looked for.</summary>
     internal void Look()
@@ -173,9 +203,9 @@ public sealed class ConversationsModel : Observable
     public IReadOnlyList<Recipient> Recipients(string search)
     {
         bool Fits(string nick) => search.Trim().Length == 0 || nick.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase);
-        var connected = server.Everyone().Where(person => !person.IsSelf && Fits(person.Nick))
+        var connected = server.Everyone().Where(person => !person.IsSelf && !person.IsHidden && Fits(person.Nick))
             .Select(person => new Recipient(person.Nick, person.Id, null, person.Portrait, server.Texts["Person_Connected"]));
-        var away = server.May("wired.account.message.send_offline_messages") ? absent.Where(person => Fits(person.Nick)) : [];
+        var away = server.May("wired.account.message.send_offline_messages") ? absent.Where(person => Fits(person.Nick) && !server.Hides(person.Nick, login: person.Login)) : [];
         return [.. connected.OrderBy(person => person.User),
                 .. away.Select(person => new Recipient(person.Nick, null, person.Login, new(person.Nick, null), server.Texts["Person_NotConnected"])).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
     }
@@ -187,7 +217,7 @@ public sealed class ConversationsModel : Observable
         {
             if (!server.IsOnline || !server.May("wired.account.user.list_offline_users") && !server.May("wired.account.message.send_offline_messages")) return [];
             var there = server.Everyone().Select(person => person.Nick).ToHashSet();
-            return [.. absent.Where(person => !there.Contains(person.Nick)).Select(person => new Recipient(person.Nick, null, person.Login, new(person.Nick, null), server.Texts["Person_NotConnected"])).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
+            return [.. absent.Where(person => !there.Contains(person.Nick) && !server.Hides(person.Nick, login: person.Login)).Select(person => new Recipient(person.Nick, null, person.Login, new(person.Nick, null), server.Texts["Person_NotConnected"])).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
         }
     }
     public bool CanLeaveMessages => server.IsOnline && server.May("wired.account.message.send_offline_messages");
@@ -221,12 +251,13 @@ public sealed class ConversationsModel : Observable
     // What the bridge tells
 
     /// <summary>A new session of the bridge knows nothing of those of the former days.</summary>
-    internal void Restore() { foreach (var conversation in All.Where(conversation => !conversation.IsAnnouncements)) server.Ask(new ConversationRestoreCommand(conversation.Id, conversation.Nick, conversation.Login)); }
+    internal void Restore() { foreach (var conversation in Every.Where(conversation => !conversation.IsAnnouncements)) server.Ask(new ConversationRestoreCommand(conversation.Id, conversation.Nick, conversation.Login)); }
 
     private ConversationModel Of(string id, string nick, string? login)
     {
-        if (All.FirstOrDefault(known => known.Id == id) is { } known) return known;
+        if (Every.FirstOrDefault(known => known.Id == id) is { } known) return known;
         var made = new ConversationModel(server, new(id, nick, login, 0, []));
+        if (made.IsHidden) { aside.Add(made); return made; }
         All.Insert(0, made);
         Changes();
         return made;
@@ -234,12 +265,14 @@ public sealed class ConversationsModel : Observable
 
     internal void Apply(ConversationEvent e)
     {
-        var known = All.FirstOrDefault(known => known.Id == e.Id);
+        var known = Every.FirstOrDefault(known => known.Id == e.Id);
         // One that was closed, and in which nothing is said: it comes back with the next message.
         if (known is null && !isExpectingOne) return;
         known ??= Of(e.Id, e.Nick, e.Login);
         known.Apply(e);
-        if (!isExpectingOne) return;
+        // Their account is known now, or they have another nickname.
+        if (known.IsHidden == All.Contains(known)) HidingChanged();
+        if (!isExpectingOne || !All.Contains(known)) return;
         isExpectingOne = false;
         server.Section = Section.Messages;
         Selected = known;
@@ -270,7 +303,7 @@ public sealed class ConversationsModel : Observable
     {
         absent = [];
         TellAbsent();
-        foreach (var conversation in All) conversation.ConnectionLost();
+        foreach (var conversation in Every) conversation.ConnectionLost();
         Changes();
     }
 
