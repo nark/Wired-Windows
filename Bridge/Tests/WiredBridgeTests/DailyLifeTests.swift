@@ -23,6 +23,32 @@ final class DailyLifeTests: BridgeTestCase {
         try bridge.online(bob)
     }
 
+    /// An account may keep its nickname: what is asked for is refused, and the one in use is the one that counts.
+    func testANicknameThatIsKept() throws {
+        try begin()
+        let boss = bridge.connect(server.port, login: "admin", password: server.adminPassword, nick: "Boss")
+        try bridge.online(boss)
+        let account: [String: Any] = ["name": "desk", "isGroup": false, "fullName": "Workshop desk", "comment": "", "mainGroup": "", "groups": [String](), "color": 0, "created": 0, "changed": 0, "lastLogin": 0, "editedBy": "",
+                                      "downloads": 0, "uploads": 0, "downloaded": 0, "uploaded": 0, "privileges": ["wired.account.user.cannot_set_nick", "wired.account.message.send_messages"], "known": [String]()]
+        XCTAssertNil(try bridge.outcome(boss, "account.save", ["account": account, "password": "d"]))
+        let desk = bridge.connect(server.port, login: "desk", password: "d", nick: "Rosalie")
+        try bridge.online(desk)
+        _ = try number(of: "Workshop desk", seenBy: desk)
+        XCTAssertEqual(try bridge.outcome(desk, "identity.set", ["nick": "Rosalie", "status": "Back soon"]), "permission_denied")
+        XCTAssertNil(try bridge.outcome(desk, "identity.set", ["nick": "Workshop desk", "status": "Back soon"]))
+        // Named by the nickname that shows, and by no other.
+        for (text, isNamed) in [("@Rosalie are you there?", false), ("@Workshop desk are you there?", true)] {
+            let before = bridge.count
+            XCTAssertNil(try bridge.outcome(alice, "chat.say", ["chat": 1, "text": text]))
+            XCTAssertEqual(try bridge.wait(desk, "chat.message", after: before) { $0.text("text") == text }.flag("mention"), isNamed, text)
+        }
+        // One of which nothing shows is refused to all, and the one before stays.
+        XCTAssertEqual(try bridge.outcome(bob, "identity.set", ["nick": "\u{200B}\u{200B}", "status": ""]), "invalid_message")
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(alice, "chat.say", ["chat": 1, "text": "@Bob hello"]))
+        XCTAssertTrue(try bridge.wait(bob, "chat.message", after: before).flag("mention"))
+    }
+
     private func number(of nick: String, seenBy session: UInt64) throws -> Int {
         var found: Int?
         _ = eventually {

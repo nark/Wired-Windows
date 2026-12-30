@@ -4,9 +4,12 @@ import WiredSwift
 // What names the user, and what completes a nickname. The rule itself is `Mentions`, in WiredSwift: one for every client.
 
 extension Session {
+    /// The one the others see. An account may keep its own, whatever was asked for.
+    var nickInUse: String { toldNick ?? account.nick }
+
     /// Whether what someone else wrote names the user.
     func isNamed(in text: String, by sender: String, among people: [UInt32: WirePerson]) -> Bool {
-        let nick = account.nick
+        let nick = nickInUse
         // The same person, from another computer.
         guard sender.compare(nick, options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame, Mentions.contains(nick, in: text) else { return false }
         // Only now is it worth asking whether it is a part of a longer nickname, "Jean Paul" for "Jean".

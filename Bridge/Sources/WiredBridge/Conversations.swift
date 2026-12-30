@@ -266,7 +266,7 @@ extension Session {
     }
 
     private func tellSent(_ text: String, to id: String, offline: Bool, attachments: [WireAttachment] = []) {
-        emit(ConversationMessageEvent(conversation: id, message: UUID().uuidString, nick: account.nick, text: text, own: true,
+        emit(ConversationMessageEvent(conversation: id, message: UUID().uuidString, nick: nickInUse, text: text, own: true,
                                       time: Date().milliseconds, offline: offline, encrypted: offline, readable: true, attachments: attachments))
     }
 

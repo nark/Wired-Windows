@@ -37,6 +37,8 @@ final class Session: @unchecked Sendable {
     let engine: Engine
     let id: UInt64
     var account: Account
+    /// The nickname the server gives this user, once connected.
+    var toldNick: String?
     private(set) var state = State.idle
 
     // Connection
@@ -281,6 +283,7 @@ final class Session: @unchecked Sendable {
         endChats()
         endConversations()
         userID = 0
+        toldNick = nil
         privileges = []
     }
 
@@ -579,11 +582,19 @@ final class Session: @unchecked Sendable {
     private func setIdentity(_ identity: IdentitySetCommand, request: UInt64) {
         let nick = Clean.line(identity.nick), status = Clean.line(identity.status, Bounds.status)
         guard !nick.isEmpty else { return finish(request, .init(code: "empty")) }
-        account.nick = nick
         account.status = status
-        guard state == .online else { return finish(request) }
+        guard state == .online else {
+            account.nick = nick
+            return finish(request)
+        }
         ask("wired.user.set_status", ["wired.user.status": status])
-        ask("wired.user.set_nick", ["wired.user.nick": nick], request: request)
+        ask("wired.user.set_nick", ["wired.user.nick": nick], request: request, onEnd: { [weak self] failure in
+            // Refused, the one before stays: it is the one to come back with.
+            if let failure, ["permission_denied", "invalid_message"].contains(failure.code) { return }
+            self?.account.nick = nick
+            // Those in the chat are told a moment later.
+            if failure == nil { self?.toldNick = nick }
+        })
     }
 
     // MARK: - Exchanges with the server

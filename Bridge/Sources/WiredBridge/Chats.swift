@@ -158,6 +158,7 @@ extension Session {
                 self.chats.byID[id]?.problem = nil
                 self.chats.byID[id]?.isJoined = true
                 self.chats.byID[id]?.people = people
+                if let nick = people[self.userID]?.nick, !nick.isEmpty { self.toldNick = nick }
             }
             self.tellChats()
             if failure == nil {
@@ -405,6 +406,7 @@ extension Session {
             if message.data(forField: "wired.user.icon") == nil { person.icon = known.icon }
             guard person != known else { return }
             chats.byID[id]?.people[person.id] = person
+            if person.id == userID, !person.nick.isEmpty { toldNick = person.nick }
             tellPerson(chat: id, "changed", person)
             renamed(person, from: known.nick)
         case "wired.chat.user_icon":
@@ -445,7 +447,7 @@ extension Session {
     }
 
     private func tellPerson(chat: UInt32, _ change: String, _ person: WirePerson, by: String? = nil, reason: String? = nil) {
-        let isFormerSelf = person.id != userID && person.author == nil && person.nick == account.nick && chats.formerSelves.contains(person.id)
+        let isFormerSelf = person.id != userID && person.author == nil && person.nick == nickInUse && chats.formerSelves.contains(person.id)
         emit(ChatPersonEvent(chat: chat, change: change, person: person, formerSelf: isFormerSelf, by: by, reason: reason))
     }
 
