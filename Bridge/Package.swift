@@ -2,7 +2,7 @@
 import PackageDescription
 
 /// The commit of the public WiredSwift that every build takes. To move to another one: see CONTRIBUTING.md.
-let wiredSwiftRevision = "267a30ca113ab425611cc9bb2de0e4cab7976139"
+let wiredSwiftRevision = "5aea3a8fa07ac012d68ca5115d7a3769437c6a81"
 
 /// To work on both at once, WIRED_SWIFT_PATH names a local copy, which takes its place.
 let wiredSwift: Package.Dependency = if let path = Context.environment["WIRED_SWIFT_PATH"], !path.isEmpty {
