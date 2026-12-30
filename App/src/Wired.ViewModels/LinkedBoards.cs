@@ -34,10 +34,30 @@ public sealed partial class BoardsModel
 
     private BoardModel? From => Place is { IsShared: true } place ? place : null;
 
-    /// <summary>Above the threads: where the board comes from, or that its server does not answer. Null for the boards of this server.</summary>
-    public string? SourceText => board is not { IsShared: true } from ? null
-        : from.IsAway ? server.Texts.Format("Linked_Away", from.Origin!)
-        : from is { IsShareRoot: true, HasUsualName: true } ? null : server.Texts.Format("Linked_SharedBy", from.Origin!);
+    /// <summary>Above the threads: where the board comes from, or that its server does not answer; for one of this server, who else reads it. Null for most.</summary>
+    public string? SourceText => board is not { IsSmart: false } shown ? null
+        : shown.IsAway ? server.Texts.Format("Linked_Away", shown.Origin!)
+        : shown.IsShared ? server.Texts.Format("Linked_SharedBy", shown.Origin!)
+        : shown.Readers.Count > 0 ? server.Texts.Format("Linked_AlsoRead", Named(shown.Readers)) : null;
+    /// <summary>The names, when there are too many for the line.</summary>
+    public string? SourceTip => Tip(board);
+
+    /// <summary>Where one writes: that others read it too. Null when nobody else does.</summary>
+    public string? NoticeOf(string? path) => Boards.FirstOrDefault(item => item.Path == path) is { IsShared: false, Readers.Count: > 0 } place ? server.Texts.Format("Linked_WritingRead", Named(place.Readers)) : null;
+    public string? NoticeTipOf(string? path) => Tip(Boards.FirstOrDefault(item => item.Path == path));
+    /// <summary>Above the field for the answers.</summary>
+    public string? ReplyNotice => HasComposer ? NoticeOf(Place?.Path) : null;
+    public string? ReplyNoticeTip => Tip(Place);
+    public bool HasReplyNotice => ReplyNotice is not null;
+
+    private const int MostNamed = 3;
+    private static string? Tip(BoardModel? place) => place is { IsShared: false, Readers.Count: > MostNamed } ? string.Join("\n", place.Readers) : null;
+    private string Named(IReadOnlyList<string> names) => names.Count switch
+    {
+        1 => names[0],
+        > MostNamed => server.Texts.Format("Linked_OtherServers", names.Count),
+        _ => server.Texts.Format("Linked_And", string.Join(", ", names.SkipLast(1)), names[^1]),
+    };
     public bool HasSource => SourceText is not null;
     /// <summary>The thread is of another server: in the place of the field for the answers.</summary>
     public bool IsReadOnlyHere => thread is not null && From is not null;
@@ -65,7 +85,7 @@ public sealed partial class BoardsModel
         // Still there: it is another board that went.
         if (Boards.Any(item => item.Path == root)) return null;
         var rest = former.Path[root.Length..];
-        return Listed.FirstOrDefault(item => item.IsShared && item.Origin == former.Origin && item.Path[item.Path.Split('/')[0].Length..] == rest);
+        return Boards.FirstOrDefault(item => item.IsShared && item.Origin == former.Origin && item.Path[item.Path.Split('/')[0].Length..] == rest);
     }
 
     private void KeepShared()
@@ -95,6 +115,6 @@ public sealed partial class BoardsModel
 
     private void SourceChanged()
     {
-        foreach (var name in new[] { nameof(SourceText), nameof(HasSource), nameof(IsReadOnlyHere), nameof(HasComposer) }) Changed(name);
+        foreach (var name in new[] { nameof(SourceText), nameof(SourceTip), nameof(HasSource), nameof(ReplyNotice), nameof(ReplyNoticeTip), nameof(HasReplyNotice), nameof(IsReadOnlyHere), nameof(HasComposer) }) Changed(name);
     }
 }

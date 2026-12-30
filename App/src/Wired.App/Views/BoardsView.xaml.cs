@@ -66,7 +66,12 @@ public sealed partial class BoardsView : UserControl
         ThreadList.SelectedItem = Boards?.SelectedThread;
     }
 
-    private void BoardChosen(object sender, SelectionChangedEventArgs e) { if (Boards is not null && BoardList.SelectedItem is BoardModel chosen) Boards.SelectedBoard = chosen; }
+    private void BoardChosen(object sender, SelectionChangedEventArgs e) 
+    {
+        if (Boards is null || BoardList.SelectedItem is not BoardModel chosen) return;
+        // A title is passed by: what is read stays, and stays the chosen one. The keyboard is on the title all the same.
+        if (chosen.IsShareRoot) DispatcherQueue.Later(Choose, "a title of the boards"); else Boards.SelectedBoard = chosen;
+    }
     private void ThreadChosen(object sender, SelectionChangedEventArgs e) { if (Boards is not null && ThreadList.SelectedItem is ThreadModel chosen) Boards.SelectedThread = chosen; }
     private void BackToBoards(object sender, RoutedEventArgs e) { if (Boards is not null) Boards.SelectedBoard = null; }
     private void BackToThreads(object sender, RoutedEventArgs e) { if (Boards is not null) Boards.SelectedThread = null; }
@@ -157,12 +162,12 @@ public sealed partial class BoardsView : UserControl
         if (target.DataContext is not BoardModel board || Boards is not { } boards) return;
         item("BoardMenu_EditSmart", board.IsSmart, () => BoardAsked?.Invoke(boards, board, "smart"));
         item("BoardMenu_RemoveSmart", board.IsSmart, () => BoardAsked?.Invoke(boards, board, "forget"));
-        item("BoardMenu_NewSmart", !board.IsSmart, () => BoardAsked?.Invoke(boards, null, "smart"));
+        item("BoardMenu_NewSmart", board is { IsSmart: false, IsShareRoot: false }, () => BoardAsked?.Invoke(boards, null, "smart"));
         item("BoardMenu_Read", boards.HasUnreadIn(board), () => boards.SetUnread(board, isUnread: false));
         item("BoardMenu_Unread", boards.HasReadIn(board), () => boards.SetUnread(board, isUnread: true));
         if (board.IsSmart) return;
-        item("Boards_AllReadItem", true, boards.MarkAllRead);
-        item("BoardMenu_New", boards.CanCreateBoard, () => BoardAsked?.Invoke(boards, null, "new"));
+        item("Boards_AllReadItem", !board.IsShareRoot, boards.MarkAllRead);
+        item("BoardMenu_New", boards.CanCreateBoard && !board.IsShared, () => BoardAsked?.Invoke(boards, null, "new"));
         item("BoardMenu_Rename", boards.CanRenameBoard(board), () => BoardAsked?.Invoke(boards, board, "rename"));
         item("BoardMenu_Move", boards.CanMoveBoard(board), () => BoardAsked?.Invoke(boards, board, "move"));
         item("BoardMenu_Rights", boards.CanSeeRightsOf(board), () => BoardAsked?.Invoke(boards, board, "rights"));
@@ -215,10 +220,17 @@ public sealed partial class BoardsView : UserControl
 
     private void FoldClicked(object sender, RoutedEventArgs e) { if (((FrameworkElement)sender).Tag is BoardModel board) Boards?.Fold(board, !board.IsFolded); }
 
+    private void SectionTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        // Its buttons do what they say.
+        for (var at = e.OriginalSource as DependencyObject; at is not null && at != sender; at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at)) if (at is Button) return;
+        if (((FrameworkElement)sender).DataContext is BoardModel { HasInside: true } board) Boards?.Fold(board, !board.IsFolded);
+    }
+
     /// <summary>The arrows to the sides fold and unfold, as in the Explorer.</summary>
     private void BoardKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
-        if (e.Key is not (Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right) || BoardList.SelectedItem is not BoardModel { HasInside: true } board) return;
+        if (e.Key is not (Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right) || ((e.OriginalSource as ListViewItem)?.Content ?? BoardList.SelectedItem) is not BoardModel { HasInside: true } board) return;
         e.Handled = true;
         Boards?.Fold(board, e.Key == Windows.System.VirtualKey.Left);
     }

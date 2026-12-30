@@ -245,8 +245,12 @@ internal static class Captures
             await Task.Delay(400);
             boards.SelectedThread = boards.Threads.First(thread => thread.HasReplies);
             await Shoot(window, $"{theme}-7-reading", 1_500);
-            boards.SelectedBoard = boards.Boards.First(board => board.IsShareRoot);
-            await Shoot(window, $"{theme}-8-first", 800);
+            boards.Fold(boards.Boards.First(board => board.IsShareRoot), true);
+            boards.SelectedBoard = boards.Boards.First(board => !board.IsShared && board.HasInside);
+            await Task.Delay(400);
+            boards.SelectedThread = boards.Threads.FirstOrDefault(thread => thread.HasReplies);
+            await Shoot(window, $"{theme}-8-also-read", 1_500);
+            boards.Fold(boards.Boards.First(board => board.IsShareRoot), false);
         }
     }
 

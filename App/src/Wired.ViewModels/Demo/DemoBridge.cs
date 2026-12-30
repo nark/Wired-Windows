@@ -664,7 +664,7 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
     /// <summary>The thread shared in the public chat.</summary>
     private const string ShedDoor = "5EED0D00-0000-4000-8000-000000000002";
 
-    private void TellBoards(Session session) => Tell(session.Id, new BoardsEvent([.. session.Boards]));
+    private void TellBoards(Session session) => Tell(session.Id, new BoardsEvent([.. session.Boards.Select(board => board with { SharedWith = ReadersOf(session, board) })]));
 
     private void MoveBoard(Session session, string from, string to)
     {

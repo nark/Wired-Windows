@@ -61,6 +61,13 @@ public sealed partial class DemoBridge
         session.Reactions[$"{session.Threads[$"{Branch}/Tools"][0].Id}/"] = new() { ["1"] = "👍", ["2"] = "👍" };
     }
 
+    private static List<string>? ReadersOf(Session session, Board board)
+    {
+        if (board.Origin is not null) return null;
+        List<string> names = [.. session.Links.All.Where(one => (one.SharedBoards ?? []).Any(path => board.Path == path || board.Path.StartsWith(path + "/", StringComparison.Ordinal))).Select(one => one.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+        return names.Count > 0 ? names : null;
+    }
+
     private void TellLinks(Session session) => Tell(session.Id, new LinksEvent([.. session.Links.All], [.. session.Links.Waiting]));
 
     private void Change(Session session, string link, Func<LinkedServer, LinkedServer> change)
@@ -93,7 +100,8 @@ public sealed partial class DemoBridge
             case LinksUnlinkCommand c:
                 if (links.All.Find(one => one.Id == c.Link) is not { } gone) return "link_not_found";
                 links.All.Remove(gone);
-                if (session.Boards.RemoveAll(board => board.Origin == gone.Name) > 0) TellBoards(session);
+                session.Boards.RemoveAll(board => board.Origin == gone.Name);
+                TellBoards(session);
                 Tell(id, new LinksChangedEvent());
                 break;
             case BoardSharesCommand c: Tell(id, new BoardSharesEvent(c.Path, [.. links.All.Where(one => one.SharedBoards?.Contains(c.Path) == true).Select(one => one.Id)])); break;
@@ -104,6 +112,7 @@ public sealed partial class DemoBridge
                     IEnumerable<string> kept = (one.SharedBoards ?? []).Where(path => path != c.Path);
                     links.All[at] = one with { SharedBoards = [.. c.Links.Contains(one.Id) ? kept.Append(c.Path) : kept] };
                 }
+                TellBoards(session);
                 Tell(id, new LinksChangedEvent());
                 break;
             case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: Change(session, hidden.Id, one => one with { Shown = false }); break;

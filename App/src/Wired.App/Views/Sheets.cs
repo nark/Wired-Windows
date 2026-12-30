@@ -132,6 +132,7 @@ public sealed partial class PostEditor : UserControl, ISheet
         files.PropertyChanged += (_, _) => Check();
         Save.Content = Desk.Texts["Thread_Publish"];
         Check();
+        Warn(boards, () => boards.SelectedBoard?.Path);
         Loaded += (_, _) => Subject.Focus(FocusState.Programmatic);
     }
 
@@ -149,7 +150,22 @@ public sealed partial class PostEditor : UserControl, ISheet
         Subject.Visibility = Paint.ShownIf(post.HasSubject);
         (Subject.Text, Body.Text) = (post.Subject, post.EditedText);
         Check();
+        Warn(post.Board.Of, () => post.Board.Path);
         Loaded += (_, _) => Body.Focus(FocusState.Programmatic);
+    }
+
+    /// <summary>Others may read it elsewhere: said for as long as it is true.</summary>
+    private void Warn(BoardsModel of, Func<string?> place)
+    {
+        void Say()
+        {
+            Dialogs.Say(Notice, of.NoticeOf(place()));
+            ToolTipService.SetToolTip(Notice, of.NoticeTipOf(place()));
+        }
+        void Heard(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(BoardsModel.SourceText) or "") Say(); }
+        of.PropertyChanged += Heard;
+        Unloaded += (_, _) => of.PropertyChanged -= Heard;
+        Say();
     }
 
     private void Complete(NickCompletion completion)

@@ -978,6 +978,8 @@
   <data name="Web_Ask.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher l’image</value></data>
   <data name="Preferences_WebPictures.Header" xml:space="preserve"><value>Toujours afficher les images des adresses web</value></data>
   <data name="Preferences_WebPicturesAbout.Text" xml:space="preserve"><value>Désactivé, une adresse reste un lien, avec un bouton pour voir son image ; rien n’est demandé au site avant que vous n’appuyiez. Activé, dès qu’un message arrive à l’écran, le site de l’image apprend que quelqu’un la regarde, quand, et depuis quelle adresse internet. Ce site peut appartenir à la personne qui a écrit le message.</value></data>
+  <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions sur ces forums</value></data>
+  <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actions sur ces forums</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Replier ou déplier</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Replier ou déplier</value></data>
   <data name="PostMenu_QuotePart" xml:space="preserve"><value>Citer la sélection</value></data>
@@ -1756,7 +1758,10 @@
   <data name="Linked_BoardName" xml:space="preserve"><value>Partagé par {0}</value></data>
   <data name="Linked_SharedBy" xml:space="preserve"><value>Partagé par {0}.</value></data>
   <data name="Linked_Away" xml:space="preserve"><value>{0} est injoignable pour le moment.</value></data>
-  <data name="Linked_ChooseInside" xml:space="preserve"><value>Les fils sont dans les forums qu’il contient.</value></data>
+  <data name="Linked_AlsoRead" xml:space="preserve"><value>Lu aussi sur {0}.</value></data>
+  <data name="Linked_WritingRead" xml:space="preserve"><value>Ce que vous écrivez ici sera lu aussi sur {0}.</value></data>
+  <data name="Linked_And" xml:space="preserve"><value>{0} et {1}</value></data>
+  <data name="Linked_OtherServers" xml:space="preserve"><value>{0} autres serveurs</value></data>
   <data name="Linked_ReadOnly.Text" xml:space="preserve"><value>Ce forum est en lecture seule ici.</value></data>
   <data name="BoardMenu_Share" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
   <data name="BoardMenu_Hide" xml:space="preserve"><value>Masquer…</value></data>

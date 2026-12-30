@@ -13,7 +13,13 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     private bool hasInside, isFolded;
     /// <summary>Others are in it, which can be put out of sight.</summary>
     public bool HasInside { get => hasInside; internal set => Set(ref hasInside, value); }
-    public bool IsFolded { get => isFolded; internal set => Set(ref isFolded, value); }
+    public bool IsFolded { get => isFolded; internal set { if (Set(ref isFolded, value)) CountChanged(); } }
+
+    /// <summary>Under an open title, each board says its own.</summary>
+    private bool Counts => !IsShareRoot || isFolded;
+    public bool ShowsUnread => HasUnread && Counts;
+    public bool ShowsMentions => HasMentions && Counts;
+    private void CountChanged() { foreach (var name in new[] { nameof(HasUnread), nameof(HasMentions), nameof(ShowsUnread), nameof(ShowsMentions) }) Changed(name); }
 
     /// <summary>A smart one. It has no path: nothing can be written in it, nor done to it on the server.</summary>
     internal BoardModel(ServerModel server, SmartBoard smart) : this(server, new Board("", true, false)) => (Smart, Name) = (smart, smart.Name);
@@ -27,7 +33,8 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     public string Path { get; } = board.Path;
     public string Name { get; } = NameOf(server, board);
     public string Parent { get; } = board.Path.LastIndexOf('/') is > 0 and var end ? board.Path[..end] : "";
-    public int Level { get; } = Math.Max(0, board.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).Length - 1);
+    /// <summary>Those of another server are under its title, not inside a board.</summary>
+    public int Level { get; } = Math.Max(0, board.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).Length - (board.Origin is null ? 1 : 2));
     public bool IsWritable => board.Writable;
 
     // From another server
@@ -35,12 +42,16 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     /// <summary>The name of the server that shares it. Null: it is of this one.</summary>
     public string? Origin => board.Origin;
     public bool IsShared => board.Origin is not null;
-    /// <summary>The one that holds all those of that server. It has no thread.</summary>
-    public bool IsShareRoot => IsShared && Level == 0;
+    /// <summary>The one that holds all those of that server. It has no thread: it is the title of their section.</summary>
+    public bool IsShareRoot => IsShared && !board.Path.Contains('/', StringComparison.Ordinal);
+    /// <summary>Something can be done to it by this user.</summary>
+    public bool HasActions { get; internal set => Set(ref field, value); }
+    /// <summary>The linked servers whose users read this board too. None, for most.</summary>
+    internal IReadOnlyList<string> Readers => board.SharedWith ?? [];
+    /// <summary>What "folded" is kept under. That of another server follows it when it is renamed here.</summary>
+    internal string FoldKey => board.Origin is { } from ? $"/{from}{Path[Path.Split('/')[0].Length..]}" : Path;
     /// <summary>That server does not answer: what is known of it stays.</summary>
     public bool IsAway => IsShared && board.Available == false;
-    /// <summary>Nobody gave it another name here.</summary>
-    internal bool HasUsualName => IsShareRoot && UsualEnd(board) is not null;
 
     private static string NameOf(ServerModel server, Board board)
     {
@@ -58,10 +69,10 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     }
 
     public string Initials => ServerModel.InitialsOf(Name);
-    public int Unread { get => unread; internal set { if (Set(ref unread, value)) Changed(nameof(HasUnread)); } }
+    public int Unread { get => unread; internal set { if (Set(ref unread, value)) CountChanged(); } }
     public bool HasUnread => unread > 0;
     /// <summary>How many of its threads have something new that names the user.</summary>
-    public int Mentions { get; internal set { if (Set(ref field, value)) Changed(nameof(HasMentions)); } }
+    public int Mentions { get; internal set { if (Set(ref field, value)) CountChanged(); } }
     public bool HasMentions => Mentions > 0;
     public override string ToString() => (unread == 0 ? Name : HasMentions ? server.Texts.Format("Talk_AccessibleMentions", Name, unread, Mentions) : server.Texts.Format("Talk_AccessibleUnread", Name, unread))
         + (IsAway ? ", " + server.Texts.Format("Linked_Away", Origin!) : "");
@@ -107,6 +118,8 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     internal void ShowAgain() { if (wasAsked) Show(); }
     /// <summary>The same for the same post: it is not open twice.</summary>
     public string Place => $"{server.Saved.Id:N}/{thread.Id}/{post.Id}";
+    /// <summary>The board it is in, and those it belongs to.</summary>
+    public (BoardsModel Of, string Path) Board => (server.Boards, thread.Summary.Board);
     internal string? PostId => IsThread ? null : post.Id;
     public ReactionsModel Reactions { get; } = server.Boards.ReactionsOf(thread.Id, post.Id.Length == 0 ? null : post.Id);
 
@@ -283,7 +296,8 @@ public sealed partial class BoardsModel : Observable, IComposer
         get => board;
         set
         {
-            if (!Set(ref board, value)) return;
+            // The title of a section holds no thread.
+            if (value is { IsShareRoot: true } || !Set(ref board, value)) return;
             smart = value?.Smart;
             SelectedThread = null;
             Threads.Clear();
@@ -481,6 +495,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         if (Boards.FirstOrDefault(item => item.Path == found.Hit.Board) is not { } place) return;
         // Without a number, it is the text the thread begins with.
         (threadToShow, postToShow) = (found.Hit.Thread, found.Hit.Post ?? "");
+        Reveal(place);
         // It is open already: only the place changes, and the words.
         if (thread is { } open && open.Id.Equals(found.Hit.Thread, StringComparison.OrdinalIgnoreCase) && PostShelf.IsLoaded)
         {
@@ -1038,6 +1053,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         SourceChanged();
         foreach (var model in reactions.Values) model.Refresh();
         foreach (var name in new[] { nameof(CanSearch), nameof(CanCreateBoard), nameof(CanMoveThreads) }) Changed(name);
+        foreach (var item in Boards) item.HasActions = item.IsShareRoot && (CanRenameBoard(item) || CanSeeRightsOf(item) || CanDeleteBoard(item));
         SendReply.Refresh();
     }
 

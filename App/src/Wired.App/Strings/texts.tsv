@@ -972,6 +972,8 @@ Web_NotPicture	There is no picture that can be shown at this address.	Il n’y a
 Web_Ask.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Show the picture	Afficher l’image
 Preferences_WebPictures.Header	Always show the pictures of web addresses	Toujours afficher les images des adresses web
 Preferences_WebPicturesAbout.Text	Off, an address stays a link, with a button to see its picture; nothing is asked to the site before you press it. On, as soon as a message comes on your screen, the site of the picture learns that someone is looking at it, when, and from which internet address. Whoever wrote the message may own that site.	Désactivé, une adresse reste un lien, avec un bouton pour voir son image ; rien n’est demandé au site avant que vous n’appuyiez. Activé, dès qu’un message arrive à l’écran, le site de l’image apprend que quelqu’un la regarde, quand, et depuis quelle adresse internet. Ce site peut appartenir à la personne qui a écrit le message.
+Boards_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Actions on these boards	Actions sur ces forums
+Boards_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Actions on these boards	Actions sur ces forums
 Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Fold or unfold	Replier ou déplier
 Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Fold or unfold	Replier ou déplier
 PostMenu_QuotePart	Quote what is selected	Citer la sélection
@@ -1755,7 +1757,10 @@ LinkedFault_invalid_address	This address cannot be used. Write a name or an addr
 Linked_BoardName	Shared by {0}	Partagé par {0}
 Linked_SharedBy	Shared by {0}.	Partagé par {0}.
 Linked_Away	{0} cannot be reached at the moment.	{0} est injoignable pour le moment.
-Linked_ChooseInside	The threads are in the boards inside this one.	Les fils sont dans les forums qu’il contient.
+Linked_AlsoRead	Also read on {0}.	Lu aussi sur {0}.
+Linked_WritingRead	What you write here can also be read on {0}.	Ce que vous écrivez ici sera lu aussi sur {0}.
+Linked_And	{0} and {1}	{0} et {1}
+Linked_OtherServers	{0} other servers	{0} autres serveurs
 Linked_ReadOnly.Text	This board is read only here.	Ce forum est en lecture seule ici.
 BoardMenu_Share	Share With Linked Servers…	Partager avec des serveurs liés…
 BoardMenu_Hide	Hide…	Masquer…

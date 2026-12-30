@@ -1,9 +1,21 @@
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI.Text;
+using Wired.ViewModels;
 
 namespace Wired.Desktop.Controls;
+
+/// <summary>A board, or the title above those of another server.</summary>
+public sealed partial class BoardTemplates : DataTemplateSelector
+{
+    public DataTemplate? Board { get; set; }
+    public DataTemplate? Section { get; set; }
+
+    protected override DataTemplate? SelectTemplateCore(object item) => item is BoardModel { IsShareRoot: true } ? Section : Board;
+    protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
+}
 
 /// <summary>Small choices of the boards that the XAML asks for.</summary>
 public static class Boarding

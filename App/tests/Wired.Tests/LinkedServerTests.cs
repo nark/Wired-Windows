@@ -345,6 +345,65 @@ internal sealed class LinkedServerTests
         Check.Same("Linked_BoardName(A) (a.example)|Neighbours|Shared by Another", string.Join('|', boards.Boards.Select(item => item.Name).OrderBy(name => name, StringComparer.Ordinal)));
     }
 
+    public void EachServerHasItsSection()
+    {
+        using var stage = new Stage();
+        var boards = Read(stage);
+        string Rows() => string.Join('|', boards.Listed.Select(item => $"{item.Name} {item.Level}{(item.IsShareRoot ? " title" : "")}{(item.IsFolded ? " folded" : "")}{(item.ShowsUnread ? $" {item.Unread}" : "")}"));
+        Check.Same("Alpha 0|Zeta 0|Linked_BoardName(The/Workshop) 0 title|Tools 0 1", Rows());
+        // The title is no board: what is read stays.
+        Open(stage, "Alpha", "O1");
+        var title = boards.Listed[2];
+        boards.SelectedBoard = title;
+        Check.That(boards is { SelectedBoard.Path: "Alpha", SelectedThread.Id: "O1" });
+        Check.That(title.HasActions && !boards.Listed[0].HasActions && !boards.Listed[3].HasActions);
+        // Folded, it says what is new inside; open, its boards do.
+        stage.Tell(new ThreadsEvent("Shared by The-Workshop/Tools", [Paul("Shared by The-Workshop/Tools")], true, true, false));
+        Check.Same("Alpha 0|Zeta 0|Linked_BoardName(The/Workshop) 0 title|Tools 0 1", Rows());
+        boards.Fold(title, true);
+        Check.Same("Alpha 0|Zeta 0|Linked_BoardName(The/Workshop) 0 title folded 1", Rows());
+        // As it was left, renamed here too, and when the list comes again.
+        stage.Tell(new BoardsEvent([Shared[0], Shared[1] with { Path = "Neighbours" }, Shared[2] with { Path = "Neighbours/Tools" }, Shared[3]]));
+        Check.That(boards.Listed.Count == 3 && boards.Listed[2] is { Name: "Neighbours", IsFolded: true, HasActions: true });
+        stage.Tell(new BoardsEvent(Shared));
+        Check.That(boards.Listed.Count == 3 && boards is { SelectedBoard.Path: "Alpha", SelectedThread.Id: "O1" });
+        // A thread that is opened from elsewhere unfolds it.
+        stage.Tell(new ThreadsEvent("Shared by The-Workshop/Tools", [Paul("Shared by The-Workshop/Tools")], true, true, false));
+        boards.Show("T1", null);
+        Check.That(boards.Listed.Count == 4 && !boards.Listed[2].IsFolded && boards.SelectedBoard == boards.Listed[3]);
+        // Folded while one reads in it: it is read still, even when the list comes again.
+        boards.Fold(boards.Listed[2], true);
+        stage.Tell(new BoardsEvent(Shared));
+        Check.That(boards is { SelectedBoard.Path: "Shared by The-Workshop/Tools", SelectedThread.Id: "T1", Listed.Count: 3 });
+        // Without the rights, no actions on it.
+        stage.Tell(new PrivilegesEvent([]));
+        Check.That(!boards.Listed[2].HasActions);
+    }
+
+    public void OneKnowsWhoElseReads()
+    {
+        using var stage = new Stage();
+        var boards = Read(stage);
+        void Told(params string[] names) => stage.Tell(new BoardsEvent([new("Alpha", true, true, SharedWith: names.Length > 0 ? names : null), new("Zeta", true, true)]));
+        Open(stage, "Alpha", "O1");
+        Check.That(boards is { HasSource: false, HasReplyNotice: false } && boards.NoticeOf("Alpha") is null);
+        List<string?> heard = [];
+        boards.PropertyChanged += (_, e) => heard.Add(e.PropertyName);
+        Told("Garden");
+        Check.Same("Linked_AlsoRead(Garden) Linked_WritingRead(Garden) Linked_WritingRead(Garden)", $"{boards.SourceText} {boards.ReplyNotice} {boards.NoticeOf("Alpha")}");
+        Check.That(heard.Contains(nameof(boards.SourceText)) && heard.Contains(nameof(boards.ReplyNotice)) && boards.SelectedThread is not null);
+        Check.That(boards.NoticeOf("Zeta") is null && boards.NoticeOf(null) is null);
+        Told("A", "B", "C");
+        Check.Same("Linked_AlsoRead(Linked_And(A, B,C)) ", $"{boards.SourceText} {boards.SourceTip}");
+        Told("A", "B", "C", "D");
+        Check.Same("Linked_AlsoRead(Linked_OtherServers(4)) A\nB\nC\nD", $"{boards.SourceText} {boards.SourceTip}");
+        // Read through a smart board, the place is that of the thread.
+        boards.SelectedBoard = null;
+        Check.That(!boards.HasReplyNotice);
+        Told();
+        Check.That(!boards.HasSource && boards.NoticeOf("Alpha") is null);
+    }
+
     public void NothingIsWrittenInThem()
     {
         using var stage = new Stage();

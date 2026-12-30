@@ -71,21 +71,27 @@ public sealed partial class BoardsModel
         var start = $"{server.Saved.Id:N}/";
         var folded = server.App.Preferences.FoldedBoards.Where(path => path.StartsWith(start, StringComparison.Ordinal)).Select(path => path[start.Length..]).ToHashSet();
         List<BoardModel> wanted = [.. smartOnes];
-        foreach (var item in Boards)
-        {
-            (item.HasInside, item.IsFolded) = (Boards.Any(other => other.Parent == item.Path), folded.Contains(item.Path));
-            if (!folded.Any(path => item.Path.StartsWith(path + "/", StringComparison.Ordinal))) wanted.Add(item);
-        }
+        foreach (var item in Boards) (item.HasInside, item.IsFolded) = (Boards.Any(other => other.Parent == item.Path), folded.Contains(item.FoldKey));
+        List<string> closed = [.. Boards.Where(item => item.IsFolded).Select(item => item.Path + "/")];
+        wanted.AddRange(Boards.Where(item => !closed.Any(path => item.Path.StartsWith(path, StringComparison.Ordinal))));
         Listed.Become(wanted);
     }
 
     public void Fold(BoardModel item, bool isFolded)
     {
         if (!item.HasInside || item.IsFolded == isFolded) return;
-        var key = $"{server.Saved.Id:N}/{item.Path}";
+        var key = $"{server.Saved.Id:N}/{item.FoldKey}";
         var others = server.App.Preferences.FoldedBoards.Where(path => path != key);
         server.App.Preferences = server.App.Preferences with { FoldedBoards = isFolded ? [.. others, key] : [.. others] };
         ShowListed();
+        // Out of sight, the one that is read is read still; in sight again, it is the chosen one.
+        Changed(nameof(SelectedBoard));
+    }
+
+    /// <summary>What holds that board is unfolded.</summary>
+    private void Reveal(BoardModel item)
+    {
+        foreach (var holder in Boards.Where(other => other.IsFolded && item.Path.StartsWith(other.Path + "/", StringComparison.Ordinal)).ToList()) Fold(holder, false);
     }
 
     /// <summary>What is on screen stays, unless it is what changed.</summary>
@@ -95,7 +101,7 @@ public sealed partial class BoardsModel
         smartOnes = Boards.Count > 0 ? [.. server.App.Preferences.SmartBoards.Select(made => new BoardModel(server, made))] : [];
         ShowListed();
         if (chosen is null) return;
-        board = Listed.FirstOrDefault(item => item.Key == chosen) ?? Renamed(was);
+        board = Listed.Concat(Boards).FirstOrDefault(item => item.Key == chosen) ?? Renamed(was);
         smart = board?.Smart;
         if (board is null) { SelectedThread = null; Threads.Clear(); ThreadShelf.Expire(forgetsContent: true); }
         Changed(nameof(SelectedBoard));
@@ -160,7 +166,6 @@ public sealed partial class BoardsModel
 
     private Hiding? WhyNoThread()
     {
-        if (Threads.Count == 0 && board is { IsShareRoot: true }) return new(server.Texts["Linked_ChooseInside"]);
         if (smart is not { } asked || Threads.Count > 0) return null;
         var words = asked is { Words.Length: > 0, Subject: "", Nick: "", Board: "" };
         var what = words ? asked.Words : Shown(asked).Describe(server.Texts, withUnread: false);

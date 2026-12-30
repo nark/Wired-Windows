@@ -36,7 +36,10 @@
     </Grid>
     <Grid Grid.Row="1" Style="{StaticResource SheetFoot}">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-      <TextBlock x:Name="Problem" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock x:Name="Notice" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+      </StackPanel>
       <Button x:Name="Cancel" x:Uid="Sheet_Cancel" Grid.Column="1" Click="CancelClicked" />
       <Button x:Name="Save" x:Uid="Sheet_Save" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" Click="SaveClicked" />
     </Grid>
