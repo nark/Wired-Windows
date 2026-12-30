@@ -25,7 +25,7 @@ public sealed partial class ReportDialog : ContentDialog
     private void Show()
     {
         Explanation.Text = draft.Explanation;
-        PrimaryButtonText = Desk.Texts[draft.IsReceived ? "Report_Send" : "Report_Copy"];
+        PrimaryButtonText = draft.IsForOneself ? "" : Desk.Texts[draft.IsReceived ? "Report_Send" : "Report_Copy"];
         CloseButtonText = Desk.Texts[draft.IsReceived ? "Report_Cancel" : "Report_Done"];
         IsPrimaryButtonEnabled = !draft.IsReceived || draft.CanSend;
     }

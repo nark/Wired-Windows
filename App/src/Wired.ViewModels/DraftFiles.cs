@@ -177,6 +177,8 @@ public interface IComposer : INotifyPropertyChanged
     Command Send { get; }
     DraftFiles Files { get; }
     bool CanAttach { get; }
+    /// <summary>Why no file can be joined where one can write all the same. Null for most.</summary>
+    string? AttachProblem => null;
     bool IsSending { get; }
     void Attach(IEnumerable<string> paths);
     /// <summary>What was sent before comes back in the field.</summary>

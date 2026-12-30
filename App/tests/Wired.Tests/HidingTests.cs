@@ -182,7 +182,7 @@ internal sealed class HidingTests
         var boards = Boards(stage);
         boards.Find("word");
         stage.Thread.Advance(2);
-        stage.Tell(new BoardsFoundEvent("word", [new("Alpha", "A1", "ours", "Rude", 1, "word"), new("Alpha", "A1", "ours", "Bob", 1, "word"), new("Shared/Tools", "S1", "far", "Rude", 1, "word")]));
+        stage.Tell(new BoardsFoundEvent("word", [new("Alpha", "A1", "ours", "Rude", 1, "word"), new("Alpha", "A1", "ours", "Bob", 1, "word"), new("Shared/Tools", "S1", "far", "Rude", 1, "word", Author: "Workshop")]));
         Check.Same(3, boards.Hits.Count);
         stage.Server.Hide(new("Rude"));
         Check.Same(2, boards.Hits.Count);
@@ -202,7 +202,9 @@ internal sealed class HidingTests
         stage.Answer();
         Check.Same(CardState.Thread, card.State);
         stage.Server.Hide(new("Rude"));
-        Check.Same($"{CardState.Hidden} Hiding_Card False", $"{card.State} {card.Detail} {card.CanOpen}");
+        Check.Same($"{CardState.Hidden} Hiding_Card  False", $"{card.State} {card.Heading} {card.Detail} {card.CanOpen}");
+        // Nor is the title said aloud, or copied.
+        Check.That(stage.Server.Chats[0].Transcript.Lines.All(line => !line.Spoken.Contains("theirs", StringComparison.Ordinal)));
         stage.Server.ShowAgain(new("Rude"));
         stage.Tell(new ThreadPostsEvent(thread, [new("", "", "text", false, 7, [])], true, true, false));
         stage.Answer();
@@ -312,6 +314,19 @@ internal sealed class HidingTests
         Check.Same("Rude · Workshop — Report_Spam\n\n> one\n> two\n\nLook", draft.Copied);
         stage.Tell(new ServerEvent("X", "", "1", "", 3, 5_000, 0, "c", true, 1, false));
         Check.That(!new ReportDraft(stage.Server, HimHere).IsReceived);
+    }
+
+    /// <summary>Whoever looks after the server alone would write to themselves.</summary>
+    public void WhoReceivesTheReportsAloneIsToldSo()
+    {
+        using var stage = new Stage();
+        Begin(stage);
+        stage.Tell(new PrivilegesEvent(["wired.account.user.ban_users"]));
+        var draft = new ReportDraft(stage.Server, new("Rude", "Workshop", Thread: "T")) { Reason = ReportReason.Spam, Comment = "Look" };
+        string? problem = null;
+        draft.Send(told => problem = told);
+        stage.Answer("user_not_found");
+        Check.Same("Report_OnlyYou Report_OnlyYou False True", $"{problem} {draft.Explanation} {draft.CanSend} {draft.IsForOneself}");
     }
 
     public void AThreadOrAPostIsQuotedWithTheNamesOfItsPictures()

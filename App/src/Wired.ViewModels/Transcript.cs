@@ -91,7 +91,7 @@ public sealed class Line : Observable
         : [.. shared.SkipWhile((piece, at) => at == 0 && piece.Link is null).Select(piece => piece.Link is { } link ? sharing.Card(piece.Title, link) : (object)new TextPart(MessageText.Pieces(piece.Text ?? "")))];
     public bool HasParts => Shared is not null;
     /// <summary>What it shares, by its title.</summary>
-    private string Plain => Shared is null ? text : SharedLink.ByTitle(text, texts);
+    private string Plain => Shared is null ? text : parts?.OfType<SharedCard>().FirstOrDefault(card => card.State == CardState.Hidden) is { } hidden ? hidden.Heading : SharedLink.ByTitle(text, texts);
     /// <summary>Null where nobody can react: a notice, a private message.</summary>
     public ReactionsModel? Reactions => Said?.Reactions;
     public IReadOnlyList<AttachmentModel> Attachments => Said?.Attachments ?? [];

@@ -2,7 +2,10 @@ using Wired.Bridge;
 
 namespace Wired.ViewModels;
 
-/// <summary>The boards other servers share: read like the others, never written in. Their first one, which holds them, belongs to who runs this server.</summary>
+/// <summary>Asked once for each board of another server, before the first text that goes there. What is written stays where it is until then.</summary>
+public sealed record PublishQuestion(string Title, string Text, string Button, Action Accept);
+
+/// <summary>The boards other servers share: read like the others, and written in where they allow it. Their first one, which holds them, belongs to who runs this server.</summary>
 public sealed partial class BoardsModel
 {
     /// <summary>Above this many, all the threads are read at once rather than board by board.</summary>
@@ -37,13 +40,19 @@ public sealed partial class BoardsModel
     /// <summary>Above the threads: where the board comes from, or that its server does not answer; for one of this server, who else reads it. Null for most.</summary>
     public string? SourceText => board is not { IsSmart: false } shown ? null
         : shown.IsAway ? server.Texts.Format("Linked_Away", shown.Origin!)
-        : shown.IsShared ? server.Texts.Format("Linked_SharedBy", shown.Origin!)
+        : shown.IsShared ? server.Texts.Format(shown.IsWritable ? "Linked_SharedWriting" : "Linked_SharedBy", shown.Origin!)
         : shown.Readers.Count > 0 ? server.Texts.Format("Linked_AlsoRead", Named(shown.Readers)) : null;
     /// <summary>The names, when there are too many for the line.</summary>
     public string? SourceTip => Tip(board);
 
-    /// <summary>Where one writes: that others read it too. Null when nobody else does.</summary>
-    public string? NoticeOf(string? path) => Boards.FirstOrDefault(item => item.Path == path) is { IsShared: false, Readers.Count: > 0 } place ? server.Texts.Format("Linked_WritingRead", Named(place.Readers)) : null;
+    /// <summary>Where one writes: that it goes to another server, or that others read it too. Null for most.</summary>
+    public string? NoticeOf(string? path) => Boards.FirstOrDefault(item => item.Path == path) switch
+    {
+        { IsShared: true, IsWritable: true } place => server.Texts.Format("Linked_WritingPublished", place.Origin!),
+        { IsShared: true } => server.Texts["Linked_ReadOnlyNow"],
+        { Readers.Count: > 0 } place => server.Texts.Format("Linked_WritingRead", Named(place.Readers)),
+        _ => null,
+    };
     public string? NoticeTipOf(string? path) => Tip(Boards.FirstOrDefault(item => item.Path == path));
     /// <summary>Above the field for the answers.</summary>
     public string? ReplyNotice => HasComposer ? NoticeOf(Place?.Path) : null;
@@ -60,8 +69,46 @@ public sealed partial class BoardsModel
     };
     public bool HasSource => SourceText is not null;
     /// <summary>The thread is of another server: in the place of the field for the answers.</summary>
-    public bool IsReadOnlyHere => thread is not null && From is not null;
-    public bool HasComposer => thread is not null && From is null;
+    public bool IsReadOnlyHere => thread is not null && !HasComposer;
+    /// <summary>What was begun stays in sight, where writing was allowed until now.</summary>
+    public bool HasComposer => thread is not null && (From is not { IsWritable: false } || reply.Trim().Length > 0);
+
+    // Writing there
+
+    /// <summary>One moderates nothing on another server: only what one wrote can be changed.</summary>
+    internal bool MayChange(string act, string path, bool isOwn) => server.IsOnline && (SharedBoard(path) is { } from
+        ? from.IsWritable && isOwn && server.May($"wired.account.board.{act}_own_threads_and_posts")
+        : server.May($"wired.account.board.{act}_all_threads_and_posts") || isOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
+
+    /// <summary>The files stay on the server they are sent to: why none can be joined. Null where they can.</summary>
+    public string? AttachProblemOf(string? path) => path is not null && SharedBoard(path) is { IsWritable: true } from ? server.Texts.Format("Linked_NoFiles", from.Origin!) : null;
+    string? IComposer.AttachProblem => CanReply ? AttachProblemOf(Place?.Path) : null;
+
+    /// <summary>The first text for that board waits for an answer.</summary>
+    public event Action<PublishQuestion>? PublishAsked;
+
+    /// <summary>Null when it was answered already, and for the boards of this server.</summary>
+    public PublishQuestion? PublishQuestionOf(string? path, Action then)
+    {
+        if (path is null || SharedBoard(path) is not { } from) return null;
+        var key = $"{server.Saved.Id:N}/{from.FoldKey}";
+        if (server.App.Preferences.PublishedBoards.Contains(key)) return null;
+        return new(server.Texts.Format("Linked_PublishTitle", from.Origin!), server.Texts["Linked_PublishText"], server.Texts["Linked_PublishButton"], () =>
+        {
+            if (!server.App.Preferences.PublishedBoards.Contains(key)) server.App.Preferences = server.App.Preferences with { PublishedBoards = [.. server.App.Preferences.PublishedBoards, key] };
+            then();
+        });
+    }
+
+    /// <summary>Why the other server did not take a text, which is still there. For the boards of this one, the usual reason.</summary>
+    internal string WritingProblem(string code, string path) => SharedBoard(path) is not { } from ? server.Reason(code) : code switch
+    {
+        "link_unreachable" => server.Texts.Format("Linked_WriteAway", from.Origin!),
+        "link_busy" => server.Texts.Format("Linked_WriteBusy", from.Origin!),
+        "permission_denied" => server.Texts.Format("Linked_WriteRefused", from.Origin!),
+        "board_not_found" or "thread_not_found" or "post_not_found" => server.Texts["Linked_WriteGone"],
+        _ => server.Reason(code),
+    };
 
     /// <summary>Where a thread or a board of this server may be put.</summary>
     public IEnumerable<string> OwnBoards => Boards.Where(item => !item.IsShared).Select(item => item.Path);

@@ -19,6 +19,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <CheckBox x:Uid="Linked_LetWrite" IsChecked="{x:Bind Draft.LetsWrite, Mode=TwoWay}" IsEnabled="{x:Bind Draft.CanLetWrite, Mode=OneWay}" Visibility="{x:Bind Draft.HasWriting}" />
       <TextBlock Text="{x:Bind Draft.Consequence, Mode=OneWay}" TextWrapping="Wrap" />
       <TextBlock Text="{x:Bind Draft.PrivateText, Mode=OneWay}" Visibility="{x:Bind Draft.HasPrivate, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <TextBlock Text="{x:Bind Draft.ApartText, Mode=OneWay}" Visibility="{x:Bind Draft.HasApart, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />

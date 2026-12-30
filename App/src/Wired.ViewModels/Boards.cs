@@ -131,7 +131,7 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
         server.Ask(new ThreadReactionsCommand(thread.Id, PostId), _ => { });
     }
 
-    private bool May(string act) => server.IsOnline && !server.Boards.IsShared(thread.Summary.Board) && (server.May($"wired.account.board.{act}_all_threads_and_posts") || IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
+    private bool May(string act) => server.Boards.MayChange(act, thread.Summary.Board, IsOwn);
     public bool CanEdit => May("edit");
     public bool CanDelete => May("delete");
     /// <summary>The subject goes with the first post.</summary>
@@ -148,16 +148,18 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
         string[]? keep = more.Length == 0 && (kept is null || kept.Count == post.Attachments.Count) ? null : [.. (kept ?? post.Attachments).Select(file => file.Id)];
         var places = keep is null ? MessageText.Places(post.Text) : MessageText.Places(post.Text, keep);
         var whole = places.Length > 0 ? $"{text.Trim()}\n\n{places}" : text.Trim();
-        server.Ask(new ThreadEditCommand(thread.Id, IsThread ? subject.Trim() : thread.Subject, whole, PostId, keep, DraftFiles.Paths(more)), problem =>
+        var place = thread.Summary.Board;
+        server.AskWithCode(new ThreadEditCommand(thread.Id, IsThread ? subject.Trim() : thread.Subject, whole, PostId, keep, DraftFiles.Paths(more)), code =>
         {
-            if (problem is null) { files?.Sent(more); server.Boards.PostShelf.Load(); }
-            then(problem);
+            if (code is null) { files?.Sent(more); server.Boards.PostShelf.Load(); }
+            then(code is null ? null : server.Boards.WritingProblem(code, place));
         });
     }
 
     public DraftFiles NewFiles() => server.Boards.NewFiles();
     public NickCompletion NewCompletion() => server.Boards.NewCompletion();
-    public bool CanAttach => server.IsOnline && server.May("wired.account.attachment.upload");
+    public bool CanAttach => server.IsOnline && server.May("wired.account.attachment.upload") && AttachProblem is null;
+    public string? AttachProblem => server.Boards.AttachProblemOf(thread.Summary.Board);
 
     public void Delete(Action<string?> then) => server.Ask(new ThreadDeleteCommand(thread.Id, PostId), problem =>
     {
@@ -201,7 +203,7 @@ public sealed class HitModel(ServerModel server, BoardHit hit)
     internal BoardHit Hit => hit;
     public string Subject => hit.Subject.Length > 0 ? hit.Subject : server.Texts["Board_NoSubject"];
     public string Snippet => MessageText.WithoutPlaces(hit.Snippet);
-    public string Detail => $"{hit.Nick}, {server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time))} — {server.Boards.TrailOf(hit.Board)}";
+    public string Detail => $"{ThreadModel.Signed(hit.Nick, hit.Author)}, {server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time))} — {server.Boards.TrailOf(hit.Board)}";
     public override string ToString() => $"{Subject}, {Detail}: {Snippet}";
 }
 
@@ -392,15 +394,16 @@ public sealed partial class BoardsModel : Observable, IComposer
     public bool CanStart => server.IsOnline && board is { IsWritable: true } && server.May("wired.account.board.add_threads");
     public bool CanReply => server.IsOnline && thread is not null && Place is { IsWritable: true } && server.May("wired.account.board.add_posts");
     public Command SendReply { get; }
-    public string Draft { get => reply; set { if (Set(ref reply, value)) SendReply.Refresh(); } }
+    public string Draft { get => reply; set { if (!Set(ref reply, value)) return; SendReply.Refresh(); if (From is { IsWritable: false }) SourceChanged(); } }
     public string? ReplyProblem { get => replyProblem; private set { if (Set(ref replyProblem, value)) Changed(nameof(HasReplyProblem)); } }
     public bool HasReplyProblem => replyProblem is not null;
 
     // As the chats and the private messages, for the field at the bottom.
     public DraftFiles Files { get; }
     internal bool MayAttach => server.May("wired.account.attachment.upload");
-    public bool CanAttach => CanReply && MayAttach;
-    public bool IsSending => isReplying && Files.HasAny;
+    public bool CanAttach => CanReply && MayAttach && AttachProblemOf(Place?.Path) is null;
+    /// <summary>To another server, even a word takes its time.</summary>
+    public bool IsSending => isReplying && (Files.HasAny || From is not null);
     public void Attach(IEnumerable<string> paths) { if (CanAttach) Files.Add(paths, wrong => ReplyProblem = wrong); }
     string IComposer.Placeholder => server.Texts["Board_Reply"];
     string? IComposer.SendProblem => replyProblem;
@@ -409,7 +412,7 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     /// <summary>For a new thread, which is written apart.</summary>
     public DraftFiles NewFiles() => new(server.Texts, server.Thread);
-    public bool CanAttachToThread => CanStart && MayAttach;
+    public bool CanAttachToThread => CanStart && MayAttach && AttachProblemOf(board?.Path) is null;
 
     /// <param name="part">What was selected in it, or null for the whole.</param>
     public void Quote(PostModel post, string? part = null) => Draft = MessageText.Quoting(string.IsNullOrWhiteSpace(part) ? MessageText.WithoutPlaces(post.Text) : part, post.Nick, post.Time) + Draft;
@@ -418,23 +421,28 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         if (board is null) { then(server.Reason("board_not_found")); return; }
         DraftFile[] joined = [.. files.All];
-        server.Ask(new ThreadCreateCommand(board.Path, subject.Trim(), text.Trim(), DraftFiles.Paths(joined)), problem =>
+        var place = board.Path;
+        ownBefore = [.. Threads.Where(item => item.IsOwn).Select(item => item.Id)];
+        server.AskWithCode(new ThreadCreateCommand(place, subject.Trim(), text.Trim(), DraftFiles.Paths(joined)), code =>
         {
-            if (problem is null) { files.Sent(joined); isOwnThreadComing = true; ThreadShelf.Load(); }
-            then(problem);
+            if (code is null) { files.Sent(joined); isOwnThreadComing = true; ShowOwnThread(); ThreadShelf.Load(); }
+            then(code is null ? null : WritingProblem(code, place));
         });
     }
 
     private void Reply()
     {
         if (thread is not { } answered) return;
+        var place = answered.Summary.Board;
+        if (PublishQuestionOf(place, () => { if (thread == answered && SendReply.CanExecute(null)) Reply(); }) is { } question) { PublishAsked?.Invoke(question); return; }
         var text = reply.Trim();
         DraftFile[] joined = [.. Files.All];
         (isReplying, ReplyProblem) = (true, null);
         SendReply.Refresh();
         Changed(nameof(IsSending));
-        server.Ask(new ThreadReplyCommand(answered.Id, answered.Subject, text, DraftFiles.Paths(joined)), problem =>
+        server.AskWithCode(new ThreadReplyCommand(answered.Id, answered.Subject, text, DraftFiles.Paths(joined)), code =>
         {
+            var problem = code is null ? null : WritingProblem(code, place);
             isReplying = false;
             Changed(nameof(IsSending));
             if (thread == answered)
@@ -450,6 +458,15 @@ public sealed partial class BoardsModel : Observable, IComposer
     }
 
     private bool isOwnReplyComing, isOwnThreadComing;
+    private HashSet<string> ownBefore = [];
+
+    /// <summary>Another server takes it first and tells of it after: until then, the last one is a former one.</summary>
+    private void ShowOwnThread()
+    {
+        if (!isOwnThreadComing || Threads.Where(item => item.IsOwn && !ownBefore.Contains(item.Id)).MaxBy(item => item.Started) is not { } own) return;
+        isOwnThreadComing = false;
+        OwnThreadShown?.Invoke(own);
+    }
 
     // Searching
 
@@ -586,7 +603,7 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     // A whole thread, from the list
 
-    private bool May(string act, ThreadModel item) => server.IsOnline && !IsShared(item.Summary.Board) && (server.May($"wired.account.board.{act}_all_threads_and_posts") || item.IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
+    private bool May(string act, ThreadModel item) => MayChange(act, item.Summary.Board, item.IsOwn);
     public bool CanEditThread(ThreadModel item) => May("edit", item);
     public bool CanDeleteThread(ThreadModel item) => May("delete", item);
 
@@ -675,9 +692,9 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         var key = KeyOf(thread, post);
         if (reactions.TryGetValue(key, out var known)) return known;
-        // Those of another server can be seen, not added to.
-        var isReadOnly = this.thread is { } open && open.Id == thread && IsShared(open.Summary.Board);
-        var made = new ReactionsModel(server.Texts, () => !isReadOnly && server.IsOnline && server.May("wired.account.board.add_reactions"),
+        // Where another server lets nobody write, they can be seen and not added to.
+        var place = this.thread is { } open && open.Id == thread ? open.Summary.Board : "";
+        var made = new ReactionsModel(server.Texts, () => SharedBoard(place) is not { IsWritable: false } && server.IsOnline && server.May("wired.account.board.add_reactions"),
             (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then)) { Hides = nick => server.Hides(nick) };
         made.Refused += server.Say;
         return reactions[key] = made;
@@ -853,9 +870,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         ShowWantedThread();
         threadToShow = null;
         ThreadShelf.Loaded(Threads.Count > 0);
-        if (!isOwnThreadComing || Threads.Where(item => item.IsOwn).MaxBy(item => item.Started) is not { } own) return;
-        isOwnThreadComing = false;
-        OwnThreadShown?.Invoke(own);
+        ShowOwnThread();
     }
 
     /// <summary>Those that stay are the same ones, in their place: neither the choice nor the place in the list is lost.</summary>
@@ -987,7 +1002,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         {
             place.Add(come);
             CountUnread(come.Board);
-            if (smart is { } made) { if (made.Holds(come.Board)) { ShowThreads(); if (ThreadShelf.IsLoaded) ThreadShelf.Loaded(Threads.Count > 0); } } else if (board?.Path == come.Board) { ShowThreads(); ThreadShelf.Loaded(Threads.Count > 0); }
+            if (smart is { } made) { if (made.Holds(come.Board)) { ShowThreads(); if (ThreadShelf.IsLoaded) ThreadShelf.Loaded(Threads.Count > 0); } } else if (board?.Path == come.Board) { ShowThreads(); ThreadShelf.Loaded(Threads.Count > 0); ShowOwnThread(); }
         }
         // Of one that is not known, the whole board tells.
         else if (!isKnown && e.Change is not "deleted" && e.Board is { } unknown && Boards.Any(item => item.Path == unknown)) AskOne(unknown);

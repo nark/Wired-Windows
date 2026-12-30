@@ -46,7 +46,7 @@ public sealed partial class DemoBridge
 
     private void ShareBoards(Session session)
     {
-        foreach (var path in new[] { Branch, $"{Branch}/News", $"{Branch}/Tools", $"{Branch}/Tools/Lathes" }) { session.Boards.Add(new(path, true, false, Workshop, true)); session.Threads[path] = []; }
+        foreach (var path in new[] { Branch, $"{Branch}/News", $"{Branch}/Tools", $"{Branch}/Tools/Lathes" }) { session.Boards.Add(new(path, true, path.StartsWith($"{Branch}/Tools", StringComparison.Ordinal), Workshop, true)); session.Threads[path] = []; }
         void Add(string board, string subject, string nick, double hours, string text, params (string Nick, double Hours, string Text)[] replies)
         {
             AddThread(session, $"{Branch}/{board}", subject, nick, hours, false, text, replies);
@@ -104,7 +104,7 @@ public sealed partial class DemoBridge
                 TellBoards(session);
                 Tell(id, new LinksChangedEvent());
                 break;
-            case BoardSharesCommand c: Tell(id, new BoardSharesEvent(c.Path, [.. links.All.Where(one => one.SharedBoards?.Contains(c.Path) == true).Select(one => one.Id)])); break;
+            case BoardSharesCommand c: Tell(id, new BoardSharesEvent(c.Path, [.. links.All.Where(one => one.SharedBoards?.Contains(c.Path) == true).Select(one => one.Id)], true)); break;
             case BoardShareCommand c:
                 for (var at = 0; at < links.All.Count; at++)
                 {

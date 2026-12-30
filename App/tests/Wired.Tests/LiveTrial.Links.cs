@@ -80,6 +80,7 @@ internal sealed partial class LiveTrial
             return draft;
         }
         if (Ask("Tools") is not { } sharing) { Say(false, "what is shared is read"); return faults; }
+        Say(sharing is { HasWriting: true, LetsWrite: true }, "their users can write, unless one says no");
         workshop.Do(_ => sharing.Choices[0].IsChosen = true);
         Say(sharing is { CanSave: true, HasApart: true }, $"to share: {sharing.Consequence} {sharing.ApartText}");
         workshop.Do(_ => sharing.Save(Refused));
@@ -103,7 +104,9 @@ internal sealed partial class LiveTrial
         {
             var thread = Open(reader, "/Tools", "Which drill");
             Say(reader.Thread.Ask(() => reader.Server.Boards.Posts.Count) == 2 && thread?.Author == "Paul · The Workshop", $"a thread is read: {thread?.Author}, {reader.Thread.Ask(() => string.Join(" / ", reader.Server.Boards.Posts.Select(post => post.Author)))}");
-            Say(reader.Thread.Ask(() => reader.Server.Boards is { IsReadOnlyHere: true, HasComposer: false, CanReply: false, HasSource: true } boards && boards.Posts.All(post => !post.CanDelete)), $"it is read only: {reader.Thread.Ask(() => reader.Server.Boards.SourceText)}");
+            // Several people share the account of the guests: the other server would not know who writes.
+            var writes = reader == garden;
+            Say(reader.Thread.Ask(() => reader.Server.Boards is { HasSource: true, CanAttach: false } boards && boards.IsReadOnlyHere != writes && boards.HasComposer == writes && boards.CanReply == writes && boards.Posts.All(post => !post.CanDelete)), $"{(writes ? "one can write" : "it is read only")}: {reader.Thread.Ask(() => reader.Server.Boards.SourceText)}");
         }
         Open(garden, "/Lathes", "Bench lathe");
         Say(garden.Thread.Ask(() => garden.Server.Boards.Posts.Any(post => post.Text.Contains("dimensions.txt", StringComparison.Ordinal))), "an attachment is there by its name");
@@ -122,7 +125,49 @@ internal sealed partial class LiveTrial
 
         // Who else reads it, said to who writes; each server has its section
         Say(workshop.Wait(server => server.Boards.HasReplyNotice), $"who answers knows who reads: {workshop.Thread.Ask(() => $"{workshop.Server.Boards.SourceText} / {workshop.Server.Boards.ReplyNotice}")}");
-        Say(!garden.Thread.Ask(() => garden.Server.Boards.HasReplyNotice), "nothing to say where one only reads");
+        Say(!guest.Thread.Ask(() => guest.Server.Boards.HasReplyNotice), "nothing to say where one only reads");
+
+        // Written there
+        List<PublishQuestion> questions = [];
+        garden.Do(server => server.Boards.PublishAsked += questions.Add);
+        void Send(string text) { garden.Do(server => { server.Boards.Draft = text; server.Boards.SendReply.Execute(null); }); }
+        bool Reads(Person person, string text) => person.Wait(server => server.Boards.Posts.Any(post => post.Text.Contains(text, StringComparison.Ordinal)));
+        PostModel Written(Person person, string text) => person.Thread.Ask(() => person.Server.Boards.Posts.First(post => post.Text.Contains(text, StringComparison.Ordinal)));
+        Open(garden, "/Tools", "Which drill");
+        Open(workshop, "Tools", "Which drill");
+        Send("From the garden é");
+        Say(garden.Thread.Ask(() => questions.Count == 1 && garden.Server.Boards is { IsSending: false, Draft: "From the garden é" }), $"the first time, one is asked: {questions.FirstOrDefault()?.Title} {questions.FirstOrDefault()?.Text}");
+        garden.Do(_ => questions[0].Accept());
+        Say(garden.Thread.Ask(() => garden.Server.Boards is { IsSending: true } boards && !boards.SendReply.CanExecute(null)), "it is said to be on its way");
+        Say(garden.Wait(server => server.Boards is { IsSending: false, Draft: "", HasReplyProblem: false }), "sent");
+        Say(Reads(garden, "From the garden é") && Reads(workshop, "From the garden é"), "read on both");
+        Say(Written(workshop, "From the garden é") is { Author: "Lea · Garden Exchange" } theirs && workshop.Thread.Ask(() => theirs is { CanEdit: true, CanDelete: true }), $"signed, and theirs to moderate: {Written(workshop, "From the garden é").Author}");
+        { var its = Written(garden, "From the garden é"); garden.Do(_ => its.Edit("", "Changed from the garden", Refused)); }
+        Say(Reads(garden, "Changed from the garden") && Reads(workshop, "Changed from the garden"), "changed by who wrote it");
+        { var its = Written(workshop, "Changed from the garden"); workshop.Do(_ => its.Edit("", "Moderated here", Refused)); }
+        Say(Reads(workshop, "Moderated here") && Reads(garden, "Moderated here"), "then by who moderates");
+        garden.Do(server => server.Boards.Posts[0].Reactions.Toggle("👍"));
+        Say(garden.Wait(server => server.Boards.Posts[0].Reactions.All.Any(one => one.IsOwn)) && workshop.Wait(server => server.Boards.Posts[0].Reactions.HasAny), "a reaction goes too");
+        { var its = Written(garden, "Moderated here"); garden.Do(_ => its.Delete(Refused)); }
+        Say(workshop.Wait(server => server.Boards.Posts.All(post => !post.Text.Contains("Moderated here", StringComparison.Ordinal))), "deleted by who wrote it");
+
+        List<string> ownThreads = [];
+        garden.Do(server => server.Boards.OwnThreadShown += item => ownThreads.Add(item.Subject));
+        garden.Do(server => server.Boards.Start("A vice from the garden", "Large?", new DraftFiles(garden.Model.Texts, garden.Thread), Refused));
+        Say(garden.Wait(_ => ownThreads.Count == 1) && ownThreads[0] == "A vice from the garden", $"a new thread is shown: {string.Join(", ", ownThreads)}");
+        Say(workshop.Wait(server => server.Boards.Threads.Any(item => item is { Subject: "A vice from the garden", Author: "Lea · Garden Exchange" })), "and is there");
+        garden.Do(server => server.Boards.Delete(server.Boards.Threads.First(item => item.Subject == "A vice from the garden"), Refused));
+        Say(workshop.Wait(server => server.Boards.Threads.All(item => item.Subject != "A vice from the garden")), "until it is deleted");
+
+        // No longer, then again
+        Open(garden, "/Tools", "Which drill");
+        garden.Do(server => server.Boards.Draft = "Begun");
+        void Allow(bool isAllowed) { if (Ask("Tools") is { } again) workshop.Do(_ => { again.LetsWrite = isAllowed; again.Save(Refused); }); }
+        Allow(false);
+        Say(garden.Wait(server => server.Boards is { CanReply: false, HasComposer: true, Draft: "Begun" }), $"no longer allowed, what was begun stays: {garden.Thread.Ask(() => garden.Server.Boards.ReplyNotice)}");
+        Allow(true);
+        Say(garden.Wait(server => server.Boards is { CanReply: true, Draft: "Begun" }), "allowed again");
+        Say(questions.Count == 1, "one was asked once");
         guest.Do(server => server.Boards.Fold(server.Boards.Boards.First(board => board.IsShareRoot), true));
         Say(guest.Thread.Ask(() => guest.Server.Boards.Listed.Count(board => board.IsShared) == 1 && guest.Server.Boards.Listed[^1].IsFolded), "a section folds");
         guest.Do(server => server.Boards.Fold(server.Boards.Boards.First(board => board.IsShareRoot), false));
@@ -160,9 +205,13 @@ internal sealed partial class LiveTrial
         Console.WriteLine("@@ stop workshop");
         Say(garden.Wait(server => Links(server).All[0].IsApart && server.Boards.Boards.Where(board => board.IsShared).All(board => board.IsAway), 90), $"the other server stops: {garden.Thread.Ask(() => $"{Links(garden.Server).All[0].StateText}; {garden.Server.Boards.SourceText}")}");
         Say(garden.Thread.Ask(() => garden.Server.Boards.Posts.Count > 0), "what was open is still there");
+        Send("Written while away");
+        Say(garden.Wait(server => server.Boards is { IsSending: false, HasReplyProblem: true, Draft: "Written while away" }, 30), $"what is written is kept: {garden.Thread.Ask(() => garden.Server.Boards.ReplyProblem)}");
         Console.WriteLine("@@ start workshop");
         Say(garden.Wait(server => Links(server).All[0].IsLinked && server.Boards.Boards.Where(board => board.IsShared).All(board => !board.IsAway), 330), "it comes back by itself");
         Say(garden.Wait(server => Has(server, "/Tools/Lathes")), "with its boards");
+        garden.Do(server => server.Boards.SendReply.Execute(null));
+        Say(Reads(garden, "Written while away") && garden.Thread.Ask(() => garden.Server.Boards.Draft.Length == 0), "and it goes");
         Say(workshop.Wait(server => server.IsOnline && Links(server).All is [{ IsLinked: true }], 90), "the inviter is connected again");
         lock (news) Say(news.Count == 1, "and is told nothing more");
 

@@ -92,6 +92,8 @@ public sealed record Preferences
     public bool IsThreadOrderReversed { get; init; }
     /// <summary>The boards whose inside is not shown, each after the number of its server.</summary>
     public IReadOnlyList<string> FoldedBoards { get; init; } = [];
+    /// <summary>The boards of linked servers where the user said once that they publish.</summary>
+    public IReadOnlyList<string> PublishedBoards { get; init; } = [];
 
     // The files
     public FilesLayout FilesLayout { get; init; }

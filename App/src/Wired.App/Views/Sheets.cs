@@ -119,7 +119,7 @@ public sealed partial class PostEditor : UserControl, ISheet
     private void ShowKept() { Kept.ItemsSource = kept.ToArray(); KeptPanel.Visibility = Paint.ShownIf(kept.Count > 0); }
     private void KeptRemoved(object sender, RoutedEventArgs e) { kept.Remove((AttachmentModel)((FrameworkElement)sender).Tag); ShowKept(); Check(); }
 
-    private bool isDone;
+    private bool isDone, isWaiting;
 
     internal PostEditor(BoardsModel boards)
     {
@@ -128,11 +128,10 @@ public sealed partial class PostEditor : UserControl, ISheet
         Bar.Serve(Body, Sight, Page);
         Complete(boards.NewCompletion());
         Joined.Files = files;
-        AttachButton.Visibility = Paint.ShownIf(boards.CanAttachToThread);
         files.PropertyChanged += (_, _) => Check();
         Save.Content = Desk.Texts["Thread_Publish"];
         Check();
-        Warn(boards, () => boards.SelectedBoard?.Path);
+        Warn(boards, () => boards.SelectedBoard?.Path, () => boards.CanAttachToThread);
         Loaded += (_, _) => Subject.Focus(FocusState.Programmatic);
     }
 
@@ -143,24 +142,27 @@ public sealed partial class PostEditor : UserControl, ISheet
         Bar.Serve(Body, Sight, Page);
         Complete(post.NewCompletion());
         Joined.Files = files;
-        AttachButton.Visibility = Paint.ShownIf(post.CanAttach);
         kept = [.. post.Attachments];
         ShowKept();
         files.PropertyChanged += (_, _) => Check();
         Subject.Visibility = Paint.ShownIf(post.HasSubject);
         (Subject.Text, Body.Text) = (post.Subject, post.EditedText);
         Check();
-        Warn(post.Board.Of, () => post.Board.Path);
+        Warn(post.Board.Of, () => post.Board.Path, () => post.CanAttach);
         Loaded += (_, _) => Body.Focus(FocusState.Programmatic);
     }
 
-    /// <summary>Others may read it elsewhere: said for as long as it is true.</summary>
-    private void Warn(BoardsModel of, Func<string?> place)
+    /// <summary>It may be read elsewhere, or go there: said for as long as it is true, with whether files can go along.</summary>
+    private void Warn(BoardsModel of, Func<string?> place, Func<bool> canAttach)
     {
         void Say()
         {
             Dialogs.Say(Notice, of.NoticeOf(place()));
             ToolTipService.SetToolTip(Notice, of.NoticeTipOf(place()));
+            var noFiles = of.AttachProblemOf(place());
+            (AttachPlace.Visibility, AttachButton.IsEnabled) = (Paint.ShownIf(canAttach() || noFiles is not null), noFiles is null);
+            ToolTipService.SetToolTip(AttachPlace, noFiles);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AttachButton, noFiles ?? "");
         }
         void Heard(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(BoardsModel.SourceText) or "") Say(); }
         of.PropertyChanged += Heard;
@@ -182,15 +184,32 @@ public sealed partial class PostEditor : UserControl, ISheet
     void ISheet.Gone() => files?.Clear();
 
     private void Changed(object sender, TextChangedEventArgs e) => Check();
-    private void Check() => Save.IsEnabled = Subject.Text.Trim().Length > 0 && (Body.Text.Trim().Length > 0 || files is { HasAny: true } || kept.Count > 0) && files is not { IsSettled: false };
+    private void Check() => Save.IsEnabled = !isWaiting && Subject.Text.Trim().Length > 0 && (Body.Text.Trim().Length > 0 || files is { HasAny: true } || kept.Count > 0) && files is not { IsSettled: false };
     private async void AttachClicked(object sender, RoutedEventArgs e) => files!.Add(await Desk.PickFiles(), problem => Dialogs.Say(Problem, problem));
     private void CancelClicked(object sender, RoutedEventArgs e) { isDone = true; Done?.Invoke(); }
 
     /// <summary>The window stays until the server took the text: refused, it is still there.</summary>
-    private void SaveClicked(object sender, RoutedEventArgs e) => Sheets.Wait(Save, Problem, then =>
+    private async void SaveClicked(object sender, RoutedEventArgs e)
     {
-        if (post is not null) post.Edit(Subject.Text, Written, then, [.. kept.Select(file => file.Source)], files); else boards!.Start(Subject.Text, Written, files!, then);
-    }, () => { isDone = true; Done?.Invoke(); });
+        if (boards?.PublishQuestionOf(boards.SelectedBoard?.Path, Send) is not { } question) { Send(); return; }
+        Save.IsEnabled = false;
+        var answer = await new ConfirmDialog(question.Title, question.Text, question.Button) { XamlRoot = XamlRoot, RequestedTheme = ActualTheme }.ShowAsync();
+        Check();
+        if (answer == ContentDialogResult.Primary) question.Accept();
+    }
+
+    private void Send()
+    {
+        // A server that has to ask another one takes its time: the button says what it does.
+        var (word, isAfar) = (Save.Content, (boards ?? post!.Board.Of).AttachProblemOf(boards is null ? post!.Board.Path : boards.SelectedBoard?.Path) is not null);
+        if (isAfar) Save.Content = Desk.Texts["Linked_Publishing"];
+        isWaiting = true;
+        Sheets.Wait(Save, Problem, then =>
+        {
+            void Answered(string? problem) { (isWaiting, Save.Content) = (false, word); then(problem); }
+            if (post is not null) post.Edit(Subject.Text, Written, Answered, [.. kept.Select(file => file.Source)], files); else boards!.Start(Subject.Text, Written, files!, Answered);
+        }, () => { isDone = true; Done?.Invoke(); });
+    }
 }
 
 /// <summary>A picture or a text, large. A file of the server is only looked at: it is never handed to another program.</summary>

@@ -252,7 +252,7 @@ public sealed partial class AppModel : Observable, IDisposable
     private Preferences WithoutPassing(Preferences all)
     {
         HashSet<string> passing = [.. Servers.Where(server => server.IsTemporary).Select(server => $"{server.Saved.Id:N}/")];
-        return passing.Count == 0 ? all : all with { FoldedBoards = Others(all.FoldedBoards), JoinedAtStart = Others(all.JoinedAtStart), KnownChats = Others(all.KnownChats) };
+        return passing.Count == 0 ? all : all with { FoldedBoards = Others(all.FoldedBoards), PublishedBoards = Others(all.PublishedBoards), JoinedAtStart = Others(all.JoinedAtStart), KnownChats = Others(all.KnownChats) };
         // Each of them begins with the number of its server.
         IReadOnlyList<string> Others(IReadOnlyList<string> lines) => [.. lines.Where(line => !passing.Any(start => line.StartsWith(start, StringComparison.Ordinal)))];
     }

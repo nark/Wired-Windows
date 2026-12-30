@@ -37,6 +37,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<PostModel>? EditPostAsked;
     internal event Action<PostModel>? DeletePostAsked;
     internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
+    internal event Action<PublishQuestion>? PublishAsked;
     internal event Action<ServerModel, Concerned>? ReportAsked;
     private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal ITexts? Texts { get; set; }
@@ -132,6 +133,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
             FindName(nameof(Boards));
             Boards!.Texts = Texts;
             Boards.ReportAsked += Report;
+            Boards.PublishAsked += question => PublishAsked?.Invoke(question);
             Boards.NewAsked += boards => NewThreadAsked?.Invoke(boards);
             Boards.BoardAsked += (boards, board, act) => BoardAsked?.Invoke(boards, board, act);
             Boards.MoveThreadAsked += (boards, thread) => MoveThreadAsked?.Invoke(boards, thread);

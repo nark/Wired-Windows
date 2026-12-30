@@ -11,8 +11,7 @@ public sealed partial class BoardsModel
     private bool IsHidden(ThreadSummary thread) => server.HidesSomebody && !thread.Own && server.Hides(thread.Nick, thread.Author);
     /// <summary>The first post is the thread itself, which its list tells of.</summary>
     private bool IsHidden(Post post) => server.HidesSomebody && !post.Own && post.Id.Length > 0 && server.Hides(post.Nick, post.Author);
-    /// <summary>A search gives the name alone: on a board of another server, it is of someone there.</summary>
-    internal bool IsHidden(BoardHit hit) => server.HidesSomebody && (Summary(hit.Thread) is { } thread && IsHidden(thread) || hit.Nick != server.CurrentNick && server.Hides(hit.Nick, SharedBoard(hit.Board)?.Origin));
+    internal bool IsHidden(BoardHit hit) => server.HidesSomebody && (Summary(hit.Thread) is { } thread && IsHidden(thread) || (hit.Author is not null || hit.Nick != server.CurrentNick) && server.Hides(hit.Nick, hit.Author));
 
     private IEnumerable<ThreadSummary> Seen(IEnumerable<ThreadSummary> threads) => server.HidesSomebody ? threads.Where(thread => !IsHidden(thread)) : threads;
     private IEnumerable<ThreadSummary> AllSeen => Seen(threadsOf.Values.SelectMany(all => all));

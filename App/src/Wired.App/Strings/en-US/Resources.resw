@@ -197,6 +197,8 @@
   <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Go to the last message</value></data>
   <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Go to the last message</value></data>
   <data name="Composer_Input.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Message</value></data>
+  <data name="Composer_SendName" xml:space="preserve"><value>Send</value></data>
+  <data name="Composer_Sending" xml:space="preserve"><value>Sending…</value></data>
   <data name="Composer_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Send</value></data>
   <data name="Composer_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Send (Enter)</value></data>
   <data name="Composer_Commands.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Commands</value></data>
@@ -1757,6 +1759,18 @@
   <data name="LinkedFault_invalid_address" xml:space="preserve"><value>This address cannot be used. Write a name or an address, with its port if it is not the usual one.</value></data>
   <data name="Linked_BoardName" xml:space="preserve"><value>Shared by {0}</value></data>
   <data name="Linked_SharedBy" xml:space="preserve"><value>Shared by {0}.</value></data>
+  <data name="Linked_SharedWriting" xml:space="preserve"><value>Shared by {0}. What you write here is published on {0}.</value></data>
+  <data name="Linked_WritingPublished" xml:space="preserve"><value>What you write here is published on {0}.</value></data>
+  <data name="Linked_ReadOnlyNow" xml:space="preserve"><value>This board is read only here now. Your text is kept.</value></data>
+  <data name="Linked_NoFiles" xml:space="preserve"><value>Files cannot be joined in the boards of {0}.</value></data>
+  <data name="Linked_PublishTitle" xml:space="preserve"><value>Publish on {0}?</value></data>
+  <data name="Linked_PublishText" xml:space="preserve"><value>Its users will read it under your nickname.</value></data>
+  <data name="Linked_PublishButton" xml:space="preserve"><value>Publish</value></data>
+  <data name="Linked_Publishing" xml:space="preserve"><value>Publishing…</value></data>
+  <data name="Linked_WriteAway" xml:space="preserve"><value>{0} cannot be reached. Your text is kept: send it again later.</value></data>
+  <data name="Linked_WriteBusy" xml:space="preserve"><value>Too much is being written to {0} at once. Your text is kept: try again in a minute.</value></data>
+  <data name="Linked_WriteRefused" xml:space="preserve"><value>{0} did not accept this. Your text is kept.</value></data>
+  <data name="Linked_WriteGone" xml:space="preserve"><value>This is no longer shared, or was deleted. Your text is kept.</value></data>
   <data name="Linked_Away" xml:space="preserve"><value>{0} cannot be reached at the moment.</value></data>
   <data name="Linked_AlsoRead" xml:space="preserve"><value>Also read on {0}.</value></data>
   <data name="Linked_WritingRead" xml:space="preserve"><value>What you write here can also be read on {0}.</value></data>
@@ -1764,14 +1778,18 @@
   <data name="Linked_OtherServers" xml:space="preserve"><value>{0} other servers</value></data>
   <data name="Linked_ReadOnly.Text" xml:space="preserve"><value>This board is read only here.</value></data>
   <data name="BoardMenu_Share" xml:space="preserve"><value>Share With Linked Servers…</value></data>
-  <data name="BoardMenu_Hide" xml:space="preserve"><value>Hide…</value></data>
-  <data name="Linked_HideTitle" xml:space="preserve"><value>Hide “{0}”?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>Your users will no longer see these boards. Nothing is deleted: you can show them again from Administration › Linked Servers.</value></data>
-  <data name="Linked_HideButton" xml:space="preserve"><value>Hide</value></data>
+  <data name="BoardMenu_Hide" xml:space="preserve"><value>Stop Showing Here…</value></data>
+  <data name="Linked_HideTitle" xml:space="preserve"><value>Stop showing “{0}” here?</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>“{0}” will no longer appear for the users of this server. You can show it again in Administration › Linked Servers.</value></data>
+  <data name="Linked_HideButton" xml:space="preserve"><value>Stop Showing</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Share “{0}” With Linked Servers</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Share</value></data>
   <data name="Linked_ShareStop" xml:space="preserve"><value>Stop Sharing</value></data>
   <data name="Linked_ShareOne" xml:space="preserve"><value>The users of {0} will be able to read this board and the boards inside it, including the posts already written. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareSave" xml:space="preserve"><value>Save</value></data>
+  <data name="Linked_LetWrite.Content" xml:space="preserve"><value>Their users can write</value></data>
+  <data name="Linked_ShareOneWriting" xml:space="preserve"><value>The users of {0} will be able to read this board and the boards inside it, including the posts already written, and to write in them. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareManyWriting" xml:space="preserve"><value>The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written, and to write in them. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_ShareMany" xml:space="preserve"><value>The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>The board “{0}”, which not everyone can read, stays out of it.</value></data>
@@ -1779,11 +1797,12 @@
   <data name="Linked_Quoted" xml:space="preserve"><value>“{0}”</value></data>
   <data name="Linked_RightsWarning" xml:space="preserve"><value>This board is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.</value></data>
   <data name="Reason_link_not_found" xml:space="preserve"><value>This server is no longer linked.</value></data>
+  <data name="Reason_link_busy" xml:space="preserve"><value>Too much is being sent to the other server at once. Try again in a minute.</value></data>
   <data name="Reason_link_unreachable" xml:space="preserve"><value>The other server cannot be reached at the moment.</value></data>
   <data name="Hiding_Hide" xml:space="preserve"><value>Hide “{0}”</value></data>
   <data name="Hiding_Show" xml:space="preserve"><value>Show “{0}” Again</value></data>
   <data name="Hiding_Hidden" xml:space="preserve"><value>Hidden</value></data>
-  <data name="Hiding_Card" xml:space="preserve"><value>You hid the person who wrote this.</value></data>
+  <data name="Hiding_Card" xml:space="preserve"><value>You have hidden the person who wrote this.</value></data>
   <data name="Hiding_About" xml:space="preserve"><value>Wired hides this nickname on this server. Nobody is told.</value></data>
   <data name="Hiding_AboutAll" xml:space="preserve"><value>Wired hides these nicknames, whoever has them. Nobody is told.</value></data>
   <data name="Hiding_Nobody" xml:space="preserve"><value>Nobody is hidden.</value></data>
@@ -1808,6 +1827,7 @@
   <data name="Report_Done" xml:space="preserve"><value>Done</value></data>
   <data name="Report_About" xml:space="preserve"><value>The report goes to those who look after this server, with your nickname and this text.</value></data>
   <data name="Report_NotReceived" xml:space="preserve"><value>This server does not receive reports. Contact the person who looks after it.</value></data>
+  <data name="Report_OnlyYou" xml:space="preserve"><value>You are the only one who receives the reports of this server.</value></data>
   <data name="Report_TooMany" xml:space="preserve"><value>Too many reports were sent. Try again in ten minutes.</value></data>
   <data name="Report_Lost" xml:space="preserve"><value>The report was not sent: the connection is lost.</value></data>
   <data name="Report_NotSent" xml:space="preserve"><value>The report was not sent.</value></data>

@@ -191,6 +191,8 @@ Transcript_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	M
 Transcript_Down.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Go to the last message	Aller au dernier message
 Transcript_Down.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Go to the last message	Aller au dernier message
 Composer_Input.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Message	Message
+Composer_SendName	Send	Envoyer
+Composer_Sending	Sending…	Envoi…
 Composer_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Send	Envoyer
 Composer_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Send (Enter)	Envoyer (Entrée)
 Composer_Commands.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Commands	Commandes
@@ -1756,6 +1758,18 @@ LinkedFault_link_server_too_old	{0} is too old: it must be Wired 3.6 or later. A
 LinkedFault_invalid_address	This address cannot be used. Write a name or an address, with its port if it is not the usual one.	Cette adresse ne peut pas être utilisée. Écrivez un nom ou une adresse, avec son port si ce n’est pas le port habituel.
 Linked_BoardName	Shared by {0}	Partagé par {0}
 Linked_SharedBy	Shared by {0}.	Partagé par {0}.
+Linked_SharedWriting	Shared by {0}. What you write here is published on {0}.	Partagé par {0}. Ce que vous écrivez ici est publié sur {0}.
+Linked_WritingPublished	What you write here is published on {0}.	Ce que vous écrivez ici est publié sur {0}.
+Linked_ReadOnlyNow	This board is read only here now. Your text is kept.	Ce forum est maintenant en lecture seule ici. Votre texte est gardé.
+Linked_NoFiles	Files cannot be joined in the boards of {0}.	On ne peut pas joindre de fichier dans les forums de {0}.
+Linked_PublishTitle	Publish on {0}?	Publier sur {0} ?
+Linked_PublishText	Its users will read it under your nickname.	Ses utilisateurs le liront sous votre pseudo.
+Linked_PublishButton	Publish	Publier
+Linked_Publishing	Publishing…	Publication…
+Linked_WriteAway	{0} cannot be reached. Your text is kept: send it again later.	{0} est injoignable. Votre texte est gardé : renvoyez-le plus tard.
+Linked_WriteBusy	Too much is being written to {0} at once. Your text is kept: try again in a minute.	Trop de textes partent vers {0} à la fois. Le vôtre est gardé : réessayez dans une minute.
+Linked_WriteRefused	{0} did not accept this. Your text is kept.	{0} ne l’a pas accepté. Votre texte est gardé.
+Linked_WriteGone	This is no longer shared, or was deleted. Your text is kept.	Ceci n’est plus partagé, ou a été supprimé. Votre texte est gardé.
 Linked_Away	{0} cannot be reached at the moment.	{0} est injoignable pour le moment.
 Linked_AlsoRead	Also read on {0}.	Lu aussi sur {0}.
 Linked_WritingRead	What you write here can also be read on {0}.	Ce que vous écrivez ici sera lu aussi sur {0}.
@@ -1763,14 +1777,18 @@ Linked_And	{0} and {1}	{0} et {1}
 Linked_OtherServers	{0} other servers	{0} autres serveurs
 Linked_ReadOnly.Text	This board is read only here.	Ce forum est en lecture seule ici.
 BoardMenu_Share	Share With Linked Servers…	Partager avec des serveurs liés…
-BoardMenu_Hide	Hide…	Masquer…
-Linked_HideTitle	Hide “{0}”?	Masquer « {0} » ?
-Linked_HideText	Your users will no longer see these boards. Nothing is deleted: you can show them again from Administration › Linked Servers.	Vos utilisateurs ne verront plus ces forums. Rien n’est supprimé : vous pourrez les afficher de nouveau depuis Administration › Serveurs liés.
-Linked_HideButton	Hide	Masquer
+BoardMenu_Hide	Stop Showing Here…	Ne plus afficher ici…
+Linked_HideTitle	Stop showing “{0}” here?	Ne plus afficher « {0} » ici ?
+Linked_HideText	“{0}” will no longer appear for the users of this server. You can show it again in Administration › Linked Servers.	« {0} » n’apparaîtra plus chez les utilisateurs de ce serveur. Vous pourrez l’afficher de nouveau dans Administration › Serveurs liés.
+Linked_HideButton	Stop Showing	Ne plus afficher
 Linked_ShareTitle	Share “{0}” With Linked Servers	Partager « {0} » avec des serveurs liés
 Linked_Share	Share	Partager
 Linked_ShareStop	Stop Sharing	Arrêter le partage
 Linked_ShareOne	The users of {0} will be able to read this board and the boards inside it, including the posts already written. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareSave	Save	Enregistrer
+Linked_LetWrite.Content	Their users can write	Leurs utilisateurs peuvent écrire
+Linked_ShareOneWriting	The users of {0} will be able to read this board and the boards inside it, including the posts already written, and to write in them. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareManyWriting	The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written, and to write in them. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_ShareMany	The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_SharePrivate	Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.	Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.
 Linked_ShareApart	The board “{0}”, which not everyone can read, stays out of it.	Le sous-forum « {0} », réservé à certains, reste hors du partage.
@@ -1778,11 +1796,12 @@ Linked_ShareApartMany	The boards {0}, which not everyone can read, stay out of i
 Linked_Quoted	“{0}”	« {0} »
 Linked_RightsWarning	This board is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.	Ce forum est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.
 Reason_link_not_found	This server is no longer linked.	Ce serveur n’est plus lié.
+Reason_link_busy	Too much is being sent to the other server at once. Try again in a minute.	Trop de choses partent vers l’autre serveur à la fois. Réessayez dans une minute.
 Reason_link_unreachable	The other server cannot be reached at the moment.	L’autre serveur est injoignable pour le moment.
 Hiding_Hide	Hide “{0}”	Masquer « {0} »
 Hiding_Show	Show “{0}” Again	Afficher de nouveau « {0} »
 Hiding_Hidden	Hidden	Masqué
-Hiding_Card	You hid the person who wrote this.	Vous avez masqué la personne qui a écrit ceci.
+Hiding_Card	You have hidden the person who wrote this.	Vous avez masqué la personne qui a écrit ceci.
 Hiding_About	Wired hides this nickname on this server. Nobody is told.	Wired masque ce pseudo sur ce serveur. Personne n’en est averti.
 Hiding_AboutAll	Wired hides these nicknames, whoever has them. Nobody is told.	Wired masque ces pseudos, quelle que soit la personne qui les porte. Personne n’en est averti.
 Hiding_Nobody	Nobody is hidden.	Personne n’est masqué.
@@ -1807,6 +1826,7 @@ Report_Copy	Copy	Copier
 Report_Done	Done	Terminé
 Report_About	The report goes to those who look after this server, with your nickname and this text.	Le signalement va aux responsables de ce serveur, avec votre pseudo et ce texte.
 Report_NotReceived	This server does not receive reports. Contact the person who looks after it.	Ce serveur ne reçoit pas les signalements. Contactez la personne qui s’en occupe.
+Report_OnlyYou	You are the only one who receives the reports of this server.	Vous êtes la seule personne à recevoir les signalements de ce serveur.
 Report_TooMany	Too many reports were sent. Try again in ten minutes.	Trop de signalements ont été envoyés. Réessayez dans dix minutes.
 Report_Lost	The report was not sent: the connection is lost.	Le signalement n’a pas été envoyé : la connexion est perdue.
 Report_NotSent	The report was not sent.	Le signalement n’a pas été envoyé.

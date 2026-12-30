@@ -390,11 +390,14 @@ public sealed class ShareDraft : Observable
     private readonly BoardModel board;
     private readonly HashSet<string> before;
     private readonly List<string> apart = [];
+    private readonly bool? wasWritable;
     private bool isPrivate, isSaving;
 
-    internal ShareDraft(ServerModel server, BoardModel board, IReadOnlyList<string> links)
+    /// <param name="isWritable">As it is on the server, or what it proposes. Null when it does not know of it.</param>
+    internal ShareDraft(ServerModel server, BoardModel board, IReadOnlyList<string> links, bool? isWritable = null)
     {
-        (this.server, this.board) = (server, board);
+        (this.server, this.board, wasWritable) = (server, board, isWritable);
+        LetsWrite = isWritable == true;
         before = links.Where(id => server.Administration.Links.All.Any(link => link.Id.Equals(id, StringComparison.OrdinalIgnoreCase))).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Choices = [.. server.Administration.Links.All.Select(link => new ShareChoice(link, before.Contains(link.Id), Tell))];
         Look(new([board.Path, .. server.Boards.OwnBoards.Where(path => path.StartsWith(board.Path + "/", StringComparison.Ordinal)).Take(MostLooked)]));
@@ -405,8 +408,19 @@ public sealed class ShareDraft : Observable
     private List<ShareChoice> Chosen => [.. Choices.Where(one => one.IsChosen)];
     public bool HasInside => board.HasInside;
 
+    /// <summary>The users of the other servers can write there too, whichever they are.</summary>
+    public bool LetsWrite { get; set { if (Set(ref field, value)) Tell(); } }
+    public bool HasWriting => wasWritable is not null;
+    public bool CanLetWrite => Chosen.Count > 0;
+
     /// <summary>What it means for those who are ticked.</summary>
-    public string Consequence => Chosen is [var one] ? server.Texts.Format("Linked_ShareOne", one.Name) : server.Texts["Linked_ShareMany"];
+    public string Consequence => (Chosen, LetsWrite) switch
+    {
+        ([var one], true) => server.Texts.Format("Linked_ShareOneWriting", one.Name),
+        ([var one], false) => server.Texts.Format("Linked_ShareOne", one.Name),
+        (_, true) => server.Texts["Linked_ShareManyWriting"],
+        _ => server.Texts["Linked_ShareMany"],
+    };
     /// <summary>Closed to some: it is a choice to share it all the same.</summary>
     public string? PrivateText => isPrivate ? server.Texts["Linked_SharePrivate"] : null;
     public bool HasPrivate => isPrivate;
@@ -429,15 +443,16 @@ public sealed class ShareDraft : Observable
         });
     }
 
-    public bool CanSave => !isSaving && server.IsOnline && !before.SetEquals(Chosen.Select(one => one.Id));
-    public string SaveText => server.Texts[before.Count > 0 && Chosen.Count == 0 ? "Linked_ShareStop" : "Linked_Share"];
+    private bool HasSameLinks => before.SetEquals(Chosen.Select(one => one.Id));
+    public bool CanSave => !isSaving && server.IsOnline && (!HasSameLinks || Chosen.Count > 0 && HasWriting && LetsWrite != wasWritable);
+    public string SaveText => server.Texts[before.Count > 0 && Chosen.Count == 0 ? "Linked_ShareStop" : before.Count > 0 && HasSameLinks ? "Linked_ShareSave" : "Linked_Share"];
 
     public void Save(Action<string?> then)
     {
         if (!CanSave) return;
         isSaving = true;
         Tell();
-        server.Ask(new BoardShareCommand(board.Path, [.. Chosen.Select(one => one.Id)]), problem =>
+        server.Ask(new BoardShareCommand(board.Path, [.. Chosen.Select(one => one.Id)], HasWriting ? LetsWrite : null), problem =>
         {
             isSaving = false;
             Tell();
@@ -446,7 +461,7 @@ public sealed class ShareDraft : Observable
         });
     }
 
-    private void Tell() { foreach (var name in new[] { nameof(Consequence), nameof(PrivateText), nameof(HasPrivate), nameof(ApartText), nameof(HasApart), nameof(CanSave), nameof(SaveText) }) Changed(name); }
+    private void Tell() { foreach (var name in new[] { nameof(Consequence), nameof(PrivateText), nameof(HasPrivate), nameof(ApartText), nameof(HasApart), nameof(CanSave), nameof(SaveText), nameof(CanLetWrite) }) Changed(name); }
 }
 
 public sealed partial class BoardsModel
@@ -469,7 +484,7 @@ public sealed partial class BoardsModel
     {
         if (sharesAsked is not { } asked || asked.Path != e.Path) return;
         sharesAsked = null;
-        if (Boards.FirstOrDefault(item => item.Path == e.Path) is { } item) asked.Then(new(server, item, e.Links), null); else asked.Then(null, server.Reason("board_not_found"));
+        if (Boards.FirstOrDefault(item => item.Path == e.Path) is { } item) asked.Then(new(server, item, e.Links, e.Writable), null); else asked.Then(null, server.Reason("board_not_found"));
     }
 
     /// <summary>In the window of its rights: closed to everyone, a shared board is no longer shared. Null when it is not.</summary>

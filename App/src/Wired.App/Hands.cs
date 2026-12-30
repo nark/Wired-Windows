@@ -168,6 +168,7 @@ internal sealed class Hands
         };
         view.ChatAboutAsked += ChatAbout;
         view.ReportAsked += async (server, person) => await Ask(new ReportDialog(new(server, person)));
+        view.PublishAsked += async question => { if (await IsSure(question.Title, question.Text, question.Button)) question.Accept(); };
         view.NewThreadAsked += boards => Sheet.Show($"thread:{boards.GetHashCode()}:{boards.SelectedBoard?.Path}", 640, 560, () => new PostEditor(boards));
     }
 
@@ -183,7 +184,7 @@ internal sealed class Hands
             case "rights" when board is not null: boards.ReadRights(board, async (rights, wrong) => { if (rights is null) Refused(wrong); else await Ask(new BoardDialog(boards, board, rights)); }); break;
             case "share" when board is not null: boards.Share(board, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); }); break;
             // Nothing is deleted: it is shown again from the administration.
-            case "delete" when board is { IsShared: true }: if (await IsSure(texts.Format("Linked_HideTitle", board.Name), texts["Linked_HideText"], texts["Linked_HideButton"])) boards.Delete(board, Refused); break;
+            case "delete" when board is { IsShared: true }: if (await IsSure(texts.Format("Linked_HideTitle", board.Name), texts.Format("Linked_HideText", board.Name), texts["Linked_HideButton"])) boards.Delete(board, Refused); break;
             case "delete" when board is not null: if (await IsSure(texts.Format("Board_DeleteTitle", board.Name), texts["Board_DeleteText"], texts["Delete_Button"])) boards.Delete(board, Refused); break;
         }
     }

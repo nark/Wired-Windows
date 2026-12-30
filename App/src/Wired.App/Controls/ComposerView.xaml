@@ -28,7 +28,8 @@
     <c:WritingBar x:Name="Bar" Grid.Row="3" Visibility="Collapsed" />
     <Grid Grid.Row="4" ColumnSpacing="8">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-      <Button x:Name="AttachButton" x:Uid="Composer_Attach" Style="{StaticResource QuietButton}" VerticalAlignment="Bottom" Click="AttachClicked" Visibility="Collapsed"><FontIcon Glyph="&#xE723;" FontSize="16" /></Button>
+      <!-- A button that is off says nothing under the mouse: what holds it does. -->
+      <Grid x:Name="AttachPlace" VerticalAlignment="Bottom" Background="Transparent" Visibility="Collapsed"><Button x:Name="AttachButton" x:Uid="Composer_Attach" Style="{StaticResource QuietButton}" Click="AttachClicked"><FontIcon Glyph="&#xE723;" FontSize="16" /></Button></Grid>
       <TextBox x:Name="Input" x:Uid="Composer_Input" Grid.Column="1" Paste="InputPaste" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="200" MinHeight="36" CornerRadius="8" TextChanged="InputChanged" PreviewKeyDown="InputKeyDown" />
       <ScrollViewer x:Name="Sight" Grid.Column="1" MaxHeight="260" Padding="12,8" Visibility="Collapsed"><StackPanel x:Name="Page" Spacing="8" /></ScrollViewer>
       <Button x:Name="EmojiButton" x:Uid="Composer_Emoji" Grid.Column="2" Style="{StaticResource QuietButton}" VerticalAlignment="Bottom" AllowFocusOnInteraction="False" Click="EmojiClicked"><FontIcon Glyph="&#xE76E;" FontSize="16" /></Button>

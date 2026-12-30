@@ -32,7 +32,7 @@
         </ItemsControl>
       </StackPanel>
       <c:DraftFilesView x:Name="Joined" Grid.Row="4" />
-      <Button x:Name="AttachButton" x:Uid="Thread_Attach" Grid.Row="5" Click="AttachClicked" />
+      <Grid x:Name="AttachPlace" Grid.Row="5" HorizontalAlignment="Left" Background="Transparent"><Button x:Name="AttachButton" x:Uid="Thread_Attach" Click="AttachClicked" /></Grid>
     </Grid>
     <Grid Grid.Row="1" Style="{StaticResource SheetFoot}">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

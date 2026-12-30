@@ -236,7 +236,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
             Subtitle = hit.Board.Replace("/", " › ", StringComparison.Ordinal),
             Excerpt = snippet.Length > 0 ? SearchMatcher.Excerpt(snippet, query) : null,
             Date = hit.Time > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(hit.Time) : null,
-            Score = SearchMatcher.Score(subject, [snippet, hit.Nick], query) ?? 300,
+            Score = SearchMatcher.Score(subject, [snippet, ThreadModel.Signed(hit.Nick, hit.Author)], query) ?? 300,
         };
     }
 
@@ -362,7 +362,7 @@ public sealed class SearchActions(AppModel app)
             case PostTarget { Server: var server, Hit: var hit }:
                 var link = SharedLink.ToThread(hit.Board, hit.Thread, hit.Post);
                 server.Show(link);
-                ChatAbout(server, new(hit.Post is null ? SharedKind.Thread : SharedKind.Post, result.Title, link, hit.Nick.Length > 0 ? hit.Nick : null));
+                ChatAbout(server, new(hit.Post is null ? SharedKind.Thread : SharedKind.Post, result.Title, link, ThreadModel.Signed(hit.Nick, hit.Author).Length > 0 ? ThreadModel.Signed(hit.Nick, hit.Author) : null));
                 break;
             case FileTarget { Server: var server, Entry: var entry }:
                 server.Files.Download([new FileModel(server, entry)], DownloadFolder());
@@ -414,7 +414,7 @@ public sealed class SearchActions(AppModel app)
                 then(new(result.Title, place, facts, result.Excerpt is { } last ? [new(Texts["Search_Last"], last, false, result.Date is { } date ? When(date) : "")] : []));
                 return;
             case PostTarget { Hit: var hit }:
-                then(new(result.Title, place, [], [new(hit.Nick, MessageText.WithoutPlaces(hit.Snippet), true, hit.Time > 0 ? When(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time)) : "")], hit.Board.Replace("/", " › ", StringComparison.Ordinal)));
+                then(new(result.Title, place, [], [new(ThreadModel.Signed(hit.Nick, hit.Author), MessageText.WithoutPlaces(hit.Snippet), true, hit.Time > 0 ? When(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time)) : "")], hit.Board.Replace("/", " › ", StringComparison.Ordinal)));
                 return;
             case FileTarget { Entry: var entry } file:
                 Fact("Search_FactPath", entry.Path);

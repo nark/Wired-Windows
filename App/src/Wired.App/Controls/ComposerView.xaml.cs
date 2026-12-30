@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
@@ -100,10 +101,14 @@ public sealed partial class ComposerView : UserControl
         Input.IsEnabled = CanWrite || Draft.Length > 0;
         Button.IsEnabled = command?.CanExecute(null) == true;
         (Problem.Text, Problem.Visibility) = (Wrong ?? "", Paint.Shown(Wrong));
-        AttachButton.Visibility = Paint.ShownIf(CanAttach);
+        var noFiles = source?.AttachProblem;
+        (AttachPlace.Visibility, AttachButton.IsEnabled) = (Paint.ShownIf(CanAttach || noFiles is not null), noFiles is null);
+        ToolTipService.SetToolTip(AttachPlace, noFiles);
+        AutomationProperties.SetHelpText(AttachButton, noFiles ?? "");
         EmojiButton.IsEnabled = Bar.IsEnabled = CanWrite;
         var isSending = source is { IsSending: true };
         (Sending.IsActive, SendSymbol.Visibility) = (isSending, Paint.HiddenIf(isSending));
+        AutomationProperties.SetName(Button, Desk.Texts[isSending ? "Composer_Sending" : "Composer_SendName"]);
         var suggestions = (source as ChatModel)?.Suggestions ?? [];
         if (!ReferenceEquals(Commands.ItemsSource, suggestions))
         {

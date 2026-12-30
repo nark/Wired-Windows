@@ -170,7 +170,7 @@ public sealed class SharedCard : Observable
                 (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts["Card_NotAvailable"], server.Texts[IsFile ? "Card_NotAllowedFile" : "Card_NotAllowedBoard"], "", "\uE72E");
                 break;
             case CardState.Hidden:
-                (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts["Hiding_Hidden"], server.Texts["Hiding_Card"], "", "\uED1A");
+                (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts["Hiding_Card"], "", "", "\uED1A");
                 break;
             case CardState.Gone:
                 (Trail, Heading, Detail, Replies, Glyph) = ("", server.Texts[IsFile ? "Card_FileGone" : "Card_PostGone"], Title ?? "", "", "\uE74D");

@@ -308,6 +308,160 @@ internal sealed class LinkedServerTests
         Check.That(!boards.CanShare(tools));
     }
 
+    public void TheirUsersMayWriteOrNot()
+    {
+        using var stage = new Stage();
+        Run(stage, Link("L1", "A"), Link("L2", "B"));
+        var boards = stage.Server.Boards;
+        stage.Tell(new BoardsEvent([new("Tools", true, true)]));
+        ShareDraft? draft = null;
+        ShareDraft Asked(string[] links, bool? writable)
+        {
+            boards.Share(boards.Boards[0], (made, _) => draft = made);
+            stage.Tell(new BoardSharesEvent("Tools", links, writable));
+            return draft!;
+        }
+        // New: ticked, as the server proposes it.
+        var fresh = Asked([], true);
+        Check.That(fresh is { HasWriting: true, LetsWrite: true, CanLetWrite: false, CanSave: false });
+        fresh.Choices[0].IsChosen = true;
+        Check.Same("True Linked_ShareOneWriting(A) Linked_Share", $"{fresh.CanLetWrite} {fresh.Consequence} {fresh.SaveText}");
+        fresh.LetsWrite = false;
+        Check.Same("Linked_ShareOne(A)", fresh.Consequence);
+        fresh.Save(_ => { });
+        Check.Same(false, stage.Sent<BoardShareCommand>().Writable);
+        stage.Answer();
+        // Shared already: as it is, and changed alone.
+        var known = Asked(["L1", "L2"], false);
+        Check.That(known is { LetsWrite: false, CanSave: false });
+        known.LetsWrite = true;
+        Check.Same("True Linked_ShareManyWriting Linked_ShareSave", $"{known.CanSave} {known.Consequence} {known.SaveText}");
+        known.Save(_ => { });
+        Check.Same("L1,L2 True", $"{string.Join(',', stage.Sent<BoardShareCommand>().Links)} {stage.Sent<BoardShareCommand>().Writable}");
+        stage.Answer();
+        // A server that does not know of it.
+        var old = Asked(["L1"], null);
+        Check.That(old is { HasWriting: false, CanSave: false } && old.Consequence == "Linked_ShareOne(A)");
+        old.Choices[1].IsChosen = true;
+        old.Save(_ => { });
+        Check.That(stage.Sent<BoardShareCommand>().Writable is null);
+    }
+
+    // Writing
+
+    private const string There = "Shared by The-Workshop/Tools";
+    private static Board[] With(bool isWritable) => [.. Shared.Select(board => board.Path == There ? board with { Writable = isWritable } : board)];
+
+    private static BoardsModel Write(Stage stage, bool isOwn = false)
+    {
+        var boards = Read(stage, With(true));
+        Open(stage, There, "T1");
+        if (isOwn) stage.Tell(new ThreadsEvent(There, [new("T1", There, "mine", "Me", true, 1, 5)], true, true, false));
+        return boards;
+    }
+
+    public void OneWritesWhereTheOtherServerAllowsIt()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage);
+        Check.That(boards is { IsReadOnlyHere: false, HasComposer: true, CanReply: true, CanStart: true, CanAttach: false, CanAttachToThread: false });
+        Check.Same("Linked_SharedWriting(The/Workshop) Linked_WritingPublished(The/Workshop) Linked_NoFiles(The/Workshop)", $"{boards.SourceText} {boards.ReplyNotice} {((IComposer)boards).AttachProblem}");
+        Check.That(boards.AttachProblemOf("Alpha") is null);
+        // They add to it, and moderate nothing.
+        Check.That(boards.Posts.All(post => !post.CanEdit && !post.CanDelete && !post.CanAttach && post.Reactions.CanReact));
+        Check.That(!boards.CanEditThread(boards.SelectedThread!) && !boards.CanDeleteThread(boards.SelectedThread!) && !boards.CanMoveThread(boards.SelectedThread!));
+    }
+
+    public void OnesOwnCanBeChangedThere()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage, isOwn: true);
+        stage.Tell(new PrivilegesEvent(["wired.account.board.edit_own_threads_and_posts", "wired.account.board.delete_own_threads_and_posts"]));
+        Check.That(boards.CanEditThread(boards.SelectedThread!) && boards.CanDeleteThread(boards.SelectedThread!) && !boards.CanMoveThread(boards.SelectedThread!));
+        stage.Tell(new BoardsEvent(With(false)));
+        Check.That(!boards.CanEditThread(boards.SelectedThread!) && !boards.CanDeleteThread(boards.SelectedThread!));
+    }
+
+    public void TheFirstTimeOneIsAsked()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage);
+        List<PublishQuestion> asked = [];
+        boards.PublishAsked += asked.Add;
+        boards.Draft = "For a door";
+        boards.SendReply.Execute(null);
+        Check.Same("1 0 Linked_PublishTitle(The/Workshop) For a door", $"{asked.Count} {stage.Count<ThreadReplyCommand>()} {asked[0].Title} {boards.Draft}");
+        asked[0].Accept();
+        Check.Same(1, stage.Count<ThreadReplyCommand>());
+        // It takes its time: said, and not sent twice.
+        Check.That(boards.IsSending && !boards.SendReply.CanExecute(null));
+        stage.Answer();
+        Check.That(!boards.IsSending && boards.Draft.Length == 0);
+        boards.Draft = "Again";
+        boards.SendReply.Execute(null);
+        Check.Same("1 2", $"{asked.Count} {stage.Count<ThreadReplyCommand>()}");
+        // For that board only, and never for those of this server.
+        Check.That(boards.PublishQuestionOf(There, () => { }) is null && boards.PublishQuestionOf("Alpha", () => { }) is null);
+        Check.That(boards.PublishQuestionOf("Shared by The-Workshop", () => { }) is not null);
+    }
+
+    public void WhatIsRefusedIsKept()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage);
+        boards.PublishQuestionOf(There, () => { })!.Accept();
+        foreach (var (code, told) in new[] { ("link_unreachable", "Linked_WriteAway(The/Workshop)"), ("link_busy", "Linked_WriteBusy(The/Workshop)"), ("permission_denied", "Linked_WriteRefused(The/Workshop)"), ("thread_not_found", "Linked_WriteGone") })
+        {
+            boards.Draft = "For a door";
+            boards.SendReply.Execute(null);
+            stage.Answer(code);
+            Check.Same($"{told} For a door True", $"{boards.ReplyProblem} {boards.Draft} {boards.SendReply.CanExecute(null)}");
+        }
+        string? problem = null;
+        boards.Start("A vice", "Large", new DraftFiles(stage.Texts, stage.Thread), told => problem = told);
+        stage.Answer("link_unreachable");
+        Check.Same("Linked_WriteAway(The/Workshop)", problem);
+        // No longer allowed while one was writing: it stays until it is cleared.
+        stage.Tell(new BoardsEvent(With(false)));
+        Check.That(boards is { HasComposer: true, IsReadOnlyHere: false, CanReply: false, ReplyNotice: "Linked_ReadOnlyNow" });
+        boards.Draft = "";
+        Check.That(boards is { HasComposer: false, IsReadOnlyHere: true });
+    }
+
+    public void ANewThreadIsShownOnceItIsTold()
+    {
+        using var stage = new Stage();
+        var boards = Write(stage, isOwn: true);
+        List<string> shown = [];
+        boards.OwnThreadShown += item => shown.Add(item.Id);
+        boards.Start("A vice", "Large", new DraftFiles(stage.Texts, stage.Thread), _ => { });
+        stage.Answer();
+        stage.Tell(new ThreadsEvent(There, [new("T1", There, "mine", "Me", true, 1, 5)], true, true, false));
+        Check.Same(0, shown.Count);
+        stage.Tell(new ThreadChangedEvent("added", "T9", There, "A vice", "Me", 0, Summary: new("T9", There, "A vice", "Me", true, 0, 9), Own: true));
+        Check.Same("T9", string.Join(',', shown));
+    }
+
+    public void WhoWritesFromElsewhereIsModeratedHere()
+    {
+        using var stage = new Stage();
+        var boards = Read(stage);
+        Open(stage, "Alpha", "O1");
+        stage.Tell(new ThreadsEvent("Alpha", [new("O1", "Alpha", "vice", "Paul", false, 1, 5, Author: "Garden")], true, true, false));
+        Check.Same("Paul · Garden", boards.SelectedThread!.Author);
+        Check.That(boards.CanEditThread(boards.SelectedThread!) && boards.CanDeleteThread(boards.SelectedThread!));
+        // Found, with where they are; hidden, there only.
+        stage.Server.Hide(new("Paul", "Garden"));
+        stage.Tell(new PrivilegesEvent(["wired.account.board.search_boards"]));
+        boards.Find("vice");
+        stage.Thread.Advance(2);
+        stage.Tell(new BoardsFoundEvent("vice", [new("Alpha", "O1", "vice", "Paul", 5, "", Author: "Garden"), new("Alpha", "O2", "vice", "Paul", 5, "")]));
+        stage.Answer();
+        Check.Same(1, boards.Hits.Count);
+        stage.Server.ShowAgain(new("Paul", "Garden"));
+        Check.That(boards.Hits.Any(hit => hit.Detail.StartsWith("Paul · Garden", StringComparison.Ordinal)));
+    }
+
     // Reading
 
     private static readonly Board[] Shared = [new("Alpha", true, true), new("Shared by The/Workshop".Replace('/', '-'), true, false, "The/Workshop", true), new("Shared by The-Workshop/Tools", true, false, "The/Workshop", true), new("Zeta", true, true)];

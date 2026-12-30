@@ -48,9 +48,9 @@ public sealed partial class BoardsView : UserControl
         set
         {
             if (server == value) return;
-            if (server is not null) { server.Boards.PropertyChanged -= BoardsChanged; server.Boards.OwnReplyShown -= ShowEnd; server.Boards.OwnThreadShown -= ShowThread; server.Boards.Opened -= Opened; server.Boards.Answered -= Answered; }
+            if (server is not null) { server.Boards.PropertyChanged -= BoardsChanged; server.Boards.OwnReplyShown -= ShowEnd; server.Boards.OwnThreadShown -= ShowThread; server.Boards.Opened -= Opened; server.Boards.Answered -= Answered; server.Boards.PublishAsked -= Publish; }
             server = value;
-            if (server is not null) { server.Boards.PropertyChanged += BoardsChanged; server.Boards.OwnReplyShown += ShowEnd; server.Boards.OwnThreadShown += ShowThread; server.Boards.Opened += Opened; server.Boards.Answered += Answered; }
+            if (server is not null) { server.Boards.PropertyChanged += BoardsChanged; server.Boards.OwnReplyShown += ShowEnd; server.Boards.OwnThreadShown += ShowThread; server.Boards.Opened += Opened; server.Boards.Answered += Answered; server.Boards.PublishAsked += Publish; }
             Search.Text = Boards?.Search ?? "";
             Bindings.Update();
             Composer.Source = Boards;
@@ -95,6 +95,8 @@ public sealed partial class BoardsView : UserControl
         item("LineMenu_Copy", true, () => Desk.Copy(hit.Snippet));
     });
 
+    internal event Action<PublishQuestion>? PublishAsked;
+    private void Publish(PublishQuestion question) => PublishAsked?.Invoke(question);
     internal event Action<ServerModel, Concerned>? ReportAsked;
     private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal event Action<PostModel>? EditAsked;

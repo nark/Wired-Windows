@@ -197,6 +197,8 @@
   <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aller au dernier message</value></data>
   <data name="Transcript_Down.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Aller au dernier message</value></data>
   <data name="Composer_Input.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Message</value></data>
+  <data name="Composer_SendName" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="Composer_Sending" xml:space="preserve"><value>Envoi…</value></data>
   <data name="Composer_Send.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Envoyer</value></data>
   <data name="Composer_Send.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Envoyer (Entrée)</value></data>
   <data name="Composer_Commands.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Commandes</value></data>
@@ -1757,6 +1759,18 @@
   <data name="LinkedFault_invalid_address" xml:space="preserve"><value>Cette adresse ne peut pas être utilisée. Écrivez un nom ou une adresse, avec son port si ce n’est pas le port habituel.</value></data>
   <data name="Linked_BoardName" xml:space="preserve"><value>Partagé par {0}</value></data>
   <data name="Linked_SharedBy" xml:space="preserve"><value>Partagé par {0}.</value></data>
+  <data name="Linked_SharedWriting" xml:space="preserve"><value>Partagé par {0}. Ce que vous écrivez ici est publié sur {0}.</value></data>
+  <data name="Linked_WritingPublished" xml:space="preserve"><value>Ce que vous écrivez ici est publié sur {0}.</value></data>
+  <data name="Linked_ReadOnlyNow" xml:space="preserve"><value>Ce forum est maintenant en lecture seule ici. Votre texte est gardé.</value></data>
+  <data name="Linked_NoFiles" xml:space="preserve"><value>On ne peut pas joindre de fichier dans les forums de {0}.</value></data>
+  <data name="Linked_PublishTitle" xml:space="preserve"><value>Publier sur {0} ?</value></data>
+  <data name="Linked_PublishText" xml:space="preserve"><value>Ses utilisateurs le liront sous votre pseudo.</value></data>
+  <data name="Linked_PublishButton" xml:space="preserve"><value>Publier</value></data>
+  <data name="Linked_Publishing" xml:space="preserve"><value>Publication…</value></data>
+  <data name="Linked_WriteAway" xml:space="preserve"><value>{0} est injoignable. Votre texte est gardé : renvoyez-le plus tard.</value></data>
+  <data name="Linked_WriteBusy" xml:space="preserve"><value>Trop de textes partent vers {0} à la fois. Le vôtre est gardé : réessayez dans une minute.</value></data>
+  <data name="Linked_WriteRefused" xml:space="preserve"><value>{0} ne l’a pas accepté. Votre texte est gardé.</value></data>
+  <data name="Linked_WriteGone" xml:space="preserve"><value>Ceci n’est plus partagé, ou a été supprimé. Votre texte est gardé.</value></data>
   <data name="Linked_Away" xml:space="preserve"><value>{0} est injoignable pour le moment.</value></data>
   <data name="Linked_AlsoRead" xml:space="preserve"><value>Lu aussi sur {0}.</value></data>
   <data name="Linked_WritingRead" xml:space="preserve"><value>Ce que vous écrivez ici sera lu aussi sur {0}.</value></data>
@@ -1764,14 +1778,18 @@
   <data name="Linked_OtherServers" xml:space="preserve"><value>{0} autres serveurs</value></data>
   <data name="Linked_ReadOnly.Text" xml:space="preserve"><value>Ce forum est en lecture seule ici.</value></data>
   <data name="BoardMenu_Share" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
-  <data name="BoardMenu_Hide" xml:space="preserve"><value>Masquer…</value></data>
-  <data name="Linked_HideTitle" xml:space="preserve"><value>Masquer « {0} » ?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>Vos utilisateurs ne verront plus ces forums. Rien n’est supprimé : vous pourrez les afficher de nouveau depuis Administration › Serveurs liés.</value></data>
-  <data name="Linked_HideButton" xml:space="preserve"><value>Masquer</value></data>
+  <data name="BoardMenu_Hide" xml:space="preserve"><value>Ne plus afficher ici…</value></data>
+  <data name="Linked_HideTitle" xml:space="preserve"><value>Ne plus afficher « {0} » ici ?</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>« {0} » n’apparaîtra plus chez les utilisateurs de ce serveur. Vous pourrez l’afficher de nouveau dans Administration › Serveurs liés.</value></data>
+  <data name="Linked_HideButton" xml:space="preserve"><value>Ne plus afficher</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Partager « {0} » avec des serveurs liés</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Partager</value></data>
   <data name="Linked_ShareStop" xml:space="preserve"><value>Arrêter le partage</value></data>
   <data name="Linked_ShareOne" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareSave" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Linked_LetWrite.Content" xml:space="preserve"><value>Leurs utilisateurs peuvent écrire</value></data>
+  <data name="Linked_ShareOneWriting" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareManyWriting" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_ShareMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>Le sous-forum « {0} », réservé à certains, reste hors du partage.</value></data>
@@ -1779,6 +1797,7 @@
   <data name="Linked_Quoted" xml:space="preserve"><value>« {0} »</value></data>
   <data name="Linked_RightsWarning" xml:space="preserve"><value>Ce forum est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.</value></data>
   <data name="Reason_link_not_found" xml:space="preserve"><value>Ce serveur n’est plus lié.</value></data>
+  <data name="Reason_link_busy" xml:space="preserve"><value>Trop de choses partent vers l’autre serveur à la fois. Réessayez dans une minute.</value></data>
   <data name="Reason_link_unreachable" xml:space="preserve"><value>L’autre serveur est injoignable pour le moment.</value></data>
   <data name="Hiding_Hide" xml:space="preserve"><value>Masquer « {0} »</value></data>
   <data name="Hiding_Show" xml:space="preserve"><value>Afficher de nouveau « {0} »</value></data>
@@ -1808,6 +1827,7 @@
   <data name="Report_Done" xml:space="preserve"><value>Terminé</value></data>
   <data name="Report_About" xml:space="preserve"><value>Le signalement va aux responsables de ce serveur, avec votre pseudo et ce texte.</value></data>
   <data name="Report_NotReceived" xml:space="preserve"><value>Ce serveur ne reçoit pas les signalements. Contactez la personne qui s’en occupe.</value></data>
+  <data name="Report_OnlyYou" xml:space="preserve"><value>Vous êtes la seule personne à recevoir les signalements de ce serveur.</value></data>
   <data name="Report_TooMany" xml:space="preserve"><value>Trop de signalements ont été envoyés. Réessayez dans dix minutes.</value></data>
   <data name="Report_Lost" xml:space="preserve"><value>Le signalement n’a pas été envoyé : la connexion est perdue.</value></data>
   <data name="Report_NotSent" xml:space="preserve"><value>Le signalement n’a pas été envoyé.</value></data>
