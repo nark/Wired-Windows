@@ -548,7 +548,7 @@ internal sealed class LinkedServerTests
         Check.That(heard.Contains(nameof(boards.SourceText)) && heard.Contains(nameof(boards.ReplyNotice)) && boards.SelectedThread is not null);
         Check.That(boards.NoticeOf("Zeta") is null && boards.NoticeOf(null) is null);
         Told("A", "B", "C");
-        Check.Same("Linked_AlsoRead(Linked_And(A, B,C)) ", $"{boards.SourceText} {boards.SourceTip}");
+        Check.Same("Linked_AlsoRead(Linked_And(A, B,C)) Linked_AlsoRead(Linked_And(A, B,C))", $"{boards.SourceText} {boards.SourceTip}");
         Told("A", "B", "C", "D");
         Check.Same("Linked_AlsoRead(Linked_OtherServers(4)) A\nB\nC\nD", $"{boards.SourceText} {boards.SourceTip}");
         // Read through a smart board, the place is that of the thread.

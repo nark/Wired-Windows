@@ -42,8 +42,8 @@ public sealed partial class BoardsModel
         : shown.IsAway ? server.Texts.Format("Linked_Away", shown.Origin!)
         : shown.IsShared ? server.Texts.Format(shown.IsWritable ? "Linked_SharedWriting" : "Linked_SharedBy", shown.Origin!)
         : shown.Readers.Count > 0 ? server.Texts.Format("Linked_AlsoRead", Named(shown.Readers)) : null;
-    /// <summary>The names, when there are too many for the line.</summary>
-    public string? SourceTip => Tip(board);
+    /// <summary>All of it: the line is cut when there is no room, and does not name everyone.</summary>
+    public string? SourceTip => Tip(board) ?? SourceText;
 
     /// <summary>Where one writes: that it goes to another server, or that others read it too. Null for most.</summary>
     public string? NoticeOf(string? path) => Boards.FirstOrDefault(item => item.Path == path) switch

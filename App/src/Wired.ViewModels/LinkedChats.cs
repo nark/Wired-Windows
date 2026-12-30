@@ -122,7 +122,8 @@ public sealed partial class ChatModel
     /// <summary>Under the title: where what one writes goes. Null for most.</summary>
     public string? SourceText => Origin is { } from ? Server.Texts.Format(IsReadOnlyHere ? "Linked_ChatReadOnly" : "Linked_ChatShared", from)
         : Readers.Count > 0 ? Server.Texts.Format("Linked_AlsoRead", Server.Boards.Named(Readers)) : null;
-    public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : null;
+    /// <summary>All of it: the line is cut when there is no room.</summary>
+    public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : SourceText;
     public bool HasSource => SourceText is not null;
 
     public override bool CanAttach => base.CanAttach && !IsFromElsewhere;

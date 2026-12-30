@@ -22,7 +22,8 @@ public sealed partial class FilesModel
     /// <summary>Above the files: where the folder comes from, or that its server does not answer; for one of this server, who else reads it. Null for most.</summary>
     public string? SourceText => Origin is { } from ? server.Texts.Format(IsAway(from) ? "Linked_Away" : "Linked_SharedBy", from)
         : Readers.Count > 0 ? server.Texts.Format("Linked_AlsoRead", server.Boards.Named(Readers)) : null;
-    public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : null;
+    /// <summary>All of it: the line is cut when there is no room.</summary>
+    public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : SourceText;
     public bool HasSource => SourceText is not null;
 
     /// <summary>What a list says of where it comes from, before it is shown.</summary>

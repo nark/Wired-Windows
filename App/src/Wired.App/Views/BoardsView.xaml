@@ -77,14 +77,13 @@
 
     <c:ListDetail x:Name="Inner" ListWidth="270" Key="threads" NeededWidth="600" IsDetailShown="{x:Bind Boards.HasThread, Mode=OneWay}">
       <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <Grid Padding="12,10,12,4" ColumnSpacing="4" Visibility="{x:Bind Boards.HasBoard, Mode=OneWay}">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
           <Button x:Uid="View_Back" Style="{StaticResource QuietButton}" Click="BackToBoards" Visibility="{x:Bind Panes.IsNarrow, Mode=OneWay}"><FontIcon Glyph="&#xE72B;" FontSize="14" /></Button>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="{x:Bind Boards.SelectedBoard.Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock Text="{x:Bind Boards.SelectedBoard.Criteria, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="{x:Bind Boards.SelectedBoard.HasCriteria, Mode=OneWay, FallbackValue=Collapsed}" />
-            <TextBlock Text="{x:Bind Boards.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" ToolTipService.ToolTip="{x:Bind Boards.SourceTip, Mode=OneWay}" Visibility="{x:Bind Boards.HasSource, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock Text="{x:Bind Boards.ThreadShelf.Problem, Mode=OneWay}" Style="{StaticResource QuietText}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           </StackPanel>
           <Button x:Uid="Boards_Order" Grid.Column="4" Style="{StaticResource QuietButton}"><FontIcon Glyph="&#xE8CB;" FontSize="16" /><Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="OrderOpening" /></Button.Flyout></Button>
@@ -119,6 +118,14 @@
           </ListView.ItemTemplate>
         </ListView>
         <c:ShelfView Grid.Row="1" Shelf="{x:Bind Boards.ThreadShelf, Mode=OneWay}" Visibility="{x:Bind Boards.HasBoard, Mode=OneWay}" />
+        <!-- Where the board comes from, or who else reads it. Its place is always there: the threads do not move when it is shared. -->
+        <Grid Grid.Row="2" Padding="20,4,12,8" MinHeight="28">
+          <Grid ColumnSpacing="6" Background="Transparent" ToolTipService.ToolTip="{x:Bind Boards.SourceTip, Mode=OneWay}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE71B;" FontSize="12" Visibility="{x:Bind Boards.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Boards.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+          </Grid>
+        </Grid>
         <TextBlock x:Uid="Boards_ChooseBoard" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                    Visibility="{x:Bind c:Boarding.Neither(Boards.HasBoard, Boards.BoardShelf.HasText), Mode=OneWay}" />
       </Grid>
