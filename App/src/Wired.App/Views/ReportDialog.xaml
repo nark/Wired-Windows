@@ -1,0 +1,20 @@
+<ContentDialog x:Class="Wired.Desktop.Views.ReportDialog" DefaultButton="None" PrimaryButtonClick="PrimaryClicked" Closing="WindowClosing"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+    <StackPanel Spacing="14" Width="400">
+      <!-- What is reported, as it goes. -->
+      <Grid x:Name="QuotePlace" ColumnSpacing="10">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Border Style="{StaticResource QuoteBar}" />
+        <ScrollViewer x:Name="QuoteScroller" Grid.Column="1" MaxHeight="96" IsTabStop="True"><TextBlock x:Name="Quote" Style="{StaticResource QuoteText}" TextWrapping="Wrap" /></ScrollViewer>
+      </Grid>
+      <ComboBox x:Name="Reason" x:Uid="Report_Reason" HorizontalAlignment="Stretch" SelectionChanged="ReasonChosen" />
+      <TextBox x:Name="Comment" x:Uid="Report_Comment" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="120" MaxLength="1000" TextChanged="CommentChanged" />
+      <CheckBox x:Name="AlsoHide" x:Uid="Report_AlsoHide" Click="AlsoHideClicked" />
+      <TextBlock x:Name="Explanation" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

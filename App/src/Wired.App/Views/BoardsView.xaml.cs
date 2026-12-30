@@ -95,6 +95,8 @@ public sealed partial class BoardsView : UserControl
         item("LineMenu_Copy", true, () => Desk.Copy(hit.Snippet));
     });
 
+    internal event Action<ServerModel, Concerned>? ReportAsked;
+    private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal event Action<PostModel>? EditAsked;
     internal event Action<PostModel>? DeleteAsked;
 
@@ -152,6 +154,7 @@ public sealed partial class BoardsView : UserControl
         item("PostMenu_Edit", post.CanEdit, () => EditAsked?.Invoke(post));
         item(post.HasSubject ? "PostMenu_DeleteThread" : "PostMenu_Delete", post.CanDelete, () => DeleteAsked?.Invoke(post));
         Share(sender, SharedItem.Of(post));
+        if (server is { } on) PersonActs.Add((MenuFlyout)sender!, on, on.About(post), Report);
     });
 
     internal event Action<BoardsModel, BoardModel?, string>? BoardAsked;
@@ -211,6 +214,7 @@ public sealed partial class BoardsView : UserControl
             item("PostMenu_DeleteThread", boards.CanDeleteThread(thread), () => DeleteThreadAsked?.Invoke(boards, thread));
         }
         Share(sender, SharedItem.Of(thread));
+        if (server is { } on) PersonActs.Add((MenuFlyout)sender!, on, on.About(thread), Report);
     });
 
     internal event Action<BoardsModel, ThreadModel>? DeleteThreadAsked;
@@ -223,7 +227,7 @@ public sealed partial class BoardsView : UserControl
     private void SectionTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
     {
         // Its buttons do what they say.
-        for (var at = e.OriginalSource as DependencyObject; at is not null && at != sender; at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at)) if (at is Button) return;
+        for (var at = e.OriginalSource as DependencyObject; at is not null && !ReferenceEquals(at, sender); at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at)) if (at is Button) return;
         if (((FrameworkElement)sender).DataContext is BoardModel { HasInside: true } board) Boards?.Fold(board, !board.IsFolded);
     }
 

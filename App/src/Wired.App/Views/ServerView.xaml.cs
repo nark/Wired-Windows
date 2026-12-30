@@ -37,6 +37,8 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<PostModel>? EditPostAsked;
     internal event Action<PostModel>? DeletePostAsked;
     internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
+    internal event Action<ServerModel, Concerned>? ReportAsked;
+    private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal ITexts? Texts { get; set; }
     internal ChatView ChatShown => Chat;
 
@@ -46,6 +48,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
         ActualThemeChanged += (_, _) => Bindings.Update();
         Chat.AboutAsked += OnAbout;
         Chat.TopicAsked += OnTopic;
+        Chat.ReportAsked += Report;
         Chat.GuestAsked += chat => GuestAsked?.Invoke(chat);
         Chat.PublicChatAsked += here => PublicChatAsked?.Invoke(here);
         Chat.DeleteChatAsked += chat => DeleteChatAsked?.Invoke(chat);
@@ -120,6 +123,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
         {
             FindName(nameof(Messages));
             Messages!.Texts = Texts;
+            Messages.ReportAsked += Report;
             Messages.NewAsked += messages => NewMessageAsked?.Invoke(messages);
             Messages.RemoveAsked += (messages, talk) => RemoveTalkAsked?.Invoke(messages, talk);
         }
@@ -127,6 +131,7 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
         {
             FindName(nameof(Boards));
             Boards!.Texts = Texts;
+            Boards.ReportAsked += Report;
             Boards.NewAsked += boards => NewThreadAsked?.Invoke(boards);
             Boards.BoardAsked += (boards, board, act) => BoardAsked?.Invoke(boards, board, act);
             Boards.MoveThreadAsked += (boards, thread) => MoveThreadAsked?.Invoke(boards, thread);

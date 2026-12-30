@@ -17,7 +17,7 @@
           <DataTemplate x:DataType="vm:ConversationModel">
             <Grid ColumnSpacing="12" Padding="0,8" Background="Transparent" AutomationProperties.Name="{x:Bind AccessibleRow, Mode=OneWay}">
               <Grid.ContextFlyout>
-                <MenuFlyout><MenuFlyoutItem x:Uid="Messages_Remove" Click="RemoveClicked" Tag="{x:Bind}" /></MenuFlyout>
+                <MenuFlyout Opening="TalkMenuOpening"><MenuFlyoutItem x:Uid="Messages_Remove" Click="RemoveClicked" Tag="{x:Bind}" /></MenuFlyout>
               </Grid.ContextFlyout>
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>

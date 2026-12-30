@@ -66,6 +66,9 @@ internal static class Paint
     public static Visibility HasState(ServerState state) => HiddenIf(state == ServerState.Offline);
 
     public static double Opacity(bool isFaded) => isFaded ? 0.6 : 1;
+    /// <summary>Someone the user does not want to see, in the list of those who are there.</summary>
+    public static double Presence(bool isIdle, bool isHidden) => isHidden ? 0.5 : Opacity(isIdle);
+    public static double Dimmed(bool isHidden) => isHidden ? 0.5 : 1;
     public static Visibility HiddenIf(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
     public static bool Not(bool value) => !value;
     public static Visibility Both(bool first, bool second) => first && second ? Visibility.Visible : Visibility.Collapsed;

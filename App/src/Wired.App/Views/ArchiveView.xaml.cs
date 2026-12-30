@@ -20,6 +20,7 @@ public sealed partial class ArchiveView : UserControl, ISheet
         Where.Changed += () => { if (Where.SelectedIndex >= 0) model.Room = model.Rooms[Where.SelectedIndex]; };
         finder = new(Search, model.Find);
         model.PropertyChanged += Changed;
+        model.App.HidingChanged += model.Again;
         Show();
     }
 
@@ -28,7 +29,7 @@ public sealed partial class ArchiveView : UserControl, ISheet
 #pragma warning disable CS0067 // Its window is closed by the user alone.
     public event Action? Done;
 #pragma warning restore CS0067
-    void ISheet.Gone() => Model.PropertyChanged -= Changed;
+    void ISheet.Gone() { Model.PropertyChanged -= Changed; Model.App.HidingChanged -= Model.Again; }
 
     private void Changed(object? sender, PropertyChangedEventArgs e)
     {

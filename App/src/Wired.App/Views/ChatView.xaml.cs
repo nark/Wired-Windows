@@ -18,6 +18,8 @@ public sealed partial class ChatView : UserControl
     private bool wantsPeople;
 
     internal event Action<PersonModel>? AboutAsked;
+    internal event Action<ServerModel, Concerned>? ReportAsked;
+    private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal event Action<ChatModel>? TopicAsked;
     internal event Action<ChatModel>? GuestAsked;
     internal event Action<ServerModel>? PublicChatAsked;
@@ -28,6 +30,7 @@ public sealed partial class ChatView : UserControl
     {
         InitializeComponent();
         Listen(People, () => { });
+        Lines.MenuFilled += (menu, line) => { if (server is { } here && chat is { } shown) PersonActs.Add(menu, here, here.About(shown, line), Report); };
         Composer.TakeDrops();
         wantsPeople = Desk.WidthOf("no people") is null;
         People.Width = Desk.WidthOf("people") ?? UsualPeople;
@@ -107,6 +110,7 @@ public sealed partial class ChatView : UserControl
     private void Listen(PeopleList list, Action done)
     {
         list.WriteAsked += person => { done(); Write(person); };
+        list.ReportAsked += (here, person) => { done(); Report(here, person); };
         list.AboutAsked += person => { done(); AboutAsked?.Invoke(person); };
         list.InviteAsked += person => { done(); server?.CreatePrivate(person); };
         list.ModerationAsked += (person, where, kind) => { done(); if (server is not null) ModerationAsked?.Invoke(server, person, where, kind); };

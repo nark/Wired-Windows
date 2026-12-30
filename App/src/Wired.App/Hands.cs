@@ -167,6 +167,7 @@ internal sealed class Hands
             if (await IsSure(title, text, texts["Delete_Button"])) post.Delete(Refused);
         };
         view.ChatAboutAsked += ChatAbout;
+        view.ReportAsked += async (server, person) => await Ask(new ReportDialog(new(server, person)));
         view.NewThreadAsked += boards => Sheet.Show($"thread:{boards.GetHashCode()}:{boards.SelectedBoard?.Path}", 640, 560, () => new PostEditor(boards));
     }
 

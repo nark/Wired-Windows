@@ -276,6 +276,9 @@ public sealed partial class TranscriptView : UserControl
         Desk.Copy(line.Text);
     }
 
+    /// <summary>For what the page knows of who wrote the line.</summary>
+    internal event Action<MenuFlyout, Line>? MenuFilled;
+
     private void MenuOpening(object? sender, object e)
     {
         var menu = (MenuFlyout)sender!;
@@ -296,7 +299,8 @@ public sealed partial class TranscriptView : UserControl
         // Said rather than left out: one would look for it elsewhere.
         else if (line.Reactions is not null) menu.Items.Add(new MenuFlyoutItem { Text = Desk.Texts["LineMenu_ReactNot"], Icon = new FontIcon { Glyph = "\uE76E" }, IsEnabled = false });
         if (line.HasText) Item("LineMenu_Copy", "\uE8C8", () => Desk.Copy(string.IsNullOrEmpty(selected) ? line.Text : selected));
-        // A picture alone, in a private message: nothing to do with it from here.
+        MenuFilled?.Invoke(menu, line);
+        // A picture alone, in a private message of one's own: nothing to do with it from here.
         if (menu.Items.Count == 0) DispatcherQueue.Later(menu.Hide, "an empty menu");
     }
 }

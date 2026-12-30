@@ -12,12 +12,15 @@ public sealed partial class MessagesView : UserControl
 
     internal event Action<ConversationsModel>? NewAsked;
     internal event Action<ConversationsModel, ConversationModel>? RemoveAsked;
+    internal event Action<ServerModel, Concerned>? ReportAsked;
+    private void Report(ServerModel here, Concerned person) => ReportAsked?.Invoke(here, person);
     internal ITexts? Texts { get; set; }
 
     public MessagesView()
     {
         InitializeComponent();
         Composer.TakeDrops();
+        Lines.MenuFilled += (menu, line) => { if (server is { } here && talk is { } shown) Controls.PersonActs.Add(menu, here, here.About(shown, line), Report); };
         finder = new(FindField, text => { server?.MessageSearch.Find(text); Found.Visibility = Paint.ShownIf(text.Trim().Length > 0); });
         Panes.SizeChanged += (_, _) => ChooseFirst();
     }
@@ -80,5 +83,11 @@ public sealed partial class MessagesView : UserControl
     private void BackClicked(object sender, RoutedEventArgs e) { if (Messages is not null) Messages.Selected = null; }
     private void AnnouncementsClicked(object sender, RoutedEventArgs e) => Messages?.ShowAnnouncements();
     private void NewClicked(object sender, RoutedEventArgs e) { if (Messages is not null) NewAsked?.Invoke(Messages); }
+    private void TalkMenuOpening(object? sender, object e)
+    {
+        var menu = (MenuFlyout)sender!;
+        while (menu.Items.Count > 1) menu.Items.RemoveAt(1);
+        if (server is { } here && menu.Items[0].Tag is ConversationModel chosen) Controls.PersonActs.Add(menu, here, here.About(chosen), Report);
+    }
     private void RemoveClicked(object sender, RoutedEventArgs e) { if (Messages is not null) RemoveAsked?.Invoke(Messages, (ConversationModel)((FrameworkElement)sender).Tag); }
 }

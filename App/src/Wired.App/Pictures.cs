@@ -183,6 +183,15 @@ internal static class Pictures
             return shown.Strip.Items.Count == 8 && able.All(count => count > 5) ? menus : throw new InvalidOperationException($"{shown.Strip.Items.Count} menus, {string.Join(' ', able)} actions");
         });
         Try("PreferencesView, keyboard", () => { var view = new Views.PreferencesView(model); view.ShowPage("Keyboard"); return view; });
+        Try("ReportDialog", () => new Views.ReportDialog(new ReportDraft(server, new("Oskar", "Atelier", Quote: "a\nb"))));
+        Try("ReportDialog, received by nobody", () => new Views.ReportDialog(new ReportDraft(new ServerModel(model, new(Guid.NewGuid(), "a", "a.example", 4871, "guest", "", "", false, false)), new("Oskar"))));
+        Try("PersonActs", () =>
+        {
+            var menu = new MenuFlyout();
+            Controls.PersonActs.Add(menu, server, new("Oskar"), (_, _) => { });
+            Controls.PersonActs.Add(menu, server, null, (_, _) => { });
+            return menu.Items.Count == (server.IsOnline ? 2 : 1) ? menu : throw new InvalidOperationException($"{menu.Items.Count}");
+        });
         Try("LinkRegistry", () =>
         {
             // Not the scheme of Wired: nothing of the user is touched.
@@ -237,7 +246,8 @@ internal static class Pictures
             Row($"a thread, {nick}", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "ThreadList"), odd);
             Row($"a post, {nick}", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "PostList"), new PostModel(server, new("p", nick, text, false, 0, [new("1", "", "", 0, "", true)], 5, "unknown"), odd));
         }
-        foreach (var name in new[] { "Welcome", "Wired", "Wired/Announcements", "", "/", "∑" }) Row($"a board, {name}", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList"), new BoardModel(server, new Wired.Bridge.Board(name, true, true)));
+        var (plain, title) = (new BoardModel(server, new Wired.Bridge.Board("a", true, true)), new BoardModel(server, new Wired.Bridge.Board("Shared by A", true, false, "A", true)));
+        foreach (var name in new[] { "Welcome", "Wired", "Wired/Announcements", "", "/", "∑" }) Row($"a board, {name}", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList", plain), new BoardModel(server, new Wired.Bridge.Board(name, true, true)));
         foreach (var (name, kind) in new[] { ("a", "file"), ("Zoé é.jpg", "file"), ("dossier", "folder"), ("", "other") })
         {
             var shown = new FileModel(server, new($"/x/{name}", name, kind, 0, 0, true, true, null, name.Length > 3 ? 9u : 3u));
@@ -245,8 +255,10 @@ internal static class Pictures
             Row($"a file in the list, {name}", () => In(page, "List"), new FileRow(shown, 30));
         }
         Row("a step of the way", () => (page.FindName("Way") as Microsoft.UI.Xaml.Controls.BreadcrumbBar)?.ItemTemplate as DataTemplate, new Crumb("Été", "/Été"));
-        Row("a smart board", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList"), new BoardModel(server, new SmartBoard("s", "Non lus")));
-        DataTemplate? In(FrameworkElement view, string list) => (view.FindName(list) as ItemsControl)?.ItemTemplate;
+        Row("the title of a section", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList", title), title);
+        Row("a smart board", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList", plain), new BoardModel(server, new SmartBoard("s", "Non lus")));
+        // A title and a board are not the same row.
+        DataTemplate? In(FrameworkElement view, string list, object? of = null) => view.FindName(list) is ItemsControl items ? items.ItemTemplate ?? items.ItemTemplateSelector?.SelectTemplate(of) : null;
         var said = new Said("m", 3, "Oskar", "Bonjour *à tous* https://example.org", false, DateTimeOffset.Now, [picture], Reactions: post.Reactions);
         var lines = new Transcript(Desk.Texts, TimeProvider.System);
         lines.Add(said);
@@ -278,13 +290,18 @@ internal static class Pictures
         Row("a nickname to choose", () => In(new Controls.ComposerView(), "Nicks"), "Zoé");
         Row("a limit", () => In(editor, "LimitRows"), draft.Limits[0]);
         var preferences = new Views.PreferencesView(model);
+        server.Hide(new("Oskar"));
+        var hidden = model.Hidden[0];
+        Row("a server where someone is hidden", () => In(preferences, "HiddenGroups"), hidden);
+        Try("PreferencesView, hidden people", () => { preferences.ShowPage("Hidden"); return ((ItemsControl)preferences.FindName("HiddenGroups")).Items.Count == 1 ? preferences : throw new InvalidOperationException("nobody"); });
+        hidden.People[0].Show();
         Row("a word", () => In(preferences, "WatchedRows"), new WatchedTable(model).Add());
         Row("a sign", () => In(preferences, "SignRows"), new SmileyTable(model).Add());
         Row("a kind of rights", () => In(editor, "Categories"), draft.Privileges[0]);
         foreach (var choice in draft.Choices) Row($"a right, {choice.Name}", () => In(editor, "Choices"), choice);
         Row("a change", () => In(editor, "Changes"), draft.Changes[0]);
         Row("someone", () => In(new Controls.PeopleList { Chat = chat }, "People"), person);
-        Row("a board", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList"), new BoardModel(server, new Wired.Bridge.Board("Jardin", true, true)));
+        Row("a board", () => In(new Views.BoardsView { Texts = Desk.Texts, Server = server }, "BoardList", plain), new BoardModel(server, new Wired.Bridge.Board("Jardin", true, true)));
         Row("a transfer", () => In(new Views.TransfersView(model.Transfers, true), "List"), new TransferModel(server, new Wired.Bridge.TransferCancelCommand(1), new(1, false, "a", "running", 0, 5, 10, 3, "", "")));
         Row("what one does", () => (DataTemplate)new Views.AdministrationView { Server = server }.Resources["ActivityTemplate"], new ActivityModel(server, new(new(3, "Oskar", "", false, 2), 0, "upload", "/a", 1, 2, 3)));
         foreach (var part in new[] { AdministrationPart.Acts, AdministrationPart.Log, AdministrationPart.Accounts, AdministrationPart.Bans, AdministrationPart.Settings }) Try($"AdministrationView, {part}", () => { server.Administration.Part = part; return new Views.AdministrationView { Server = server }; });

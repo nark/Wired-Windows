@@ -49,10 +49,11 @@ public sealed partial class PeopleList : UserControl
     private void PersonLetGo(ListViewBase sender, DragItemsCompletedEventArgs e) => Held = null;
 #pragma warning restore CA1822
 
+    internal event Action<ServerModel, Concerned>? ReportAsked;
     internal event Action<PersonModel>? WriteAsked;
     internal event Action<PersonModel>? AboutAsked;
 
-    private void PersonClicked(object sender, ItemClickEventArgs e) { if (e.ClickedItem is PersonModel { IsSelf: false } person) WriteAsked?.Invoke(person); }
+    private void PersonClicked(object sender, ItemClickEventArgs e) { if (e.ClickedItem is PersonModel { CanBeWritten: true } person) WriteAsked?.Invoke(person); }
     private void MenuOpening(object? sender, object e)
     {
         var menu = (MenuFlyout)sender!;
@@ -71,6 +72,7 @@ public sealed partial class PeopleList : UserControl
         var acts = new[] { (ModerationKind.Kick, person.CanBeKicked(here)), (ModerationKind.Disconnect, person.CanBeDisconnected), (ModerationKind.Ban, person.CanBeBanned) }.Where(act => act.Item2).ToList();
         if (acts.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
         foreach (var (kind, _) in acts) Item($"PersonMenu_{kind}", true, () => ModerationAsked?.Invoke(person, here, kind));
+        PersonActs.Add(menu, here.On, here.On.About(person), (server, concerned) => ReportAsked?.Invoke(server, concerned));
     }
 
     internal event Action<PersonModel>? InviteAsked;

@@ -13,6 +13,7 @@
       <NavigationViewItem x:Uid="Preferences_PageYou" Tag="You"><NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon></NavigationViewItem>
       <NavigationViewItem x:Uid="Preferences_PageNotices" Tag="Notices"><NavigationViewItem.Icon><FontIcon Glyph="&#xEA8F;" /></NavigationViewItem.Icon></NavigationViewItem>
       <NavigationViewItem x:Uid="Preferences_PageChats" Tag="Chats"><NavigationViewItem.Icon><FontIcon Glyph="&#xE8BD;" /></NavigationViewItem.Icon></NavigationViewItem>
+      <NavigationViewItem x:Uid="Preferences_PageHidden" Tag="Hidden"><NavigationViewItem.Icon><FontIcon Glyph="&#xED1A;" /></NavigationViewItem.Icon></NavigationViewItem>
       <NavigationViewItem x:Uid="Preferences_PageDownloads" Tag="Downloads"><NavigationViewItem.Icon><FontIcon Glyph="&#xE896;" /></NavigationViewItem.Icon></NavigationViewItem>
       <NavigationViewItem x:Uid="Preferences_PageKeys" Tag="Keyboard"><NavigationViewItem.Icon><FontIcon Glyph="&#xE765;" /></NavigationViewItem.Icon></NavigationViewItem>
       <NavigationViewItem x:Uid="Preferences_PageAbout" Tag="About"><NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon></NavigationViewItem>
@@ -86,6 +87,32 @@
             <TextBlock x:Uid="Preferences_KeepsAbout" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
             <Button x:Uid="Preferences_ForgetChats" Click="ForgetChatsClicked" />
           </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="Hidden" Spacing="16" Visibility="Collapsed">
+          <TextBlock x:Uid="Hiding_Title" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+          <TextBlock x:Name="HiddenAbout" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <!-- A card for each server. -->
+          <ItemsControl x:Name="HiddenGroups" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HiddenGroup">
+                <StackPanel Style="{StaticResource CardStack}" Margin="0,0,0,12">
+                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                  <ItemsControl ItemsSource="{x:Bind People}" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:HiddenRow">
+                        <Grid ColumnSpacing="12" Padding="0,4">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                          <TextBlock Text="{x:Bind Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <Button x:Uid="Hiding_ShowAgain" Grid.Column="1" Tag="{x:Bind}" AutomationProperties.Name="{x:Bind ShowText}" Click="ShowAgainClicked" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </StackPanel>
 
         <StackPanel x:Name="Downloads" Spacing="16" Visibility="Collapsed">

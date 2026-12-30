@@ -45,11 +45,24 @@ public sealed partial class PreferencesView : UserControl, ISheet
             SystemShortcut.Refresh(isAsked: true);
         };
         SystemShortcut.Changed += ShowAnywhere;
+        model.HidingChanged += ShowHidden;
+        ShowHidden();
         Pages.SelectedItem = Pages.MenuItems[0];
         Show();
         foreach (var choice in new[] { Notifies, ShowsText, WebPictures, Smileys, Keeps }) choice.Toggled += (_, _) => Take();
         foreach (var field in new[] { Nick, Status }) field.LostFocus += (_, _) => TakeNames();
     }
+
+    private void ShowHidden()
+    {
+        var groups = model.Hidden;
+        HiddenGroups.ItemsSource = groups;
+        HiddenAbout.Text = Desk.Texts[groups.Count == 0 ? "Hiding_Nobody" : "Hiding_AboutAll"];
+    }
+
+#pragma warning disable CA1822 // The code made from the XAML calls it on the view.
+    private void ShowAgainClicked(object sender, RoutedEventArgs e) => ((HiddenRow)((FrameworkElement)sender).Tag).Show();
+#pragma warning restore CA1822
 
     // What is told, and how: a row for each thing, a column for each way.
 
@@ -120,12 +133,12 @@ public sealed partial class PreferencesView : UserControl, ISheet
     public event Action? Done;
 #pragma warning restore CS0067
     /// <summary>Closed in the middle of a word: what was written counts.</summary>
-    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); keyboard.Gone(); SystemShortcut.Changed -= ShowAnywhere; }
+    void ISheet.Gone() { TakeNames(); foreach (var word in words.ToList()) word.Commit(); keyboard.Gone(); SystemShortcut.Changed -= ShowAnywhere; model.HidingChanged -= ShowHidden; }
 
     private void PageChosen(NavigationView sender, NavigationViewSelectionChangedEventArgs e)
     {
         var chosen = (e.SelectedItem as NavigationViewItem)?.Tag as string;
-        foreach (var page in new[] { You, Notices, Chats, Downloads, Keyboard, About }) page.Visibility = Paint.ShownIf(page.Name == chosen);
+        foreach (var page in new[] { You, Notices, Chats, Hidden, Downloads, Keyboard, About }) page.Visibility = Paint.ShownIf(page.Name == chosen);
         Scroller.ChangeView(null, 0, null, disableAnimation: true);
     }
 
