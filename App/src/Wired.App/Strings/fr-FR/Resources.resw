@@ -1028,7 +1028,7 @@
   <data name="Keys_Reset" xml:space="preserve"><value>Rétablir</value></data>
   <data name="Keys_ResetName" xml:space="preserve"><value>Rétablir le raccourci de {0}</value></data>
   <data name="Keys_ResetAllTitle" xml:space="preserve"><value>Rétablir tous les raccourcis ?</value></data>
-  <data name="Keys_ResetAllText" xml:space="preserve"><value>Chaque action retrouve son raccourci d’origine. Ceux que vous avez choisis sont perdus.</value></data>
+  <data name="Keys_ResetAllText" xml:space="preserve"><value>Chaque action retrouve son raccourci de départ. Ceux que vous avez choisis sont perdus.</value></data>
   <data name="Keys_ResetAllButton" xml:space="preserve"><value>Tout rétablir</value></data>
   <data name="KeysPage_About.Text" xml:space="preserve"><value>Tous les raccourcis, rangés comme les menus. Cliquez sur un raccourci pour en taper un autre : Échap annule, Retour arrière ou Suppr le retire.</value></data>
   <data name="KeysPage_Search.PlaceholderText" xml:space="preserve"><value>Chercher une action ou une touche</value></data>
@@ -1697,10 +1697,10 @@
   <data name="Act_federation_linked_server" xml:space="preserve"><value>Serveur relié</value></data>
   <data name="Act_federation_suspended_link" xml:space="preserve"><value>Liaison suspendue : un autre serveur répond</value></data>
   <data name="Act_federation_unlinked_server" xml:space="preserve"><value>Serveur délié</value></data>
-  <data name="Act_federation_opened_share" xml:space="preserve"><value>Forum partagé</value></data>
-  <data name="Act_federation_closed_share" xml:space="preserve"><value>Forum plus partagé</value></data>
+  <data name="Act_federation_opened_share" xml:space="preserve"><value>Partagé avec un serveur lié</value></data>
+  <data name="Act_federation_closed_share" xml:space="preserve"><value>N’est plus partagé avec un serveur lié</value></data>
   <data name="Linked_None" xml:space="preserve"><value>Aucun serveur lié pour l’instant.</value></data>
-  <data name="Linked_About" xml:space="preserve"><value>Les serveurs avec qui {0} peut partager des forums.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>Ce que {0} peut partager avec d’autres serveurs : des forums, des chats publics et des dossiers.</value></data>
   <data name="Linked_Invite.Content" xml:space="preserve"><value>Inviter un serveur…</value></data>
   <data name="Linked_Accept.Content" xml:space="preserve"><value>Accepter une invitation…</value></data>
   <data name="Linked_Show.Content" xml:space="preserve"><value>Afficher</value></data>
@@ -1731,7 +1731,7 @@
   <data name="Linked_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annuler cette invitation</value></data>
   <data name="Linked_Accepted" xml:space="preserve"><value>{0} ({1}) a accepté votre invitation.</value></data>
   <data name="Linked_UnlinkTitle" xml:space="preserve"><value>Délier {0} ?</value></data>
-  <data name="Linked_UnlinkText" xml:space="preserve"><value>Ses forums disparaissent de votre serveur, et les vôtres du sien. Pour relier de nouveau, il faudra une nouvelle invitation.</value></data>
+  <data name="Linked_UnlinkText" xml:space="preserve"><value>Ce qu’il partage disparaît de votre serveur, et ce que vous partagez disparaît du sien. Pour relier de nouveau, il faudra une nouvelle invitation.</value></data>
   <data name="Linked_LocalAddress" xml:space="preserve"><value>Cette adresse ne vaut que sur votre réseau : un serveur situé ailleurs ne peut pas la joindre.</value></data>
   <data name="Linked_InviteTitle" xml:space="preserve"><value>Inviter un serveur</value></data>
   <data name="Linked_OwnAddress.Header" xml:space="preserve"><value>Adresse de ce serveur, vue de l’extérieur</value></data>
@@ -1744,7 +1744,7 @@
   <data name="Linked_Copied" xml:space="preserve"><value>Copié</value></data>
   <data name="Linked_InviteOnce" xml:space="preserve"><value>Valable 24 heures, pour un seul serveur. Il n’est montré qu’une fois : copiez-le maintenant.</value></data>
   <data name="Linked_InviteIdentity" xml:space="preserve"><value>Il contient l’identité de {0} : l’autre serveur n’a rien à vérifier à la main.</value></data>
-  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Relier ne partage encore rien : vous choisirez ensuite quels forums partager.</value></data>
+  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Relier ne partage encore rien : vous choisirez ensuite les forums, les chats publics et les dossiers.</value></data>
   <data name="Linked_InviteCancel" xml:space="preserve"><value>Annuler l’invitation</value></data>
   <data name="Linked_InviteDone" xml:space="preserve"><value>Terminé</value></data>
   <data name="Linked_AcceptBlank" xml:space="preserve"><value>Accepter une invitation</value></data>

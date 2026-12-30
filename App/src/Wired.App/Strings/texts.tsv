@@ -1022,7 +1022,7 @@ Keys_Replace	Replace	Remplacer
 Keys_Reset	Reset	Rétablir
 Keys_ResetName	Reset the shortcut of {0}	Rétablir le raccourci de {0}
 Keys_ResetAllTitle	Reset all the shortcuts?	Rétablir tous les raccourcis ?
-Keys_ResetAllText	Every action gets back its shortcut of the start. Those you chose are lost.	Chaque action retrouve son raccourci d’origine. Ceux que vous avez choisis sont perdus.
+Keys_ResetAllText	Every action gets back its shortcut of the start. Those you chose are lost.	Chaque action retrouve son raccourci de départ. Ceux que vous avez choisis sont perdus.
 Keys_ResetAllButton	Reset All	Tout rétablir
 KeysPage_About.Text	Every shortcut, in the order of the menus. Click one to type another: Esc gives up, Backspace or Del leaves the action without a shortcut.	Tous les raccourcis, rangés comme les menus. Cliquez sur un raccourci pour en taper un autre : Échap annule, Retour arrière ou Suppr le retire.
 KeysPage_Search.PlaceholderText	Search for an action or a key	Chercher une action ou une touche
@@ -1696,10 +1696,10 @@ Act_federation_cancelled_invitation	Cancelled the invitation of a server	A annul
 Act_federation_linked_server	Server linked	Serveur relié
 Act_federation_suspended_link	Link suspended: another server answers	Liaison suspendue : un autre serveur répond
 Act_federation_unlinked_server	Server unlinked	Serveur délié
-Act_federation_opened_share	Board shared	Forum partagé
-Act_federation_closed_share	Board no longer shared	Forum plus partagé
+Act_federation_opened_share	Shared with a linked server	Partagé avec un serveur lié
+Act_federation_closed_share	No longer shared with a linked server	N’est plus partagé avec un serveur lié
 Linked_None	No linked server yet.	Aucun serveur lié pour l’instant.
-Linked_About	The servers {0} can share boards with.	Les serveurs avec qui {0} peut partager des forums.
+Linked_About	What {0} can share with other servers: boards, public chats and folders.	Ce que {0} peut partager avec d’autres serveurs : des forums, des chats publics et des dossiers.
 Linked_Invite.Content	Invite a Server…	Inviter un serveur…
 Linked_Accept.Content	Accept an Invitation…	Accepter une invitation…
 Linked_Show.Content	Show	Afficher
@@ -1730,7 +1730,7 @@ Linked_Cancel.Content	Cancel	Annuler
 Linked_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Cancel this invitation	Annuler cette invitation
 Linked_Accepted	{0} ({1}) accepted your invitation.	{0} ({1}) a accepté votre invitation.
 Linked_UnlinkTitle	Unlink {0}?	Délier {0} ?
-Linked_UnlinkText	Its boards disappear from your server, and yours from it. To link again, a new invitation is needed.	Ses forums disparaissent de votre serveur, et les vôtres du sien. Pour relier de nouveau, il faudra une nouvelle invitation.
+Linked_UnlinkText	What it shares disappears from your server, and what you share from it. To link again, a new invitation is needed.	Ce qu’il partage disparaît de votre serveur, et ce que vous partagez disparaît du sien. Pour relier de nouveau, il faudra une nouvelle invitation.
 Linked_LocalAddress	This address only works on your network: a server elsewhere cannot reach it.	Cette adresse ne vaut que sur votre réseau : un serveur situé ailleurs ne peut pas la joindre.
 Linked_InviteTitle	Invite a Server	Inviter un serveur
 Linked_OwnAddress.Header	Address of this server, as seen from outside	Adresse de ce serveur, vue de l’extérieur
@@ -1743,7 +1743,7 @@ Linked_CopyLink.Content	Copy as Link	Copier comme lien
 Linked_Copied	Copied	Copié
 Linked_InviteOnce	Valid for 24 hours, for one server. It is shown only once: copy it now.	Valable 24 heures, pour un seul serveur. Il n’est montré qu’une fois : copiez-le maintenant.
 Linked_InviteIdentity	It holds the identity of {0}: the other server has nothing to check by hand.	Il contient l’identité de {0} : l’autre serveur n’a rien à vérifier à la main.
-Linked_InviteSharesNothing	Linking shares nothing yet: you choose the boards afterwards.	Relier ne partage encore rien : vous choisirez ensuite quels forums partager.
+Linked_InviteSharesNothing	Linking shares nothing yet: you choose the boards, public chats and folders afterwards.	Relier ne partage encore rien : vous choisirez ensuite les forums, les chats publics et les dossiers.
 Linked_InviteCancel	Cancel the invitation	Annuler l’invitation
 Linked_InviteDone	Done	Terminé
 Linked_AcceptBlank	Accept an Invitation	Accepter une invitation

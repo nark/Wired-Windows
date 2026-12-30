@@ -1697,10 +1697,10 @@
   <data name="Act_federation_linked_server" xml:space="preserve"><value>Server linked</value></data>
   <data name="Act_federation_suspended_link" xml:space="preserve"><value>Link suspended: another server answers</value></data>
   <data name="Act_federation_unlinked_server" xml:space="preserve"><value>Server unlinked</value></data>
-  <data name="Act_federation_opened_share" xml:space="preserve"><value>Board shared</value></data>
-  <data name="Act_federation_closed_share" xml:space="preserve"><value>Board no longer shared</value></data>
+  <data name="Act_federation_opened_share" xml:space="preserve"><value>Shared with a linked server</value></data>
+  <data name="Act_federation_closed_share" xml:space="preserve"><value>No longer shared with a linked server</value></data>
   <data name="Linked_None" xml:space="preserve"><value>No linked server yet.</value></data>
-  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards with.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>What {0} can share with other servers: boards, public chats and folders.</value></data>
   <data name="Linked_Invite.Content" xml:space="preserve"><value>Invite a Server…</value></data>
   <data name="Linked_Accept.Content" xml:space="preserve"><value>Accept an Invitation…</value></data>
   <data name="Linked_Show.Content" xml:space="preserve"><value>Show</value></data>
@@ -1731,7 +1731,7 @@
   <data name="Linked_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancel this invitation</value></data>
   <data name="Linked_Accepted" xml:space="preserve"><value>{0} ({1}) accepted your invitation.</value></data>
   <data name="Linked_UnlinkTitle" xml:space="preserve"><value>Unlink {0}?</value></data>
-  <data name="Linked_UnlinkText" xml:space="preserve"><value>Its boards disappear from your server, and yours from it. To link again, a new invitation is needed.</value></data>
+  <data name="Linked_UnlinkText" xml:space="preserve"><value>What it shares disappears from your server, and what you share from it. To link again, a new invitation is needed.</value></data>
   <data name="Linked_LocalAddress" xml:space="preserve"><value>This address only works on your network: a server elsewhere cannot reach it.</value></data>
   <data name="Linked_InviteTitle" xml:space="preserve"><value>Invite a Server</value></data>
   <data name="Linked_OwnAddress.Header" xml:space="preserve"><value>Address of this server, as seen from outside</value></data>
@@ -1744,7 +1744,7 @@
   <data name="Linked_Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Linked_InviteOnce" xml:space="preserve"><value>Valid for 24 hours, for one server. It is shown only once: copy it now.</value></data>
   <data name="Linked_InviteIdentity" xml:space="preserve"><value>It holds the identity of {0}: the other server has nothing to check by hand.</value></data>
-  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Linking shares nothing yet: you choose the boards afterwards.</value></data>
+  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Linking shares nothing yet: you choose the boards, public chats and folders afterwards.</value></data>
   <data name="Linked_InviteCancel" xml:space="preserve"><value>Cancel the invitation</value></data>
   <data name="Linked_InviteDone" xml:space="preserve"><value>Done</value></data>
   <data name="Linked_AcceptBlank" xml:space="preserve"><value>Accept an Invitation</value></data>
