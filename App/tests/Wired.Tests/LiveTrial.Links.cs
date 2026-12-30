@@ -1,0 +1,174 @@
+using Wired.Bridge;
+using Wired.ViewModels;
+
+namespace Wired.Tests;
+
+/// <summary>
+/// "live6 host port other-port folder specification": two real servers are linked, a board is shared, read, cut, hidden and unlinked.
+/// Made for deux-serveurs.sh: "The Workshop" at the first port, "Garden Exchange" at the other, both new.
+/// </summary>
+internal sealed partial class LiveTrial
+{
+    public int RunLinks(uint otherPort)
+    {
+        Directory.CreateDirectory(folder);
+        var other = new LiveTrial(host, otherPort, folder, specification);
+        using var workshop = new Person(this, "admin", "demo", "Paul", "workshop");
+        using var garden = new Person(other, "admin", "demo", "Lea", "garden");
+        using var guest = new Person(other, "guest", "", "Guest", "guest");
+        List<string> news = [], wrong = [];
+        void Refused(string? problem) { if (problem is not null) lock (wrong) wrong.Add(problem); }
+        foreach (var person in new[] { workshop, garden, guest })
+        {
+            person.Start();
+            Say(person.Wait(server => server.IsOnline && server.Boards.Boards.Count > 0), $"connected: {person.Thread.Ask(() => person.Server.ServerName)}, {person.Thread.Ask(() => person.Server.Boards.Boards.Count)} boards");
+        }
+        workshop.Thread.Do(() => workshop.Model.Announced += (text, _) => { lock (news) news.Add(text); });
+        static LinkedServersModel Links(ServerModel server) => server.Administration.Links;
+        Say(workshop.Wait(server => Links(server).IsAllowed) && !guest.Thread.Ask(() => Links(guest.Server).IsAllowed), "the administrator has the linked servers, the guest has not");
+        Say(!workshop.Thread.Ask(() => workshop.Server.Boards.CanShare(workshop.Server.Boards.Boards.First(board => board.Path == "Tools"))), "without a link, nothing to share with");
+
+        // An invitation, cancelled, then one that serves
+        InviteDraft Invite(string address)
+        {
+            var made = workshop.Thread.Ask(() => Links(workshop.Server).NewInvitation());
+            workshop.Do(_ => { made.Address = address; made.Make(); });
+            Say(workshop.Wait(_ => made.IsMade || made.Problem is not null) && made.IsMade, $"an invitation: code of {made.Code.Length} letters, link of {made.Link.Length} {made.Problem}");
+            return made;
+        }
+        AcceptDraft Accept(string text, bool isDone, string what)
+        {
+            var read = garden.Thread.Ask(() => Links(garden.Server).NewAcceptance());
+            garden.Do(_ => { read.Text = text; read.Address = $"127.0.0.1:{otherPort}"; });
+            Say(garden.Thread.Ask(() => read is { ShowsWho: true, CanAccept: true, Name: "The Workshop" }) && read.PostQuantumFingerprint.Length > 0, $"the invitation is read: {read.Name}, {read.Place}");
+            garden.Do(_ => read.Accept());
+            Say(garden.Wait(_ => read.IsDone || read.Problem is not null, 200) && read.IsDone == isDone, $"{what}: {(read.IsDone ? "linked" : read.Problem)}");
+            return read;
+        }
+        var cancelled = Invite($"127.0.0.1:{port}");
+        Say(cancelled.HasWarning, "a local address is told");
+        Say(workshop.Wait(server => Links(server).Invitations.Count == 1), "it waits in the list");
+        workshop.Do(server => Links(server).Cancel(Links(server).Invitations[0], Refused));
+        Say(workshop.Wait(server => Links(server).Invitations.Count == 0), "it is cancelled");
+        Accept(cancelled.Code, false, "a cancelled invitation");
+        var own = workshop.Thread.Ask(() => Links(workshop.Server).NewAcceptance());
+        workshop.Do(_ => own.Text = cancelled.Code);
+        Say(own.TextProblem is not null && !own.ShowsWho, $"its own invitation is refused: {own.TextProblem}");
+
+        var good = Invite($"127.0.0.1:{port}");
+        AcceptDraft? asked = null;
+        garden.Thread.Do(() => garden.Model.InvitationAsked += draft => asked = draft);
+        Say(garden.Thread.Ask(() => garden.Model.FollowInvitation(good.Link)) && garden.Wait(_ => asked is not null), "the link is taken for an invitation");
+        if (asked is { } clicked)
+        {
+            Say(clicked is { IsFromLink: true, HasChoice: false, ShowsWho: true }, "it is read at once, with nothing to choose");
+            garden.Do(_ => clicked.Closed());
+        }
+        Accept(good.Code, true, "accepted");
+        Accept(good.Code, false, "the same once more");
+        Say(workshop.Wait(server => Links(server).All is [{ IsLinked: true, Name: "Garden Exchange" }]), "the inviter sees the link");
+        Say(workshop.Wait(_ => { lock (news) return news.Count == 1; }), $"and is told once: {string.Join(" | ", news)}");
+        Say(garden.Wait(server => Links(server).All is [{ IsLinked: true }]), "so does the other");
+
+        // Shared, private inside staying out
+        ShareDraft? draft = null;
+        ShareDraft? Ask(string path)
+        {
+            draft = null;
+            workshop.Do(server => server.Boards.Share(server.Boards.Boards.First(board => board.Path == path), (found, problem) => { draft = found; Refused(problem); }));
+            workshop.Wait(_ => draft is not null);
+            return draft;
+        }
+        if (Ask("Tools") is not { } sharing) { Say(false, "what is shared is read"); return faults; }
+        workshop.Do(_ => sharing.Choices[0].IsChosen = true);
+        Say(sharing is { CanSave: true, HasApart: true }, $"to share: {sharing.Consequence} {sharing.ApartText}");
+        workshop.Do(_ => sharing.Save(Refused));
+        bool Has(ServerModel server, string end) => server.Boards.Boards.Any(board => board.IsShared && board.Path.EndsWith(end, StringComparison.Ordinal));
+        Say(garden.Wait(server => Has(server, "/Tools/Lathes")), "the boards arrive on the other server");
+        Say(guest.Wait(server => Has(server, "/Tools/Lathes")), "and for a guest there");
+        Say(!garden.Thread.Ask(() => garden.Server.Boards.Boards.Any(board => board.Path.Contains("Staff", StringComparison.Ordinal))), "the private one does not");
+        Say(garden.Thread.Ask(() => garden.Server.Boards.Boards[^1].IsShared && !garden.Server.Boards.Boards[0].IsShared), "they come last");
+        Say(workshop.Wait(server => Links(server).All[0].SharedText.Contains("Tools", StringComparison.Ordinal)), $"the list says it: {workshop.Thread.Ask(() => Links(workshop.Server).All[0].SharedText)}");
+
+        // Read
+        ThreadModel? Open(Person reader, string board, string subject)
+        {
+            reader.Do(server => server.Boards.SelectedBoard = server.Boards.Boards.FirstOrDefault(one => one.Path.EndsWith(board, StringComparison.Ordinal)));
+            reader.Wait(server => server.Boards.Threads.Any(thread => thread.Subject.Contains(subject, StringComparison.Ordinal)));
+            reader.Do(server => server.Boards.SelectedThread = server.Boards.Threads.FirstOrDefault(thread => thread.Subject.Contains(subject, StringComparison.Ordinal)));
+            reader.Wait(server => server.Boards.Posts.Count > 1, 10);
+            return reader.Thread.Ask(() => reader.Server.Boards.SelectedThread);
+        }
+        foreach (var reader in new[] { garden, guest })
+        {
+            var thread = Open(reader, "/Tools", "Which drill");
+            Say(reader.Thread.Ask(() => reader.Server.Boards.Posts.Count) == 2 && thread?.Author == "Paul · The Workshop", $"a thread is read: {thread?.Author}, {reader.Thread.Ask(() => string.Join(" / ", reader.Server.Boards.Posts.Select(post => post.Author)))}");
+            Say(reader.Thread.Ask(() => reader.Server.Boards is { IsReadOnlyHere: true, HasComposer: false, CanReply: false, HasSource: true } boards && boards.Posts.All(post => !post.CanDelete)), $"it is read only: {reader.Thread.Ask(() => reader.Server.Boards.SourceText)}");
+        }
+        Open(garden, "/Lathes", "Bench lathe");
+        Say(garden.Thread.Ask(() => garden.Server.Boards.Posts.Any(post => post.Text.Contains("dimensions.txt", StringComparison.Ordinal))), "an attachment is there by its name");
+
+        // What is written there comes here, and counts as unread
+        guest.Do(server => server.Boards.SelectedBoard = server.Boards.Boards.First(board => !board.IsShared));
+        guest.Wait(server => server.Boards.SelectedThread is null);
+        var unread = guest.Thread.Ask(() => guest.Server.Boards.Unread);
+        workshop.Do(server => server.Boards.SelectedBoard = server.Boards.Boards.First(board => board.Path == "Tools"));
+        Open(workshop, "Tools", "Which drill");
+        workshop.Do(server => { server.Boards.Draft = "A new answer é"; server.Boards.SendReply.Execute(null); });
+        Say(guest.Wait(server => server.Boards.Unread > unread), $"a new answer counts as unread, {unread} before");
+        Open(garden, "/Tools", "Which drill");
+        Say(garden.Wait(server => server.Boards.Posts.Any(post => post.Text.Contains("A new answer é", StringComparison.Ordinal))), "and it is read, with its accent");
+
+        // Cut, and back
+        Console.WriteLine("@@ stop workshop");
+        Say(garden.Wait(server => Links(server).All[0].IsApart && server.Boards.Boards.Where(board => board.IsShared).All(board => board.IsAway), 90), $"the other server stops: {garden.Thread.Ask(() => $"{Links(garden.Server).All[0].StateText}; {garden.Server.Boards.SourceText}")}");
+        Say(garden.Thread.Ask(() => garden.Server.Boards.Posts.Count > 0), "what was open is still there");
+        Console.WriteLine("@@ start workshop");
+        Say(garden.Wait(server => Links(server).All[0].IsLinked && server.Boards.Boards.Where(board => board.IsShared).All(board => !board.IsAway), 330), "it comes back by itself");
+        Say(garden.Wait(server => Has(server, "/Tools/Lathes")), "with its boards");
+        Say(workshop.Wait(server => server.IsOnline && Links(server).All is [{ IsLinked: true }], 90), "the inviter is connected again");
+        lock (news) Say(news.Count == 1, "and is told nothing more");
+
+        // The other way: offered, then shown
+        ShareDraft? back = null;
+        garden.Do(server => server.Boards.Share(server.Boards.Boards.First(board => board.Path == "Seeds"), (found, problem) => { back = found; Refused(problem); }));
+        garden.Wait(_ => back is not null);
+        garden.Do(_ => { back!.Choices[0].IsChosen = true; back.Save(Refused); });
+        Say(workshop.Wait(server => Links(server).Offers.Count == 1), $"offered: {workshop.Thread.Ask(() => Links(workshop.Server).Offers.FirstOrDefault()?.OfferText)}");
+        workshop.Do(server => { if (Links(server).Offers.FirstOrDefault() is { } offer) Links(server).Show(offer, Refused); });
+        Say(workshop.Wait(server => Has(server, "/Seeds") && Links(server).Offers.Count == 0), "shown");
+
+        // Renamed, hidden, shown again
+        garden.Do(server => server.Boards.Rename(server.Boards.Boards.First(board => board.IsShareRoot), "The neighbours", Refused));
+        Say(guest.Wait(server => server.Boards.Boards.Any(board => board is { IsShareRoot: true, Name: "The neighbours" }) && Has(server, "neighbours/Tools/Lathes")), "renamed for all");
+        garden.Do(server => server.Boards.Delete(server.Boards.Boards.First(board => board.IsShareRoot), Refused));
+        Say(guest.Wait(server => !server.Boards.Boards.Any(board => board.IsShared)), "hidden");
+        Say(garden.Wait(server => Links(server).Offers.Count == 1), "and offered again");
+        garden.Do(server => Links(server).Show(Links(server).Offers[0], Refused));
+        Say(guest.Wait(server => Has(server, "/Tools/Lathes")), $"shown again: {guest.Thread.Ask(() => string.Join(", ", guest.Server.Boards.Boards.Select(board => board.Path)))}");
+
+        // No longer shared, then unlinked
+        if (Ask("Tools") is { } ending)
+        {
+            Say(ending.Choices[0].IsChosen, "what is shared is ticked");
+            workshop.Do(_ => { ending.Choices[0].IsChosen = false; ending.Save(Refused); });
+            Say(guest.Wait(server => !server.Boards.Boards.Any(board => board.IsShared && !board.IsShareRoot)), "no longer shared, no longer there");
+        }
+        workshop.Do(server => Links(server).Unlink(Links(server).All[0], Refused));
+        Say(workshop.Wait(server => Links(server).All.Count == 0 && !server.Boards.Boards.Any(board => board.IsShared)), "unlinked here");
+        Say(garden.Wait(server => Links(server).All is [{ IsLinked: false }] or [], 60), $"and there: {garden.Thread.Ask(() => string.Join(", ", Links(garden.Server).All.Select(link => $"{link.StateText}, {link.Advice}")))}");
+        foreach (var person in new[] { workshop, garden })
+        {
+            person.Do(server => { server.Section = Section.Administration; server.Administration.Part = AdministrationPart.Acts; });
+            person.Wait(server => server.Administration.History.Shown.Any(act => act.Text.Contains("Linked", StringComparison.Ordinal) || act.Text.Contains("federation", StringComparison.Ordinal)), 10);
+            foreach (var line in person.Thread.Ask(() => person.Server.Administration.History.Shown.Select(act => $"       log: {act.Who}, {act.Text}").ToList())) Console.WriteLine(line);
+        }
+        foreach (var person in new[] { workshop, garden, guest })
+        {
+            Say(person.Thread.Error is null, $"no trouble in the interface {person.Thread.Error}");
+            lock (person.Failed) Say(person.Failed.Count == 0, $"no failure of the library {string.Join("; ", person.Failed)}");
+        }
+        lock (wrong) Say(wrong.Count == 0, $"nothing was refused {string.Join("; ", wrong)}");
+        return faults;
+    }
+}

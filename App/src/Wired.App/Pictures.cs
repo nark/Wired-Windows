@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
 using Wired.Bridge;
 using Wired.ViewModels;
+using Wired.ViewModels.Demo;
 
 namespace Wired.Desktop;
 
@@ -134,6 +135,12 @@ internal static class Pictures
         Try("PlaceDialog", () => new Views.PlaceDialog("a", ["", "b"], (_, _) => { }));
         Try("TrackerView", () => new Views.TrackerView(new TrackerBrowser(model), _ => { }));
         Try("TrackerDialog", () => new Views.TrackerDialog(new ServerDraft(), _ => true));
+        // The list of the linked servers itself is read when one is connected: here, what makes the page and its dialogs.
+        Try("LinkedServersView", () => new Views.LinkedServersView { Server = server });
+        Try("InviteDialog", () => { var invitation = server.Administration.Links.NewInvitation(); invitation.Address = "192.168.1.2"; return new Views.InviteDialog(invitation, _ => { }); });
+        Try("AcceptDialog", () => { var invitation = server.Administration.Links.NewAcceptance(); var dialog = new Views.AcceptDialog(invitation); invitation.Text = DemoBridge.DemoCode; return invitation.ShowsWho ? dialog : throw new InvalidOperationException("not read"); });
+        Try("ShareDialog", () => new Views.ShareDialog(new ShareDraft(server, new BoardModel(server, new Board("A", true, true, null, true)), [])));
+        Try("BoardDialog, of another server", () => new Views.BoardDialog(server.Boards, new BoardModel(server, new Board("Shared by A", true, false, "A", false)), BoardsModel.UsualRights("admin")));
         Try("LinesDialog", () => new Views.LinesDialog("a", [new("a", "b")]));
         Try("ErrorsView", () => new Views.ErrorsView(model.Errors));
         Try("LinkDialog", () => { LinkRequest? asked = null; model.LinkAsked += request => asked = request; model.Follow("wired://new.example/a.txt"); var dialog = new Views.LinkDialog(asked!, "C:\\"); asked!.Refuse(); return dialog; });

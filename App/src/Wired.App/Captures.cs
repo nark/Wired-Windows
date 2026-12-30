@@ -92,6 +92,7 @@ internal static class Captures
             }
             return;
         }
+        if (Environment.GetCommandLineArgs().Contains("--linked")) { await Linked(window, garden); return; }
         await Shoot(window, "public-chat", 1_500);
         // A thread of the boards shared in the chat, as a card: the server was asked what it is.
         await Shoot(window, "chat-card", 600);
@@ -210,6 +211,49 @@ internal static class Captures
         model.Selected = model.Servers[2];
         if (model.Servers[2].State == ServerState.Offline) model.Servers[2].Connect.Execute(null);
         await Shoot(window, "identity-question", 1_200);
+    }
+
+    /// <summary>"--linked": the linked servers and the boards they share alone, light then dark, to be looked at.</summary>
+    private static async Task Linked(MainWindow window, ServerModel garden)
+    {
+        var root = (FrameworkElement)window.Content;
+        var (links, boards) = (garden.Administration.Links, garden.Boards);
+        foreach (var theme in new[] { ElementTheme.Light, ElementTheme.Dark })
+        {
+            root.RequestedTheme = theme;
+            Task Dialog(ContentDialog dialog, string name, Action<ContentDialog>? prepare = null) { dialog.RequestedTheme = theme; return Ask(window, dialog, $"{theme}-{name}", isAlone: false, prepare); }
+            garden.Section = Section.Administration;
+            garden.Administration.Part = AdministrationPart.Links;
+            await Shoot(window, $"{theme}-1-servers", 1_500);
+            var invitation = links.NewInvitation();
+            invitation.Address = "192.168.1.20";
+            await Dialog(new Views.InviteDialog(invitation, _ => { }), "2-invite");
+            invitation.Address = "garden.example";
+            await Dialog(new Views.InviteDialog(invitation, _ => { }), "3-code", _ => invitation.Make());
+            invitation.Cancel(_ => { });
+            var acceptance = links.NewAcceptance();
+            await Dialog(new Views.AcceptDialog(acceptance), "4-accept-blank");
+            await Dialog(new Views.AcceptDialog(acceptance), "5-accept", dialog => { if (Field(dialog, "Code") is TextBox code) code.Text = DemoBridge.DemoCode; else acceptance.Text = DemoBridge.DemoCode; });
+            garden.Section = Section.Boards;
+            await Task.Delay(600);
+            boards.SelectedBoard = boards.Boards.First(board => !board.IsShared && board.HasInside);
+            ShareDraft? draft = null;
+            boards.Share(boards.SelectedBoard, (found, _) => draft = found);
+            await Task.Delay(400);
+            if (draft is not null) await Dialog(new Views.ShareDialog(draft), "6-share");
+            boards.SelectedBoard = boards.Boards.First(board => board is { IsShared: true, Name: "Tools" });
+            await Task.Delay(400);
+            boards.SelectedThread = boards.Threads.First(thread => thread.HasReplies);
+            await Shoot(window, $"{theme}-7-reading", 1_500);
+            boards.SelectedBoard = boards.Boards.First(board => board.IsShareRoot);
+            await Shoot(window, $"{theme}-8-first", 800);
+        }
+    }
+
+    private static DependencyObject? Field(ContentDialog dialog, string name)
+    {
+        bool IsIt(DependencyObject element) => element is FrameworkElement one && one.Name == name;
+        return Within(dialog, IsIt) ?? Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(dialog.XamlRoot).Select(popup => popup.Child is { } child ? Within(child, IsIt) : null).FirstOrDefault(found => found is not null);
     }
 
     /// <summary>The menu of a person. Kept in the window: beside it, it would be another one.</summary>
