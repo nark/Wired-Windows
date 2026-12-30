@@ -263,6 +263,36 @@ internal sealed class ManagementTests
         Check.Same(Section.Chat, stage.Server.Section);
     }
 
+    /// <summary>A group gives all its rights: a server refuses those that one does not have.</summary>
+    public void AGroupAboveOnesOwnRightsIsSaid()
+    {
+        using var stage = new Stage();
+        stage.Online();
+        var model = stage.Server.Administration;
+        stage.Tell(new ServerEvent("X", "", "1", "", 3, 5_000, 0, "c", true, 1, false, null, "3.6", "3.6"));
+        stage.Tell(new PrivilegesEvent(All));
+        stage.Server.Section = Section.Administration;
+        model.Part = AdministrationPart.Accounts;
+        var zoe = Account("zoe", "wired.account.chat.set_topic") with { Known = [.. All, "wired.account.user.ban_users", "wired.account.user.cannot_set_nick"] };
+        stage.Tell(new AccountsEvent([zoe], [Account("amis", "wired.account.chat.set_topic") with { IsGroup = true }, Account("chefs", "wired.account.user.ban_users") with { IsGroup = true }]));
+        AccountDraft? draft = null;
+        string? refused = null;
+        model.Edit(model.Accounts.First(account => account.Name == "zoe"), (found, _) => draft = found);
+        stage.Tell(new AccountEvent(zoe));
+        stage.Answer();
+        // Keeping one's nickname is no power: who edits accounts gives it.
+        var choices = draft!.Privileges.SelectMany(group => group.Choices).ToDictionary(choice => choice.Name.Split('.')[^1]);
+        Check.That(choices["cannot_set_nick"].CanGive && !choices["ban_users"].CanGive);
+        foreach (var (group, gives, expected) in new[] { ("chefs", "wired.account.user.ban_users", "Account_GroupAbove(chefs)"), ("amis", "wired.account.chat.set_topic", "Reason_permission_denied"), ("", "", "Reason_permission_denied") })
+        {
+            draft.MainGroup = group;
+            if (group.Length > 0) { stage.Tell(new AccountEvent(Account(group, gives) with { IsGroup = true })); stage.Answer(); }
+            draft.Save(problem => refused = problem);
+            stage.Answer("permission_denied");
+            Check.Same(expected, refused, group);
+        }
+    }
+
     public void TheLogIsFollowedWhileOneLooks()
     {
         using var stage = new Stage();

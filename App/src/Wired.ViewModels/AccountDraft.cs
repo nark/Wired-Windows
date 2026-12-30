@@ -119,13 +119,16 @@ public sealed class AccountDraft : Observable
         [
             .. source.Known.Where(known => known.Split('.').Length > 3).GroupBy(PrivilegeGroup.KeyOf).OrderBy(group => PrivilegeGroup.Rank(group.Key))
                 .Select(group => new PrivilegeGroup(group.Key, server.Texts[$"PrivilegeGroup_{group.Key}"],
-                    [.. group.Select(known => new PrivilegeChoice(server.Texts, known, Words(known), source.Privileges.Contains(known), mayRaise || server.May(known) || source.Privileges.Contains(known)))])),
+                    [.. group.Select(known => new PrivilegeChoice(server.Texts, known, Words(known), source.Privileges.Contains(known), mayRaise || server.May(known) || source.Privileges.Contains(known) || server.KnowsLinks && known == KeepsNick))])),
         ];
         // A new one has none: those of the visitors, which it is made from, would not be noticed.
         Limits = [.. LimitChoice.Known.Select(known => source.Limits?.FirstOrDefault(limit => limit.Name == known)).OfType<Limit>().Select(limit => new LimitChoice(server.Texts, limit, isNew ? 0 : limit.Value, ChangesTold))];
         foreach (var choice in Choices) choice.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PrivilegeChoice.IsOn)) ChangesTold(); };
         ReadGroups();
     }
+
+    /// <summary>Not a power: since 3.6, who edits accounts gives it without having it.</summary>
+    private const string KeepsNick = "wired.account.user.cannot_set_nick";
 
     /// <summary>One that a later server knows and this program does not is shown by its own name.</summary>
     private string Words(string known)
@@ -252,14 +255,24 @@ public sealed class AccountDraft : Observable
     public string? Problem => Name.Trim().Length == 0 ? server.Texts["File_NameEmpty"] : IsNew && !IsGroup && Password.Length == 0 ? server.Texts["Account_NeedsPassword"] : Limits.FirstOrDefault(limit => limit.IsWrong) is { } wrong ? server.Texts.Format("Limit_Wrong", wrong.Title) : null;
     public bool CanSave => HasChanges && Problem is null;
 
-    public void Save(Action<string?> then) => server.Ask(new AccountSaveCommand(source with
+    /// <summary>To put someone in a group is to give all its rights: a server refuses it to who does not have them.</summary>
+    private string? SavingProblem(string? code)
+    {
+        if (code is null) return null;
+        if (code != "permission_denied" || IsGroup || server.May("wired.account.account.raise_account_privileges")) return server.Reason(code);
+        string[] former = IsNew ? [] : [.. source.Groups, source.MainGroup];
+        string[] above = [.. Joined.Except(former).Where(group => groupRights.GetValueOrDefault(group) is { } gives && gives.Any(right => right != KeepsNick && !server.May(right)))];
+        return above.Length == 0 ? server.Reason(code) : server.Texts.Format("Account_GroupAbove", string.Join(", ", above));
+    }
+
+    public void Save(Action<string?> then) => server.AskWithCode(new AccountSaveCommand(source with
     {
         Name = Name.Trim(), FullName = FullName.Trim(), Comment = Comment.Trim(), MainGroup = MainGroup, Color = Color, Groups = [.. otherGroups],
         Privileges = [.. Choices.Where(choice => choice.IsOn).Select(choice => choice.Name)],
         Limits = Limits.Count == 0 ? null : [.. Limits.Select(limit => new Limit(limit.Name, limit.Now))],
-    }, former, Password.Length > 0 ? Password : null), problem =>
+    }, former, Password.Length > 0 ? Password : null), code =>
     {
-        if (problem is null) server.Administration.AccountShelf.Load();
-        then(problem);
+        if (code is null) server.Administration.AccountShelf.Load();
+        then(SavingProblem(code));
     });
 }

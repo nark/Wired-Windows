@@ -892,6 +892,7 @@ Risk_Private	Shows what is private	Montre ce qui est privé
 Account_Inherited	Already given by: {0}	Déjà donné par : {0}
 Account_ChangedWord	changed	modifié
 Account_GroupUnread	What these groups give could not be read: {0}	Ce que donnent ces groupes n’a pas pu être lu : {0}
+Account_GroupAbove	Nothing was saved. This would give rights that you do not have yourself, those of: {0}	Rien n’a été enregistré. Ce serait donner des droits que vous n’avez pas vous-même, ceux de : {0}
 Change_Text	{0}: {1} → {2}	{0} : {1} → {2}
 Change_Given	Given: {0}	Donné : {0}
 Change_Taken	Taken away: {0}	Retiré : {0}

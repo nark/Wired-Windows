@@ -898,6 +898,7 @@
   <data name="Account_Inherited" xml:space="preserve"><value>Déjà donné par : {0}</value></data>
   <data name="Account_ChangedWord" xml:space="preserve"><value>modifié</value></data>
   <data name="Account_GroupUnread" xml:space="preserve"><value>Ce que donnent ces groupes n’a pas pu être lu : {0}</value></data>
+  <data name="Account_GroupAbove" xml:space="preserve"><value>Rien n’a été enregistré. Ce serait donner des droits que vous n’avez pas vous-même, ceux de : {0}</value></data>
   <data name="Change_Text" xml:space="preserve"><value>{0} : {1} → {2}</value></data>
   <data name="Change_Given" xml:space="preserve"><value>Donné : {0}</value></data>
   <data name="Change_Taken" xml:space="preserve"><value>Retiré : {0}</value></data>

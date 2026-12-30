@@ -898,6 +898,7 @@
   <data name="Account_Inherited" xml:space="preserve"><value>Already given by: {0}</value></data>
   <data name="Account_ChangedWord" xml:space="preserve"><value>changed</value></data>
   <data name="Account_GroupUnread" xml:space="preserve"><value>What these groups give could not be read: {0}</value></data>
+  <data name="Account_GroupAbove" xml:space="preserve"><value>Nothing was saved. This would give rights that you do not have yourself, those of: {0}</value></data>
   <data name="Change_Text" xml:space="preserve"><value>{0}: {1} → {2}</value></data>
   <data name="Change_Given" xml:space="preserve"><value>Given: {0}</value></data>
   <data name="Change_Taken" xml:space="preserve"><value>Taken away: {0}</value></data>
