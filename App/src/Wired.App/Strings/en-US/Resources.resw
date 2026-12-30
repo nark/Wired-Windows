@@ -476,6 +476,8 @@
   <data name="Reason_post_not_found" xml:space="preserve"><value>This post no longer exists.</value></data>
   <data name="Reason_already_on_chat" xml:space="preserve"><value>This person is already in the chat.</value></data>
   <data name="Reason_invalid_message" xml:space="preserve"><value>The server did not accept this. A reaction to an old message may no longer be possible.</value></data>
+  <data name="Nick_Kept" xml:space="preserve"><value>Your account keeps its nickname on this server: you are “{0}” here.</value></data>
+  <data name="Nick_Unseen" xml:space="preserve"><value>Nothing of this nickname would show: it cannot be used. You are still “{0}” on this server.</value></data>
   <data name="Reason_cannot_be_disconnected" xml:space="preserve"><value>This person cannot be disconnected.</value></data>
   <data name="Preferences_About.Text" xml:space="preserve"><value>Nothing comes up while Wired is in front, except when someone mentions you elsewhere than in what you are reading.</value></data>
   <data name="File_NotFound" xml:space="preserve"><value>Nothing found on this server.</value></data>
@@ -1451,7 +1453,7 @@
   <data name="ActMenu_OnlyAddress" xml:space="preserve"><value>Only this address</value></data>
   <data name="ActMenu_Ban" xml:space="preserve"><value>Ban this address…</value></data>
   <data name="PrivilegeHelp_color" xml:space="preserve"><value>The colour in which the name appears in the lists of people.</value></data>
-  <data name="PrivilegeHelp_user_cannot_set_nick" xml:space="preserve"><value>Keeps the nickname given by the account: useful for a shared or public account.</value></data>
+  <data name="PrivilegeHelp_user_cannot_set_nick" xml:space="preserve"><value>Goes by the full name of the account, or without one by the nickname given when connecting. Useful for a shared or public account.</value></data>
   <data name="PrivilegeHelp_user_get_info" xml:space="preserve"><value>Their address, their software, how long they have been idle, what they transfer.</value></data>
   <data name="PrivilegeHelp_user_disconnect_users" xml:space="preserve"><value>Closes the connection of someone, who can come back at once.</value></data>
   <data name="PrivilegeHelp_user_ban_users" xml:space="preserve"><value>Disconnects someone and refuses their address for a while or for good.</value></data>
@@ -1697,7 +1699,7 @@
   <data name="Act_federation_opened_share" xml:space="preserve"><value>Board shared</value></data>
   <data name="Act_federation_closed_share" xml:space="preserve"><value>Board no longer shared</value></data>
   <data name="Linked_None" xml:space="preserve"><value>No linked server yet.</value></data>
-  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards, public chats and folders with.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards with.</value></data>
   <data name="Linked_Invite.Content" xml:space="preserve"><value>Invite a Server…</value></data>
   <data name="Linked_Accept.Content" xml:space="preserve"><value>Accept an Invitation…</value></data>
   <data name="Linked_Show.Content" xml:space="preserve"><value>Show</value></data>

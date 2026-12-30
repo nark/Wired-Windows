@@ -470,6 +470,8 @@ Preferences_UsualFolder.Content	That of Windows	Celui de Windows
 Reason_post_not_found	This post no longer exists.	Ce message n’existe plus.
 Reason_already_on_chat	This person is already in the chat.	Cette personne est déjà dans la discussion.
 Reason_invalid_message	The server did not accept this. A reaction to an old message may no longer be possible.	Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.
+Nick_Kept	Your account keeps its nickname on this server: you are “{0}” here.	Votre compte garde son pseudo sur ce serveur : vous y êtes « {0} ».
+Nick_Unseen	Nothing of this nickname would show: it cannot be used. You are still “{0}” on this server.	Rien ne se verrait de ce pseudo : il ne peut pas servir. Vous restez « {0} » sur ce serveur.
 Reason_cannot_be_disconnected	This person cannot be disconnected.	Cette personne ne peut pas être déconnectée.
 Preferences_About.Text	Nothing comes up while Wired is in front, except when someone mentions you elsewhere than in what you are reading.	Rien ne surgit tant que Wired est au premier plan, sauf quand quelqu’un vous mentionne ailleurs que dans ce que vous lisez.
 File_NotFound	Nothing found on this server.	Rien trouvé sur ce serveur.
@@ -1449,7 +1451,7 @@ ActMenu_OnlyAccount	Only this account	Seulement ce compte
 ActMenu_OnlyAddress	Only this address	Seulement cette adresse
 ActMenu_Ban	Ban this address…	Bannir cette adresse…
 PrivilegeHelp_color	The colour in which the name appears in the lists of people.	La couleur du nom dans les listes de personnes.
-PrivilegeHelp_user_cannot_set_nick	Keeps the nickname given by the account: useful for a shared or public account.	Garde le pseudo donné par le compte : utile pour un compte partagé ou public.
+PrivilegeHelp_user_cannot_set_nick	Goes by the full name of the account, or without one by the nickname given when connecting. Useful for a shared or public account.	Porte le nom complet du compte ou, s’il n’y en a pas, le pseudo donné à la connexion. Utile pour un compte partagé ou public.
 PrivilegeHelp_user_get_info	Their address, their software, how long they have been idle, what they transfer.	Leur adresse, leur logiciel, depuis quand ils sont inactifs, ce qu’ils transfèrent.
 PrivilegeHelp_user_disconnect_users	Closes the connection of someone, who can come back at once.	Ferme la connexion de quelqu’un, qui peut revenir aussitôt.
 PrivilegeHelp_user_ban_users	Disconnects someone and refuses their address for a while or for good.	Déconnecte quelqu’un et refuse son adresse pour un temps ou pour toujours.

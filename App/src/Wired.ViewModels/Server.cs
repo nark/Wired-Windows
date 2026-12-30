@@ -97,7 +97,31 @@ public sealed partial class ServerModel : Observable
     /// <summary>That of this server, or that of the settings. "Wired" is what the bridge says for want of one.</summary>
     private string WantedNick => saved.Nick.Length > 0 ? saved.Nick : app.Preferences.Nick.Length > 0 ? app.Preferences.Nick : "Wired";
     private string WantedStatus => saved.Status.Length > 0 ? saved.Status : app.Preferences.Status;
-    internal string CurrentNick => nick ?? WantedNick;
+    /// <summary>The one the others see, as the server tells it: an account may keep its own, whatever was asked for. Null when not connected.</summary>
+    private string? nickInUse;
+    internal string CurrentNick => nickInUse ?? nick ?? WantedNick;
+
+    /// <summary>What the server says of the user themselves.</summary>
+    internal void IsNamed(string now)
+    {
+        if (now.Length == 0) return;
+        nickInUse = now;
+        // Not the one that was asked for: said once, not at each connection.
+        if (now == (nick ?? WantedNick) || !May("wired.account.user.cannot_set_nick") || toldNick == now) return;
+        toldNick = now;
+        Chat(1)?.Transcript.Notice(Texts.Format("Nick_Kept", now));
+    }
+
+    private string? toldNick;
+
+    /// <summary>Why another nickname was not taken, and the one that stays.</summary>
+    private string? NickProblem(string? code) => code switch
+    {
+        null => null,
+        "permission_denied" => Texts.Format("Nick_Kept", CurrentNick),
+        "invalid_message" or "empty" => Texts.Format("Nick_Unseen", CurrentNick),
+        _ => Reason(code),
+    };
     /// <summary>Where a text names the user, under the name they have now.</summary>
     internal Func<string, IReadOnlyList<TextPlace>> Naming()
     {
@@ -318,7 +342,7 @@ public sealed partial class ServerModel : Observable
         {
             SetState(ServerState.Connecting, Texts["State_Connecting"]);
             usedPassword = KeyOf(password);
-            (opened, known) = (saved, (CurrentNick, status ?? WantedStatus));
+            (opened, known) = (saved, (nick ?? WantedNick, status ?? WantedStatus));
             (IsChangePending, isPasswordPending) = (false, false);
             session = app.Bridge.OpenSession(new(saved.Host, saved.Port, saved.Login, CurrentNick, status ?? WantedStatus, saved.Reconnects, null, app.Preferences.Picture, forgets ? true : null), password);
             app.Opened(this);
@@ -356,6 +380,7 @@ public sealed partial class ServerModel : Observable
     private void Lost()
     {
         privileges = [];
+        nickInUse = null;
         HiddenPeople.ForgetEverybodyPresent();
         MustChangePassword = false;
         invitations.Clear();
@@ -422,10 +447,16 @@ public sealed partial class ServerModel : Observable
 
     private void TellIdentity()
     {
-        var now = (CurrentNick, status ?? WantedStatus);
+        var now = (Nick: nick ?? WantedNick, Status: status ?? WantedStatus);
         if (now == known) return;
+        // For a status alone, the nickname in use goes along: another one could be refused.
+        var sent = now.Nick == known.Nick ? CurrentNick : now.Nick;
         known = now;
-        Ask(new IdentitySetCommand(now.Item1, now.Item2), problem => { if (problem is not null && IsOnline) app.Tell(problem, this); });
+        AskWithCode(new IdentitySetCommand(sent, now.Status), code =>
+        {
+            if (code is null) { if (nickInUse is not null) nickInUse = sent; }
+            else if (IsOnline) app.Tell(NickProblem(code)!, this);
+        });
     }
 
     /// <summary><paramref name="then"/> gets null, or what to tell the user.</summary>
@@ -536,10 +567,15 @@ public sealed partial class ServerModel : Observable
     internal void Rename(string? newNick, string? newStatus, Action<string?> then)
     {
         var (wantedNick, wantedStatus) = (newNick ?? CurrentNick, newStatus ?? status ?? WantedStatus);
-        Ask(new IdentitySetCommand(wantedNick, wantedStatus), problem =>
+        AskWithCode(new IdentitySetCommand(wantedNick, wantedStatus), code =>
         {
-            if (problem is null) (nick, status, known) = (wantedNick, wantedStatus, (wantedNick, wantedStatus));
-            then(problem);
+            if (code is null)
+            {
+                if (newNick is not null) nick = newNick;
+                if (nickInUse is not null) nickInUse = wantedNick;
+                (status, known) = (wantedStatus, (nick ?? WantedNick, wantedStatus));
+            }
+            then(NickProblem(code));
         });
     }
 

@@ -242,6 +242,42 @@ internal sealed class CommandTests
         Check.That(!chat.HasSuggestions);
     }
 
+    /// <summary>An account may keep its nickname: the one that shows is the one the others see.</summary>
+    public void TheNicknameIsTheOneInUse()
+    {
+        using var stage = new Stage();
+        var chat = stage.Online();
+        void Say(string text) { chat.Draft = text; chat.Send.Execute(null); }
+        bool Tells(string text) => chat.Transcript.Lines.Any(line => line.Text == text);
+        Check.Same("Me", stage.Server.CurrentNick);
+        Check.That(chat.Transcript.Lines.All(line => !line.Text.StartsWith("Nick_Kept", StringComparison.Ordinal)), "nobody keeps it: nothing to say");
+        // Refused: said, with the one that stays.
+        string? problem = null;
+        stage.Server.Rename("Rosalie", null, told => problem = told);
+        stage.Answer("permission_denied");
+        Check.Same("Nick_Kept(Me) Me", $"{problem} {stage.Server.CurrentNick}");
+        stage.Server.Rename("\u200B", null, told => problem = told);
+        stage.Answer("invalid_message");
+        Check.Same("Nick_Unseen(Me) Me", $"{problem} {stage.Server.CurrentNick}");
+        // A status goes with the nickname in use: with another one it would be refused too.
+        Say("/status au jardin");
+        Check.That(stage.Sent<IdentitySetCommand>() is { Nick: "Me", Status: "au jardin" });
+        stage.Answer();
+        // Changed from elsewhere.
+        stage.Tell(new ChatPersonEvent(1, "changed", Stage.Me with { Nick = "Myself" }, false));
+        Check.Same("Myself", stage.Server.CurrentNick);
+        // Connected with an account that keeps its own: said once, not at each connection.
+        stage.Tell(new PrivilegesEvent(["wired.account.user.cannot_set_nick"]));
+        for (var time = 0; time < 2; time++) stage.Tell(new ChatPeopleEvent(1, [Stage.Me with { Nick = "Workshop desk" }, Stage.Bob]));
+        Check.That(Tells("Nick_Kept(Workshop desk)") && chat.Transcript.Lines.Count(line => line.Text.StartsWith("Nick_Kept", StringComparison.Ordinal)) == 1);
+        // The nicknames a server gives to who has none.
+        stage.Tell(new ChatPersonEvent(1, "joined", new(7, "User 7", "", false, 0), false));
+        stage.Tell(new ChatPersonEvent(1, "joined", new(8, "?", "", false, 0, Author: "The Workshop"), false));
+        Check.Same("Workshop desk|Bob|User 7|? · The Workshop", string.Join('|', chat.People.Select(person => person.Name)));
+        stage.Server.Hide(new("?", "The Workshop"));
+        Check.That(chat.People.Single(person => person.IsHidden).Nick == "?");
+    }
+
     public void WhatEachOneAsks()
     {
         using var stage = new Stage();
@@ -587,7 +623,7 @@ internal sealed class BoardTests
         stage.Tell(new ThreadChangedEvent("replied", "t1", "News", null, "Bob", 1));
         Check.That(boards.Threads.Single(thread => thread.Id == "t1").IsUnread && boards.Boards[0].Unread == 1 && stage.Server.HasBoardUnread);
         // One's own reply, from here or from another computer, is not.
-        stage.Tell(new ThreadChangedEvent("replied", "t2", "News", null, "Rose", 1));
+        stage.Tell(new ThreadChangedEvent("replied", "t2", "News", null, "Me", 1));
         Check.Same(1, boards.Unread);
         boards.SelectedThread = boards.Threads.Single(thread => thread.Id == "t1");
         stage.Tell(new ThreadPostsEvent("t1", [new("", "", "x", false, 0, [])], true, true, false));

@@ -355,6 +355,7 @@ public sealed partial class ChatModel : Talk
         foreach (var person in people) if (person.Id != Server.UserId) Server.HiddenPeople.Follow(person.Id, person.Nick, person.Author);
         People.Replace(people.OrderBy(person => person.Author ?? "", StringComparer.CurrentCultureIgnoreCase).ThenBy(person => person.Id).Select(person => new PersonModel(Server, person, this)));
         PeopleChanged();
+        if (Id == 1 && people.FirstOrDefault(person => person.Id == Server.UserId) is { } self) Server.IsNamed(self.Nick);
     }
 
     private void PeopleChanged()
@@ -375,6 +376,7 @@ public sealed partial class ChatModel : Talk
         if (isPresent)
         {
             if (change.Person.Id != Server.UserId) Server.HiddenPeople.Follow(change.Person.Id, change.Person.Nick, change.Person.Author);
+            else if (Id == 1) Server.IsNamed(change.Person.Nick);
             var (former, formerStatus) = (known?.Name, known?.Status);
             // Another name, status or picture moves nobody. Who comes, comes last.
             if (known is not null) known.Update(change.Person); else Enter(new(Server, change.Person, this));
