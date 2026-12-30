@@ -12,7 +12,7 @@
       <c:Choice x:Name="On" x:Uid="Linked_AcceptOn" HorizontalAlignment="Stretch" />
       <StackPanel x:Name="Who" Spacing="12">
         <StackPanel Spacing="2">
-          <TextBlock x:Name="Name" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+          <TextBlock x:Name="Whose" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
           <TextBlock x:Name="Place" Style="{StaticResource QuietText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
           <StackPanel Orientation="Horizontal" Spacing="6">
             <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" AutomationProperties.AccessibilityView="Raw" />

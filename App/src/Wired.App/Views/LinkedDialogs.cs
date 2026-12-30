@@ -66,7 +66,7 @@ public sealed partial class AcceptDialog : ContentDialog
         Title = draft.Title;
         Dialogs.Say(CodeProblem, draft.TextProblem);
         Who.Visibility = Paint.ShownIf(draft.ShowsWho);
-        (Name.Text, Place.Text, Consequence.Text) = (draft.Name, draft.Place, draft.Consequence);
+        (Whose.Text, Place.Text, Consequence.Text) = (draft.Name, draft.Place, draft.Consequence);
         if (Address.Text != draft.Address) Address.Text = draft.Address;
         Dialogs.Say(Warning, draft.Warning);
         Waiting.Visibility = Paint.ShownIf(draft.IsWaiting);
