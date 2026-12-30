@@ -19,7 +19,7 @@ public sealed record Chat(uint Id, string Name, bool Joined, bool Joining, bool 
 
 public sealed record Reaction(string Emoji, uint Count, bool Own, IReadOnlyList<string> Nicks);
 
-public sealed record Board(string Path, bool Readable, bool Writable, string? Origin = null, bool? Available = null);
+public sealed record Board(string Path, bool Readable, bool Writable, string? Origin = null, bool? Available = null, IReadOnlyList<string>? SharedWith = null);
 
 public sealed record ThreadSummary(string Id, string Board, string Subject, string Nick, bool Own, uint Replies, long Time, long? LastReplyTime = null, string? LastReply = null, IReadOnlyList<string>? Emojis = null, string? Author = null);
 

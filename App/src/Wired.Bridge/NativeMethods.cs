@@ -38,7 +38,7 @@ internal static unsafe partial class NativeMethods
 {
     public const string Library = "WiredBridge";
     public const uint VersionMajor = 2;
-    public const uint VersionMinor = 12;
+    public const uint VersionMinor = 13;
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

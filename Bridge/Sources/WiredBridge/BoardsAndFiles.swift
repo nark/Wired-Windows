@@ -47,7 +47,8 @@ extension Session {
             if boards.count < Bounds.boards, let path = Clean.path(message.string(forField: "wired.board.board")) {
                 boards.append(.init(path: path, readable: message.bool(forField: "wired.board.readable") ?? true,
                                     writable: message.bool(forField: "wired.board.writable") ?? false,
-                                    origin: Self.server(message, "wired.federation.origin"), available: message.bool(forField: "wired.federation.available")))
+                                    origin: Self.server(message, "wired.federation.origin"), available: message.bool(forField: "wired.federation.available"),
+                                    sharedWith: Self.readers(message)))
             }
             return .goingOn
         }, onEnd: { [weak self] failure in
@@ -67,6 +68,13 @@ extension Session {
             lastReply: message.uuid(forField: "wired.board.latest_reply").map { Clean.line($0, 64) },
             emojis: message.string(forField: "wired.board.reaction.emojis").map { $0.split(separator: "|").prefix(Bounds.reactions).compactMap { Self.emoji(String($0)) } },
             author: Self.server(message, "wired.federation.author"))
+    }
+
+    /// The linked servers whose users read a board of this one; nil when there is none.
+    private static func readers(_ message: P7Message) -> [String]? {
+        guard let names = message.stringList(forField: "wired.federation.shared_with") else { return nil }
+        let clean = names.prefix(Bounds.linkedServers).map { Clean.line($0) }.filter { !$0.isEmpty }
+        return clean.isEmpty ? nil : clean
     }
 
     /// The name of the linked server something comes from; nil for what is of this one.

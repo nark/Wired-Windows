@@ -7,7 +7,7 @@
     "Person": {"id": "uint32", "nick": "string", "status": "string", "idle": "bool", "color": "uint32", "icon?": "string"},
     "Chat": {"id": "uint32", "name": "string", "joined": "bool", "joining": "bool", "gone": "bool", "problem?": "string", "privateChat?": "bool"},
     "Reaction": {"emoji": "string", "count": "uint32", "own": "bool", "nicks": "[string]"},
-    "Board": {"path": "string", "readable": "bool", "writable": "bool", "origin?": "string", "available?": "bool"},
+    "Board": {"path": "string", "readable": "bool", "writable": "bool", "origin?": "string", "available?": "bool", "sharedWith?": "[string]"},
     "ThreadSummary": {"id": "string", "board": "string", "subject": "string", "nick": "string", "own": "bool", "replies": "uint32", "time": "int64", "lastReplyTime?": "int64", "lastReply?": "string", "emojis?": "[string]", "author?": "string"},
     "Post": {"id": "string", "nick": "string", "text": "string", "own": "bool", "time": "int64", "editTime?": "int64", "icon?": "string", "attachments": "[Attachment]", "mention?": "bool", "author?": "string"},
     "Absent": {"login": "string", "nick": "string"},

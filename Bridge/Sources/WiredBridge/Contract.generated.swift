@@ -65,6 +65,7 @@ struct WireBoard: Codable, Equatable {
     var writable: Bool
     var origin: String?
     var available: Bool?
+    var sharedWith: [String]?
 }
 
 struct WireThreadSummary: Codable, Equatable {

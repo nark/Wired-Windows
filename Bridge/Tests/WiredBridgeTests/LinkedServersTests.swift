@@ -92,6 +92,10 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertEqual(try bridge.wait(paul, "board.shares", after: asked).json["links"] as? [String], [identifier])
         XCTAssertEqual(try links(paul).list("links").first?["sharedBoards"] as? [String], ["Tools"])
 
+        // All who write there know who else reads it.
+        XCTAssertTrue(eventually(20) { (try? self.boards(self.paul).first { $0["path"] as? String == "Tools/Lathes" })??["sharedWith"] as? [String] != nil })
+        XCTAssertTrue(try boards(paul).allSatisfy { ($0["sharedWith"] != nil) == (($0["path"] as? String)?.hasPrefix("Tools") == true) })
+
         // Who accepts was told what would appear: shown at once. Who invited is asked.
         XCTAssertTrue(eventually(20) { ((try? self.links(self.lea).list("links").first?["offered"]) as? NSNumber)?.intValue ?? 0 > 0 })
         let there = try XCTUnwrap(try links(lea).list("links").first)
