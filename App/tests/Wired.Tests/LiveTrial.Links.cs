@@ -110,7 +110,8 @@ internal sealed partial class LiveTrial
 
         // What is written there comes here, and counts as unread
         guest.Do(server => server.Boards.SelectedBoard = server.Boards.Boards.First(board => !board.IsShared));
-        guest.Wait(server => server.Boards.SelectedThread is null);
+        guest.Do(server => server.Boards.MarkAllRead());
+        Say(guest.Wait(server => server.Boards.Unread == 0), "all is read, the threads of the other server too");
         var unread = guest.Thread.Ask(() => guest.Server.Boards.Unread);
         workshop.Do(server => server.Boards.SelectedBoard = server.Boards.Boards.First(board => board.Path == "Tools"));
         Open(workshop, "Tools", "Which drill");
