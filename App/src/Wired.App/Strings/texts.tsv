@@ -15,10 +15,10 @@ Chat_UnknownPerson	Someone	Quelqu’un
 Chat_Renamed	{0} is now {1}	{0} s’appelle maintenant {1}
 Chat_joined	{0} joined the chat.	{0} a rejoint la discussion.
 Chat_left	{0} left the chat.	{0} a quitté la discussion.
-Chat_kicked	{0} was removed from the chat	{0} a été exclu(e) du salon
+Chat_kicked	{0} was removed from the chat	{0} a été exclu(e) de la discussion
 Chat_banned	{0} was banned	{0} a été banni(e)
 Chat_disconnected	{0} was disconnected	{0} a été déconnecté(e)
-Chat_kicked_by	{0} was removed from the chat by {1}	{0} a été exclu(e) du salon par {1}
+Chat_kicked_by	{0} was removed from the chat by {1}	{0} a été exclu(e) de la discussion par {1}
 Chat_banned_by	{0} was banned by {1}	{0} a été banni(e) par {1}
 Chat_disconnected_by	{0} was disconnected by {1}	{0} a été déconnecté(e) par {1}
 Chat_Broadcast	Announcement from {0}: {1}	Annonce de {0} : {1}
@@ -52,8 +52,8 @@ Reason_permission_denied	Your account is not allowed to do this.	Votre compte n�
 Reason_not_supported	This server is too old for this.	Ce serveur est trop ancien pour cela.
 Reason_too_long	This is too long to be sent.	C’est trop long pour être envoyé.
 Reason_empty	There is nothing to send.	Il n’y a rien à envoyer.
-Reason_not_on_chat	You are not in this chat.	Vous n’êtes pas dans ce salon.
-Reason_chat_not_found	This chat no longer exists.	Ce salon n’existe plus.
+Reason_not_on_chat	You are not in this chat.	Vous n’êtes pas dans cette discussion.
+Reason_chat_not_found	This chat no longer exists.	Cette discussion n’existe plus.
 Draft_InvalidAddress	This is not an address: example.org or example.org:4871	Ce n’est pas une adresse : exemple.org ou exemple.org:4871
 Draft_TitleNew	Add a server	Ajouter un serveur
 Draft_TitleEdit	Change the server	Modifier le serveur
@@ -66,9 +66,9 @@ Menu_Connect.Text	Connect	Se connecter
 Menu_Disconnect.Text	Disconnect	Se déconnecter
 Menu_Edit.Text	Change…	Modifier…
 Menu_Remove.Text	Remove…	Retirer…
-Section_ChatWord.Text	Chat	Discussion
-Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discussion
-Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discussion
+Section_ChatWord.Text	Chat	Discussions
+Section_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discussions
+Section_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discussions
 Section_Messages.Content	Messages	Messages
 Section_BoardsWord.Text	Boards	Forums
 Section_Boards.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Boards	Forums
@@ -83,8 +83,8 @@ Server_FirstContact.Title	First visit	Première visite
 Server_FirstContact.Message	The identity of this server was recorded: Wired will warn you if it changes.	L’identité de ce serveur a été enregistrée : Wired vous préviendra si elle change.
 Question_Bar.Title	The identity of this server changed	L’identité de ce serveur a changé
 Question_Look.Content	Look at the change…	Voir le changement…
-Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chats	Salons
-Chat_Join.Content	Join this chat	Rejoindre ce salon
+Chat_Chats.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chats	Discussions
+Chat_Join.Content	Join this chat	Rejoindre cette discussion
 Info_Address.Header	Address	Adresse
 Info_Version.Header	Version	Version
 Info_Encryption.Header	Encryption	Chiffrement
@@ -129,9 +129,9 @@ Person_Accessible	{0}, {1}	{0}, {1}
 Person_AccessibleIdle	{0}, away, {1}	{0}, absent(e), {1}
 Person_Connected	Connected	Connecté(e)
 Person_NotConnected	Not connected	Non connecté(e)
-Chat_NotIn	You are not in this chat.	Vous n’êtes pas dans ce salon.
-Chat_Gone	This chat was deleted from the server. Its messages stay here until you close it.	Ce salon a été supprimé du serveur. Ses messages restent ici jusqu’à ce que vous le fermiez.
-Chat_Joining	Joining the chat…	Entrée dans le salon…
+Chat_NotIn	You are not in this chat.	Vous n’êtes pas dans cette discussion.
+Chat_Gone	This chat was deleted from the server. Its messages stay here until you close it.	Cette discussion a été supprimée du serveur. Ses messages restent ici jusqu’à ce que vous la fermiez.
+Chat_Joining	Joining the chat…	Entrée dans la discussion…
 Chat_Typing	{0} is typing…	{0} écrit…
 Chat_TypingTwo	{0} and {1} are typing…	{0} et {1} écrivent…
 Chat_TypingMany	Several people are typing…	Plusieurs personnes écrivent…
@@ -144,10 +144,10 @@ Command_NeedsText	“{0}” needs a text after it.	« {0} » doit être suivi d�
 Command_me	Say what you are doing	Dire ce que vous faites
 Command_nick	Change your nickname	Changer de pseudo
 Command_status	Change your status	Changer votre statut
-Command_topic	Set the topic of the chat	Choisir le sujet du salon
+Command_topic	Set the topic of the chat	Choisir le sujet de la discussion
 Command_broadcast	Send an announcement to everyone	Envoyer une annonce à tout le monde
 Command_stats	Show the statistics of the server	Voir les statistiques du serveur
-Command_clear	Clear this chat on your screen	Vider ce salon sur votre écran
+Command_clear	Clear this chat on your screen	Vider cette discussion sur votre écran
 Command_afk	Show yourself as away	Vous montrer absent(e)
 Command_help	Show these commands	Voir ces commandes
 Stats_Up	Running for {0}	En marche depuis {0}
@@ -170,15 +170,15 @@ Conversation_Left	Waiting on the server, encrypted	En attente sur le serveur, ch
 Conversation_Unreadable	This message is encrypted for a key that this computer does not have. It stays on the server.	Ce message est chiffré pour une clé que cet ordinateur n’a pas. Il reste sur le serveur.
 App_MessageNotSaved	A message could not be saved on this computer. The server keeps it and will send it again.	Un message n’a pas pu être enregistré sur cet ordinateur. Le serveur le garde et le renverra.
 Board_None	This server has no boards you can read.	Ce serveur n’a pas de forum que vous puissiez lire.
-Board_NoThread	No thread in this board yet.	Pas encore de sujet dans ce forum.
-Board_NoPost	This thread is empty.	Ce sujet est vide.
+Board_NoThread	No thread in this board yet.	Pas encore de fil dans ce forum.
+Board_NoPost	This thread is empty.	Ce fil est vide.
 Board_NoSubject	(no subject)	(sans titre)
 Board_OneReply	1 reply	1 réponse
 Board_Replies	{0} replies	{0} réponses
 Board_Unread	Unread	Non lu
 Board_Edited	(edited)	(modifié)
 Reason_board_not_found	This board no longer exists.	Ce forum n’existe plus.
-Reason_thread_not_found	This thread no longer exists.	Ce sujet n’existe plus.
+Reason_thread_not_found	This thread no longer exists.	Ce fil n’existe plus.
 Reason_user_not_found	This person has left.	Cette personne est partie.
 Reason_correspondent_gone	This person has left: no message can be left for them.	Cette personne est partie : aucun message ne peut lui être laissé.
 Reason_no_offline_key	This person has not yet used a program that can receive messages while away.	Cette personne n’a pas encore utilisé un programme capable de recevoir des messages en son absence.
@@ -199,7 +199,7 @@ People_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People
 View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Back	Retour
 View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Back	Retour
 Chat_JoinItem.Text	Join	Rejoindre
-Chat_LeaveItem.Text	Leave this chat	Quitter ce salon
+Chat_LeaveItem.Text	Leave this chat	Quitter cette discussion
 Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show the topic	Voir le sujet
 Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
 Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show the people	Voir les personnes
@@ -212,13 +212,13 @@ Messages_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Conv
 Messages_Remove.Text	Delete this conversation…	Supprimer cette conversation…
 Messages_Choose.Text	Choose a conversation, or write to someone.	Choisissez une conversation, ou écrivez à quelqu’un.
 Boards_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Boards	Forums
-Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Threads	Sujets
-Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Posts	Messages du sujet
-Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New thread	Nouveau sujet
-Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	New thread	Nouveau sujet
+Boards_Threads.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Threads	Fils
+Boards_Posts.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Posts	Messages du fil
+Boards_New.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	New thread	Nouveau fil
+Boards_New.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	New thread	Nouveau fil
 Boards_ChooseBoard.Text	Choose a board.	Choisissez un forum.
-Boards_ChooseThread.Text	Choose a thread.	Choisissez un sujet.
-Board_Reply	Reply to this thread	Répondre à ce sujet
+Boards_ChooseThread.Text	Choose a thread.	Choisissez un fil.
+Board_Reply	Reply to this thread	Répondre à ce fil
 RemoveTalk_Title	Delete the conversation with {0}?	Supprimer la conversation avec {0} ?
 RemoveTalk_Dialog.PrimaryButtonText	Delete	Supprimer
 RemoveTalk_Dialog.CloseButtonText	Cancel	Annuler
@@ -365,13 +365,13 @@ LineMenu_React	React…	Réagir…
 LineMenu_Copy	Copy	Copier
 PersonMenu_Write	Send a message	Envoyer un message
 PersonMenu_About	About this person	À propos de cette personne
-PersonMenu_Invite	Invite to a private chat	Inviter dans un salon privé
-PersonMenu_Kick	Remove from this chat…	Exclure de ce salon…
+PersonMenu_Invite	Invite to a private chat	Inviter dans une discussion privée
+PersonMenu_Kick	Remove from this chat…	Exclure de cette discussion…
 PersonMenu_Disconnect	Disconnect…	Déconnecter…
 PersonMenu_Ban	Ban…	Bannir…
-Moderation_Kick	Remove {0} from the chat?	Exclure {0} du salon ?
+Moderation_Kick	Remove {0} from the chat?	Exclure {0} de la discussion ?
 Moderation_KickButton	Remove	Exclure
-Moderation_KickText	{0} leaves the chat “{1}”, and stays connected to the server.	{0} quitte le salon « {1} », et reste sur le serveur.
+Moderation_KickText	{0} leaves the chat “{1}”, and stays connected to the server.	{0} quitte la discussion « {1} », et reste sur le serveur.
 Moderation_Disconnect	Disconnect {0}?	Déconnecter {0} ?
 Moderation_DisconnectButton	Disconnect	Déconnecter
 Moderation_DisconnectText	The connection of {0} to {1} is closed. They can come back at once.	La connexion de {0} à {1} est coupée. Cette personne peut revenir aussitôt.
@@ -386,27 +386,27 @@ Moderation_Length.Header	For	Pendant
 Moderation_Reason.Header	Reason (optional)	Raison (facultative)
 Moderation_Seen.Text	This person and those present see the reason.	Cette personne et celles qui sont là voient la raison.
 ModerationDialog.CloseButtonText	Cancel	Annuler
-Invitation_Bar.Title	Private chat	Salon privé
-Invitation_Text	{0} invites you to a private chat.	{0} vous invite dans un salon privé.
+Invitation_Bar.Title	Private chat	Discussion privée
+Invitation_Text	{0} invites you to a private chat.	{0} vous invite à une discussion privée.
 Invitation_Declined	{0} declined the invitation.	{0} a décliné l’invitation.
 Invitation_Join.Content	Join	Rejoindre
 Invitation_Decline.Content	Decline	Décliner
-Chat_Private	Private chat	Salon privé
+Chat_Private	Private chat	Discussion privée
 Chat_PrivateWith	Private — {0}	Privé — {0}
-Chat_PrivateGone	This private chat is over. Its messages stay here until you close it.	Ce salon privé est terminé. Ses messages restent ici jusqu’à ce que vous le fermiez.
+Chat_PrivateGone	This private chat is over. Its messages stay here until you close it.	Cette discussion privée est terminée. Ses messages restent ici jusqu’à ce que vous la fermiez.
 ChatMenu_Topic	Topic…	Sujet…
 ChatMenu_Invite	Invite someone…	Inviter quelqu’un…
-ChatMenu_Leave	Leave this chat	Quitter ce salon
-ChatMenu_Delete	Delete this chat…	Supprimer ce salon…
-ChatMenu_NewPrivate	New private chat	Nouveau salon privé
-ChatMenu_NewPublic	New public chat…	Nouveau salon public…
-ChatNameDialog.Title	New public chat	Nouveau salon public
+ChatMenu_Leave	Leave this chat	Quitter cette discussion
+ChatMenu_Delete	Delete this chat…	Supprimer ce chat public…
+ChatMenu_NewPrivate	New private chat	Nouvelle discussion privée
+ChatMenu_NewPublic	New public chat…	Nouveau chat public…
+ChatNameDialog.Title	New public chat	Nouveau chat public
 ChatNameDialog.PrimaryButtonText	Create	Créer
 ChatNameDialog.CloseButtonText	Cancel	Annuler
 ChatName_About.Text	Everyone on the server sees it and can join it.	Tout le monde le voit sur le serveur et peut le rejoindre.
-Guest_Title	Invite to this chat	Inviter dans ce salon
+Guest_Title	Invite to this chat	Inviter dans cette discussion
 Guest_Button	Invite	Inviter
-DeleteChat_Title	Delete the chat “{0}”?	Supprimer le salon « {0} » ?
+DeleteChat_Title	Delete the chat “{0}”?	Supprimer le chat public « {0} » ?
 DeleteChat_Text	It disappears for everyone.	Il disparaît pour tout le monde.
 Delete_Button	Delete	Supprimer
 ConfirmDialog.CloseButtonText	Cancel	Annuler
@@ -426,17 +426,17 @@ PostMenu_Quote	Quote in a reply	Citer dans une réponse
 PostMenu_React	React…	Réagir…
 PostMenu_Edit	Change…	Modifier…
 PostMenu_Delete	Delete this post…	Supprimer ce message…
-PostMenu_DeleteThread	Delete the thread…	Supprimer la discussion…
+PostMenu_DeleteThread	Delete the thread…	Supprimer le fil…
 ThreadMenu_Read	Mark as read	Marquer comme lue
 ThreadMenu_Unread	Mark as unread	Marquer comme non lue
 Boards_PostMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Actions on this post	Actions sur ce message
 Boards_AllRead.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Mark everything as read	Tout marquer comme lu
 Boards_AllRead.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Mark everything as read	Tout marquer comme lu
-PostDialog_Thread	Change the thread	Modifier la discussion
+PostDialog_Thread	Change the thread	Modifier le fil
 PostDialog_Post	Change the post	Modifier le message
 DeletePost_Title	Delete this post?	Supprimer ce message ?
 DeletePost_Text	It disappears for everyone. This cannot be undone.	Il disparaît pour tout le monde. C’est définitif.
-DeleteThread_Title	Delete this thread?	Supprimer cette discussion ?
+DeleteThread_Title	Delete this thread?	Supprimer ce fil ?
 DeleteThread_Text	All its replies disappear with it, for everyone. This cannot be undone.	Toutes ses réponses disparaissent avec elle, pour tout le monde. C’est définitif.
 Files_SendFiles.Text	Files…	Des fichiers…
 Files_SendFolder.Text	A folder…	Un dossier…
@@ -460,7 +460,7 @@ Preferences_Downloads.Text	Downloads	Téléchargements
 Preferences_Folder.Content	Choose a folder…	Choisir un dossier…
 Preferences_UsualFolder.Content	That of Windows	Celui de Windows
 Reason_post_not_found	This post no longer exists.	Ce message n’existe plus.
-Reason_already_on_chat	This person is already in the chat.	Cette personne est déjà dans le salon.
+Reason_already_on_chat	This person is already in the chat.	Cette personne est déjà dans la discussion.
 Reason_invalid_message	The server did not accept this. A reaction to an old message may no longer be possible.	Le serveur n’a pas accepté. Réagir à un message ancien n’est peut-être plus possible.
 Reason_cannot_be_disconnected	This person cannot be disconnected.	Cette personne ne peut pas être déconnectée.
 Preferences_About.Text	Nothing comes up while Wired is in front, except when someone mentions you elsewhere than in what you are reading.	Rien ne surgit tant que Wired est au premier plan, sauf quand quelqu’un vous mentionne ailleurs que dans ce que vous lisez.
@@ -492,9 +492,9 @@ Privilege_banlist_add_bans	Add bans	Ajouter des bannissements
 Privilege_banlist_delete_bans	Lift bans	Lever des bannissements
 Privilege_banlist_get_bans	See the bans	Voir les bannissements
 Privilege_board_add_boards	Create boards	Créer des forums
-Privilege_board_add_posts	Reply to threads	Répondre aux discussions
+Privilege_board_add_posts	Reply to threads	Répondre aux fils
 Privilege_board_add_reactions	React to posts	Réagir aux messages
-Privilege_board_add_threads	Start threads	Ouvrir des discussions
+Privilege_board_add_threads	Start threads	Ouvrir des fils
 Privilege_board_delete_all_threads_and_posts	Delete the posts of anyone	Supprimer les messages de tous
 Privilege_board_delete_boards	Delete boards	Supprimer des forums
 Privilege_board_delete_own_threads_and_posts	Delete their own posts	Supprimer ses messages
@@ -502,16 +502,16 @@ Privilege_board_edit_all_threads_and_posts	Change the posts of anyone	Modifier l
 Privilege_board_edit_own_threads_and_posts	Change their own posts	Modifier ses messages
 Privilege_board_get_board_info	See the rights of boards	Voir les droits des forums
 Privilege_board_move_boards	Move boards	Déplacer des forums
-Privilege_board_move_threads	Move threads	Déplacer des discussions
+Privilege_board_move_threads	Move threads	Déplacer des fils
 Privilege_board_read_boards	Read the boards	Lire les forums
 Privilege_board_rename_boards	Rename boards	Renommer des forums
 Privilege_board_search_boards	Search the boards	Chercher dans les forums
 Privilege_board_set_board_info	Change the rights of boards	Changer les droits des forums
 Privilege_chat_add_reactions	React to messages	Réagir aux messages
-Privilege_chat_create_chats	Open private chats	Ouvrir des salons privés
-Privilege_chat_create_public_chats	Create public chats	Créer des salons publics
-Privilege_chat_delete_public_chats	Delete public chats	Supprimer des salons publics
-Privilege_chat_kick_users	Remove people from a chat	Exclure d’un salon
+Privilege_chat_create_chats	Open private chats	Ouvrir des discussions privées
+Privilege_chat_create_public_chats	Create public chats	Créer des chats publics
+Privilege_chat_delete_public_chats	Delete public chats	Supprimer des chats publics
+Privilege_chat_kick_users	Remove people from a chat	Exclure d’une discussion
 Privilege_chat_set_topic	Set the topic	Changer le sujet
 Privilege_events_view_events	See the history of the server	Voir l’historique du serveur
 Privilege_file_access_all_dropboxes	Open all the drop boxes	Ouvrir toutes les boîtes de dépôt
@@ -583,18 +583,18 @@ Act_message_sent	Sent a private message	A envoyé un message privé
 Act_message_broadcasted	Sent an announcement	A envoyé une annonce
 Act_board_got_boards	Opened the boards	A ouvert les forums
 Act_board_got_threads	Opened a board	A ouvert un forum
-Act_board_got_thread	Read a thread	A lu une discussion
+Act_board_got_thread	Read a thread	A lu un fil
 Act_board_added_board	Created a board	A créé un forum
 Act_board_renamed_board	Renamed a board	A renommé un forum
 Act_board_moved_board	Moved a board	A déplacé un forum
 Act_board_deleted_board	Deleted a board	A supprimé un forum
 Act_board_got_board_info	Looked at the rights of a board	A regardé les droits d’un forum
 Act_board_set_board_info	Changed the rights of a board	A changé les droits d’un forum
-Act_board_added_thread	Started a thread	A ouvert une discussion
-Act_board_edited_thread	Changed a thread	A modifié une discussion
-Act_board_moved_thread	Moved a thread	A déplacé une discussion
-Act_board_deleted_thread	Deleted a thread	A supprimé une discussion
-Act_board_added_post	Replied to a thread	A répondu à une discussion
+Act_board_added_thread	Started a thread	A ouvert un fil
+Act_board_edited_thread	Changed a thread	A modifié un fil
+Act_board_moved_thread	Moved a thread	A déplacé un fil
+Act_board_deleted_thread	Deleted a thread	A supprimé un fil
+Act_board_added_post	Replied to a thread	A répondu à un fil
 Act_board_edited_post	Changed a post	A modifié un message
 Act_board_deleted_post	Deleted a post	A supprimé un message
 Act_board_searched	Searched the boards	A cherché dans les forums
@@ -702,14 +702,14 @@ BoardMenu_Move	Move…	Déplacer…
 BoardMenu_Rights	Rights…	Droits…
 BoardMenu_Delete	Delete…	Supprimer…
 Board_DeleteTitle	Delete the board “{0}”?	Supprimer le forum « {0} » ?
-Board_DeleteText	All its threads disappear with it, for everyone. This cannot be undone.	Toutes ses discussions disparaissent avec lui, pour tout le monde. C’est définitif.
+Board_DeleteText	All its threads disappear with it, for everyone. This cannot be undone.	Tous ses fils disparaissent avec lui, pour tout le monde. C’est définitif.
 ThreadMenu_Move	Move to another board…	Déplacer dans un autre forum…
 PlaceDialog.PrimaryButtonText	Move	Déplacer
 PlaceDialog.CloseButtonText	Cancel	Annuler
 PlaceDialog_Title	Move “{0}”	Déplacer « {0} »
 Place_List.Header	To	Vers
-Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Order of the threads	Ordre des discussions
-Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Order of the threads	Ordre des discussions
+Boards_Order.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Order of the threads	Ordre des fils
+Boards_Order.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Order of the threads	Ordre des fils
 Order_LastAnswer	Last answer first	Dernière réponse d’abord
 Order_Newest	Newest first	Les plus récentes d’abord
 Order_Subject	By subject	Par titre
@@ -736,9 +736,9 @@ Messages_Announcements.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.
 Messages_Announcements.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Announcements	Annonces
 Chat_KeptFiles	Attached: {0}	Joint : {0}
 Transcript_Older.Content	Earlier messages	Messages précédents
-Preferences_Chats.Text	Chats	Salons
+Preferences_Chats.Text	Chats	Discussions
 Preferences_Smileys.Header	Turn :) into an emoji	Changer :) en emoji
-Preferences_Keeps.Header	Keep the public chats on this computer	Garder les salons publics sur cet ordinateur
+Preferences_Keeps.Header	Keep the public chats on this computer	Garder les chats publics sur cet ordinateur
 Preferences_KeepsAbout.Text	Encrypted for your Windows account. Those who speak there do not know that you keep it.	Chiffrés pour votre compte Windows. Ceux qui y parlent ne savent pas que vous les gardez.
 Preferences_ForgetChats.Content	Erase what is kept	Effacer ce qui est gardé
 Tracker_Detail	{0} people, {1} files, {2}	{0} personnes, {1} fichiers, {2}
@@ -840,7 +840,7 @@ Files_Transfers.Content	Show the transfers	Voir les transferts
 Preferences_Title	Settings	Réglages
 Preferences_PageYou.Content	You	Vous
 Preferences_PageNotices.Content	Notifications	Notifications
-Preferences_PageChats.Content	Chats	Discussion
+Preferences_PageChats.Content	Chats	Discussions
 Preferences_PageDownloads.Content	Transfers	Transferts
 Preferences_PageAbout.Content	About	À propos
 Preferences_PageAboutTitle.Text	About Wired	À propos de Wired
@@ -856,7 +856,7 @@ Draft_Later.Text	Another address, login or password is used at the next connecti
 File_Tabs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Parts	Parties
 File_TabGeneral.Text	General	Général
 File_TabRights.Text	Rights	Droits
-Thread_New	New thread	Nouveau sujet
+Thread_New	New thread	Nouveau fil
 Thread_Publish	Publish	Publier
 Picture_Save.Content	Save in Downloads	Enregistrer dans Téléchargements
 Tracker_Title	Directories	Annuaires
@@ -865,7 +865,7 @@ Settings_PartServer.Text	Server	Serveur
 Settings_PartTransfers.Text	Transfers	Transferts
 Settings_PartTrackers.Text	Directories	Annuaires
 PrivilegeGroup_basic	Basics	Essentiel
-PrivilegeGroup_chat	Chats	Salons
+PrivilegeGroup_chat	Chats	Discussions
 PrivilegeGroup_files	Files	Fichiers
 PrivilegeGroup_messages	Messages	Messages
 PrivilegeGroup_transfers	Transfers	Transferts
@@ -1026,14 +1026,14 @@ MenuBar_SelectAll	Select All	Tout sélectionner
 Keys_Recall	While writing: what you sent before	En écrivant : ce que vous avez déjà envoyé
 Keys_React	On a message: react	Sur un message : réagir
 Keys_Fold	On a board or a folder: unfold, fold, or go to the next column	Sur un forum ou un dossier : déplier, replier, ou changer de colonne
-SmartBoard_WordsAbout.Text	Looks in the subject and in every post of a thread. Several words: all of them, in any order.	Cherche dans le titre et dans tous les messages d’un sujet. Plusieurs mots : tous, dans n’importe quel ordre.
+SmartBoard_WordsAbout.Text	Looks in the subject and in every post of a thread. Several words: all of them, in any order.	Cherche dans le titre et dans tous les messages d’un fil. Plusieurs mots : tous, dans n’importe quel ordre.
 SmartBoard_Refine.Text	To narrow it down	Pour préciser
-SmartBoard_OneReadWords	No unread thread contains “{0}”. One that contains it is read.	Aucun sujet non lu ne contient « {0} ». Un sujet qui le contient est lu.
-SmartBoard_ReadWords	No unread thread contains “{0}”. {1} threads that contain it are read.	Aucun sujet non lu ne contient « {0} ». {1} sujets qui le contiennent sont lus.
-SmartBoard_OneReadAll	No unread thread fits: {0}. One that fits is read.	Aucun sujet non lu ne correspond : {0}. Un sujet qui correspond est lu.
-SmartBoard_ReadAll	No unread thread fits: {0}. {1} that fit are read.	Aucun sujet non lu ne correspond : {0}. {1} qui correspondent sont lus.
-SmartBoard_NoneWords	No thread of this server contains “{0}”.	Aucun sujet de ce serveur ne contient « {0} ».
-SmartBoard_NoneAll	No thread of this server fits: {0}.	Aucun sujet de ce serveur ne correspond : {0}.
+SmartBoard_OneReadWords	No unread thread contains “{0}”. One that contains it is read.	Aucun fil non lu ne contient « {0} ». Un fil qui le contient est lu.
+SmartBoard_ReadWords	No unread thread contains “{0}”. {1} threads that contain it are read.	Aucun fil non lu ne contient « {0} ». {1} fils qui le contiennent sont lus.
+SmartBoard_OneReadAll	No unread thread fits: {0}. One that fits is read.	Aucun fil non lu ne correspond : {0}. Un fil qui correspond est lu.
+SmartBoard_ReadAll	No unread thread fits: {0}. {1} that fit are read.	Aucun fil non lu ne correspond : {0}. {1} qui correspondent sont lus.
+SmartBoard_NoneWords	No thread of this server contains “{0}”.	Aucun fil de ce serveur ne contient « {0} ».
+SmartBoard_NoneAll	No thread of this server fits: {0}.	Aucun fil de ce serveur ne correspond : {0}.
 SmartBoard_ShowRead	Show read ones too	Montrer aussi les lus
 SmartBoard_SaysWords	contains “{0}”	contient « {0} »
 SmartBoard_SaysSubject	subject: {0}	titre : {0}
@@ -1239,17 +1239,17 @@ Happening_Private	Private message	Message privé
 Happening_Mentioned	Mentioned in a chat	Mention dans une discussion
 Happening_MentionedOnBoard	Mentioned on a board	Mention sur un forum
 Happening_Watched	Message that holds a word I watch	Message qui contient un mot surveillé
-Happening_Invited	Invitation to a private chat	Invitation à un salon privé
+Happening_Invited	Invitation to a private chat	Invitation à une discussion privée
 Happening_Announced	Announcement	Annonce
-Happening_ChatSaid	Any message in a chat	Tout message d’un salon
-Happening_ChatReacted	Reaction in a chat	Réaction dans un salon
-Happening_Posted	New thread or answer in the boards	Nouveau sujet ou réponse dans les forums
+Happening_ChatSaid	Any message in a chat	Tout message d’une discussion
+Happening_ChatReacted	Reaction in a chat	Réaction dans une discussion
+Happening_Posted	New thread or answer in the boards	Nouveau fil ou réponse dans les forums
 Happening_PostReacted	Reaction in the boards	Réaction dans les forums
 Happening_TransferDone	Transfer over	Transfert terminé
 Happening_TransferStarted	Transfer begun	Transfert commencé
 Happening_ServerLost	Server lost	Serveur coupé
 Happening_ServerOnline	Server connected	Serveur connecté
-Happening_Fault	Error, or removed from a chat	Erreur, ou exclusion d’un salon
+Happening_Fault	Error, or removed from a chat	Erreur, ou exclusion d’une discussion
 Happening_Arrived	Someone arrives	Quelqu’un arrive
 Happening_Left	Someone leaves	Quelqu’un part
 Happening_Renamed	Someone changes their name	Quelqu’un change de nom
@@ -1316,14 +1316,14 @@ Drop_Before	Put here	Mettre ici
 Thread_Keep.Text	Files with this post	Fichiers de ce message
 Chat_AtStartItem.Text	Join when connecting	Rejoindre à la connexion
 Archive_Title	History of the chats	Historique des discussions
-Archive_Where.Header	Chat	Salon
-Archive_Search.PlaceholderText	Search in this chat	Chercher dans ce salon
-Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in this chat	Chercher dans ce salon
+Archive_Where.Header	Chat	Discussion
+Archive_Search.PlaceholderText	Search in this chat	Chercher dans cette discussion
+Archive_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Search in this chat	Chercher dans cette discussion
 Archive_Days.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Days	Jours
 Archive_Lines.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	What was said	Ce qui a été dit
 Archive_Looking	Reading what was kept…	Lecture de ce qui a été gardé…
-Archive_NotFound	No day of this chat contains “{0}”.	Aucun jour de ce salon ne contient « {0} ».
-Archive_None	Nothing was kept of this chat yet.	Rien n’a encore été gardé de ce salon.
+Archive_NotFound	No day of this chat contains “{0}”.	Aucun jour de cette discussion ne contient « {0} ».
+Archive_None	Nothing was kept of this chat yet.	Rien n’a encore été gardé de cette discussion.
 Archive_NotKept	The chats are not kept on this computer. The settings can change that, page “Chats”.	Les discussions ne sont pas gardées sur cet ordinateur. Cela se change dans les réglages, page « Discussions ».
 ChatMenu_History	History…	Historique…
 Reason_files_not_changed	The text is changed, not its files: this server is older than 3.0 beta 28, and cannot do it.	Le texte est modifié, pas ses fichiers : ce serveur est antérieur à la 3.0 bêta 28, et ne sait pas le faire.
@@ -1332,7 +1332,7 @@ Picture_Player	Player	Lecteur
 Transfers_GiveUp	Give it up? What has come so far is thrown away.	Abandonner ? Ce qui est déjà arrivé est jeté.
 Transfers_GiveUpMany	Give up {0} transfers? What has come so far is thrown away.	Abandonner {0} transferts ? Ce qui est déjà arrivé est jeté.
 Transfers_GiveUpButton	Give up	Abandonner
-HitMenu_Open	Show it in its thread	Voir dans son sujet
+HitMenu_Open	Show it in its thread	Voir dans son fil
 Server_Apart	in its own window	dans sa fenêtre
 Menu_Apart.Text	Open in its own window	Ouvrir dans sa fenêtre
 Menu_Back.Text	Back to the main window	Remettre dans la fenêtre principale
@@ -1443,12 +1443,12 @@ PrivilegeHelp_user_disconnect_users	Closes the connection of someone, who can co
 PrivilegeHelp_user_ban_users	Disconnects someone and refuses their address for a while or for good.	Déconnecte quelqu’un et refuse son adresse pour un temps ou pour toujours.
 PrivilegeHelp_user_cannot_be_disconnected	Nobody can disconnect, kick or ban this account: keep it for administrators.	Personne ne peut déconnecter, exclure ou bannir ce compte : à garder aux administrateurs.
 PrivilegeHelp_user_get_users	Opens the monitor: who is connected, from where, and what they are doing.	Ouvre le moniteur : qui est connecté, d’où, et ce qu’il fait.
-PrivilegeHelp_chat_kick_users	Makes someone leave the public chat; they stay connected.	Fait quitter le salon public à quelqu’un, qui reste connecté.
-PrivilegeHelp_chat_set_topic	Changes the topic shown at the top of a chat.	Change le sujet affiché en haut d’un salon.
-PrivilegeHelp_chat_create_chats	Invites people to a chat that only they can see.	Invite des personnes dans un salon que seules elles voient.
-PrivilegeHelp_chat_create_public_chats	Adds a chat that everyone can join.	Ajoute un salon que tout le monde peut rejoindre.
-PrivilegeHelp_chat_delete_public_chats	Removes a public chat and what was said in it.	Supprime un salon public et ce qui s’y est dit.
-PrivilegeHelp_chat_add_reactions	Adds an emoji under a message of a chat.	Ajoute un emoji sous un message d’un salon.
+PrivilegeHelp_chat_kick_users	Makes someone leave the public chat; they stay connected.	Fait quitter le chat public à quelqu’un, qui reste connecté.
+PrivilegeHelp_chat_set_topic	Changes the topic shown at the top of a chat.	Change le sujet affiché en haut d’une discussion.
+PrivilegeHelp_chat_create_chats	Invites people to a chat that only they can see.	Invite des personnes dans une discussion que seules elles voient.
+PrivilegeHelp_chat_create_public_chats	Adds a chat that everyone can join.	Ajoute un chat public que tout le monde peut rejoindre.
+PrivilegeHelp_chat_delete_public_chats	Removes a public chat and what was said in it.	Supprime un chat public et ce qui s’y est dit.
+PrivilegeHelp_chat_add_reactions	Adds an emoji under a message of a chat.	Ajoute un emoji sous un message d’une discussion.
 PrivilegeHelp_message_send_messages	Writes to one person at a time.	Écrit à une personne à la fois.
 PrivilegeHelp_message_send_offline_messages	Writes to an account that is not connected; it reads them when it comes back.	Écrit à un compte qui n’est pas connecté ; il les lit à son retour.
 PrivilegeHelp_user_list_offline_users	Lists the accounts that are not connected, to write to them.	Liste les comptes qui ne sont pas connectés, pour leur écrire.
@@ -1580,7 +1580,7 @@ Dashboard_Open_Settings	Show settings	Voir les réglages
 Dashboard_Open_Dashboard	Dashboard	Tableau de bord
 Chat_ActionMenu	Chat…	Discuter…
 Chat_CopyLink	Copy Link	Copier le lien
-Chat_AboutThread	Chat About This Thread	Discuter de ce thread
+Chat_AboutThread	Chat About This Thread	Discuter de ce fil
 Chat_AboutPost	Chat About This Post	Discuter de ce post
 Chat_AboutFile	Chat About This File	Discuter de ce fichier
 Chat_AboutFolder	Chat About This Folder	Discuter de ce dossier
@@ -1605,11 +1605,11 @@ Boards_ChatPost.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Ch
 Boards_ChatPost.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Talk about this post in a chat or a private message	Discuter de ce post dans un chat ou par message privé
 Files_Chat.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Chat	Discuter
 Files_Chat.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Chat	Discuter
-Card_Thread	Thread	Thread
-Card_ThreadBy	Thread by {0} · {1}	Thread de {0} · {1}
+Card_Thread	Thread	Fil
+Card_ThreadBy	Thread by {0} · {1}	Fil de {0} · {1}
 Card_PostBy	Post by {0} · {1}	Post de {0} · {1}
 Card_ShowInFiles	Show in Files	Afficher dans Fichiers
-Card_OpenThread	Open Thread	Ouvrir le thread
+Card_OpenThread	Open Thread	Ouvrir le fil
 Card_OpenPost	Open Post	Ouvrir le post
 Card_NotAvailable	Content Not Available	Contenu non accessible
 Card_NotAllowedFile	You are not allowed to see this file.	Vous n’avez pas le droit de voir ce fichier.
@@ -1623,7 +1623,7 @@ Search_Title	Search Everywhere	Rechercher partout
 Search_Placeholder	Search chats, messages, boards, files, people…	Chercher dans les discussions, messages, forums, fichiers, personnes…
 Search_Servers	Servers	Serveurs
 Search_People	People	Personnes
-Search_Chats	Chat	Discussion
+Search_Chats	Chat	Discussions
 Search_Messages	Messages	Messages
 Search_Boards	Boards	Forums
 Search_Files	Files	Fichiers
@@ -1645,10 +1645,10 @@ Search_ActMessage	Send a message	Envoyer un message
 Search_ActShowInChat	Show in the chat	Afficher dans la discussion
 Search_ActHistory	Chat history	Historique des discussions
 Search_ActShowMessage	Show the message	Afficher le message
-Search_ActOpenThread	Open the thread	Ouvrir le sujet
+Search_ActOpenThread	Open the thread	Ouvrir le fil
 Search_ActOpenPost	Open the post	Ouvrir le post
 Search_ActShowInFiles	Show in Files	Afficher dans Fichiers
-Search_ActPrivateChat	Private chat	Salon privé
+Search_ActPrivateChat	Private chat	Discussion privée
 Search_ActChatAbout	Chat…	Discuter…
 Search_ActDownload	Download	Télécharger
 Search_FactAddress	Address	Adresse
@@ -1661,8 +1661,8 @@ Search_Yes	Yes	Oui
 Search_FactTopic	Topic	Sujet
 Search_FactPeople	People	Personnes
 Search_FactKind	Kind	Type
-Search_PrivateChat	Private chat	Salon privé
-Search_PublicChat	Public chat	Salon public
+Search_PrivateChat	Private chat	Discussion privée
+Search_PublicChat	Public chat	Chat public
 Search_FactMessages	Messages	Messages
 Search_Last	Last message	Dernier message
 Search_FactPath	Path	Chemin
