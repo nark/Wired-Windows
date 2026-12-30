@@ -37,6 +37,7 @@ internal static class Program
         if (arguments is ["live4", var with, var through, var inside, var terms]) return new LiveTrial(with, uint.Parse(through, null), inside, terms).RunNews();
         if (arguments is ["live5", var across, var passage, var hold, var letters, var what]) return new LiveTrial(across, uint.Parse(passage, null), hold, letters).RunUploads(what);
         if (arguments is ["live6", var near, var first, var second, var data6, var spec6]) return new LiveTrial(near, uint.Parse(first, null), data6, spec6).RunLinks(uint.Parse(second, null));
+        if (arguments is ["live7", var beside, var entry, var data7, var spec7]) return new LiveTrial(beside, uint.Parse(entry, null), data7, spec7).RunOlder();
         if (arguments is ["mentions", var table, var data, var told]) return LiveTrial.RunTable(table, data, told);
         int passed = 0, failed = 0, skipped = 0;
         var tests = from type in typeof(Program).Assembly.GetTypes()

@@ -6,6 +6,7 @@ namespace Wired.Tests;
 /// <summary>
 /// "live6 host port other-port folder specification": two real servers are linked, a board is shared, read, cut, hidden and unlinked.
 /// Made for deux-serveurs.sh: "The Workshop" at the first port, "Garden Exchange" at the other, both new.
+/// Between "@@ stop workshop" and "@@ start workshop", the launcher adds 230 threads to "Tools" and writes "Changed while away" in the reply of "Which drill for oak?".
 /// </summary>
 internal sealed partial class LiveTrial
 {
@@ -27,6 +28,9 @@ internal sealed partial class LiveTrial
         static LinkedServersModel Links(ServerModel server) => server.Administration.Links;
         Say(workshop.Wait(server => Links(server).IsAllowed) && !guest.Thread.Ask(() => Links(guest.Server).IsAllowed), "the administrator has the linked servers, the guest has not");
         Say(!workshop.Thread.Ask(() => workshop.Server.Boards.CanShare(workshop.Server.Boards.Boards.First(board => board.Path == "Tools"))), "without a link, nothing to share with");
+
+        TryNames(workshop);
+        TryGroups(workshop);
 
         // An invitation, cancelled, then one that serves
         InviteDraft Invite(string address)
@@ -202,9 +206,13 @@ internal sealed partial class LiveTrial
         Say(garden.Wait(server => server.Messages.All.Any(talk => talk.Transcript.Lines.Any(line => line.Text.Contains("An essay é", StringComparison.Ordinal)))), "and the administrator has it as a private message");
 
         TryChats(workshop, garden, guest, Refused);
+        TryChatComesAndGoes(workshop, garden, Refused);
         TryFolders(workshop, garden, guest, Refused);
+        TryManyPreviews(garden);
+        TryAltered(workshop, garden, Refused);
 
         // Cut, and back
+        Open(garden, "/Tools", "Which drill");
         FetchLarge(garden);
         Console.WriteLine("@@ stop workshop");
         Say(garden.Wait(server => Links(server).All[0].IsApart && server.Boards.Boards.Where(board => board.IsShared).All(board => board.IsAway), 90), $"the other server stops: {garden.Thread.Ask(() => $"{Links(garden.Server).All[0].StateText}; {garden.Server.Boards.SourceText}")}");
@@ -216,6 +224,7 @@ internal sealed partial class LiveTrial
         Console.WriteLine("@@ start workshop");
         Say(garden.Wait(server => Links(server).All[0].IsLinked && server.Boards.Boards.Where(board => board.IsShared).All(board => !board.IsAway), 330), "it comes back by itself");
         Say(garden.Wait(server => Has(server, "/Tools/Lathes")), "with its boards");
+        TryManyChanges(garden);
         TryChatsBack(workshop, garden);
         TryFoldersBack(workshop, garden, Refused);
         garden.Do(server => server.Boards.SendReply.Execute(null));
@@ -223,12 +232,14 @@ internal sealed partial class LiveTrial
         Say(workshop.Wait(server => server.IsOnline && Links(server).All is [{ IsLinked: true }], 90), "the inviter is connected again");
         lock (news) Say(news.Count == 1, "and is told nothing more");
 
-        // The other way: offered, then shown
+        // The other way: shown at once too, then hidden and offered
         ShareDraft? back = null;
         garden.Do(server => server.Boards.Share(server.Boards.Boards.First(board => board.Path == "Seeds"), (found, problem) => { back = found; Refused(problem); }));
         garden.Wait(_ => back is not null);
         garden.Do(_ => { back!.Choices[0].IsChosen = true; back.Save(Refused); });
-        Say(workshop.Wait(server => Links(server).Offers.Count == 1), $"offered: {workshop.Thread.Ask(() => Links(workshop.Server).Offers.FirstOrDefault()?.OfferText)}");
+        Say(workshop.Wait(server => Has(server, "/Seeds") && Links(server).Offers.Count == 0), "shown at once");
+        workshop.Do(server => Links(server).Hide(Links(server).All[0], Refused));
+        Say(workshop.Wait(server => Links(server).Offers.Count == 1 && !Has(server, "/Seeds")), $"hidden, and offered: {workshop.Thread.Ask(() => Links(workshop.Server).Offers.FirstOrDefault()?.OfferText)}");
         workshop.Do(server => { if (Links(server).Offers.FirstOrDefault() is { } offer) Links(server).Show(offer, Refused); });
         Say(workshop.Wait(server => Has(server, "/Seeds") && Links(server).Offers.Count == 0), "shown");
 
