@@ -47,7 +47,7 @@ extension Session {
     /// those known to have another account are left out.
     private func candidates(for conversation: Conversation) -> [WirePerson] {
         chats.everyone.values.filter { person in
-            guard person.id != userID, person.nick == conversation.nick else { return false }
+            guard person.id != userID, person.author == nil, person.nick == conversation.nick else { return false }
             guard let login = conversation.login, let known = conversations.logins[person.id] else { return true }
             return same(known, login)
         }.sorted { $0.id < $1.id }
@@ -55,7 +55,7 @@ extension Session {
 
     /// The number, in this session, of the person a conversation is with.
     private func connectedUser(of conversation: Conversation) -> UInt32? {
-        if let id = conversation.userID, id != userID, chats.person(id) != nil { return id }
+        if let id = conversation.userID, id != userID, let person = chats.person(id), person.author == nil { return id }
         let candidates = candidates(for: conversation)
         // A conversation linked to an account must not go to someone who took the same nick: only
         // the account counts, once the server told it.
@@ -178,7 +178,8 @@ extension Session {
     }
 
     func openConversation(with user: UInt32, request: UInt64) {
-        guard user != userID, let person = chats.person(user) else { return finish(request, .init(code: "user_not_found")) }
+        // Those of a linked server cannot be written to.
+        guard user != userID, let person = chats.person(user), person.author == nil else { return finish(request, .init(code: "user_not_found")) }
         learnAccount(of: user) { [weak self] in
             guard let self else { return }
             guard self.state == .online else { return self.finish(request, .notConnected) }
@@ -273,7 +274,7 @@ extension Session {
     private func leave(_ text: String, for login: String, nick: String, conversation id: String, request: UInt64) {
         let takesCopies = serverKnows("wired.message.send_offline_copies")
         // An older server would show the encrypted text to someone connected.
-        if !takesCopies, chats.everyone.values.contains(where: { $0.nick == nick && $0.id != userID }) {
+        if !takesCopies, chats.everyone.values.contains(where: { $0.nick == nick && $0.author == nil && $0.id != userID }) {
             return finish(request, .init(code: "seems_connected"))
         }
         var devices: [OfflineCrypto.Device] = []

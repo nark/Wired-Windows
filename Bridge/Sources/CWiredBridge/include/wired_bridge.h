@@ -33,7 +33,7 @@ extern "C" {
 #endif
 
 #define WIRED_BRIDGE_VERSION_MAJOR 2
-#define WIRED_BRIDGE_VERSION_MINOR 14
+#define WIRED_BRIDGE_VERSION_MINOR 15
 
 #if defined(_WIN32)
 #define WIRED_CALL __cdecl

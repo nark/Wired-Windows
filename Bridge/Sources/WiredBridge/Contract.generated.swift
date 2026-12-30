@@ -40,6 +40,7 @@ struct WirePerson: Codable, Equatable {
     var idle: Bool
     var color: UInt32
     var icon: String?
+    var author: String?
 }
 
 struct WireChat: Codable, Equatable {
@@ -50,6 +51,10 @@ struct WireChat: Codable, Equatable {
     var gone: Bool
     var problem: String?
     var privateChat: Bool?
+    var origin: String?
+    var available: Bool?
+    var writable: Bool?
+    var sharedWith: [String]?
 }
 
 struct WireReaction: Codable, Equatable {
@@ -245,6 +250,8 @@ struct WireLinkedServer: Codable, Equatable {
     var created: Int64
     var sharedBoards: [String]?
     var offeredBoards: [String]?
+    var sharedChats: [String]?
+    var offeredChats: [String]?
 }
 
 struct WireServerInvitation: Codable, Equatable {
@@ -357,6 +364,7 @@ struct ChatTopicChangedEvent: BridgeEvent, Decodable, Equatable {
     var nick: String
     var text: String
     var time: Int64
+    var author: String?
 }
 
 struct ChatMessageEvent: BridgeEvent, Decodable, Equatable {
@@ -435,6 +443,7 @@ struct PersonDetailsEvent: BridgeEvent, Decodable, Equatable {
     var cipher: String
     var loginTime: Int64?
     var idleTime: Int64?
+    var author: String?
 }
 
 struct ConversationEvent: BridgeEvent, Decodable, Equatable {
@@ -681,6 +690,13 @@ struct LinksInvitedEvent: BridgeEvent, Decodable, Equatable {
 struct BoardSharesEvent: BridgeEvent, Decodable, Equatable {
     static let name = "board.shares"
     var path: String
+    var links: [String]
+    var writable: Bool?
+}
+
+struct ChatSharesEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "chat.shares"
+    var chat: UInt32
     var links: [String]
     var writable: Bool?
 }
@@ -1139,6 +1155,10 @@ struct LinksShowCommand: Codable, Equatable {
     var link: String
 }
 
+struct LinksHideCommand: Codable, Equatable {
+    var link: String
+}
+
 struct LinksUnlinkCommand: Codable, Equatable {
     var link: String
 }
@@ -1149,6 +1169,16 @@ struct BoardSharesCommand: Codable, Equatable {
 
 struct BoardShareCommand: Codable, Equatable {
     var path: String
+    var links: [String]
+    var writable: Bool?
+}
+
+struct ChatSharesCommand: Codable, Equatable {
+    var chat: UInt32
+}
+
+struct ChatShareCommand: Codable, Equatable {
+    var chat: UInt32
     var links: [String]
     var writable: Bool?
 }
@@ -1270,9 +1300,12 @@ enum BridgeCommand: Equatable {
     case linksCancel(LinksCancelCommand)
     case linksAccept(LinksAcceptCommand)
     case linksShow(LinksShowCommand)
+    case linksHide(LinksHideCommand)
     case linksUnlink(LinksUnlinkCommand)
     case boardShares(BoardSharesCommand)
     case boardShare(BoardShareCommand)
+    case chatShares(ChatSharesCommand)
+    case chatShare(ChatShareCommand)
     case filesMove(FilesMoveCommand)
     case filesDelete(FilesDeleteCommand)
     case transferDownload(TransferDownloadCommand)
@@ -1372,9 +1405,12 @@ enum BridgeCommand: Equatable {
         case "links.cancel": self = .linksCancel(try decoder.decode(LinksCancelCommand.self, from: json))
         case "links.accept": self = .linksAccept(try decoder.decode(LinksAcceptCommand.self, from: json))
         case "links.show": self = .linksShow(try decoder.decode(LinksShowCommand.self, from: json))
+        case "links.hide": self = .linksHide(try decoder.decode(LinksHideCommand.self, from: json))
         case "links.unlink": self = .linksUnlink(try decoder.decode(LinksUnlinkCommand.self, from: json))
         case "board.shares": self = .boardShares(try decoder.decode(BoardSharesCommand.self, from: json))
         case "board.share": self = .boardShare(try decoder.decode(BoardShareCommand.self, from: json))
+        case "chat.shares": self = .chatShares(try decoder.decode(ChatSharesCommand.self, from: json))
+        case "chat.share": self = .chatShare(try decoder.decode(ChatShareCommand.self, from: json))
         case "files.move": self = .filesMove(try decoder.decode(FilesMoveCommand.self, from: json))
         case "files.delete": self = .filesDelete(try decoder.decode(FilesDeleteCommand.self, from: json))
         case "transfer.download": self = .transferDownload(try decoder.decode(TransferDownloadCommand.self, from: json))

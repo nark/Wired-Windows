@@ -12,6 +12,12 @@ final class Chats {
         /// Only those who were invited are in it, and it ends with their connection.
         var isPrivate = false
         var problem: String?
+        /// The linked server it comes from.
+        var origin: String?
+        var isAvailable = true
+        var isWritable = true
+        /// The linked servers it can be read on too.
+        var sharedWith: [String]?
         var people: [UInt32: WirePerson] = [:]
     }
 
@@ -46,7 +52,8 @@ final class Chats {
 
     var wire: [WireChat] {
         order.compactMap { id in
-            byID[id].map { WireChat(id: id, name: $0.name, joined: $0.isJoined, joining: $0.isJoining, gone: $0.isGone, problem: $0.problem, privateChat: $0.isPrivate ? true : nil) }
+            byID[id].map { WireChat(id: id, name: $0.name, joined: $0.isJoined, joining: $0.isJoining, gone: $0.isGone, problem: $0.problem, privateChat: $0.isPrivate ? true : nil,
+                                         origin: $0.origin, available: $0.origin == nil ? nil : $0.isAvailable, writable: $0.origin == nil ? nil : $0.isWritable, sharedWith: $0.sharedWith) }
         }
     }
 }
@@ -87,6 +94,11 @@ extension Session {
         chats.byID[id]?.isGone = false
         // The number of a private chat that is over: a server that starts again counts from the beginning.
         chats.byID[id]?.isPrivate = false
+        let origin = Self.server(message, "wired.federation.origin")
+        chats.byID[id]?.origin = origin
+        chats.byID[id]?.isAvailable = origin == nil || message.bool(forField: "wired.federation.available") ?? true
+        chats.byID[id]?.isWritable = origin == nil || message.bool(forField: "wired.chat.writable") ?? false
+        chats.byID[id]?.sharedWith = message.stringList(forField: "wired.federation.shared_with").map { $0.prefix(100).map { Clean.line($0) } }.flatMap { $0.isEmpty ? nil : $0 }
         chats.listed.insert(id)
     }
 
@@ -95,11 +107,22 @@ extension Session {
             chats.byID[id]?.isGone = true
             chats.toJoinAgain.remove(id)
         }
-        chats.joinQueue = chats.order.filter { chats.listed.contains($0) && ($0 == Chats.main || chats.toJoinAgain.contains($0)) }
+        chats.joinQueue = chats.order.filter { id in
+            guard let chat = chats.byID[id], chats.listed.contains(id), !chat.isJoined, !chat.isJoining else { return false }
+            // That of a server which is away waits for it.
+            return id == Chats.main || chat.isAvailable && chats.toJoinAgain.contains(id)
+        }
             .sorted { $0 == Chats.main && $1 != Chats.main }
         for id in chats.joinQueue { chats.byID[id]?.isJoining = true }
         tellChats()
         joinNext()
+    }
+
+    /// Back in it as soon as its server is, after a cut on this side too.
+    private func joinIfBack(_ id: UInt32) {
+        guard chats.toJoinAgain.contains(id), let chat = chats.byID[id], chat.origin != nil, chat.isAvailable, !chat.isJoined, !chat.isJoining else { return }
+        chats.byID[id]?.isJoining = true
+        join(id, request: nil)
     }
 
     /// One after the other: on a slow link, the first is there at once.
@@ -127,7 +150,8 @@ extension Session {
             self.chats.byID[id]?.isJoining = false
             // Not asked for want of a connection: still to be joined, by the next one.
             guard failure?.code != Failure.notConnected.code else { return }
-            self.chats.toJoinAgain.remove(id)
+            // Its server went meanwhile: it is waited for.
+            if failure?.code != "link_unreachable" { self.chats.toJoinAgain.remove(id) }
             if let failure {
                 self.chats.byID[id]?.problem = failure.code
             } else {
@@ -315,7 +339,7 @@ extension Session {
                           status: Clean.line(message.string(forField: "wired.user.status"), Bounds.status),
                           idle: message.bool(forField: "wired.user.idle") ?? false,
                           color: message.enumeration(forField: "wired.account.color") ?? 0,
-                          icon: iconName(message.data(forField: "wired.user.icon")))
+                          icon: iconName(message.data(forField: "wired.user.icon")), author: Self.server(message, "wired.federation.author"))
     }
 
     static func attachments(_ message: P7Message) -> [WireAttachment] {
@@ -334,8 +358,9 @@ extension Session {
     func receiveChat(_ name: String, _ message: P7Message) {
         let id = message.uint32(forField: "wired.chat.id") ?? 0
         switch name {
-        case "wired.chat.public_chat_created", "wired.chat.chat_list":
+        case "wired.chat.public_chat_created", "wired.chat.chat_list", "wired.chat.public_chat_changed":
             addChat(message)
+            joinIfBack(id)
             tellChats()
         case "wired.chat.invitation":
             guard let user = message.uint32(forField: "wired.user.id"), user != userID, id != Chats.main, chats.byID[id].map({ $0.isPrivate && $0.isGone }) ?? true,
@@ -366,7 +391,8 @@ extension Session {
         case "wired.chat.topic":
             emit(ChatTopicChangedEvent(chat: id, nick: Clean.line(message.string(forField: "wired.user.nick")),
                                        text: Clean.text(message.string(forField: "wired.chat.topic.topic"), Bounds.path),
-                                       time: (message.date(forField: "wired.chat.topic.time") ?? Date()).milliseconds))
+                                       time: (message.date(forField: "wired.chat.topic.time") ?? Date()).milliseconds,
+                                       author: Self.server(message, "wired.federation.author")))
         case "wired.chat.user_join":
             guard chats.byID[id]?.isJoined == true, chats.byID[id]!.people.count < Bounds.peoplePerChat,
                   let person = person(from: message) else { return }
@@ -392,7 +418,7 @@ extension Session {
             guard let user = message.uint32(forField: "wired.user.disconnected_id") else { return }
             let how = name == "wired.chat.user_kick" ? "kicked" : name == "wired.chat.user_ban" ? "banned" : "disconnected"
             // Coming back by oneself after that would be ignoring the one who decided it.
-            if user == userID, how != "kicked" { endReason = how == "banned" ? "banned" : "disconnected_by_server" }
+            if user == userID, how != "kicked", chats.byID[id]?.origin == nil { endReason = how == "banned" ? "banned" : "disconnected_by_server" }
             gone(user, from: id, how, message)
         default:
             break
@@ -413,13 +439,13 @@ extension Session {
 
     private func gone(_ user: UInt32, from chat: UInt32, _ change: String, _ message: P7Message) {
         guard let person = chats.byID[chat]?.people.removeValue(forKey: user) else { return }
-        let by = change == "left" ? nil : message.uint32(forField: "wired.user.id").flatMap { chats.person($0)?.nick }
+        let by = change == "left" ? nil : message.uint32(forField: "wired.user.id").flatMap { chats.person($0) }.map { person in person.author.map { "\(person.nick) · \($0)" } ?? person.nick }
         tellPerson(chat: chat, change, person, by: by, reason: message.string(forField: "wired.user.disconnect_message").map { Clean.text($0, Bounds.status) })
         if user == userID { outOfChat(chat, isByChoice: false) } else { updatePresences(nick: person.nick) }
     }
 
     private func tellPerson(chat: UInt32, _ change: String, _ person: WirePerson, by: String? = nil, reason: String? = nil) {
-        let isFormerSelf = person.id != userID && person.nick == account.nick && chats.formerSelves.contains(person.id)
+        let isFormerSelf = person.id != userID && person.author == nil && person.nick == account.nick && chats.formerSelves.contains(person.id)
         emit(ChatPersonEvent(chat: chat, change: change, person: person, formerSelf: isFormerSelf, by: by, reason: reason))
     }
 
@@ -430,14 +456,15 @@ extension Session {
             guard message.name == "wired.user.info" else { return .notMine }
             func line(_ field: String) -> String { Clean.line(message.string(forField: field)) }
             func together(_ fields: String...) -> String { fields.map(line).filter { !$0.isEmpty }.joined(separator: " ") }
-            self?.conversations.logins[user] = Conversation.identifying(line("wired.user.login")) ?? ""
+            let author = Self.server(message, "wired.federation.author")
+            self?.conversations.logins[user] = author == nil ? Conversation.identifying(line("wired.user.login")) ?? "" : ""
             self?.emit(PersonDetailsEvent(
                 user: user, nick: line("wired.user.nick"), status: line("wired.user.status"), login: line("wired.user.login"),
                 address: line("wired.user.ip"), host: line("wired.user.host"),
                 application: together("wired.info.application.name", "wired.info.application.version"),
                 system: together("wired.info.os.name", "wired.info.os.version", "wired.info.arch"), cipher: line("wired.user.cipher.name"),
                 loginTime: message.date(forField: "wired.user.login_time")?.milliseconds,
-                idleTime: message.date(forField: "wired.user.idle_time")?.milliseconds))
+                idleTime: message.date(forField: "wired.user.idle_time")?.milliseconds, author: author))
             return .finished
         })
     }

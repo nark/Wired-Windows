@@ -228,6 +228,111 @@ final class LinkedServersTests: BridgeTestCase {
         return try bridge.wait(session, "thread.posts", after: before).list("posts")
     }
 
+    // MARK: Chats
+
+    private func chat(_ session: UInt64, _ isWanted: ([String: Any]) -> Bool) -> [String: Any]? {
+        (bridge.all(session, "chats").last?.list("chats") ?? []).first(where: isWanted)
+    }
+
+    /// Two people in one chat, each on their server: who is who, what they may do, and a cut.
+    func testAPublicChatOfAnotherServer() throws {
+        try begin()
+        let invited = try invite()
+        XCTAssertNil(try bridge.outcome(lea, "links.accept", ["code": invited.text("code"), "address": "127.0.0.1:\(garden.port)"], timeout: 60))
+        let link = try XCTUnwrap(try links(paul).list("links").first?["id"])
+        XCTAssertNil(try bridge.outcome(paul, "chat.create", ["name": "Bench talk"]))
+        XCTAssertTrue(eventually(10) { self.chat(self.paul) { $0["name"] as? String == "Bench talk" } != nil })
+        let here = try XCTUnwrap(chat(paul) { $0["name"] as? String == "Bench talk" }?["id"] as? NSNumber)
+        XCTAssertNil(try bridge.outcome(paul, "chat.join", ["chat": here]))
+
+        var before = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "chat.shares", ["chat": here]))
+        let proposed = try bridge.wait(paul, "chat.shares", after: before)
+        XCTAssertEqual(proposed.json["links"] as? [String], [])
+        XCTAssertEqual(proposed.json["writable"] as? Bool, true)
+        XCTAssertNil(try bridge.outcome(paul, "chat.share", ["chat": here, "links": [link], "writable": true]))
+        XCTAssertTrue(eventually(20) { self.chat(self.lea) { $0["origin"] != nil } != nil && self.chat(self.paul) { $0["sharedWith"] != nil } != nil })
+        let shared = try XCTUnwrap(chat(lea) { $0["origin"] != nil }), there = try XCTUnwrap(shared["id"] as? NSNumber)
+        XCTAssertEqual(shared["origin"] as? String, "Bridge Trial")
+        XCTAssertEqual(shared["name"] as? String, "Bench talk")
+        XCTAssertEqual([shared["available"] as? Bool, shared["writable"] as? Bool], [true, true])
+        XCTAssertEqual(try links(paul).list("links").first?["sharedChats"] as? [String], ["Bench talk"])
+
+        // Who is in it, and from where.
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "chat.join", ["chat": there]))
+        let people = try bridge.wait(lea, "chat.people", after: before).list("people")
+        let theirs = try XCTUnwrap(people.first { $0["nick"] as? String == "Paul" })
+        XCTAssertEqual(theirs["author"] as? String, "Bridge Trial")
+        XCTAssertNil(people.first { $0["nick"] as? String == "Lea" }?["author"])
+        let visitor = try XCTUnwrap(try bridge.wait(paul, "chat.person", after: before).json["person"] as? [String: Any])
+        XCTAssertEqual(visitor["nick"] as? String, "Lea")
+        XCTAssertNotNil(visitor["author"])
+
+        // Said on one, heard on both.
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "chat.say", ["chat": there, "text": "Hello é"]))
+        let heard = try bridge.wait(paul, "chat.message", after: before)
+        XCTAssertEqual(heard.text("text"), "Hello é")
+        XCTAssertNotNil((heard.json["person"] as? [String: Any])?["author"])
+        XCTAssertEqual(try bridge.wait(lea, "chat.message", after: before).json["own"] as? Bool, true)
+        XCTAssertNil(try bridge.outcome(lea, "chat.react", ["chat": there, "message": try bridge.wait(lea, "chat.message", after: before).text("message"), "emoji": "👍", "add": true]))
+
+        // Nobody there can be written to, nor put out by a server which is not theirs.
+        let number = try XCTUnwrap(theirs["id"])
+        XCTAssertEqual(try bridge.outcome(lea, "conversation.open", ["user": number]), "user_not_found")
+        XCTAssertEqual(try bridge.outcome(lea, "person.kick", ["chat": there, "user": number, "nick": "Paul", "reason": ""]), "permission_denied")
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "person.info", ["user": number]))
+        let details = try bridge.wait(lea, "person.details", after: before)
+        XCTAssertEqual(details.json["author"] as? String, "Bridge Trial")
+        XCTAssertEqual(details.text("login") + details.text("address") + details.text("host"), "")
+
+        // Away and back: one is still in it.
+        workshop.stop()
+        XCTAssertTrue(eventually(40) { self.chat(self.lea) { $0["origin"] != nil }?["available"] as? Bool == false })
+        XCTAssertEqual(chat(lea) { $0["origin"] != nil }?["joined"] as? Bool, true)
+        XCTAssertEqual(try bridge.outcome(lea, "chat.say", ["chat": there, "text": "Lost?"]), "link_unreachable")
+
+        // Hidden from here.
+        let link2 = try XCTUnwrap(try links(lea).list("links").first?["id"])
+        XCTAssertNil(try bridge.outcome(lea, "links.hide", ["link": link2]))
+        XCTAssertTrue(eventually(10) { self.chat(self.lea) { $0["origin"] != nil } == nil })
+        XCTAssertEqual(try links(lea).list("links").first?["shown"] as? Bool, false)
+    }
+
+    /// Put out of a chat of another server, one is still connected to one's own, and comes back to it after a cut.
+    func testPutOutOfAChatOfAnotherServer() throws {
+        try begin()
+        let invited = try invite()
+        XCTAssertNil(try bridge.outcome(lea, "links.accept", ["code": invited.text("code"), "address": "127.0.0.1:\(garden.port)"], timeout: 60))
+        let link = try XCTUnwrap(try links(paul).list("links").first?["id"])
+        XCTAssertNil(try bridge.outcome(paul, "chat.share", ["chat": 1, "links": [link]]))
+        XCTAssertTrue(eventually(20) { self.chat(self.lea) { $0["origin"] != nil } != nil })
+        let there = try XCTUnwrap(chat(lea) { $0["origin"] != nil }?["id"] as? NSNumber)
+        for act in ["person.kick", "person.ban"] {
+            var before = bridge.count
+            XCTAssertNil(try bridge.outcome(lea, "chat.join", ["chat": there]))
+            let visitor = try XCTUnwrap(try bridge.wait(paul, "chat.person", after: before).json["person"] as? [String: Any])
+            before = bridge.count
+            var fields: [String: Any] = ["user": try XCTUnwrap(visitor["id"]), "nick": "Lea", "reason": "Enough"]
+            if act == "person.kick" { fields["chat"] = 1 }
+            XCTAssertNil(try bridge.outcome(paul, act, fields))
+            XCTAssertEqual(try bridge.wait(lea, "chat.person", after: before).json["reason"] as? String, "Enough")
+            XCTAssertTrue(eventually(5) { self.chat(self.lea) { $0["origin"] != nil }?["joined"] as? Bool == false })
+        }
+        XCTAssertEqual(try bridge.outcome(lea, "chat.join", ["chat": there]), "permission_denied")
+        XCTAssertNil(try bridge.outcome(lea, "links.list"), "still connected")
+
+        // The ban is in the list, under their name, and is lifted from there.
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "bans.list"))
+        let ban = try XCTUnwrap(try bridge.wait(paul, "bans", after: before).list("bans").first)
+        XCTAssertTrue((ban["address"] as? String)?.hasPrefix("Lea · ") == true)
+        XCTAssertNil(try bridge.outcome(paul, "ban.remove", ban))
+        XCTAssertNil(try bridge.outcome(lea, "chat.join", ["chat": there]))
+    }
+
     func testTheActsOfTheProtocolAllHaveAName() throws {
         let values = WiredServerEvent.allCases.map(\.rawValue)
         XCTAssertEqual(values.filter { Session.actNames[$0] == nil }, [])
