@@ -33,6 +33,8 @@ extension BridgeQuestion {
             return try JSONEncoder().encode(WireMentionsAnswer(places: places))
         case .mentionsComplete(let asked):
             return try JSONEncoder().encode(Self.complete(asked))
+        case .invitationRead(let asked):
+            return try JSONEncoder().encode(WireInvitationAnswer(asked.text))
         }
     }
 

@@ -285,7 +285,9 @@ extension Session {
         52: "transfer.completed_file_download", 53: "transfer.started_file_upload", 54: "transfer.stopped_file_upload",
         55: "transfer.completed_file_upload", 56: "transfer.completed_directory_upload", 57: "log.got_log", 58: "events.got_events",
         59: "settings.got_settings", 60: "settings.set_settings", 61: "banlist.got_bans", 62: "banlist.added_ban", 63: "banlist.deleted_ban",
-        64: "tracker.got_categories", 65: "tracker.got_servers", 66: "tracker.registered_server", 67: "board.searched"
+        64: "tracker.got_categories", 65: "tracker.got_servers", 66: "tracker.registered_server", 67: "board.searched",
+        68: "federation.created_invitation", 69: "federation.cancelled_invitation", 70: "federation.linked_server", 71: "federation.suspended_link",
+        72: "federation.unlinked_server", 73: "federation.opened_share", 74: "federation.closed_share"
     ]
 
     // MARK: What each one is doing

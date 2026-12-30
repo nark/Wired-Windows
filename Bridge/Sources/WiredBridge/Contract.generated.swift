@@ -63,6 +63,8 @@ struct WireBoard: Codable, Equatable {
     var path: String
     var readable: Bool
     var writable: Bool
+    var origin: String?
+    var available: Bool?
 }
 
 struct WireThreadSummary: Codable, Equatable {
@@ -76,6 +78,7 @@ struct WireThreadSummary: Codable, Equatable {
     var lastReplyTime: Int64?
     var lastReply: String?
     var emojis: [String]?
+    var author: String?
 }
 
 struct WirePost: Codable, Equatable {
@@ -88,6 +91,7 @@ struct WirePost: Codable, Equatable {
     var icon: String?
     var attachments: [WireAttachment]
     var mention: Bool?
+    var author: String?
 }
 
 struct WireAbsent: Codable, Equatable {
@@ -225,6 +229,38 @@ struct WireCompletionAnswer: Codable, Equatable {
     var length: UInt32
     var text: String?
     var cursor: UInt32?
+}
+
+struct WireLinkedServer: Codable, Equatable {
+    var id: String
+    var name: String
+    var address: String
+    var fingerprint: String
+    var postQuantumFingerprint: String
+    var state: String
+    var shown: Bool
+    var offered: UInt32
+    var created: Int64
+    var sharedBoards: [String]?
+    var offeredBoards: [String]?
+}
+
+struct WireServerInvitation: Codable, Equatable {
+    var id: String
+    var address: String
+    var created: Int64
+    var expires: Int64
+}
+
+struct WireInvitationQuestion: Codable, Equatable {
+    var text: String
+}
+
+struct WireInvitationAnswer: Codable, Equatable {
+    var name: String?
+    var address: String?
+    var fingerprint: String?
+    var postQuantumFingerprint: String?
 }
 
 protocol BridgeEvent: Encodable { static var name: String { get } }
@@ -428,6 +464,7 @@ struct BoardsEvent: BridgeEvent, Decodable, Equatable {
 
 struct BoardChangedEvent: BridgeEvent, Decodable, Equatable {
     static let name = "board.changed"
+    var branch: String?
 }
 
 struct ThreadsEvent: BridgeEvent, Decodable, Equatable {
@@ -454,6 +491,7 @@ struct ThreadChangedEvent: BridgeEvent, Decodable, Equatable {
     var post: String?
     var text: String?
     var mention: Bool?
+    var author: String?
 }
 
 struct ThreadPostsEvent: BridgeEvent, Decodable, Equatable {
@@ -618,6 +656,29 @@ struct SettingsEvent: BridgeEvent, Decodable, Equatable {
     var trackers: [String]
     var isTracker: Bool
     var categories: [String]
+}
+
+struct LinksEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "links"
+    var links: [WireLinkedServer]
+    var invitations: [WireServerInvitation]
+}
+
+struct LinksChangedEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "links.changed"
+}
+
+struct LinksInvitedEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "links.invited"
+    var invitation: WireServerInvitation
+    var code: String
+    var url: String
+}
+
+struct BoardSharesEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "board.shares"
+    var path: String
+    var links: [String]
 }
 
 struct TransferEvent: BridgeEvent, Decodable, Equatable {
@@ -1042,6 +1103,39 @@ struct SettingsSaveCommand: Codable, Equatable {
     var categories: [String]?
 }
 
+struct LinksListCommand: Codable, Equatable {
+}
+
+struct LinksInviteCommand: Codable, Equatable {
+    var address: String
+}
+
+struct LinksCancelCommand: Codable, Equatable {
+    var invitation: String
+}
+
+struct LinksAcceptCommand: Codable, Equatable {
+    var code: String
+    var address: String
+}
+
+struct LinksShowCommand: Codable, Equatable {
+    var link: String
+}
+
+struct LinksUnlinkCommand: Codable, Equatable {
+    var link: String
+}
+
+struct BoardSharesCommand: Codable, Equatable {
+    var path: String
+}
+
+struct BoardShareCommand: Codable, Equatable {
+    var path: String
+    var links: [String]
+}
+
 struct FilesMoveCommand: Codable, Equatable {
     var path: String
     var to: String
@@ -1153,6 +1247,14 @@ enum BridgeCommand: Equatable {
     case actsWatch(ActsWatchCommand)
     case settingsRead(SettingsReadCommand)
     case settingsSave(SettingsSaveCommand)
+    case linksList(LinksListCommand)
+    case linksInvite(LinksInviteCommand)
+    case linksCancel(LinksCancelCommand)
+    case linksAccept(LinksAcceptCommand)
+    case linksShow(LinksShowCommand)
+    case linksUnlink(LinksUnlinkCommand)
+    case boardShares(BoardSharesCommand)
+    case boardShare(BoardShareCommand)
     case filesMove(FilesMoveCommand)
     case filesDelete(FilesDeleteCommand)
     case transferDownload(TransferDownloadCommand)
@@ -1246,6 +1348,14 @@ enum BridgeCommand: Equatable {
         case "acts.watch": self = .actsWatch(try decoder.decode(ActsWatchCommand.self, from: json))
         case "settings.read": self = .settingsRead(try decoder.decode(SettingsReadCommand.self, from: json))
         case "settings.save": self = .settingsSave(try decoder.decode(SettingsSaveCommand.self, from: json))
+        case "links.list": self = .linksList(try decoder.decode(LinksListCommand.self, from: json))
+        case "links.invite": self = .linksInvite(try decoder.decode(LinksInviteCommand.self, from: json))
+        case "links.cancel": self = .linksCancel(try decoder.decode(LinksCancelCommand.self, from: json))
+        case "links.accept": self = .linksAccept(try decoder.decode(LinksAcceptCommand.self, from: json))
+        case "links.show": self = .linksShow(try decoder.decode(LinksShowCommand.self, from: json))
+        case "links.unlink": self = .linksUnlink(try decoder.decode(LinksUnlinkCommand.self, from: json))
+        case "board.shares": self = .boardShares(try decoder.decode(BoardSharesCommand.self, from: json))
+        case "board.share": self = .boardShare(try decoder.decode(BoardShareCommand.self, from: json))
         case "files.move": self = .filesMove(try decoder.decode(FilesMoveCommand.self, from: json))
         case "files.delete": self = .filesDelete(try decoder.decode(FilesDeleteCommand.self, from: json))
         case "transfer.download": self = .transferDownload(try decoder.decode(TransferDownloadCommand.self, from: json))
@@ -1260,6 +1370,7 @@ enum BridgeCommand: Equatable {
 enum BridgeQuestion {
     case mentionsFind(WireMentionsQuestion)
     case mentionsComplete(WireCompletionQuestion)
+    case invitationRead(WireInvitationQuestion)
 
     /// nil for a name this version does not know.
     init?(name: String, json: Data) throws {
@@ -1267,6 +1378,7 @@ enum BridgeQuestion {
         switch name {
         case "mentions.find": self = .mentionsFind(try decoder.decode(WireMentionsQuestion.self, from: json))
         case "mentions.complete": self = .mentionsComplete(try decoder.decode(WireCompletionQuestion.self, from: json))
+        case "invitation.read": self = .invitationRead(try decoder.decode(WireInvitationQuestion.self, from: json))
         default: return nil
         }
     }

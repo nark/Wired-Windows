@@ -46,7 +46,8 @@ extension Session {
             guard message.name == "wired.board.board_list" else { return .notMine }
             if boards.count < Bounds.boards, let path = Clean.path(message.string(forField: "wired.board.board")) {
                 boards.append(.init(path: path, readable: message.bool(forField: "wired.board.readable") ?? true,
-                                    writable: message.bool(forField: "wired.board.writable") ?? false))
+                                    writable: message.bool(forField: "wired.board.writable") ?? false,
+                                    origin: Self.server(message, "wired.federation.origin"), available: message.bool(forField: "wired.federation.available")))
             }
             return .goingOn
         }, onEnd: { [weak self] failure in
@@ -64,7 +65,13 @@ extension Session {
             time: (message.date(forField: "wired.board.post_date") ?? Date(timeIntervalSince1970: 0)).milliseconds,
             lastReplyTime: message.date(forField: "wired.board.latest_reply_date")?.milliseconds,
             lastReply: message.uuid(forField: "wired.board.latest_reply").map { Clean.line($0, 64) },
-            emojis: message.string(forField: "wired.board.reaction.emojis").map { $0.split(separator: "|").prefix(Bounds.reactions).compactMap { Self.emoji(String($0)) } })
+            emojis: message.string(forField: "wired.board.reaction.emojis").map { $0.split(separator: "|").prefix(Bounds.reactions).compactMap { Self.emoji(String($0)) } },
+            author: Self.server(message, "wired.federation.author"))
+    }
+
+    /// The name of the linked server something comes from; nil for what is of this one.
+    static func server(_ message: P7Message, _ field: String) -> String? {
+        message.string(forField: field).map { Clean.line($0) }.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Those of every board at once: what is not read is known without opening any. Given board by board.
@@ -116,7 +123,7 @@ extension Session {
                 time: message.date(forField: "wired.board.post_date")?.milliseconds ?? 0,
                 editTime: message.date(forField: "wired.board.edit_date")?.milliseconds,
                 icon: self.iconName(message.data(forField: "wired.user.icon")), attachments: Self.attachments(message),
-                mention: !isOwn && self.isNamedOnBoards(in: text, by: nick) ? true : nil))
+                mention: !isOwn && self.isNamedOnBoards(in: text, by: nick) ? true : nil, author: Self.server(message, "wired.federation.author")))
             return .goingOn
         }, onEnd: { [weak self] problem in
             guard let self, problem == nil else { return }
@@ -238,7 +245,9 @@ extension Session {
         switch name {
         case "wired.board.board_added", "wired.board.board_renamed", "wired.board.board_moved", "wired.board.board_deleted",
              "wired.board.board_info_changed":
-            emit(BoardChangedEvent())
+            // Said of the top of what a linked server shares, it is about all that is under it, the threads too.
+            let isBranch = name == "wired.board.board_info_changed" && Self.server(message, "wired.federation.origin") != nil
+            emit(BoardChangedEvent(branch: isBranch ? Clean.path(message.string(forField: "wired.board.board")) : nil))
         case "wired.board.reaction_added", "wired.board.reaction_removed":
             guard let thread = message.uuid(forField: "wired.board.thread"), let emoji = Self.emoji(message.string(forField: "wired.board.reaction.emoji")) else { return }
             emit(ThreadReactionChangedEvent(thread: Clean.line(thread, 64), post: message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) }, emoji: emoji,
@@ -265,7 +274,8 @@ extension Session {
                 post: isReply ? message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) } : nil,
                 // For a notification: its beginning, without what it quotes.
                 text: text.isEmpty ? nil : Clean.text(Self.withoutQuotes(text).trimmingCharacters(in: .whitespacesAndNewlines), Bounds.status),
-                mention: isNews && isOwn != true && isNamedOnBoards(in: subject + text, by: nick) ? true : nil))
+                mention: isNews && isOwn != true && isNamedOnBoards(in: subject + text, by: nick) ? true : nil,
+                author: isNews ? Self.server(message, "wired.federation.author") : nil))
         default:
             break
         }

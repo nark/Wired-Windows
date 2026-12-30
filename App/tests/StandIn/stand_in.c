@@ -163,6 +163,7 @@ EXPORT int32_t WIRED_CALL wired_session_send(uint64_t session, const char *comma
 EXPORT int32_t WIRED_CALL wired_ask(const char *question, const uint8_t *json, size_t json_length, wired_answer_callback answer, void *context) {
     char text[200];
     if (!strcmp(question, "mentions.find")) sprintf(text, "{\"places\":[{\"start\":%u,\"length\":%u}]}", (unsigned)json_length, (unsigned)json[0]);
+    else if (!strcmp(question, "invitation.read")) sprintf(text, "{\"name\":\"%s\",\"address\":\"%u\"}", question, (unsigned)json_length);
     else sprintf(text, "{\"nicks\":[\"%s\"],\"start\":%u,\"length\":0}", question, (unsigned)json_length);
     size_t length = strlen(text);
     text[length] = (char)0xFF;

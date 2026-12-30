@@ -43,6 +43,9 @@ enum Bounds {
     static let icons = 5_000
     static let reactions = 200
     static let invitations = 20
+    static let linkedServers = 1_000
+    /// The longest text the library reads as an invitation.
+    static let invitation = 8_192
     /// How many entries of a list go in one event.
     static let batch = 250
     /// Requests without an answer yet, in one session.

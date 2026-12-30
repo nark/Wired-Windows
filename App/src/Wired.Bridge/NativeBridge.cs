@@ -23,6 +23,8 @@ public interface IWiredBridge : IDisposable
     IReadOnlyList<TextPlace> Find(MentionsQuestion question);
     /// <summary>The nicknames that complete what is being typed; none when there is nothing to complete. Answered at once.</summary>
     CompletionAnswer Complete(CompletionQuestion question);
+    /// <summary>What an invitation to link two servers says, from its code or its link; without anything when the text is neither. Answered at once.</summary>
+    InvitationAnswer Read(InvitationQuestion question);
 }
 
 public sealed class BridgeException(BridgeStatus status) : Exception($"The bridge answered {status}.")
@@ -130,6 +132,7 @@ public sealed unsafe class NativeBridge : IWiredBridge
 
     public IReadOnlyList<TextPlace> Find(MentionsQuestion question) => Contract.DecodeMentionsAnswer(Ask(Contract.MentionsFind, Contract.Encode(question)))?.Places ?? [];
     public CompletionAnswer Complete(CompletionQuestion question) => Contract.DecodeCompletionAnswer(Ask(Contract.MentionsComplete, Contract.Encode(question))) ?? new([], 0, 0);
+    public InvitationAnswer Read(InvitationQuestion question) => Contract.DecodeInvitationAnswer(Ask(Contract.InvitationRead, Contract.Encode(question))) ?? new();
 
     [ThreadStatic] private static byte[]? answer;
 

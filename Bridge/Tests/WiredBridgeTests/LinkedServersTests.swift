@@ -1,0 +1,150 @@
+import CWiredBridge
+import Foundation
+@testable import WiredBridge
+import WiredSwift
+import XCTest
+
+/// Two real servers that are linked, and share a board: everything through the C interface.
+final class LinkedServersTests: BridgeTestCase {
+    private let rights: [String: Any] = ["owner": "admin", "ownerRead": true, "ownerWrite": true, "group": "", "groupRead": false, "groupWrite": false, "everyoneRead": true, "everyoneWrite": true]
+    private var bridge: Program!
+    private var workshop: RealServer!, garden: RealServer!
+    private var paul: UInt64 = 0, lea: UInt64 = 0
+
+    private func begin() throws {
+        (workshop, garden) = (try RealServer(), try RealServer())
+        for server in [workshop!, garden!] { afterwards(server.remove) }
+        bridge = try program()
+        paul = bridge.connect(workshop.port, login: "admin", password: workshop.adminPassword, nick: "Paul")
+        lea = bridge.connect(garden.port, login: "admin", password: garden.adminPassword, nick: "Lea")
+        try bridge.online(paul)
+        try bridge.online(lea)
+    }
+
+    private func read(_ text: String) throws -> [String: Any] {
+        final class Kept { var data = Data() }
+        let kept = Kept(), asked = [UInt8](try JSONSerialization.data(withJSONObject: ["text": text]))
+        XCTAssertEqual(wired_ask("invitation.read", asked, asked.count, { context, bytes, length in
+            Unmanaged<Kept>.fromOpaque(context!).takeUnretainedValue().data = Data(bytes: bytes!, count: length)
+        }, Unmanaged.passUnretained(kept).toOpaque()), WIRED_OK)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: kept.data) as? [String: Any])
+    }
+
+    private func links(_ session: UInt64) throws -> Received {
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(session, "links.list"))
+        return try bridge.wait(session, "links", after: before)
+    }
+
+    private func boards(_ session: UInt64) throws -> [[String: Any]] {
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(session, "boards.open"))
+        return try bridge.wait(session, "boards", after: before).list("boards")
+    }
+
+    /// Those of the other server.
+    private func remote(_ session: UInt64) throws -> [[String: Any]] { try boards(session).filter { $0["origin"] != nil } }
+
+    private func invite() throws -> Received {
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "links.invite", ["address": "127.0.0.1:\(workshop.port)"]))
+        return try bridge.wait(paul, "links.invited", after: before)
+    }
+
+    func testAnInvitationIsReadWithoutAServer() throws {
+        let prints = try XCTUnwrap(ServerFingerprints(identity: String(repeating: "ab", count: 32), postQuantum: String(repeating: "cd", count: 32)))
+        let made = try XCTUnwrap(ServerInvitation(number: UUID(), token: Data(repeating: 9, count: 32), address: try XCTUnwrap(ServerAddress("garden.example:4900")), fingerprints: prints, name: "Shared\u{202E} Garden"))
+        for text in [made.code, "« \(made.code.lowercased()) »\n", made.url] {
+            let found = try read(text)
+            XCTAssertEqual(found["name"] as? String, "Shared Garden", "what turns the reading round is taken away")
+            XCTAssertEqual(found["address"] as? String, "garden.example:4900")
+            XCTAssertEqual(found["fingerprint"] as? String, prints.identity)
+            XCTAssertEqual(found["postQuantumFingerprint"] as? String, prints.postQuantum)
+        }
+        for text in ["", "hello", String(made.code.dropLast(3)), "wired://garden.example/", String(repeating: "A", count: 100_000)] { XCTAssertTrue(try read(text).isEmpty) }
+    }
+
+    func testTwoServersAreLinkedAndShareABoard() throws {
+        try begin()
+        for path in ["Tools", "Tools/Lathes"] { XCTAssertNil(try bridge.outcome(paul, "board.create", ["path": path, "rights": rights])) }
+        XCTAssertNil(try bridge.outcome(paul, "thread.create", ["board": "Tools", "subject": "Which drill?", "text": "For oak."]))
+
+        XCTAssertEqual(try bridge.outcome(paul, "links.invite", ["address": "not an address"]), "invalid_address")
+        // One that is cancelled links nothing.
+        let first = try invite()
+        XCTAssertEqual(try links(paul).list("invitations").count, 1)
+        XCTAssertNil(try bridge.outcome(paul, "links.cancel", ["invitation": first.object("invitation")["id"]!]))
+        XCTAssertEqual(try bridge.outcome(lea, "links.accept", ["code": first.text("code"), "address": "127.0.0.1:\(garden.port)"], timeout: 60), "invitation_cancelled")
+        XCTAssertEqual(try bridge.outcome(lea, "links.accept", ["code": "WIRED1ABC", "address": "127.0.0.1:\(garden.port)"]), "invitation_invalid")
+
+        let invited = try invite(), before = bridge.count
+        XCTAssertEqual(try read(invited.text("code"))["name"] as? String, "Bridge Trial")
+        XCTAssertNil(try bridge.outcome(lea, "links.accept", ["code": invited.text("url"), "address": "127.0.0.1:\(garden.port)"], timeout: 60))
+        try bridge.wait(paul, "links.changed", after: before)
+        XCTAssertEqual(try bridge.outcome(lea, "links.accept", ["code": invited.text("code"), "address": "127.0.0.1:\(garden.port)"], timeout: 60), "invitation_used")
+        let link = try XCTUnwrap(try links(paul).list("links").first)
+        XCTAssertEqual(link["address"] as? String, "127.0.0.1:\(garden.port)")
+        let identifier = try XCTUnwrap(link["id"] as? String)
+
+        XCTAssertNil(try bridge.outcome(paul, "board.share", ["path": "Tools", "links": [identifier]]))
+        let asked = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "board.shares", ["path": "Tools"]))
+        XCTAssertEqual(try bridge.wait(paul, "board.shares", after: asked).json["links"] as? [String], [identifier])
+        XCTAssertEqual(try links(paul).list("links").first?["sharedBoards"] as? [String], ["Tools"])
+
+        // Who accepts was told what would appear: shown at once. Who invited is asked.
+        XCTAssertTrue(eventually(20) { ((try? self.links(self.lea).list("links").first?["offered"]) as? NSNumber)?.intValue ?? 0 > 0 })
+        let there = try XCTUnwrap(try links(lea).list("links").first)
+        XCTAssertEqual(there["offeredBoards"] as? [String], ["Tools"])
+        XCTAssertEqual(there["shown"] as? Bool, true)
+        XCTAssertNil(try bridge.outcome(lea, "board.create", ["path": "Seeds", "rights": rights]))
+        XCTAssertNil(try bridge.outcome(lea, "board.share", ["path": "Seeds", "links": [there["id"]!]]))
+        XCTAssertTrue(eventually(20) { ((try? self.links(self.paul).list("links").first?["offered"]) as? NSNumber)?.intValue == 1 })
+        XCTAssertEqual(try links(paul).list("links").first?["shown"] as? Bool, false)
+        XCTAssertTrue(try remote(paul).isEmpty)
+        XCTAssertNil(try bridge.outcome(paul, "links.show", ["link": identifier]))
+        XCTAssertEqual(try remote(paul).count, 2)
+        let branch = try remote(lea)
+        XCTAssertEqual(branch.map { $0["path"] as? String }, ["Shared by Bridge Trial", "Shared by Bridge Trial/Tools", "Shared by Bridge Trial/Tools/Lathes"])
+        XCTAssertTrue(branch.allSatisfy { $0["origin"] as? String == "Bridge Trial" && $0["available"] as? Bool == true && $0["writable"] as? Bool == false })
+
+        var from = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "board.threads", ["board": "Shared by Bridge Trial/Tools"]))
+        let thread = try XCTUnwrap(try bridge.wait(lea, "threads", after: from).list("threads").first)
+        XCTAssertEqual(thread["nick"] as? String, "Paul")
+        XCTAssertEqual(thread["author"] as? String, "Bridge Trial")
+        let id = try XCTUnwrap(thread["id"] as? String)
+
+        // What is written there comes here, with where it is from.
+        from = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "thread.reply", ["thread": id, "subject": "Which drill?", "text": "Slowly."]))
+        XCTAssertEqual(try bridge.wait(lea, "thread.changed", after: from) { $0.text("change") == "replied" }.text("author"), "Bridge Trial")
+        from = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "thread.open", ["thread": id]))
+        let posts = try bridge.wait(lea, "thread.posts", after: from).list("posts")
+        XCTAssertEqual(posts.map { $0["text"] as? String }, ["For oak.", "Slowly."])
+        XCTAssertEqual(posts.last?["author"] as? String, "Bridge Trial")
+        XCTAssertEqual(try bridge.outcome(lea, "thread.reply", ["thread": id, "subject": "", "text": "No."]), "permission_denied")
+
+        // The root is that of the administrator here.
+        XCTAssertNil(try bridge.outcome(lea, "board.rename", ["path": "Shared by Bridge Trial", "to": "Workshop"]))
+        XCTAssertEqual(try remote(lea).first?["path"] as? String, "Workshop")
+        XCTAssertEqual(try bridge.outcome(lea, "board.delete", ["path": "Workshop/Tools"]), "permission_denied")
+        XCTAssertNil(try bridge.outcome(lea, "board.delete", ["path": "Workshop"]))
+        XCTAssertTrue(try remote(lea).isEmpty)
+
+        XCTAssertNil(try bridge.outcome(lea, "links.unlink", ["link": there["id"]!]))
+        XCTAssertTrue(eventually(20) { (try? self.links(self.paul).list("links").isEmpty) == true })
+        XCTAssertEqual(try bridge.outcome(paul, "links.unlink", ["link": identifier]), "link_not_found")
+
+        from = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "acts.list", ["count": 100]))
+        let kinds = Set(try bridge.wait(paul, "acts", after: from).list("acts").compactMap { $0["kind"] as? String })
+        for kind in ["created_invitation", "cancelled_invitation", "linked_server", "opened_share", "unlinked_server"] { XCTAssertTrue(kinds.contains("federation." + kind), kind) }
+    }
+
+    func testTheActsOfTheProtocolAllHaveAName() throws {
+        let values = WiredServerEvent.allCases.map(\.rawValue)
+        XCTAssertEqual(values.filter { Session.actNames[$0] == nil }, [])
+    }
+}

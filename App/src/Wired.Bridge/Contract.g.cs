@@ -19,11 +19,11 @@ public sealed record Chat(uint Id, string Name, bool Joined, bool Joining, bool 
 
 public sealed record Reaction(string Emoji, uint Count, bool Own, IReadOnlyList<string> Nicks);
 
-public sealed record Board(string Path, bool Readable, bool Writable);
+public sealed record Board(string Path, bool Readable, bool Writable, string? Origin = null, bool? Available = null);
 
-public sealed record ThreadSummary(string Id, string Board, string Subject, string Nick, bool Own, uint Replies, long Time, long? LastReplyTime = null, string? LastReply = null, IReadOnlyList<string>? Emojis = null);
+public sealed record ThreadSummary(string Id, string Board, string Subject, string Nick, bool Own, uint Replies, long Time, long? LastReplyTime = null, string? LastReply = null, IReadOnlyList<string>? Emojis = null, string? Author = null);
 
-public sealed record Post(string Id, string Nick, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, long? EditTime = null, string? Icon = null, bool? Mention = null);
+public sealed record Post(string Id, string Nick, string Text, bool Own, long Time, IReadOnlyList<Attachment> Attachments, long? EditTime = null, string? Icon = null, bool? Mention = null, string? Author = null);
 
 public sealed record Absent(string Login, string Nick);
 
@@ -56,6 +56,14 @@ public sealed record MentionsAnswer(IReadOnlyList<TextPlace> Places);
 public sealed record CompletionQuestion(string Text, uint Cursor, IReadOnlyList<string> Nicks, bool Asked, string? Chosen = null);
 
 public sealed record CompletionAnswer(IReadOnlyList<string> Nicks, uint Start, uint Length, string? Text = null, uint? Cursor = null);
+
+public sealed record LinkedServer(string Id, string Name, string Address, string Fingerprint, string PostQuantumFingerprint, string State, bool Shown, uint Offered, long Created, IReadOnlyList<string>? SharedBoards = null, IReadOnlyList<string>? OfferedBoards = null);
+
+public sealed record ServerInvitation(string Id, string Address, long Created, long Expires);
+
+public sealed record InvitationQuestion(string Text);
+
+public sealed record InvitationAnswer(string? Name = null, string? Address = null, string? Fingerprint = null, string? PostQuantumFingerprint = null);
 
 /// <summary>Something the bridge tells. Session is 0 for what concerns none.</summary>
 public abstract record BridgeEvent { [JsonIgnore] public ulong Session { get; init; } }
@@ -104,11 +112,11 @@ public sealed record ConversationMessageEvent(string Conversation, string Messag
 
 public sealed record BoardsEvent(IReadOnlyList<Board> Boards) : BridgeEvent;
 
-public sealed record BoardChangedEvent() : BridgeEvent;
+public sealed record BoardChangedEvent(string? Branch = null) : BridgeEvent;
 
 public sealed record ThreadsEvent(string Board, IReadOnlyList<ThreadSummary> Threads, bool First, bool Last, bool Truncated) : BridgeEvent;
 
-public sealed record ThreadChangedEvent(string Change, string Thread, string? Board = null, string? Subject = null, string? Nick = null, uint? Replies = null, string? LastReply = null, long? LastReplyTime = null, bool? Own = null, ThreadSummary? Summary = null, string? Post = null, string? Text = null, bool? Mention = null) : BridgeEvent;
+public sealed record ThreadChangedEvent(string Change, string Thread, string? Board = null, string? Subject = null, string? Nick = null, uint? Replies = null, string? LastReply = null, long? LastReplyTime = null, bool? Own = null, ThreadSummary? Summary = null, string? Post = null, string? Text = null, bool? Mention = null, string? Author = null) : BridgeEvent;
 
 public sealed record ThreadPostsEvent(string Thread, IReadOnlyList<Post> Posts, bool First, bool Last, bool Truncated) : BridgeEvent;
 
@@ -155,6 +163,14 @@ public sealed record ActsFirstEvent(long? Time = null) : BridgeEvent;
 public sealed record ActEvent(ServerAct Act) : BridgeEvent;
 
 public sealed record SettingsEvent(string Name, string Description, uint Downloads, uint Uploads, uint DownloadSpeed, uint UploadSpeed, bool Registers, IReadOnlyList<string> Trackers, bool IsTracker, IReadOnlyList<string> Categories, byte[]? Banner = null) : BridgeEvent;
+
+public sealed record LinksEvent(IReadOnlyList<LinkedServer> Links, IReadOnlyList<ServerInvitation> Invitations) : BridgeEvent;
+
+public sealed record LinksChangedEvent() : BridgeEvent;
+
+public sealed record LinksInvitedEvent(ServerInvitation Invitation, string Code, string Url) : BridgeEvent;
+
+public sealed record BoardSharesEvent(string Path, IReadOnlyList<string> Links) : BridgeEvent;
 
 public sealed record TransferEvent(ulong Transfer, bool Upload, string Name, string State, uint Position, ulong Done, ulong Total, double Speed, string LocalPath, string RemotePath, string? Reason = null, uint? Files = null, uint? FilesDone = null, uint? Skipped = null) : BridgeEvent;
 
@@ -331,6 +347,22 @@ public sealed record SettingsReadCommand() : BridgeCommand { [JsonIgnore] public
 
 public sealed record SettingsSaveCommand(string? Name = null, string? Description = null, byte[]? Banner = null, uint? Downloads = null, uint? Uploads = null, uint? DownloadSpeed = null, uint? UploadSpeed = null, bool? Registers = null, IReadOnlyList<string>? Trackers = null, bool? IsTracker = null, IReadOnlyList<string>? Categories = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "settings.save"; }
 
+public sealed record LinksListCommand() : BridgeCommand { [JsonIgnore] public override string CommandName => "links.list"; }
+
+public sealed record LinksInviteCommand(string Address) : BridgeCommand { [JsonIgnore] public override string CommandName => "links.invite"; }
+
+public sealed record LinksCancelCommand(string Invitation) : BridgeCommand { [JsonIgnore] public override string CommandName => "links.cancel"; }
+
+public sealed record LinksAcceptCommand(string Code, string Address) : BridgeCommand { [JsonIgnore] public override string CommandName => "links.accept"; }
+
+public sealed record LinksShowCommand(string Link) : BridgeCommand { [JsonIgnore] public override string CommandName => "links.show"; }
+
+public sealed record LinksUnlinkCommand(string Link) : BridgeCommand { [JsonIgnore] public override string CommandName => "links.unlink"; }
+
+public sealed record BoardSharesCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.shares"; }
+
+public sealed record BoardShareCommand(string Path, IReadOnlyList<string> Links) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.share"; }
+
 public sealed record FilesMoveCommand(string Path, string To) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.move"; }
 
 public sealed record FilesDeleteCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.delete"; }
@@ -368,6 +400,10 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(MentionsAnswer))]
 [JsonSerializable(typeof(CompletionQuestion))]
 [JsonSerializable(typeof(CompletionAnswer))]
+[JsonSerializable(typeof(LinkedServer))]
+[JsonSerializable(typeof(ServerInvitation))]
+[JsonSerializable(typeof(InvitationQuestion))]
+[JsonSerializable(typeof(InvitationAnswer))]
 [JsonSerializable(typeof(ConnectionEvent))]
 [JsonSerializable(typeof(TrustQuestionEvent))]
 [JsonSerializable(typeof(TrustRecordedEvent))]
@@ -416,6 +452,10 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(ActsFirstEvent))]
 [JsonSerializable(typeof(ActEvent))]
 [JsonSerializable(typeof(SettingsEvent))]
+[JsonSerializable(typeof(LinksEvent))]
+[JsonSerializable(typeof(LinksChangedEvent))]
+[JsonSerializable(typeof(LinksInvitedEvent))]
+[JsonSerializable(typeof(BoardSharesEvent))]
 [JsonSerializable(typeof(TransferEvent))]
 [JsonSerializable(typeof(RequestDoneEvent))]
 [JsonSerializable(typeof(RequestFailedEvent))]
@@ -502,6 +542,14 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(ActsWatchCommand))]
 [JsonSerializable(typeof(SettingsReadCommand))]
 [JsonSerializable(typeof(SettingsSaveCommand))]
+[JsonSerializable(typeof(LinksListCommand))]
+[JsonSerializable(typeof(LinksInviteCommand))]
+[JsonSerializable(typeof(LinksCancelCommand))]
+[JsonSerializable(typeof(LinksAcceptCommand))]
+[JsonSerializable(typeof(LinksShowCommand))]
+[JsonSerializable(typeof(LinksUnlinkCommand))]
+[JsonSerializable(typeof(BoardSharesCommand))]
+[JsonSerializable(typeof(BoardShareCommand))]
 [JsonSerializable(typeof(FilesMoveCommand))]
 [JsonSerializable(typeof(FilesDeleteCommand))]
 [JsonSerializable(typeof(TransferDownloadCommand))]
@@ -563,6 +611,10 @@ public static class Contract
         "acts.first" => JsonSerializer.Deserialize(json, ContractJson.Default.ActsFirstEvent),
         "act" => JsonSerializer.Deserialize(json, ContractJson.Default.ActEvent),
         "settings" => JsonSerializer.Deserialize(json, ContractJson.Default.SettingsEvent),
+        "links" => JsonSerializer.Deserialize(json, ContractJson.Default.LinksEvent),
+        "links.changed" => JsonSerializer.Deserialize(json, ContractJson.Default.LinksChangedEvent),
+        "links.invited" => JsonSerializer.Deserialize(json, ContractJson.Default.LinksInvitedEvent),
+        "board.shares" => JsonSerializer.Deserialize(json, ContractJson.Default.BoardSharesEvent),
         "transfer" => JsonSerializer.Deserialize(json, ContractJson.Default.TransferEvent),
         "request.done" => JsonSerializer.Deserialize(json, ContractJson.Default.RequestDoneEvent),
         "request.failed" => JsonSerializer.Deserialize(json, ContractJson.Default.RequestFailedEvent),
@@ -654,6 +706,14 @@ public static class Contract
         ActsWatchCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ActsWatchCommand),
         SettingsReadCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.SettingsReadCommand),
         SettingsSaveCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.SettingsSaveCommand),
+        LinksListCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksListCommand),
+        LinksInviteCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksInviteCommand),
+        LinksCancelCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksCancelCommand),
+        LinksAcceptCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksAcceptCommand),
+        LinksShowCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksShowCommand),
+        LinksUnlinkCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksUnlinkCommand),
+        BoardSharesCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.BoardSharesCommand),
+        BoardShareCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.BoardShareCommand),
         FilesMoveCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.FilesMoveCommand),
         FilesDeleteCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.FilesDeleteCommand),
         TransferDownloadCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.TransferDownloadCommand),
@@ -672,4 +732,8 @@ public static class Contract
     public const string MentionsComplete = "mentions.complete";
     public static byte[] Encode(CompletionQuestion question) => JsonSerializer.SerializeToUtf8Bytes(question, ContractJson.Default.CompletionQuestion);
     public static CompletionAnswer? DecodeCompletionAnswer(System.ReadOnlySpan<byte> json) => JsonSerializer.Deserialize(json, ContractJson.Default.CompletionAnswer);
+
+    public const string InvitationRead = "invitation.read";
+    public static byte[] Encode(InvitationQuestion question) => JsonSerializer.SerializeToUtf8Bytes(question, ContractJson.Default.InvitationQuestion);
+    public static InvitationAnswer? DecodeInvitationAnswer(System.ReadOnlySpan<byte> json) => JsonSerializer.Deserialize(json, ContractJson.Default.InvitationAnswer);
 }
