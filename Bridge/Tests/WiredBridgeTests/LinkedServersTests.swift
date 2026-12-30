@@ -333,6 +333,62 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertNil(try bridge.outcome(lea, "chat.join", ["chat": there]))
     }
 
+    private func files(_ session: UInt64, _ path: String) throws -> [[String: Any]] {
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(session, "files.list", ["path": path]))
+        return try bridge.wait(session, "files", after: before) { $0.text("path") == path && $0.flag("last") }.list("entries")
+    }
+
+    func testAFolderOfAnotherServer() throws {
+        try begin()
+        let plans = workshop.files.appendingPathComponent("Plans/Lathes")
+        try FileManager.default.createDirectory(at: plans, withIntermediateDirectories: true)
+        let content = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+        try content.write(to: plans.appendingPathComponent("Headstock.pdf"))
+        try Data("Two turns.".utf8).write(to: plans.deletingLastPathComponent().appendingPathComponent("Notes.txt"))
+        let invited = try invite()
+        XCTAssertNil(try bridge.outcome(lea, "links.accept", ["code": invited.text("code"), "address": "127.0.0.1:\(garden.port)"], timeout: 60))
+        let link = try XCTUnwrap(try links(paul).list("links").first?["id"])
+
+        var before = bridge.count
+        XCTAssertNil(try bridge.outcome(paul, "folder.shares", ["path": "/Plans"]))
+        XCTAssertEqual(try bridge.wait(paul, "folder.shares", after: before).json["links"] as? [String], [])
+        XCTAssertEqual(try bridge.outcome(paul, "folder.share", ["path": "/", "links": [link]]), "permission_denied")
+        XCTAssertNil(try bridge.outcome(paul, "folder.share", ["path": "/Plans", "links": [link]]))
+        XCTAssertEqual(try links(paul).list("links").first?["sharedFolders"] as? [String], ["/Plans"])
+        XCTAssertTrue(eventually(20) { (try? self.files(self.paul, "/").first { $0["name"] as? String == "Plans" })??["sharedWith"] as? [String] == ["Bridge Trial"] })
+
+        // There, under the name of its server, to be read.
+        XCTAssertTrue(eventually(20) { (try? self.files(self.lea, "/").contains { $0["origin"] != nil }) == true })
+        let there = try XCTUnwrap(try links(lea).list("links").first)
+        XCTAssertEqual(there["offeredFolders"] as? [String], ["Plans"])
+        XCTAssertEqual((there["offeredFolderCount"] as? NSNumber)?.intValue, 1)
+        let root = "/" + (try XCTUnwrap(there["branch"] as? String))
+        let branch = try XCTUnwrap(try files(lea, "/").first { $0["path"] as? String == root })
+        XCTAssertEqual(branch["origin"] as? String, "Bridge Trial")
+        XCTAssertEqual(branch["available"] as? Bool, true)
+        XCTAssertNil(branch["sharedWith"])
+        XCTAssertEqual(Set(try files(lea, "\(root)/Plans").compactMap { $0["name"] as? String }), ["Lathes", "Notes.txt"])
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "files.preview", ["path": "\(root)/Plans/Notes.txt"]))
+        XCTAssertEqual(Data(base64Encoded: try bridge.wait(lea, "files.previewed", after: before).text("data")), Data("Two turns.".utf8))
+        XCTAssertEqual(try bridge.outcome(lea, "files.createFolder", ["path": "\(root)/Plans/New"]), "permission_denied")
+
+        // All of it, with where it comes from.
+        let local = garden.folder.appendingPathComponent("received")
+        try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
+        before = bridge.count
+        XCTAssertNil(try bridge.outcome(lea, "transfer.download", ["path": "\(root)/Plans", "folder": local.path, "whole": true, "origin": "Bridge Trial"]))
+        let done = try bridge.wait(lea, "transfer", after: before) { ["finished", "failed"].contains($0.text("state")) }
+        XCTAssertEqual(done.text("state"), "finished")
+        XCTAssertEqual(done.text("origin"), "Bridge Trial")
+        XCTAssertEqual(try Data(contentsOf: local.appendingPathComponent("Plans/Lathes/Headstock.pdf")), content)
+
+        // No longer shared.
+        XCTAssertNil(try bridge.outcome(paul, "folder.share", ["path": "/Plans", "links": []]))
+        XCTAssertTrue(eventually(20) { (try? self.files(self.lea, "/").contains { $0["origin"] != nil }) == false })
+    }
+
     func testTheActsOfTheProtocolAllHaveAName() throws {
         let values = WiredServerEvent.allCases.map(\.rawValue)
         XCTAssertEqual(values.filter { Session.actNames[$0] == nil }, [])

@@ -471,6 +471,8 @@ final class Session: @unchecked Sendable {
         case .reportSend(let c): report(c, request: request)
         case .linksAccept(let c): acceptInvitation(c, request: request)
         case .linksHide(let c): hideLink(c.link, request: request)
+        case .folderShares(let c): readShares(ofFolder: c.path, request: request)
+        case .folderShare(let c): shareFolder(c, request: request)
         case .chatShares(let c): readShares(ofChat: c.chat, request: request)
         case .chatShare(let c): shareChat(c, request: request)
         case .linksShow(let c): changeLink("wired.federation.show_link", "wired.federation.link", c.link, unknown: "link_not_found", request: request)

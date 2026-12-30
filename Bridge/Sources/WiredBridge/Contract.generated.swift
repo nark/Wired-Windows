@@ -205,6 +205,9 @@ struct WireFileEntry: Codable, Equatable {
     var readable: Bool
     var writable: Bool
     var label: UInt32?
+    var origin: String?
+    var available: Bool?
+    var sharedWith: [String]?
 }
 
 struct WireTextPlace: Codable, Equatable {
@@ -252,6 +255,10 @@ struct WireLinkedServer: Codable, Equatable {
     var offeredBoards: [String]?
     var sharedChats: [String]?
     var offeredChats: [String]?
+    var sharedFolders: [String]?
+    var offeredFolders: [String]?
+    var offeredFolderCount: UInt32?
+    var branch: String?
 }
 
 struct WireServerInvitation: Codable, Equatable {
@@ -701,6 +708,12 @@ struct ChatSharesEvent: BridgeEvent, Decodable, Equatable {
     var writable: Bool?
 }
 
+struct FolderSharesEvent: BridgeEvent, Decodable, Equatable {
+    static let name = "folder.shares"
+    var path: String
+    var links: [String]
+}
+
 struct TransferEvent: BridgeEvent, Decodable, Equatable {
     static let name = "transfer"
     var transfer: UInt64
@@ -717,6 +730,7 @@ struct TransferEvent: BridgeEvent, Decodable, Equatable {
     var files: UInt32?
     var filesDone: UInt32?
     var skipped: UInt32?
+    var origin: String?
 }
 
 struct RequestDoneEvent: BridgeEvent, Decodable, Equatable {
@@ -1173,6 +1187,15 @@ struct BoardShareCommand: Codable, Equatable {
     var writable: Bool?
 }
 
+struct FolderSharesCommand: Codable, Equatable {
+    var path: String
+}
+
+struct FolderShareCommand: Codable, Equatable {
+    var path: String
+    var links: [String]
+}
+
 struct ChatSharesCommand: Codable, Equatable {
     var chat: UInt32
 }
@@ -1197,6 +1220,7 @@ struct TransferDownloadCommand: Codable, Equatable {
     var folder: String
     var size: UInt64?
     var whole: Bool?
+    var origin: String?
 }
 
 struct TransferUploadCommand: Codable, Equatable {
@@ -1304,6 +1328,8 @@ enum BridgeCommand: Equatable {
     case linksUnlink(LinksUnlinkCommand)
     case boardShares(BoardSharesCommand)
     case boardShare(BoardShareCommand)
+    case folderShares(FolderSharesCommand)
+    case folderShare(FolderShareCommand)
     case chatShares(ChatSharesCommand)
     case chatShare(ChatShareCommand)
     case filesMove(FilesMoveCommand)
@@ -1409,6 +1435,8 @@ enum BridgeCommand: Equatable {
         case "links.unlink": self = .linksUnlink(try decoder.decode(LinksUnlinkCommand.self, from: json))
         case "board.shares": self = .boardShares(try decoder.decode(BoardSharesCommand.self, from: json))
         case "board.share": self = .boardShare(try decoder.decode(BoardShareCommand.self, from: json))
+        case "folder.shares": self = .folderShares(try decoder.decode(FolderSharesCommand.self, from: json))
+        case "folder.share": self = .folderShare(try decoder.decode(FolderShareCommand.self, from: json))
         case "chat.shares": self = .chatShares(try decoder.decode(ChatSharesCommand.self, from: json))
         case "chat.share": self = .chatShare(try decoder.decode(ChatShareCommand.self, from: json))
         case "files.move": self = .filesMove(try decoder.decode(FilesMoveCommand.self, from: json))

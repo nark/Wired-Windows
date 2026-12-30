@@ -45,7 +45,7 @@ public sealed record Active(Person Person, long Since, string? Transfer = null, 
 
 public sealed record BoardHit(string Board, string Thread, string Subject, string Nick, long Time, string Snippet, string? Post = null, string? Author = null);
 
-public sealed record FileEntry(string Path, string Name, string Kind, ulong Size, uint Items, bool Readable, bool Writable, long? Time = null, uint? Label = null);
+public sealed record FileEntry(string Path, string Name, string Kind, ulong Size, uint Items, bool Readable, bool Writable, long? Time = null, uint? Label = null, string? Origin = null, bool? Available = null, IReadOnlyList<string>? SharedWith = null);
 
 public sealed record TextPlace(uint Start, uint Length);
 
@@ -57,7 +57,7 @@ public sealed record CompletionQuestion(string Text, uint Cursor, IReadOnlyList<
 
 public sealed record CompletionAnswer(IReadOnlyList<string> Nicks, uint Start, uint Length, string? Text = null, uint? Cursor = null);
 
-public sealed record LinkedServer(string Id, string Name, string Address, string Fingerprint, string PostQuantumFingerprint, string State, bool Shown, uint Offered, long Created, IReadOnlyList<string>? SharedBoards = null, IReadOnlyList<string>? OfferedBoards = null, IReadOnlyList<string>? SharedChats = null, IReadOnlyList<string>? OfferedChats = null);
+public sealed record LinkedServer(string Id, string Name, string Address, string Fingerprint, string PostQuantumFingerprint, string State, bool Shown, uint Offered, long Created, IReadOnlyList<string>? SharedBoards = null, IReadOnlyList<string>? OfferedBoards = null, IReadOnlyList<string>? SharedChats = null, IReadOnlyList<string>? OfferedChats = null, IReadOnlyList<string>? SharedFolders = null, IReadOnlyList<string>? OfferedFolders = null, uint? OfferedFolderCount = null, string? Branch = null);
 
 public sealed record ServerInvitation(string Id, string Address, long Created, long Expires);
 
@@ -174,7 +174,9 @@ public sealed record BoardSharesEvent(string Path, IReadOnlyList<string> Links, 
 
 public sealed record ChatSharesEvent(uint Chat, IReadOnlyList<string> Links, bool? Writable = null) : BridgeEvent;
 
-public sealed record TransferEvent(ulong Transfer, bool Upload, string Name, string State, uint Position, ulong Done, ulong Total, double Speed, string LocalPath, string RemotePath, string? Reason = null, uint? Files = null, uint? FilesDone = null, uint? Skipped = null) : BridgeEvent;
+public sealed record FolderSharesEvent(string Path, IReadOnlyList<string> Links) : BridgeEvent;
+
+public sealed record TransferEvent(ulong Transfer, bool Upload, string Name, string State, uint Position, ulong Done, ulong Total, double Speed, string LocalPath, string RemotePath, string? Reason = null, uint? Files = null, uint? FilesDone = null, uint? Skipped = null, string? Origin = null) : BridgeEvent;
 
 public sealed record RequestDoneEvent(ulong Request) : BridgeEvent;
 
@@ -369,6 +371,10 @@ public sealed record BoardSharesCommand(string Path) : BridgeCommand { [JsonIgno
 
 public sealed record BoardShareCommand(string Path, IReadOnlyList<string> Links, bool? Writable = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.share"; }
 
+public sealed record FolderSharesCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "folder.shares"; }
+
+public sealed record FolderShareCommand(string Path, IReadOnlyList<string> Links) : BridgeCommand { [JsonIgnore] public override string CommandName => "folder.share"; }
+
 public sealed record ChatSharesCommand(uint Chat) : BridgeCommand { [JsonIgnore] public override string CommandName => "chat.shares"; }
 
 public sealed record ChatShareCommand(uint Chat, IReadOnlyList<string> Links, bool? Writable = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "chat.share"; }
@@ -377,7 +383,7 @@ public sealed record FilesMoveCommand(string Path, string To) : BridgeCommand { 
 
 public sealed record FilesDeleteCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.delete"; }
 
-public sealed record TransferDownloadCommand(string Path, string Folder, ulong? Size = null, bool? Whole = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "transfer.download"; }
+public sealed record TransferDownloadCommand(string Path, string Folder, ulong? Size = null, bool? Whole = null, string? Origin = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "transfer.download"; }
 
 public sealed record TransferUploadCommand(string File, string Folder, bool? Whole = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "transfer.upload"; }
 
@@ -467,6 +473,7 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(LinksInvitedEvent))]
 [JsonSerializable(typeof(BoardSharesEvent))]
 [JsonSerializable(typeof(ChatSharesEvent))]
+[JsonSerializable(typeof(FolderSharesEvent))]
 [JsonSerializable(typeof(TransferEvent))]
 [JsonSerializable(typeof(RequestDoneEvent))]
 [JsonSerializable(typeof(RequestFailedEvent))]
@@ -563,6 +570,8 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(LinksUnlinkCommand))]
 [JsonSerializable(typeof(BoardSharesCommand))]
 [JsonSerializable(typeof(BoardShareCommand))]
+[JsonSerializable(typeof(FolderSharesCommand))]
+[JsonSerializable(typeof(FolderShareCommand))]
 [JsonSerializable(typeof(ChatSharesCommand))]
 [JsonSerializable(typeof(ChatShareCommand))]
 [JsonSerializable(typeof(FilesMoveCommand))]
@@ -631,6 +640,7 @@ public static class Contract
         "links.invited" => JsonSerializer.Deserialize(json, ContractJson.Default.LinksInvitedEvent),
         "board.shares" => JsonSerializer.Deserialize(json, ContractJson.Default.BoardSharesEvent),
         "chat.shares" => JsonSerializer.Deserialize(json, ContractJson.Default.ChatSharesEvent),
+        "folder.shares" => JsonSerializer.Deserialize(json, ContractJson.Default.FolderSharesEvent),
         "transfer" => JsonSerializer.Deserialize(json, ContractJson.Default.TransferEvent),
         "request.done" => JsonSerializer.Deserialize(json, ContractJson.Default.RequestDoneEvent),
         "request.failed" => JsonSerializer.Deserialize(json, ContractJson.Default.RequestFailedEvent),
@@ -732,6 +742,8 @@ public static class Contract
         LinksUnlinkCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.LinksUnlinkCommand),
         BoardSharesCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.BoardSharesCommand),
         BoardShareCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.BoardShareCommand),
+        FolderSharesCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.FolderSharesCommand),
+        FolderShareCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.FolderShareCommand),
         ChatSharesCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ChatSharesCommand),
         ChatShareCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ChatShareCommand),
         FilesMoveCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.FilesMoveCommand),

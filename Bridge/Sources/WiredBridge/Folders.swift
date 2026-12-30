@@ -29,10 +29,10 @@ class FolderTransfer {
     private var isOver = false
     private var told = Date.distantPast
 
-    init(id: UInt64, remote: String, local: String, name: String, isUpload: Bool, session: Session, means: Means) {
+    init(id: UInt64, remote: String, local: String, name: String, isUpload: Bool, origin: String? = nil, session: Session, means: Means) {
         (self.id, self.remote, self.local, self.session, self.means) = (id, remote, local, session, means)
         snapshot = TransferEvent(transfer: id, upload: isUpload, name: name, state: "waiting", position: 0, done: 0, total: 0, speed: 0,
-                                 localPath: local, remotePath: remote, files: 0, filesDone: 0, skipped: 0)
+                                 localPath: local, remotePath: remote, files: 0, filesDone: 0, skipped: 0, origin: origin)
     }
 
     /// Finds what there is to do, then calls `go`, or `stop`.
@@ -133,12 +133,12 @@ final class FolderDownload: FolderTransfer {
 
     override var refusals: Set<String> { ["file_not_found", "permission_denied"] }
 
-    init(id: UInt64, remote: String, local: String, session: Session, means: Means) {
+    init(id: UInt64, remote: String, local: String, origin: String?, session: Session, means: Means) {
         let mark = Data("\(session.account.address)\n\(remote)\nfolder".utf8).sha256().toHexString().prefix(12)
         let name = Self.name(of: remote, session)
         working = URL(fileURLWithPath: local, isDirectory: true).appendingPathComponent(LocalFileName.usable(for: "\(name.prefix(100)).\(mark).wiredpart"), isDirectory: true)
         plan = Plan(folders: [working], items: [])
-        super.init(id: id, remote: remote, local: local, name: Clean.fileName(ofPath: remote), isUpload: false, session: session, means: means)
+        super.init(id: id, remote: remote, local: local, name: Clean.fileName(ofPath: remote), isUpload: false, origin: origin, session: session, means: means)
         snapshot.localPath = working.path
     }
 
@@ -226,7 +226,7 @@ final class FolderDownload: FolderTransfer {
                 guard let self else { return }
                 self.plan.items = []
                 if let problem { return self.stop(problem) }
-                self.go(missing.map { .init(direction: .download, remote: $0.remote, local: $0.folder.path, size: $0.size, name: $0.name) },
+                self.go(missing.map { .init(direction: .download, remote: $0.remote, local: $0.folder.path, size: $0.size, name: $0.name, origin: self.snapshot.origin) },
                         there: (plan.items.count - missing.count, there))
             }
         }

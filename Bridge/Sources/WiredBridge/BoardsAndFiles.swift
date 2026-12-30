@@ -317,7 +317,8 @@ extension Session {
             path: path, name: Clean.fileName(ofPath: path), kind: Self.kind(message.enumeration(forField: "wired.file.type")),
             size: isTooLarge ? .max : size, items: message.uint32(forField: "wired.file.directory_count") ?? 0,
             time: message.date(forField: "wired.file.modification_time")?.milliseconds, readable: message.bool(forField: "wired.file.readable") ?? true, writable: message.bool(forField: "wired.file.writable") ?? true,
-            label: message.enumeration(forField: "wired.file.label").flatMap { $0 > 0 ? $0 : nil })
+            label: message.enumeration(forField: "wired.file.label").flatMap { $0 > 0 ? $0 : nil },
+            origin: Self.server(message, "wired.federation.origin"), available: message.bool(forField: "wired.federation.available"), sharedWith: Self.readers(message))
     }
 
     func listFiles(_ path: String, request: UInt64) {

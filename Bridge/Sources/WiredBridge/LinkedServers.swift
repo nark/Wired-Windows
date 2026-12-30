@@ -46,7 +46,7 @@ extension Session {
         ask(message, [field: id], request: request)
     }
 
-    /// All that server shares goes from the sight of the users, boards and chats.
+    /// All that server shares goes from the sight of the users: boards, chats and folders.
     func hideLink(_ id: String, request: UInt64) {
         guard UUID(uuidString: id) != nil else { return finish(request, .init(code: "link_not_found")) }
         // One that does not know the field would show it instead.
@@ -68,6 +68,23 @@ extension Session {
         var fields: [String: Any] = ["wired.chat.id": command.chat, "wired.federation.links": command.links]
         fields["wired.federation.writable"] = command.writable
         ask("wired.federation.set_shares", fields, request: request)
+    }
+
+    /// A folder is shared to be read, with these and no other.
+    func shareFolder(_ command: FolderShareCommand, request: UInt64) {
+        guard let path = Clean.path(command.path) else { return finish(request, .init(code: "file_not_found")) }
+        guard serverKnows("wired.federation.folder_shares") else { return finish(request, .init(code: "unrecognized_message")) }
+        ask("wired.federation.set_shares", ["wired.file.path": path, "wired.federation.links": command.links], request: request)
+    }
+
+    func readShares(ofFolder path: String, request: UInt64) {
+        guard let path = Clean.path(path) else { return finish(request, .init(code: "file_not_found")) }
+        guard serverKnows("wired.federation.folder_shares") else { return finish(request, .init(code: "unrecognized_message")) }
+        ask("wired.federation.get_shares", ["wired.file.path": path], request: request, onMessage: { [weak self] message in
+            guard message.name == "wired.federation.folder_shares" else { return .notMine }
+            self?.emit(FolderSharesEvent(path: path, links: Self.lines(message, "wired.federation.links") ?? []))
+            return .finished
+        })
     }
 
     func readShares(ofBoard path: String, request: UInt64) {
@@ -96,7 +113,9 @@ extension Session {
             state: state ?? "unreachable", shown: message.bool(forField: "wired.federation.shown") ?? false, offered: message.uint32(forField: "wired.federation.offered") ?? 0,
             created: message.date(forField: "wired.federation.created")?.milliseconds ?? 0,
             sharedBoards: lines(message, "wired.federation.shared_boards"), offeredBoards: lines(message, "wired.federation.offered_boards"),
-            sharedChats: lines(message, "wired.federation.shared_chats"), offeredChats: lines(message, "wired.federation.offered_chats"))
+            sharedChats: lines(message, "wired.federation.shared_chats"), offeredChats: lines(message, "wired.federation.offered_chats"),
+            sharedFolders: lines(message, "wired.federation.shared_folders"), offeredFolders: lines(message, "wired.federation.offered_folders"),
+            offeredFolderCount: message.uint32(forField: "wired.federation.offered_folder_count"), branch: message.string(forField: "wired.federation.branch").map { Clean.line($0, Bounds.path) })
     }
 
     private static func invitation(_ message: P7Message) -> WireServerInvitation? {

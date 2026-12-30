@@ -17,12 +17,12 @@ final class Transfers {
 
     func download(_ command: TransferDownloadCommand, request: UInt64) {
         guard let path = Clean.path(command.path), !command.folder.isEmpty else { return session.finish(request, .init(code: "file_not_found")) }
-        add(.init(direction: .download, remote: path, local: command.folder, size: command.size ?? 0), request)
+        add(.init(direction: .download, remote: path, local: command.folder, size: command.size ?? 0, origin: command.origin.map { Clean.line($0) }), request)
     }
 
     func downloadFolder(_ command: TransferDownloadCommand, request: UInt64) {
         guard let path = Clean.path(command.path), !command.folder.isEmpty else { return session.finish(request, .init(code: "file_not_found")) }
-        add(request) { FolderDownload(id: Self.numbers.next(), remote: path, local: command.folder, session: self.session, means: $0) }
+        add(request) { FolderDownload(id: Self.numbers.next(), remote: path, local: command.folder, origin: command.origin.map { Clean.line($0) }, session: self.session, means: $0) }
     }
 
     func uploadFolder(_ command: TransferUploadCommand, request: UInt64) {
@@ -144,6 +144,8 @@ final class Transfer: @unchecked Sendable {
         let size: UInt64
         /// How to name it here, when that was decided before.
         var name: String?
+        /// The linked server it comes from.
+        var origin: String?
     }
 
     struct Failure: Error { let reason: String }
@@ -182,7 +184,7 @@ final class Transfer: @unchecked Sendable {
         connection.deliveryQueue = DispatchQueue(label: "fr.read-write.wired.bridge.transfer")
         snapshot = TransferEvent(transfer: id, upload: order.direction == .upload, name: Clean.fileName(ofPath: order.remote), state: "waiting",
                                  position: 0, done: 0, total: order.size, speed: 0,
-                                 localPath: order.direction == .upload ? order.local : "", remotePath: order.remote)
+                                 localPath: order.direction == .upload ? order.local : "", remotePath: order.remote, origin: order.origin)
     }
 
     func cancel(discard: Bool = false) {
