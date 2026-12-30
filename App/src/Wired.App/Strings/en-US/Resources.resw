@@ -1697,7 +1697,7 @@
   <data name="Act_federation_opened_share" xml:space="preserve"><value>Board shared</value></data>
   <data name="Act_federation_closed_share" xml:space="preserve"><value>Board no longer shared</value></data>
   <data name="Linked_None" xml:space="preserve"><value>No linked server yet.</value></data>
-  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards with.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards, public chats and folders with.</value></data>
   <data name="Linked_Invite.Content" xml:space="preserve"><value>Invite a Server…</value></data>
   <data name="Linked_Accept.Content" xml:space="preserve"><value>Accept an Invitation…</value></data>
   <data name="Linked_Show.Content" xml:space="preserve"><value>Show</value></data>

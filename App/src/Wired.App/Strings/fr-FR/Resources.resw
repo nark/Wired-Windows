@@ -1697,7 +1697,7 @@
   <data name="Act_federation_opened_share" xml:space="preserve"><value>Forum partagé</value></data>
   <data name="Act_federation_closed_share" xml:space="preserve"><value>Forum plus partagé</value></data>
   <data name="Linked_None" xml:space="preserve"><value>Aucun serveur lié pour l’instant.</value></data>
-  <data name="Linked_About" xml:space="preserve"><value>Les serveurs avec qui {0} peut partager des forums.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>Les serveurs avec qui {0} peut partager des forums, des chats publics et des dossiers.</value></data>
   <data name="Linked_Invite.Content" xml:space="preserve"><value>Inviter un serveur…</value></data>
   <data name="Linked_Accept.Content" xml:space="preserve"><value>Accepter une invitation…</value></data>
   <data name="Linked_Show.Content" xml:space="preserve"><value>Afficher</value></data>
