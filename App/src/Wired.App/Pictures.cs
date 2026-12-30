@@ -140,6 +140,7 @@ internal static class Pictures
         Try("InviteDialog", () => { var invitation = server.Administration.Links.NewInvitation(); invitation.Address = "192.168.1.2"; return new Views.InviteDialog(invitation, _ => { }); });
         Try("AcceptDialog", () => { var invitation = server.Administration.Links.NewAcceptance(); var dialog = new Views.AcceptDialog(invitation); invitation.Text = DemoBridge.DemoCode; return invitation.ShowsWho ? dialog : throw new InvalidOperationException("not read"); });
         Try("ShareDialog", () => new Views.ShareDialog(new ShareDraft(server, new BoardModel(server, new Board("A", true, true, null, true)), [], true)));
+        Try("ShareDialog, a chat", () => new Views.ShareDialog(new ShareDraft(server, new ChatModel(server, new Chat(9, "A", true, false, false)), [], true)));
         Try("BoardDialog, of another server", () => new Views.BoardDialog(server.Boards, new BoardModel(server, new Board("Shared by A", true, false, "A", false)), BoardsModel.UsualRights("admin")));
         Try("LinesDialog", () => new Views.LinesDialog("a", [new("a", "b")]));
         Try("ErrorsView", () => new Views.ErrorsView(model.Errors));

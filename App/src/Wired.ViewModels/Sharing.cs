@@ -202,12 +202,12 @@ public sealed partial class ChatAbout : Observable
     {
         (this.server, Item) = (server, item);
         var texts = server.Texts;
-        var publicChats = server.Chats.Where(one => !one.IsPrivate && !one.IsGone && (one.IsJoined || one.Id == 1)).OrderBy(one => one.Id == 1 ? 0 : 1).ThenBy(one => one.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var publicChats = server.Chats.Where(one => !one.IsPrivate && !one.IsGone && (one.IsJoined && (one.CanWrite || !one.IsFromElsewhere) || one.Id == 1)).OrderBy(one => one.Id == 1 ? 0 : one.IsFromElsewhere ? 2 : 1).ThenBy(one => one.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         var privateChats = server.Chats.Where(one => one.IsPrivate && one.IsJoined && !one.IsGone).ToList();
-        Places = [.. publicChats.Select(one => new ChatAboutPlace(ChatAboutKind.PublicChat, one.Id, one.Id == 1 && publicChats.Count == 1 ? texts["Chat_PublicChat"] : one.Name)),
+        Places = [.. publicChats.Select(one => new ChatAboutPlace(ChatAboutKind.PublicChat, one.Id, one.Id == 1 && publicChats.Count == 1 ? texts["Chat_PublicChat"] : one.Title)),
                   .. privateChats.Select(one => new ChatAboutPlace(ChatAboutKind.PrivateChat, one.Id, one.Name)),
                   new(ChatAboutKind.NewPrivateChat, 0, texts["Chat_NewPrivate"]), new(ChatAboutKind.PrivateMessage, 0, texts["Chat_PrivateMessage"])];
-        Others = [.. (server.Chat(1)?.People ?? []).Where(person => !person.IsSelf && !person.IsHidden).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
+        Others = [.. (server.Chat(1)?.People ?? []).Where(person => person is { IsSelf: false, IsHidden: false, IsFromElsewhere: false }).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
         // The author is the first one asked, when they are here.
         if (item.Author is { } author && Others.FirstOrDefault(person => person.Nick == author) is { } present) { Invited.Add(present); recipient = present; }
         // The chat it comes from, or else the one on screen, is the likely one.

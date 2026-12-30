@@ -18,7 +18,11 @@
             <c:PortraitView Portrait="{x:Bind Portrait, Mode=OneWay}" Diameter="30" Opacity="{x:Bind app:Paint.Presence(IsIdle, IsHidden), Mode=OneWay}" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{x:Bind app:Paint.Dimmed(IsHidden), Mode=OneWay}">
               <!-- Someone away is told by the picture: a paler name could no longer be read in its colour. -->
-              <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Account="{x:Bind Color, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+              <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Account="{x:Bind Color, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{x:Bind OriginText, Mode=OneWay}" Style="{StaticResource QuietText}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" Visibility="{x:Bind IsFromElsewhere, Mode=OneWay}" />
+              </Grid>
               <TextBlock Text="{x:Bind Status, Mode=OneWay}" Visibility="{x:Bind HasStatus, Mode=OneWay}" Style="{StaticResource QuietText}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <!-- Not the paler name alone. The name read aloud says it. -->

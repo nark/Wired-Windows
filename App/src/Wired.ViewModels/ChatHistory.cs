@@ -4,7 +4,11 @@ using System.Text.Json.Serialization;
 namespace Wired.ViewModels;
 
 /// <summary>A message of a public chat, as it is kept. Of its files only the names: the server does not keep them for ever.</summary>
-public sealed record KeptLine(string Nick, string Text, bool Own, bool Action, long Time, IReadOnlyList<string>? Files = null);
+public sealed record KeptLine(string Nick, string Text, bool Own, bool Action, long Time, IReadOnlyList<string>? Files = null, string? Author = null)
+{
+    /// <summary>With their server, when it is another one.</summary>
+    [JsonIgnore] public string Name => ThreadModel.Signed(Nick, Author);
+}
 
 [JsonSerializable(typeof(List<KeptLine>))]
 internal sealed partial class KeptJson : JsonSerializerContext;

@@ -101,6 +101,7 @@ public sealed partial class ComposerView : UserControl
         Input.IsEnabled = CanWrite || Draft.Length > 0;
         Button.IsEnabled = command?.CanExecute(null) == true;
         (Problem.Text, Problem.Visibility) = (Wrong ?? "", Paint.Shown(Wrong));
+        (Notice.Text, Notice.Visibility) = (source?.Notice ?? "", Paint.Shown(source?.Notice));
         var noFiles = source?.AttachProblem;
         (AttachPlace.Visibility, AttachButton.IsEnabled) = (Paint.ShownIf(CanAttach || noFiles is not null), noFiles is null);
         ToolTipService.SetToolTip(AttachPlace, noFiles);

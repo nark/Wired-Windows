@@ -155,6 +155,7 @@ Stats_Days	{0} d {1} h	{0} j {1} h
 Stats_Hours	{0} h {1} min	{0} h {1} min
 Stats_Files	Files: {0} ({1})	Fichiers : {0} ({1})
 Card_Status	Status	Statut
+Card_Server	Server	Serveur
 Card_Login	Login	Identifiant
 Card_Application	Application	Application
 Card_System	System	Système
@@ -201,6 +202,7 @@ People_List.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People
 View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Back	Retour
 View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Back	Retour
 Chat_JoinItem.Text	Join	Rejoindre
+Chat_ShareItem.Text	Share With Linked Servers…	Partager avec des serveurs liés…
 Chat_LeaveItem.Text	Leave this chat	Quitter cette discussion
 Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Show the topic	Voir le sujet
 Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	People	Personnes
@@ -377,6 +379,8 @@ Moderation_KickText	{0} leaves the chat “{1}”, and stays connected to the se
 Moderation_Disconnect	Disconnect {0}?	Déconnecter {0} ?
 Moderation_DisconnectButton	Disconnect	Déconnecter
 Moderation_DisconnectText	The connection of {0} to {1} is closed. They can come back at once.	La connexion de {0} à {1} est coupée. Cette personne peut revenir aussitôt.
+Moderation_KickAwayText	{0} leaves the chat “{1}”, and can come back to it.	{0} quitte la discussion « {1} », et peut y revenir.
+Moderation_BanAwayText	{0} can no longer enter the public chats that {1} shares, until the end of the ban. It is their account that is refused, not their nickname.	{0} ne peut plus entrer dans les chats publics que {1} partage, jusqu’à la fin du bannissement. C’est son compte qui est refusé, pas son pseudo.
 Moderation_Ban	Ban {0}?	Bannir {0} ?
 Moderation_BanButton	Ban	Bannir
 Moderation_BanText	{1} refuses the address of {0} until the end of the ban. Others who share this address are refused too.	{1} refuse l’adresse de {0} jusqu’à la fin du bannissement. Les autres personnes qui partagent cette adresse sont refusées aussi.
@@ -976,6 +980,8 @@ Preferences_WebPictures.Header	Always show the pictures of web addresses	Toujour
 Preferences_WebPicturesAbout.Text	Off, an address stays a link, with a button to see its picture; nothing is asked to the site before you press it. On, as soon as a message comes on your screen, the site of the picture learns that someone is looking at it, when, and from which internet address. Whoever wrote the message may own that site.	Désactivé, une adresse reste un lien, avec un bouton pour voir son image ; rien n’est demandé au site avant que vous n’appuyiez. Activé, dès qu’un message arrive à l’écran, le site de l’image apprend que quelqu’un la regarde, quand, et depuis quelle adresse internet. Ce site peut appartenir à la personne qui a écrit le message.
 Boards_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Actions on these boards	Actions sur ces forums
 Boards_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Actions on these boards	Actions sur ces forums
+Chats_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Actions on these chats	Actions sur ces chats publics
+Chats_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Actions on these chats	Actions sur ces chats publics
 Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name	Fold or unfold	Replier ou déplier
 Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip	Fold or unfold	Replier ou déplier
 PostMenu_QuotePart	Quote what is selected	Citer la sélection
@@ -1705,6 +1711,8 @@ Linked_AdviceOther	Nothing is sent to it. The link comes back by itself when {0}
 Linked_SharesNothing	Nothing shared with it yet	Rien de partagé avec lui pour l’instant
 Linked_SharedWith	Shared with it: {0}	Partagé avec lui : {0}
 Linked_OffersOne	{0} shares one board with you	{0} partage un forum avec vous
+Linked_OffersChats	{0} shares this with you	{0} partage ceci avec vous
+Linked_ChatNamed	{0} (public chat)	{0} (chat public)
 Linked_Offers	{0} shares {1} boards with you	{0} partage {1} forums avec vous
 Linked_OfferNames	: {0}.	 : {0}.
 Linked_OfferHidden	Your users see nothing until you show it.	Rien n’apparaît chez vos utilisateurs avant que vous l’affichiez.
@@ -1761,6 +1769,14 @@ Linked_SharedBy	Shared by {0}.	Partagé par {0}.
 Linked_SharedWriting	Shared by {0}. What you write here is published on {0}.	Partagé par {0}. Ce que vous écrivez ici est publié sur {0}.
 Linked_WritingPublished	What you write here is published on {0}.	Ce que vous écrivez ici est publié sur {0}.
 Linked_ReadOnlyNow	This board is read only here now. Your text is kept.	Ce forum est maintenant en lecture seule ici. Votre texte est gardé.
+Linked_ChatShared	Shared by {0}. What you write here is read there.	Partagé par {0}. Ce que vous écrivez ici est lu là-bas.
+Linked_ChatReadOnly	Shared by {0}. You can read it here, and not write in it.	Partagé par {0}. Ici, vous pouvez le lire, pas y écrire.
+Linked_ReadOnlyChat	This chat is read only here.	Ce chat public est en lecture seule ici.
+Linked_ChatRefused	{0} does not let you into this chat.	{0} ne vous laisse pas entrer dans ce chat public.
+Linked_NoChatFiles	Files cannot be sent to {0}.	On ne peut pas envoyer de fichier à {0}.
+Linked_FilesStay	Files are not sent to {0}.	Les fichiers ne sont pas envoyés à {0}.
+Linked_TooLong	This text is too long to be sent to {0}.	Ce texte est trop long pour être envoyé à {0}.
+Linked_UserOf	User of {0}	Utilisateur de {0}
 Linked_NoFiles	Files cannot be joined in the boards of {0}.	On ne peut pas joindre de fichier dans les forums de {0}.
 Linked_PublishTitle	Publish on {0}?	Publier sur {0} ?
 Linked_PublishText	Its users will read it under your nickname.	Ses utilisateurs le liront sous votre pseudo.
@@ -1779,7 +1795,7 @@ Linked_ReadOnly.Text	This board is read only here.	Ce forum est en lecture seule
 BoardMenu_Share	Share With Linked Servers…	Partager avec des serveurs liés…
 BoardMenu_Hide	Stop Showing Here…	Ne plus afficher ici…
 Linked_HideTitle	Stop showing “{0}” here?	Ne plus afficher « {0} » ici ?
-Linked_HideText	“{0}” will no longer appear for the users of this server. You can show it again in Administration › Linked Servers.	« {0} » n’apparaîtra plus chez les utilisateurs de ce serveur. Vous pourrez l’afficher de nouveau dans Administration › Serveurs liés.
+Linked_HideText	The boards and public chats shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.	Les forums et les chats publics partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.
 Linked_HideButton	Stop Showing	Ne plus afficher
 Linked_ShareTitle	Share “{0}” With Linked Servers	Partager « {0} » avec des serveurs liés
 Linked_Share	Share	Partager
@@ -1790,6 +1806,10 @@ Linked_LetWrite.Content	Their users can write	Leurs utilisateurs peuvent écrire
 Linked_ShareOneWriting	The users of {0} will be able to read this board and the boards inside it, including the posts already written, and to write in them. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_ShareManyWriting	The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written, and to write in them. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_ShareMany	The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareChatOne	The users of {0} will be able to read what is said in this chat, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareChatOneWriting	The users of {0} will be able to join this chat, read what is said in it and write in it, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareChatMany	The users of the servers you choose will be able to read what is said in this chat, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareChatManyWriting	The users of the servers you choose will be able to join this chat, read what is said in it and write in it, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_SharePrivate	Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.	Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.
 Linked_ShareApart	The board “{0}”, which not everyone can read, stays out of it.	Le sous-forum « {0} », réservé à certains, reste hors du partage.
 Linked_ShareApartMany	The boards {0}, which not everyone can read, stay out of it.	Les sous-forums {0}, réservés à certains, restent hors du partage.

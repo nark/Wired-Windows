@@ -32,13 +32,14 @@ public sealed class ModerationAct(ServerModel server, PersonModel person, ChatMo
 
     // As shown when it was asked: the number of someone who leaves goes to another.
     private readonly uint user = person.Id;
-    private readonly string nick = person.Nick;
+    private readonly string nick = person.Nick, name = person.Name;
 
     public ModerationKind Kind => kind;
     public bool HasLength => kind == ModerationKind.Ban;
-    public string Title => server.Texts.Format($"Moderation_{kind}", nick);
+    public string Title => server.Texts.Format($"Moderation_{kind}", name);
     public string Button => server.Texts[$"Moderation_{kind}Button"];
-    public string Explanation => kind == ModerationKind.Kick ? server.Texts.Format("Moderation_KickText", nick, chat?.Name ?? "") : server.Texts.Format($"Moderation_{kind}Text", nick, server.Name);
+    public string Explanation => kind == ModerationKind.Kick ? server.Texts.Format(person.IsFromElsewhere ? "Moderation_KickAwayText" : "Moderation_KickText", name, chat?.Name ?? "")
+        : person.IsFromElsewhere ? server.Texts.Format("Moderation_BanAwayText", name, server.Name) : server.Texts.Format($"Moderation_{kind}Text", nick, server.Name);
 
     public void Do(string reason, BanEnd until, Action<string?> then)
     {

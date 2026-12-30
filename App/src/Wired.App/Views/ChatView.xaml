@@ -4,35 +4,56 @@
              xmlns:app="using:Wired.Desktop"
              xmlns:c="using:Wired.Desktop.Controls"
              xmlns:vm="using:Wired.ViewModels">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ChatRow" x:DataType="vm:ChatModel">
+      <Grid ColumnSpacing="8" Padding="0,8" Background="Transparent" AllowDrop="True" DragOver="PersonOver" Drop="PersonDropped" Opacity="{x:Bind app:Paint.Opacity(IsDim), Mode=OneWay}" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
+        <Grid.ContextFlyout>
+          <MenuFlyout>
+            <MenuFlyoutItem x:Uid="Chat_JoinItem" Command="{x:Bind Join}" />
+            <MenuFlyoutItem x:Uid="Chat_ShareItem" Click="ShareClicked" Visibility="{x:Bind CanShare, Mode=OneWay}" />
+            <MenuFlyoutItem x:Uid="Chat_LeaveItem" Command="{x:Bind Leave}" />
+            <ToggleMenuFlyoutItem x:Uid="Chat_AtStartItem" IsChecked="{x:Bind JoinsAtStart, Mode=TwoWay}" IsEnabled="{x:Bind CanJoinAtStart}" />
+          </MenuFlyout>
+        </Grid.ContextFlyout>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+        <FontIcon Glyph="{x:Bind Mark}" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+        <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+          <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+          <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+    <!-- Above the chats of another server. A click folds it. -->
+    <DataTemplate x:Key="SectionRow" x:DataType="vm:ChatSection">
+      <Grid ColumnSpacing="4" Padding="0,14,0,4" Background="Transparent" Opacity="{x:Bind c:Boarding.Presence(IsAway), Mode=OneWay}" Tapped="SectionTapped">
+        <Grid.ContextFlyout><MenuFlyout Opening="SectionMenuOpening" /></Grid.ContextFlyout>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind Name}" Style="{StaticResource QuietText}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level3" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
+          <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
+        </StackPanel>
+        <Button x:Uid="Chats_SectionMenu" Grid.Column="2" Style="{StaticResource QuietButton}" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="0" Visibility="{x:Bind CanHide, Mode=OneWay}">
+          <FontIcon Glyph="&#xE712;" FontSize="12" />
+          <Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="SectionMenuOpening" /></Button.Flyout>
+        </Button>
+        <Button x:Uid="Boards_Fold" Grid.Column="3" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="0" IsTabStop="False" Click="FoldClicked">
+          <FontIcon Glyph="&#xE70D;" FontSize="10" Rotation="{x:Bind c:Boarding.Turn(IsFolded), Mode=OneWay}" CenterPoint="5,5,0" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <c:ChatTemplates x:Key="ChatRows" Chat="{StaticResource ChatRow}" Section="{StaticResource SectionRow}" />
+  </UserControl.Resources>
   <c:ListDetail x:Name="Panes" HasList="{x:Bind Server.HasSeveralChats, Mode=OneWay}" ListWidth="210" Key="chats" NeededWidth="560" IsDetailShown="True">
-    <ListView c:RowMenu.IsOn="True" x:Name="Chats" x:Uid="Chat_Chats" ItemsSource="{x:Bind Server.Chats, Mode=OneWay}" SelectionChanged="ChatChosen" Padding="4,12,4,8">
-      <ListView.ItemTemplate>
-        <DataTemplate x:DataType="vm:ChatModel">
-          <Grid ColumnSpacing="8" Padding="0,8" Background="Transparent" AllowDrop="True" DragOver="PersonOver" Drop="PersonDropped" Opacity="{x:Bind app:Paint.Opacity(IsGone), Mode=OneWay}" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}">
-            <Grid.ContextFlyout>
-              <MenuFlyout>
-                <MenuFlyoutItem x:Uid="Chat_JoinItem" Command="{x:Bind Join}" />
-                <MenuFlyoutItem x:Uid="Chat_LeaveItem" Command="{x:Bind Leave}" />
-                <ToggleMenuFlyoutItem x:Uid="Chat_AtStartItem" IsChecked="{x:Bind JoinsAtStart, Mode=TwoWay}" IsEnabled="{x:Bind CanJoinAtStart}" />
-              </MenuFlyout>
-            </Grid.ContextFlyout>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <FontIcon Glyph="{x:Bind Mark}" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
-            <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-              <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
-              <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
-            </StackPanel>
-          </Grid>
-        </DataTemplate>
-      </ListView.ItemTemplate>
-    </ListView>
+    <ListView c:RowMenu.IsOn="True" x:Name="Chats" x:Uid="Chat_Chats" ItemsSource="{x:Bind Server.ListedChats, Mode=OneWay}" ItemTemplateSelector="{StaticResource ChatRows}" SelectionChanged="ChatChosen" Padding="4,12,4,8" />
 
     <Grid x:Name="Detail" SizeChanged="DetailSizeChanged">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition x:Name="PeopleColumn" Width="Auto" /></Grid.ColumnDefinitions>
       <Grid>
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 
+        <StackPanel>
         <Grid Padding="12,8,12,4" ColumnSpacing="4">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
           <Button x:Uid="View_Back" Style="{StaticResource QuietButton}" Click="BackClicked" Visibility="{x:Bind Panes.IsNarrow, Mode=OneWay}"><FontIcon Glyph="&#xE72B;" FontSize="14" /></Button>
@@ -53,6 +74,9 @@
             </Button.Flyout>
           </Button>
         </Grid>
+        <!-- Where what one writes goes: for a chat of another server, or that another server reads. -->
+        <TextBlock Text="{x:Bind Chat.SourceText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Chat.SourceTip, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Margin="20,0,20,4" Visibility="{x:Bind Chat.HasSource, Mode=OneWay}" />
+        </StackPanel>
 
         <c:TranscriptView x:Name="Lines" Grid.Row="1" />
         <!-- An empty chat says where one is, and what is talked about. -->

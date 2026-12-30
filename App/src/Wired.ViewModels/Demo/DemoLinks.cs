@@ -44,6 +44,18 @@ public sealed partial class DemoBridge
         ShareBoards(session);
     }
 
+    // The chat of the other server, and one of here that is read there
+
+    private const uint Bench = 0x4000_0001;
+    private static readonly Person[] Away = [new(0x4000_0101, "Marta", "Sharpening chisels", false, 0, null, Workshop), new(0x4000_0102, "Jonas", "", true, 0, null, Workshop)];
+
+    private void ShareChats(Session session)
+    {
+        if (!HasLinks || !session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal)) return;
+        session.Chats.RemoveAll(chat => chat.Origin == Workshop);
+        session.Chats.Add(new(Bench, "Workbench", false, false, false, null, null, Workshop, true, true));
+    }
+
     private void ShareBoards(Session session)
     {
         foreach (var path in new[] { Branch, $"{Branch}/News", $"{Branch}/Tools", $"{Branch}/Tools/Lathes" }) { session.Boards.Add(new(path, true, path.StartsWith($"{Branch}/Tools", StringComparison.Ordinal), Workshop, true)); session.Threads[path] = []; }
@@ -76,6 +88,8 @@ public sealed partial class DemoBridge
         Tell(session.Id, new LinksChangedEvent());
     }
 
+    private static bool ReadsChat(Session session, LinkedServer link, uint chat) => session.Chats.Find(one => one.Id == chat) is { } it && link.SharedChats?.Contains(it.Name) == true;
+
     private string? AnswerLinks(Session session, BridgeCommand command)
     {
         var (id, links) = (session.Id, session.Links);
@@ -94,14 +108,35 @@ public sealed partial class DemoBridge
                 break;
             case LinksAcceptCommand: return "invitation_invalid";
             case LinksShowCommand c:
-                if (links.All.Exists(one => one.Id == c.Link && one.Name == Workshop) && !session.Boards.Exists(board => board.Origin == Workshop)) { ShareBoards(session); TellBoards(session); }
+                if (links.All.Exists(one => one.Id == c.Link && one.Name == Workshop) && !session.Boards.Exists(board => board.Origin == Workshop)) { ShareBoards(session); TellBoards(session); ShareChats(session); TellChats(session); }
                 Change(session, c.Link, one => one with { Shown = true });
+                break;
+            case LinksHideCommand c:
+                if (links.All.Find(one => one.Id == c.Link) is not { } hiding) return "link_not_found";
+                session.Boards.RemoveAll(board => board.Origin == hiding.Name);
+                session.Chats.RemoveAll(chat => chat.Origin == hiding.Name);
+                TellBoards(session);
+                TellChats(session);
+                Change(session, c.Link, one => one with { Shown = false });
+                break;
+            case ChatSharesCommand c: Tell(id, new ChatSharesEvent(c.Chat, [.. links.All.Where(one => ReadsChat(session, one, c.Chat)).Select(one => one.Id)], true)); break;
+            case ChatShareCommand c when session.Chats.Find(chat => chat.Id == c.Chat) is { } said:
+                for (var at = 0; at < links.All.Count; at++)
+                {
+                    var one = links.All[at];
+                    IEnumerable<string> kept = (one.SharedChats ?? []).Where(name => name != said.Name);
+                    links.All[at] = one with { SharedChats = [.. c.Links.Contains(one.Id) ? kept.Append(said.Name) : kept] };
+                }
+                SetChat(session, c.Chat, chat => chat with { SharedWith = [.. links.All.Where(one => ReadsChat(session, one, c.Chat)).Select(one => one.Name)] });
+                Tell(id, new LinksChangedEvent());
                 break;
             case LinksUnlinkCommand c:
                 if (links.All.Find(one => one.Id == c.Link) is not { } gone) return "link_not_found";
                 links.All.Remove(gone);
                 session.Boards.RemoveAll(board => board.Origin == gone.Name);
+                session.Chats.RemoveAll(chat => chat.Origin == gone.Name);
                 TellBoards(session);
+                TellChats(session);
                 Tell(id, new LinksChangedEvent());
                 break;
             case BoardSharesCommand c: Tell(id, new BoardSharesEvent(c.Path, [.. links.All.Where(one => one.SharedBoards?.Contains(c.Path) == true).Select(one => one.Id)], true)); break;
@@ -115,7 +150,7 @@ public sealed partial class DemoBridge
                 TellBoards(session);
                 Tell(id, new LinksChangedEvent());
                 break;
-            case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: Change(session, hidden.Id, one => one with { Shown = false }); break;
+            case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: session.Chats.RemoveAll(chat => chat.Origin == Workshop); TellChats(session); Change(session, hidden.Id, one => one with { Shown = false }); break;
         }
         return null;
     }

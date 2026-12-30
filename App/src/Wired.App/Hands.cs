@@ -148,6 +148,8 @@ internal sealed class Hands
             if ((await Ask(dialog) == ContentDialogResult.Primary || dialog.IsDone) && dialog.Chosen?.User is { } user) chat.Invite(user, Refused);
         };
         view.PublicChatAsked += async server => await Ask(new ChatNameDialog(server));
+        view.ShareChatAsked += chat => chat.On.Share(chat, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); });
+        view.HideChatsAsked += async section => { if (await IsSure(texts.Format("Linked_HideTitle", section.Name), texts.Format("Linked_HideText", section.Origin), texts["Linked_HideButton"])) section.Hide(Refused); };
         view.DeleteChatAsked += async chat => { if (await IsSure(texts.Format("DeleteChat_Title", chat.Name), texts["DeleteChat_Text"], texts["Delete_Button"])) chat.Delete(Refused); };
         view.ModerationAsked += async (server, person, chat, kind) => await Ask(new ModerationDialog(new(server, person, chat, kind)));
         view.AccountAsked += draft => Sheet.Show($"account:{draft.Place}", 820, 680, () => new AccountEditor(draft));
@@ -184,7 +186,7 @@ internal sealed class Hands
             case "rights" when board is not null: boards.ReadRights(board, async (rights, wrong) => { if (rights is null) Refused(wrong); else await Ask(new BoardDialog(boards, board, rights)); }); break;
             case "share" when board is not null: boards.Share(board, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); }); break;
             // Nothing is deleted: it is shown again from the administration.
-            case "delete" when board is { IsShared: true }: if (await IsSure(texts.Format("Linked_HideTitle", board.Name), texts.Format("Linked_HideText", board.Name), texts["Linked_HideButton"])) boards.Delete(board, Refused); break;
+            case "delete" when board is { IsShared: true }: if (await IsSure(texts.Format("Linked_HideTitle", board.Name), texts.Format("Linked_HideText", board.Origin!), texts["Linked_HideButton"])) boards.Delete(board, Refused); break;
             case "delete" when board is not null: if (await IsSure(texts.Format("Board_DeleteTitle", board.Name), texts["Board_DeleteText"], texts["Delete_Button"])) boards.Delete(board, Refused); break;
         }
     }

@@ -24,6 +24,8 @@ public sealed partial class ChatView : UserControl
     internal event Action<ChatModel>? GuestAsked;
     internal event Action<ServerModel>? PublicChatAsked;
     internal event Action<ChatModel>? DeleteChatAsked;
+    internal event Action<ChatModel>? ShareChatAsked;
+    internal event Action<ChatSection>? HideChatsAsked;
     internal event Action<ServerModel, PersonModel, ChatModel, ModerationKind>? ModerationAsked;
 
     public ChatView()
@@ -72,9 +74,9 @@ public sealed partial class ChatView : UserControl
         set
         {
             if (server == value) return;
-            if (server is not null) server.PropertyChanged -= ServerChanged;
+            if (server is not null) { server.PropertyChanged -= ServerChanged; server.ChatsListed -= Choose; }
             server = value;
-            if (server is not null) server.PropertyChanged += ServerChanged;
+            if (server is not null) { server.PropertyChanged += ServerChanged; server.ChatsListed += Choose; }
             Lines.Palette = server?.Palette;
             Found.Source = server?.ChatSearch;
             FindField.Text = server?.ChatSearch.Words ?? "";
@@ -96,12 +98,40 @@ public sealed partial class ChatView : UserControl
         Lines.Transcript = chat?.Transcript;
         Composer.Source = chat;
         People.Chat = chat;
-        Chats.SelectedItem = chat;
+        Choose();
         ShowPeople();
     }
 
+    /// <summary>Under a folded title, none is the chosen one.</summary>
+    private void Choose() => Chats.SelectedItem = chat is not null && server?.ListedChats.Contains(chat) == true ? chat : null;
+
+    // The titles of the other servers
+
+    private void SectionTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        // Its buttons do what they say.
+        for (var at = e.OriginalSource as DependencyObject; at is not null && !ReferenceEquals(at, sender); at = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(at)) if (at is Button) return;
+        if (((FrameworkElement)sender).DataContext is ChatSection section) server?.Fold(section, !section.IsFolded);
+    }
+
+    private void FoldClicked(object sender, RoutedEventArgs e) { if (((FrameworkElement)sender).Tag is ChatSection section) server?.Fold(section, !section.IsFolded); }
+
+    private void SectionMenuOpening(object? sender, object e)
+    {
+        var menu = (MenuFlyout)sender!;
+        menu.Items.Clear();
+        if (menu.Target.DataContext is not ChatSection { CanHide: true } section) return;
+        var item = new MenuFlyoutItem { Text = Desk.Texts["BoardMenu_Hide"] };
+        item.Click += (_, _) => HideChatsAsked?.Invoke(section);
+        menu.Items.Add(item);
+    }
+
+    private void ShareClicked(object sender, RoutedEventArgs e) { if ((sender as FrameworkElement)?.DataContext is ChatModel here) ShareChatAsked?.Invoke(here); }
+
     private void ChatChosen(object sender, SelectionChangedEventArgs e)
     {
+        // A title is passed by: what is read stays the chosen one.
+        if (Chats.SelectedItem is ChatSection) { DispatcherQueue.Later(Choose, "a title of the chats"); return; }
         if (server is null || Chats.SelectedItem is not ChatModel chosen || !server.Chats.Contains(chosen)) return;
         if (chosen != chat) Panes.IsDetailShown = true;
         server.SelectedChat = chosen;
@@ -137,6 +167,7 @@ public sealed partial class ChatView : UserControl
             start.Click += (_, _) => shown.JoinsAtStart = !shown.JoinsAtStart;
             menu.Items.Add(start);
         }
+        Item("BoardMenu_Share", shown.CanShare, () => ShareChatAsked?.Invoke(shown));
         Item("ChatMenu_Leave", shown.Leave.CanExecute(null), () => shown.Leave.Execute(null));
         Item("ChatMenu_Delete", shown.CanDelete, () => DeleteChatAsked?.Invoke(shown));
         if (here.CanCreatePrivate || here.CanCreatePublic) menu.Items.Add(new MenuFlyoutSeparator());

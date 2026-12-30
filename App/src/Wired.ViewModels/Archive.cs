@@ -64,7 +64,7 @@ public sealed class ArchiveModel : Observable
         ReadDays();
     }
 
-    private static bool Fits(KeptLine line, string[] wanted) => wanted.Length > 0 && wanted.All(word => line.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase) || line.Nick.Contains(word, StringComparison.CurrentCultureIgnoreCase));
+    private static bool Fits(KeptLine line, string[] wanted) => wanted.Length > 0 && wanted.All(word => line.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase) || line.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase));
     private string[] Wanted => Words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>The day to show once they are read, rather than the one shown now.</summary>
@@ -93,7 +93,7 @@ public sealed class ArchiveModel : Observable
             foreach (var day in app.History.ChatDays(room.Server.Saved.Id, room.Key).OrderDescending())
             {
                 if (turn != Volatile.Read(ref askedDays)) return;
-                var found = wanted.Length == 0 ? 0 : app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Count(line => (line.Own || !isHidden(line.Nick)) && Fits(line, wanted));
+                var found = wanted.Length == 0 ? 0 : app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Count(line => (line.Own || !isHidden(line.Nick, line.Author)) && Fits(line, wanted));
                 if (wanted.Length == 0 || found > 0) days.Add(new(day, found));
             }
         }, () => { if (turn == askedDays) Show(days); });
@@ -118,13 +118,13 @@ public sealed class ArchiveModel : Observable
         app.Thread.Aside(() => read = app.History.ChatDay(room.Server.Saved.Id, room.Key, day.Day), () =>
         {
             if (turn != askedLines) return;
-            Lines = [.. read.Where(line => line.Own || !isHidden(line.Nick)).Select(line =>
+            Lines = [.. read.Where(line => line.Own || !isHidden(line.Nick, line.Author)).Select(line =>
             {
                 var time = DateTimeOffset.FromUnixTimeMilliseconds(line.Time).ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
                 var text = line.Files is { Count: > 0 } files ? $"{line.Text} [{string.Join(", ", files)}]".Trim() : line.Text;
                 var isFound = Fits(line, wanted);
                 IReadOnlyList<TextPiece> pieces = MessageText.Pieces(text);
-                return new ArchiveLine(time, line.Nick, isFound ? MessageText.Mark([new(false, pieces)], words)[0].Pieces : pieces, isFound, $"{time}, {line.Nick}: {text}");
+                return new ArchiveLine(time, line.Name, isFound ? MessageText.Mark([new(false, pieces)], words)[0].Pieces : pieces, isFound, $"{time}, {line.Name}: {text}");
             })];
             Changed(nameof(Lines));
         });

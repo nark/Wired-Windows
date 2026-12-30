@@ -203,7 +203,7 @@ public sealed class ConversationsModel : Observable
     public IReadOnlyList<Recipient> Recipients(string search)
     {
         bool Fits(string nick) => search.Trim().Length == 0 || nick.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase);
-        var connected = server.Everyone().Where(person => !person.IsSelf && !person.IsHidden && Fits(person.Nick))
+        var connected = server.Everyone().Where(person => person is { IsSelf: false, IsHidden: false, IsFromElsewhere: false } && Fits(person.Nick))
             .Select(person => new Recipient(person.Nick, person.Id, null, person.Portrait, server.Texts["Person_Connected"]));
         var away = server.May("wired.account.message.send_offline_messages") ? absent.Where(person => Fits(person.Nick) && !server.Hides(person.Nick, login: person.Login)) : [];
         return [.. connected.OrderBy(person => person.User),
@@ -216,7 +216,7 @@ public sealed class ConversationsModel : Observable
         get
         {
             if (!server.IsOnline || !server.May("wired.account.user.list_offline_users") && !server.May("wired.account.message.send_offline_messages")) return [];
-            var there = server.Everyone().Select(person => person.Nick).ToHashSet();
+            var there = server.Everyone().Where(person => !person.IsFromElsewhere).Select(person => person.Nick).ToHashSet();
             return [.. absent.Where(person => !there.Contains(person.Nick) && !server.Hides(person.Nick, login: person.Login)).Select(person => new Recipient(person.Nick, null, person.Login, new(person.Nick, null), server.Texts["Person_NotConnected"])).OrderBy(person => person.Nick, StringComparer.CurrentCultureIgnoreCase)];
         }
     }

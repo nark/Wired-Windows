@@ -73,7 +73,7 @@ public sealed class TalkSearch : Observable
                 foreach (var said in talk.Transcript.Everything())
                 {
                     there.Add((talk.Title, said.Time.ToUnixTimeMilliseconds(), said.Text));
-                    if (Fits(said.IsOwn ? "" : said.Nick, said.Attachments.Count == 0 ? said.Text : $"{said.Text} {string.Join(' ', said.Attachments)}")) found.Add(new(server, talk, said.Nick, said.Text.Length > 0 ? said.Text : string.Join(", ", said.Attachments), said.Time, said.IsOwn, words));
+                    if (Fits(said.IsOwn ? "" : said.Name, said.Attachments.Count == 0 ? said.Text : $"{said.Text} {string.Join(' ', said.Attachments)}")) found.Add(new(server, talk, said.Name, said.Text.Length > 0 ? said.Text : string.Join(", ", said.Attachments), said.Time, said.IsOwn, words));
                 }
             }
             Show(found);
@@ -93,7 +93,7 @@ public sealed class TalkSearch : Observable
                         {
                             // Another search has begun.
                             if (turn != Volatile.Read(ref asked) || count >= Most) break;
-                            if (!line.Own && isHidden(line.Nick) || !Fits(line.Own ? "" : line.Nick, line.Files is { Count: > 0 } files ? $"{line.Text} {string.Join(' ', files)}" : line.Text)) continue;
+                            if (!line.Own && isHidden(line.Nick, line.Author) || !Fits(line.Own ? "" : line.Name, line.Files is { Count: > 0 } files ? $"{line.Text} {string.Join(' ', files)}" : line.Text)) continue;
                             former.Add((chat, line));
                             count++;
                         }
@@ -103,7 +103,7 @@ public sealed class TalkSearch : Observable
                     if (turn != asked) return;
                     IsLooking = false;
                     Show([.. found, .. former.Where(one => !there.Contains((one.Chat.Title, one.Line.Time, one.Line.Text)))
-                        .Select(one => new TalkHit(server, one.Chat, one.Line.Nick, one.Line.Text.Length > 0 ? one.Line.Text : string.Join(", ", one.Line.Files ?? []), DateTimeOffset.FromUnixTimeMilliseconds(one.Line.Time), one.Line.Own, words))]);
+                        .Select(one => new TalkHit(server, one.Chat, one.Line.Name, one.Line.Text.Length > 0 ? one.Line.Text : string.Join(", ", one.Line.Files ?? []), DateTimeOffset.FromUnixTimeMilliseconds(one.Line.Time), one.Line.Own, words))]);
                 });
             }
         }

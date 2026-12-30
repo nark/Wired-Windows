@@ -82,10 +82,10 @@ public sealed class HiddenPeople
     public bool Hides(string nick, string? origin = null, string? login = null, uint? user = null) => Find(nick, origin, login, user) is not null;
 
     /// <summary>For what is read away from the window: those of now, whatever is hidden meanwhile.</summary>
-    public Func<string, bool> Now()
+    public Func<string, string?, bool> Now()
     {
         var those = known;
-        return nick => those.Count > 0 && those.ContainsKey(KeyOf(nick, null));
+        return (nick, origin) => those.Count > 0 && those.ContainsKey(KeyOf(nick, origin));
     }
 
     /// <summary>Somebody comes, or has another nickname.</summary>
@@ -158,7 +158,7 @@ public sealed partial class ServerModel
     {
         if (KeptHidden.SequenceEqual(HiddenPeople.People)) return;
         HiddenPeople.Take(KeptHidden);
-        foreach (var person in Everyone().Where(person => !person.IsSelf)) HiddenPeople.Follow(person.Id, person.Nick);
+        foreach (var person in Everyone().Where(person => !person.IsSelf)) HiddenPeople.Follow(person.Id, person.Nick, person.Origin);
         ShowHiding();
     }
 
@@ -209,10 +209,10 @@ public sealed partial class ServerModel
 
     // Whom one can hide or report. Null for what is the user's own.
 
-    public Concerned? About(PersonModel person) => person.IsSelf ? null : new(person.Nick, User: Present(person.Id, person.Nick));
+    public Concerned? About(PersonModel person) => person.IsSelf ? null : new(person.Nick, person.Origin, User: Present(person.Id, person.Nick));
 
     public Concerned? About(ChatModel chat, Line line) => line is not { Said: { IsOwn: false, Nick: { Length: > 0 } nick } said } || nick == Texts["Chat_UnknownPerson"] ? null
-        : new(nick, User: Present(said.Person, nick), Chat: chat.Id, Quote: Quoting(said.Text, said.Attachments));
+        : new(said.Nick, said.Author, User: Present(said.Person, said.Nick), Chat: chat.Id, Quote: Quoting(said.Text, said.Attachments));
 
     /// <summary>A private message, or without one the person the conversation is with.</summary>
     public Concerned? About(ConversationModel talk, Line? line = null)

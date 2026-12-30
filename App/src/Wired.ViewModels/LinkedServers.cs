@@ -34,23 +34,28 @@ public sealed class LinkedServerModel(ServerModel server, LinkedServer link)
 
     internal IReadOnlyList<string> SharedBoards => link.SharedBoards ?? [];
     /// <summary>The boards of this server it can read.</summary>
-    public string SharedText => SharedBoards.Count == 0 ? server.Texts["Linked_SharesNothing"] : server.Texts.Format("Linked_SharedWith", string.Join(", ", SharedBoards.Select(path => path.Replace("/", " › ", StringComparison.Ordinal))));
+    public string SharedText => SharedBoards.Count + SharedChats.Count == 0 ? server.Texts["Linked_SharesNothing"]
+        : server.Texts.Format("Linked_SharedWith", string.Join(", ", SharedBoards.Select(path => path.Replace("/", " › ", StringComparison.Ordinal)).Concat(SharedChats.Select(name => server.Texts.Format("Linked_ChatNamed", name)))));
+    internal IReadOnlyList<string> SharedChats => link.SharedChats ?? [];
+    private IReadOnlyList<string> OfferedChats => link.OfferedChats ?? [];
     public string UnlinkText => server.Texts.Format("Linked_UnlinkNamed", Name);
 
     internal bool IsShown => link.Shown;
     /// <summary>It shares boards that nobody sees here yet.</summary>
-    public bool HasOffer => !link.Shown && link.Offered > 0;
+    public bool HasOffer => !link.Shown && (link.Offered > 0 || OfferedChats.Count > 0);
     public string OfferText
     {
         get
         {
-            var (names, texts) = (link.OfferedBoards ?? [], server.Texts);
-            var what = link.Offered == 1 ? texts.Format("Linked_OffersOne", Name) : texts.Format("Linked_Offers", Name, link.Offered);
+            var texts = server.Texts;
+            List<string> names = [.. link.OfferedBoards ?? [], .. OfferedChats.Select(name => texts.Format("Linked_ChatNamed", name))];
+            var what = OfferedChats.Count > 0 ? texts.Format("Linked_OffersChats", Name) : link.Offered == 1 ? texts.Format("Linked_OffersOne", Name) : texts.Format("Linked_Offers", Name, link.Offered);
             return $"{what}{(names.Count > 0 ? texts.Format("Linked_OfferNames", string.Join(", ", names)) : ".")} {texts["Linked_OfferHidden"]}";
         }
     }
     internal string Fingerprint => link.Fingerprint;
-    internal bool IsSame(LinkedServer other) => link with { SharedBoards = null, OfferedBoards = null } == other with { SharedBoards = null, OfferedBoards = null } && SharedBoards.SequenceEqual(other.SharedBoards ?? []) && (link.OfferedBoards ?? []).SequenceEqual(other.OfferedBoards ?? []);
+    internal bool IsSame(LinkedServer other) => link with { SharedBoards = null, OfferedBoards = null, SharedChats = null, OfferedChats = null } == other with { SharedBoards = null, OfferedBoards = null, SharedChats = null, OfferedChats = null }
+        && SharedChats.SequenceEqual(other.SharedChats ?? []) && OfferedChats.SequenceEqual(other.OfferedChats ?? []) && SharedBoards.SequenceEqual(other.SharedBoards ?? []) && (link.OfferedBoards ?? []).SequenceEqual(other.OfferedBoards ?? []);
     public override string ToString() => $"{Name}, {Address}, {StateText}, {SharedText}";
 }
 
@@ -136,6 +141,8 @@ public sealed class LinkedServersModel : Observable
 
     public void Cancel(InvitationModel invitation, Action<string?> then) => Do(new LinksCancelCommand(invitation.Id), then);
     public void Show(LinkedServerModel link, Action<string?> then) => Do(new LinksShowCommand(link.Id), then);
+    /// <summary>All it shares, boards and chats.</summary>
+    public void Hide(LinkedServerModel link, Action<string?> then) => Do(new LinksHideCommand(link.Id), then);
     public void Unlink(LinkedServerModel link, Action<string?> then) => Do(new LinksUnlinkCommand(link.Id), then);
 
     /// <summary>Read again whatever the answer: refused, it is often because it changed meanwhile.</summary>
@@ -155,7 +162,11 @@ public sealed class LinkedServersModel : Observable
         Refresh();
     }
 
-    internal void Refresh() { foreach (var name in new[] { nameof(IsAllowed), nameof(HasAny), nameof(HasInvitations), nameof(About) }) Changed(name); }
+    internal void Refresh()
+    {
+        foreach (var name in new[] { nameof(IsAllowed), nameof(HasAny), nameof(HasInvitations), nameof(About) }) Changed(name);
+        server.SectionsChanged();
+    }
 }
 
 /// <summary>Where this server is to be found by the others. It does not know it itself.</summary>
@@ -381,13 +392,14 @@ public sealed class ShareChoice(LinkedServerModel link, bool isChosen, Action ch
     public override string ToString() => $"{Name}, {Detail}";
 }
 
-/// <summary>With whom a board is shared, as it is being chosen.</summary>
+/// <summary>With whom a board, or a public chat, is shared, as it is being chosen.</summary>
 public sealed class ShareDraft : Observable
 {
     /// <summary>More boards than that inside one are not looked at one by one.</summary>
     private const int MostLooked = 200;
     private readonly ServerModel server;
-    private readonly BoardModel board;
+    private readonly BoardModel? board;
+    private readonly ChatModel? chat;
     private readonly HashSet<string> before;
     private readonly List<string> apart = [];
     private readonly bool? wasWritable;
@@ -395,18 +407,25 @@ public sealed class ShareDraft : Observable
 
     /// <param name="isWritable">As it is on the server, or what it proposes. Null when it does not know of it.</param>
     internal ShareDraft(ServerModel server, BoardModel board, IReadOnlyList<string> links, bool? isWritable = null)
+        : this(server, links, isWritable)
     {
-        (this.server, this.board, wasWritable) = (server, board, isWritable);
-        LetsWrite = isWritable == true;
-        before = links.Where(id => server.Administration.Links.All.Any(link => link.Id.Equals(id, StringComparison.OrdinalIgnoreCase))).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Choices = [.. server.Administration.Links.All.Select(link => new ShareChoice(link, before.Contains(link.Id), Tell))];
+        this.board = board;
         Look(new([board.Path, .. server.Boards.OwnBoards.Where(path => path.StartsWith(board.Path + "/", StringComparison.Ordinal)).Take(MostLooked)]));
     }
 
-    public string Title => server.Texts.Format("Linked_ShareTitle", board.Name);
+    internal ShareDraft(ServerModel server, ChatModel chat, IReadOnlyList<string> links, bool? isWritable = null) : this(server, links, isWritable) => this.chat = chat;
+
+    private ShareDraft(ServerModel server, IReadOnlyList<string> links, bool? isWritable)
+    {
+        (this.server, wasWritable) = (server, isWritable);
+        LetsWrite = isWritable == true;
+        before = links.Where(id => server.Administration.Links.All.Any(link => link.Id.Equals(id, StringComparison.OrdinalIgnoreCase))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Choices = [.. server.Administration.Links.All.Select(link => new ShareChoice(link, before.Contains(link.Id), Tell))];
+    }
+
+    public string Title => server.Texts.Format("Linked_ShareTitle", board?.Name ?? chat!.Name);
     public IReadOnlyList<ShareChoice> Choices { get; }
     private List<ShareChoice> Chosen => [.. Choices.Where(one => one.IsChosen)];
-    public bool HasInside => board.HasInside;
 
     /// <summary>The users of the other servers can write there too, whichever they are.</summary>
     public bool LetsWrite { get; set { if (Set(ref field, value)) Tell(); } }
@@ -414,7 +433,7 @@ public sealed class ShareDraft : Observable
     public bool CanLetWrite => Chosen.Count > 0;
 
     /// <summary>What it means for those who are ticked.</summary>
-    public string Consequence => (Chosen, LetsWrite) switch
+    public string Consequence => chat is not null ? Chosen is [var only] ? server.Texts.Format(LetsWrite ? "Linked_ShareChatOneWriting" : "Linked_ShareChatOne", only.Name) : server.Texts[LetsWrite ? "Linked_ShareChatManyWriting" : "Linked_ShareChatMany"] : (Chosen, LetsWrite) switch
     {
         ([var one], true) => server.Texts.Format("Linked_ShareOneWriting", one.Name),
         ([var one], false) => server.Texts.Format("Linked_ShareOne", one.Name),
@@ -434,7 +453,7 @@ public sealed class ShareDraft : Observable
     /// <summary>Which boards everyone may read is asked one after the other: it is told as it comes.</summary>
     private void Look(Queue<string> left)
     {
-        if (!server.Boards.CanSeeRights || !left.TryDequeue(out var path)) return;
+        if (board is null || !server.Boards.CanSeeRights || !left.TryDequeue(out var path)) return;
         if (server.Boards.Boards.FirstOrDefault(item => item.Path == path) is not { } item) { Look(left); return; }
         server.Boards.ReadRights(item, (rights, _) =>
         {
@@ -452,7 +471,9 @@ public sealed class ShareDraft : Observable
         if (!CanSave) return;
         isSaving = true;
         Tell();
-        server.Ask(new BoardShareCommand(board.Path, [.. Chosen.Select(one => one.Id)], HasWriting ? LetsWrite : null), problem =>
+        string[] links = [.. Chosen.Select(one => one.Id)];
+        bool? writable = HasWriting ? LetsWrite : null;
+        server.Ask(chat is not null ? new ChatShareCommand(chat.Id, links, writable) : new BoardShareCommand(board!.Path, links, writable), problem =>
         {
             isSaving = false;
             Tell();

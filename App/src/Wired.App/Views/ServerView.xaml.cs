@@ -24,6 +24,8 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<ChatModel>? GuestAsked;
     internal event Action<ServerModel>? PublicChatAsked;
     internal event Action<ChatModel>? DeleteChatAsked;
+    internal event Action<ChatModel>? ShareChatAsked;
+    internal event Action<ChatSection>? HideChatsAsked;
     internal event Action<ServerModel, PersonModel, ChatModel?, ModerationKind>? ModerationAsked;
     internal event Action<ServerModel>? PasswordAsked;
     internal event Action<ServerModel>? ForgetAsked;
@@ -52,6 +54,8 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
         Chat.ReportAsked += Report;
         Chat.GuestAsked += chat => GuestAsked?.Invoke(chat);
         Chat.PublicChatAsked += here => PublicChatAsked?.Invoke(here);
+        Chat.ShareChatAsked += chat => ShareChatAsked?.Invoke(chat);
+        Chat.HideChatsAsked += section => HideChatsAsked?.Invoke(section);
         Chat.DeleteChatAsked += chat => DeleteChatAsked?.Invoke(chat);
         Chat.ModerationAsked += (here, person, chat, kind) => ModerationAsked?.Invoke(here, person, chat, kind);
         Sections.DisplayModeChanged += (_, _) => Head.Visibility = Sections.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;

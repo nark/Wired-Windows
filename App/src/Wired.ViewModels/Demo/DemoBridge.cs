@@ -191,6 +191,7 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
         Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Graines, outils et rendez-vous. Un serveur inventé.", "Seeds, tools and meetings. An invented server."),
                                  "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : HasLinks ? "3.6" : "3.5", HasLinks ? "3.6" : "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4"), Reports: true));
         Tell(id, new PrivilegesEvent(Privileges));
+        ShareChats(session);
         TellChats(session);
         Tell(id, new ChatPeopleEvent(1, [session.Self, .. Troupe]));
         Tell(id, new ChatTopicChangedEvent(1, "Camille", T("Rencontre samedi, 14 h — apportez vos graines", "We meet on Saturday at 2 pm — bring your seeds"), Now));
@@ -305,7 +306,8 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
             case TrustAnswerCommand: Tell(id, new ConnectionEvent("stopped", session.Configuration.Host, 0, 0, "identity_refused")); break;
             case ChatJoinCommand c:
                 SetChat(session, c.Chat, chat => chat with { Joined = true });
-                Tell(id, new ChatPeopleEvent(c.Chat, c.Chat == 2 ? [session.Self, Troupe[1], Troupe[3]] : [session.Self]));
+                Tell(id, new ChatPeopleEvent(c.Chat, c.Chat == Bench ? [session.Self, .. Away] : c.Chat == 2 ? [session.Self, Troupe[1], Troupe[3]] : [session.Self]));
+                if (c.Chat == Bench) After(session, 1, () => Tell(id, new ChatMessageEvent(Bench, false, Away[0], "Has anyone kept the drawing of the old lathe?", false, Now, [], "bench-1")));
                 if (c.Chat == 2) After(session, 1, () => Say(id, 3, T("On répare quoi aujourd’hui ?", "What do we repair today?"), chat: 2));
                 break;
             case ChatLeaveCommand c:

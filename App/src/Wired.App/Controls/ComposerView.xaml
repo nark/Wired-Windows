@@ -24,7 +24,10 @@
       <ListView.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{x:Bind}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></DataTemplate></ListView.ItemTemplate>
     </ListView>
     <TextBlock x:Name="Problem" Grid.Row="1" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" />
-    <c:DraftFilesView x:Name="Joined" Grid.Row="2" />
+    <StackPanel Grid.Row="2" Spacing="6">
+      <TextBlock x:Name="Notice" Visibility="Collapsed" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <c:DraftFilesView x:Name="Joined" />
+    </StackPanel>
     <c:WritingBar x:Name="Bar" Grid.Row="3" Visibility="Collapsed" />
     <Grid Grid.Row="4" ColumnSpacing="8">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

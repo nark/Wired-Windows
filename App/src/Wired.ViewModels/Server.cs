@@ -385,7 +385,7 @@ public sealed partial class ServerModel : Observable
     {
         var isElsewhere = opened is not null && (saved.Host != opened.Host || saved.Port != opened.Port || saved.Login != opened.Login);
         Close();
-        if (isElsewhere) { Chats.Clear(); selectedChat = null; Changed(nameof(SelectedChat)); Changed(nameof(ShowsEmpty)); }
+        if (isElsewhere) { Chats.Clear(); ListChats(); selectedChat = null; Changed(nameof(SelectedChat)); Changed(nameof(ShowsEmpty)); }
         Open();
     }
 
@@ -401,7 +401,7 @@ public sealed partial class ServerModel : Observable
         Changed(string.Empty);
         if (session == 0)
         {
-            if (now.Host != former.Host || now.Port != former.Port || now.Login != former.Login) { Chats.Clear(); selectedChat = null; Changed(string.Empty); }
+            if (now.Host != former.Host || now.Port != former.Port || now.Login != former.Login) { Chats.Clear(); ListChats(); selectedChat = null; Changed(string.Empty); }
             return;
         }
         if (now.Reconnects != former.Reconnects) Ask(new ConnectionReconnectsCommand(now.Reconnects));
@@ -554,6 +554,7 @@ public sealed partial class ServerModel : Observable
     {
         closedChats.Add(chat.Id);
         Chats.Remove(chat);
+        ListChats();
         if (selectedChat == chat) { selectedChat = null; SelectedChat = Chats.FirstOrDefault(); }
         Changed(nameof(HasSeveralChats));
         UnreadChanged();
@@ -580,6 +581,7 @@ public sealed partial class ServerModel : Observable
         var lines = new List<KeyValuePair<string, string>>();
         void Line(string key, string value) { if (value.Length > 0) lines.Add(new(Texts[key], value)); }
         string Moment(long? time) => time is { } known ? DateTimeOffset.FromUnixTimeMilliseconds(known).ToLocalTime().ToString("g", CultureInfo.CurrentCulture) : "";
+        if (e.Author is { } from) Line("Card_Server", Texts.Format("Linked_UserOf", from));
         Line("Card_Status", e.Status);
         Line("Card_Login", e.Login);
         Line("Card_Application", e.Application);
@@ -757,6 +759,7 @@ public sealed partial class ServerModel : Observable
             case LinksChangedEvent: Administration.Links.LinksChanged(); break;
             case LinksInvitedEvent e: Administration.Links.Apply(e); break;
             case BoardSharesEvent e: Boards.Apply(e); break;
+            case ChatSharesEvent e: Apply(e); break;
             case ChatReactionsEvent e: Chat(e.Chat)?.Apply(e); break;
             case ChatReactionChangedEvent e: Chat(e.Chat)?.Apply(e); break;
             case ThreadReactionsEvent e: Boards.Apply(e); break;
@@ -894,7 +897,7 @@ public sealed partial class ServerModel : Observable
     {
         if (!KeepsChats) return;
         var start = $"{Saved.Id:N}/";
-        var names = Chats.Where(chat => chat is { IsPrivate: false, IsGone: false }).ToDictionary(chat => $"{start}{chat.Id}/", chat => chat.Name);
+        var names = Chats.Where(chat => chat is { IsPrivate: false, IsGone: false }).ToDictionary(chat => $"{start}{chat.Id}/", chat => chat.Title);
         var known = app.Preferences.KnownChats;
         List<string> now = [.. known.Where(line => !names.Keys.Any(key => line.StartsWith(key, StringComparison.Ordinal))), .. names.Select(name => name.Key + name.Value)];
         if (now.Count != known.Count || now.Except(known).Any()) app.Preferences = app.Preferences with { KnownChats = now };
@@ -923,6 +926,7 @@ public sealed partial class ServerModel : Observable
         // The main one first: it is the one that is on screen.
         if (Chats.Any(chat => chat.Id == 1 && chat.IsJoined)) foreach (var chat in Chats.ToList()) chat.Begin();
         KeepNames();
+        ListChats();
         Changed(nameof(HasSeveralChats));
         Changed(nameof(ShowsBanner));
         Changed(nameof(ShowsEmpty));

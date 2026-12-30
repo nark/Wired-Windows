@@ -695,7 +695,7 @@ public sealed partial class BoardsModel : Observable, IComposer
         // Where another server lets nobody write, they can be seen and not added to.
         var place = this.thread is { } open && open.Id == thread ? open.Summary.Board : "";
         var made = new ReactionsModel(server.Texts, () => SharedBoard(place) is not { IsWritable: false } && server.IsOnline && server.May("wired.account.board.add_reactions"),
-            (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then)) { Hides = nick => server.Hides(nick) };
+            (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then)) { Hides = server.HidesNamed };
         made.Refused += server.Say;
         return reactions[key] = made;
     }
@@ -716,7 +716,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         if (reactions.TryGetValue(KeyOf(e.Thread, e.Post), out var known)) known.Change(e.Emoji, e.Count, e.Added, e.Nick, isMine: false);
         if (e.Post is null) TellEmojis(e.Thread, all => e.Count == 0 ? [.. all.Where(emoji => emoji != e.Emoji)] : all.Contains(e.Emoji) ? all : [.. all, e.Emoji]);
-        if (!e.Added || e.Nick.Length == 0 || e.Nick == server.CurrentNick || server.Hides(e.Nick) || Summary(e.Thread) is { } hidden && IsHidden(hidden)) return;
+        if (!e.Added || e.Nick.Length == 0 || e.Nick == server.CurrentNick || server.HidesNamed(e.Nick) || Summary(e.Thread) is { } hidden && IsHidden(hidden)) return;
         // News, as on the Mac, unless one is looking at it.
         if (!(server.IsShowingBoards && thread?.Id == e.Thread) && threadsOf.Values.SelectMany(all => all).FirstOrDefault(item => item.Id == e.Thread) is { } answered && !IsUnread(answered))
         {

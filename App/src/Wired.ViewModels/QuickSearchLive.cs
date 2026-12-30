@@ -71,7 +71,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
     private IEnumerable<SearchResult> People(SearchQuery query)
     {
         foreach (var server in Online)
-            foreach (var person in server.Everyone().Where(person => !person.IsSelf && !person.IsHidden))
+            foreach (var person in server.Everyone().Where(person => person is { IsSelf: false, IsHidden: false, IsFromElsewhere: false }))
             {
                 if (SearchMatcher.Score(person.Nick, [person.Status], query) is not { } score) continue;
                 yield return new(SearchSection.People, server.Saved.Id, server.Name, person.Nick, new PersonTarget(server, person), person.Id.ToString(CultureInfo.InvariantCulture))
@@ -96,7 +96,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
             foreach (var chat in server.Chats.Where(chat => !chat.IsGone))
             {
                 if (SearchMatcher.Score(chat.Name, [chat.Topic], query) is { } named)
-                    yield return new(SearchSection.Chats, server.Saved.Id, server.Name, chat.Name, new ChatTarget(server, chat), $"chat-{chat.Id}")
+                    yield return new(SearchSection.Chats, server.Saved.Id, server.Name, chat.Title, new ChatTarget(server, chat), $"chat-{chat.Id}")
                     {
                         Subtitle = chat.HasTopic ? chat.TopicLine : server.Name,
                         Score = named + 100,
@@ -104,9 +104,9 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
                 foreach (var said in chat.Transcript.Everything())
                 {
                     var text = Readable(said.Text, [.. said.Attachments.Select(attachment => attachment.Name)]);
-                    var nick = said.IsOwn ? Texts["Line_You"] : said.Nick;
-                    if (SearchMatcher.Score(text, [said.IsOwn ? "" : said.Nick], query) is not { } score) continue;
-                    yield return Line(new(server, chat.Id, chat.Name, nick, text, said.Text, said.Time, chat.IsPrivate, IsKept: false), score, query, said.Id);
+                    var nick = said.IsOwn ? Texts["Line_You"] : said.Name;
+                    if (SearchMatcher.Score(text, [said.IsOwn ? "" : said.Name], query) is not { } score) continue;
+                    yield return Line(new(server, chat.Id, chat.Title, nick, text, said.Text, said.Time, chat.IsPrivate, IsKept: false), score, query, said.Id);
                 }
             }
     }
@@ -127,7 +127,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
         if (rooms.Count == 0) return false;
         // What is in memory was found already.
         HashSet<string> there = [.. Online.SelectMany(server => server.Chats.SelectMany(chat => chat.Transcript.Everything().Concat(chat.Transcript.PutAside).Select(said => Signature(server.Saved.Id, chat.Id, said.Time.ToUnixTimeMilliseconds(), said.Text))))];
-        var names = rooms.ToDictionary(room => room, room => room.Server.Chat(room.Chat) is { IsGone: false } open ? open.Name : room.Name);
+        var names = rooms.ToDictionary(room => room, room => room.Server.Chat(room.Chat) is { IsGone: false } open ? open.Title : room.Name);
         var you = Texts["Line_You"];
         var hidden = rooms.Select(room => room.Server).Distinct().ToDictionary(server => server, server => server.HiddenPeople.Now());
         List<(ArchiveRoom Room, KeptLine Line, int Score)> lines = [];
@@ -140,8 +140,8 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
                     if (isStale() || lines.Count >= KeptMost) break;
                     foreach (var line in app.History.ChatDay(room.Server.Saved.Id, room.Key, day).Reverse())
                     {
-                        if (!line.Own && hidden[room.Server](line.Nick)) continue;
-                        if (SearchMatcher.Score(KeptText(line), [line.Own ? "" : line.Nick], query) is not { } score) continue;
+                        if (!line.Own && hidden[room.Server](line.Nick, line.Author)) continue;
+                        if (SearchMatcher.Score(KeptText(line), [line.Own ? "" : line.Name], query) is not { } score) continue;
                         if (there.Contains(Signature(room.Server.Saved.Id, room.Chat, line.Time, line.Text))) continue;
                         lines.Add((room, line, score));
                         if (lines.Count >= KeptMost) break;
@@ -151,7 +151,7 @@ public sealed class LiveSearchProvider(AppModel app) : ISearchProvider
         }, () =>
         {
             if (isStale()) return;
-            then([.. lines.Select(found => Line(new(found.Room.Server, found.Room.Chat, names[found.Room], found.Line.Own ? you : found.Line.Nick, Readable(found.Line.Text, found.Line.Files), found.Line.Text,
+            then([.. lines.Select(found => Line(new(found.Room.Server, found.Room.Chat, names[found.Room], found.Line.Own ? you : found.Line.Name, Readable(found.Line.Text, found.Line.Files), found.Line.Text,
                 DateTimeOffset.FromUnixTimeMilliseconds(found.Line.Time), IsPrivate: false, IsKept: true), found.Score, query, $"kept-{found.Room.Chat}-{found.Line.Time}-{found.Line.Nick}-{found.Line.Text.Length}"))]);
         });
         return true;
@@ -440,18 +440,18 @@ public sealed class SearchActions(AppModel app)
             var index = said.FindIndex(one => one.Time.ToUnixTimeMilliseconds() == time && one.Text == line.Raw);
             if (index >= 0)
             {
-                then([.. said.Skip(Math.Max(index - Count, 0)).Take(Math.Min(index, Count) + 1 + Count).Select(one => new SearchPreviewLine(one.IsOwn ? you : one.Nick, one.Text, one == said[index]))]);
+                then([.. said.Skip(Math.Max(index - Count, 0)).Take(Math.Min(index, Count) + 1 + Count).Select(one => new SearchPreviewLine(one.IsOwn ? you : one.Name, one.Text, one == said[index]))]);
                 return;
             }
         }
         var day = DateOnly.FromDateTime(line.Time.ToLocalTime().DateTime);
         IReadOnlyList<KeptLine> kept = [];
         var isHidden = line.Server.HiddenPeople.Now();
-        app.Thread.Aside(() => kept = [.. app.History.ChatDay(line.Server.Saved.Id, $"chat-{line.Chat}", day).Where(one => one.Own || !isHidden(one.Nick))], () =>
+        app.Thread.Aside(() => kept = [.. app.History.ChatDay(line.Server.Saved.Id, $"chat-{line.Chat}", day).Where(one => one.Own || !isHidden(one.Nick, one.Author))], () =>
         {
             var index = kept.ToList().FindIndex(one => one.Time == time && one.Text == line.Raw);
             if (index < 0) { then([new(line.Nick, line.Text, true)]); return; }
-            then([.. kept.Skip(Math.Max(index - Count, 0)).Take(Math.Min(index, Count) + 1 + Count).Select((one, at) => new SearchPreviewLine(one.Own ? you : one.Nick, one.Text, ReferenceEquals(one, kept[index])))]);
+            then([.. kept.Skip(Math.Max(index - Count, 0)).Take(Math.Min(index, Count) + 1 + Count).Select((one, at) => new SearchPreviewLine(one.Own ? you : one.Name, one.Text, ReferenceEquals(one, kept[index])))]);
         });
     }
 }

@@ -161,6 +161,7 @@
   <data name="Stats_Hours" xml:space="preserve"><value>{0} h {1} min</value></data>
   <data name="Stats_Files" xml:space="preserve"><value>Fichiers : {0} ({1})</value></data>
   <data name="Card_Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Card_Server" xml:space="preserve"><value>Serveur</value></data>
   <data name="Card_Login" xml:space="preserve"><value>Identifiant</value></data>
   <data name="Card_Application" xml:space="preserve"><value>Application</value></data>
   <data name="Card_System" xml:space="preserve"><value>Système</value></data>
@@ -207,6 +208,7 @@
   <data name="View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Retour</value></data>
   <data name="View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Retour</value></data>
   <data name="Chat_JoinItem.Text" xml:space="preserve"><value>Rejoindre</value></data>
+  <data name="Chat_ShareItem.Text" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
   <data name="Chat_LeaveItem.Text" xml:space="preserve"><value>Quitter cette discussion</value></data>
   <data name="Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Voir le sujet</value></data>
   <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Personnes</value></data>
@@ -383,6 +385,8 @@
   <data name="Moderation_Disconnect" xml:space="preserve"><value>Déconnecter {0} ?</value></data>
   <data name="Moderation_DisconnectButton" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="Moderation_DisconnectText" xml:space="preserve"><value>La connexion de {0} à {1} est coupée. Cette personne peut revenir aussitôt.</value></data>
+  <data name="Moderation_KickAwayText" xml:space="preserve"><value>{0} quitte la discussion « {1} », et peut y revenir.</value></data>
+  <data name="Moderation_BanAwayText" xml:space="preserve"><value>{0} ne peut plus entrer dans les chats publics que {1} partage, jusqu’à la fin du bannissement. C’est son compte qui est refusé, pas son pseudo.</value></data>
   <data name="Moderation_Ban" xml:space="preserve"><value>Bannir {0} ?</value></data>
   <data name="Moderation_BanButton" xml:space="preserve"><value>Bannir</value></data>
   <data name="Moderation_BanText" xml:space="preserve"><value>{1} refuse l’adresse de {0} jusqu’à la fin du bannissement. Les autres personnes qui partagent cette adresse sont refusées aussi.</value></data>
@@ -982,6 +986,8 @@
   <data name="Preferences_WebPicturesAbout.Text" xml:space="preserve"><value>Désactivé, une adresse reste un lien, avec un bouton pour voir son image ; rien n’est demandé au site avant que vous n’appuyiez. Activé, dès qu’un message arrive à l’écran, le site de l’image apprend que quelqu’un la regarde, quand, et depuis quelle adresse internet. Ce site peut appartenir à la personne qui a écrit le message.</value></data>
   <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions sur ces forums</value></data>
   <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actions sur ces forums</value></data>
+  <data name="Chats_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions sur ces chats publics</value></data>
+  <data name="Chats_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actions sur ces chats publics</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Replier ou déplier</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Replier ou déplier</value></data>
   <data name="PostMenu_QuotePart" xml:space="preserve"><value>Citer la sélection</value></data>
@@ -1706,6 +1712,8 @@
   <data name="Linked_SharesNothing" xml:space="preserve"><value>Rien de partagé avec lui pour l’instant</value></data>
   <data name="Linked_SharedWith" xml:space="preserve"><value>Partagé avec lui : {0}</value></data>
   <data name="Linked_OffersOne" xml:space="preserve"><value>{0} partage un forum avec vous</value></data>
+  <data name="Linked_OffersChats" xml:space="preserve"><value>{0} partage ceci avec vous</value></data>
+  <data name="Linked_ChatNamed" xml:space="preserve"><value>{0} (chat public)</value></data>
   <data name="Linked_Offers" xml:space="preserve"><value>{0} partage {1} forums avec vous</value></data>
   <data name="Linked_OfferNames" xml:space="preserve"><value> : {0}.</value></data>
   <data name="Linked_OfferHidden" xml:space="preserve"><value>Rien n’apparaît chez vos utilisateurs avant que vous l’affichiez.</value></data>
@@ -1762,6 +1770,14 @@
   <data name="Linked_SharedWriting" xml:space="preserve"><value>Partagé par {0}. Ce que vous écrivez ici est publié sur {0}.</value></data>
   <data name="Linked_WritingPublished" xml:space="preserve"><value>Ce que vous écrivez ici est publié sur {0}.</value></data>
   <data name="Linked_ReadOnlyNow" xml:space="preserve"><value>Ce forum est maintenant en lecture seule ici. Votre texte est gardé.</value></data>
+  <data name="Linked_ChatShared" xml:space="preserve"><value>Partagé par {0}. Ce que vous écrivez ici est lu là-bas.</value></data>
+  <data name="Linked_ChatReadOnly" xml:space="preserve"><value>Partagé par {0}. Ici, vous pouvez le lire, pas y écrire.</value></data>
+  <data name="Linked_ReadOnlyChat" xml:space="preserve"><value>Ce chat public est en lecture seule ici.</value></data>
+  <data name="Linked_ChatRefused" xml:space="preserve"><value>{0} ne vous laisse pas entrer dans ce chat public.</value></data>
+  <data name="Linked_NoChatFiles" xml:space="preserve"><value>On ne peut pas envoyer de fichier à {0}.</value></data>
+  <data name="Linked_FilesStay" xml:space="preserve"><value>Les fichiers ne sont pas envoyés à {0}.</value></data>
+  <data name="Linked_TooLong" xml:space="preserve"><value>Ce texte est trop long pour être envoyé à {0}.</value></data>
+  <data name="Linked_UserOf" xml:space="preserve"><value>Utilisateur de {0}</value></data>
   <data name="Linked_NoFiles" xml:space="preserve"><value>On ne peut pas joindre de fichier dans les forums de {0}.</value></data>
   <data name="Linked_PublishTitle" xml:space="preserve"><value>Publier sur {0} ?</value></data>
   <data name="Linked_PublishText" xml:space="preserve"><value>Ses utilisateurs le liront sous votre pseudo.</value></data>
@@ -1780,7 +1796,7 @@
   <data name="BoardMenu_Share" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
   <data name="BoardMenu_Hide" xml:space="preserve"><value>Ne plus afficher ici…</value></data>
   <data name="Linked_HideTitle" xml:space="preserve"><value>Ne plus afficher « {0} » ici ?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>« {0} » n’apparaîtra plus chez les utilisateurs de ce serveur. Vous pourrez l’afficher de nouveau dans Administration › Serveurs liés.</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>Les forums et les chats publics partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.</value></data>
   <data name="Linked_HideButton" xml:space="preserve"><value>Ne plus afficher</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Partager « {0} » avec des serveurs liés</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Partager</value></data>
@@ -1791,6 +1807,10 @@
   <data name="Linked_ShareOneWriting" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_ShareManyWriting" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits, et y écrire. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_ShareMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareChatOne" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareChatOneWriting" xml:space="preserve"><value>Les utilisateurs de {0} pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareChatMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareChatManyWriting" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>Le sous-forum « {0} », réservé à certains, reste hors du partage.</value></data>
   <data name="Linked_ShareApartMany" xml:space="preserve"><value>Les sous-forums {0}, réservés à certains, restent hors du partage.</value></data>

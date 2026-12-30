@@ -161,6 +161,7 @@
   <data name="Stats_Hours" xml:space="preserve"><value>{0} h {1} min</value></data>
   <data name="Stats_Files" xml:space="preserve"><value>Files: {0} ({1})</value></data>
   <data name="Card_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Card_Server" xml:space="preserve"><value>Server</value></data>
   <data name="Card_Login" xml:space="preserve"><value>Login</value></data>
   <data name="Card_Application" xml:space="preserve"><value>Application</value></data>
   <data name="Card_System" xml:space="preserve"><value>System</value></data>
@@ -207,6 +208,7 @@
   <data name="View_Back.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Back</value></data>
   <data name="View_Back.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
   <data name="Chat_JoinItem.Text" xml:space="preserve"><value>Join</value></data>
+  <data name="Chat_ShareItem.Text" xml:space="preserve"><value>Share With Linked Servers…</value></data>
   <data name="Chat_LeaveItem.Text" xml:space="preserve"><value>Leave this chat</value></data>
   <data name="Chat_Subject.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Show the topic</value></data>
   <data name="Chat_PeopleToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>People</value></data>
@@ -383,6 +385,8 @@
   <data name="Moderation_Disconnect" xml:space="preserve"><value>Disconnect {0}?</value></data>
   <data name="Moderation_DisconnectButton" xml:space="preserve"><value>Disconnect</value></data>
   <data name="Moderation_DisconnectText" xml:space="preserve"><value>The connection of {0} to {1} is closed. They can come back at once.</value></data>
+  <data name="Moderation_KickAwayText" xml:space="preserve"><value>{0} leaves the chat “{1}”, and can come back to it.</value></data>
+  <data name="Moderation_BanAwayText" xml:space="preserve"><value>{0} can no longer enter the public chats that {1} shares, until the end of the ban. It is their account that is refused, not their nickname.</value></data>
   <data name="Moderation_Ban" xml:space="preserve"><value>Ban {0}?</value></data>
   <data name="Moderation_BanButton" xml:space="preserve"><value>Ban</value></data>
   <data name="Moderation_BanText" xml:space="preserve"><value>{1} refuses the address of {0} until the end of the ban. Others who share this address are refused too.</value></data>
@@ -982,6 +986,8 @@
   <data name="Preferences_WebPicturesAbout.Text" xml:space="preserve"><value>Off, an address stays a link, with a button to see its picture; nothing is asked to the site before you press it. On, as soon as a message comes on your screen, the site of the picture learns that someone is looking at it, when, and from which internet address. Whoever wrote the message may own that site.</value></data>
   <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions on these boards</value></data>
   <data name="Boards_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actions on these boards</value></data>
+  <data name="Chats_SectionMenu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actions on these chats</value></data>
+  <data name="Chats_SectionMenu.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Actions on these chats</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fold or unfold</value></data>
   <data name="Boards_Fold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Fold or unfold</value></data>
   <data name="PostMenu_QuotePart" xml:space="preserve"><value>Quote what is selected</value></data>
@@ -1706,6 +1712,8 @@
   <data name="Linked_SharesNothing" xml:space="preserve"><value>Nothing shared with it yet</value></data>
   <data name="Linked_SharedWith" xml:space="preserve"><value>Shared with it: {0}</value></data>
   <data name="Linked_OffersOne" xml:space="preserve"><value>{0} shares one board with you</value></data>
+  <data name="Linked_OffersChats" xml:space="preserve"><value>{0} shares this with you</value></data>
+  <data name="Linked_ChatNamed" xml:space="preserve"><value>{0} (public chat)</value></data>
   <data name="Linked_Offers" xml:space="preserve"><value>{0} shares {1} boards with you</value></data>
   <data name="Linked_OfferNames" xml:space="preserve"><value>: {0}.</value></data>
   <data name="Linked_OfferHidden" xml:space="preserve"><value>Your users see nothing until you show it.</value></data>
@@ -1762,6 +1770,14 @@
   <data name="Linked_SharedWriting" xml:space="preserve"><value>Shared by {0}. What you write here is published on {0}.</value></data>
   <data name="Linked_WritingPublished" xml:space="preserve"><value>What you write here is published on {0}.</value></data>
   <data name="Linked_ReadOnlyNow" xml:space="preserve"><value>This board is read only here now. Your text is kept.</value></data>
+  <data name="Linked_ChatShared" xml:space="preserve"><value>Shared by {0}. What you write here is read there.</value></data>
+  <data name="Linked_ChatReadOnly" xml:space="preserve"><value>Shared by {0}. You can read it here, and not write in it.</value></data>
+  <data name="Linked_ReadOnlyChat" xml:space="preserve"><value>This chat is read only here.</value></data>
+  <data name="Linked_ChatRefused" xml:space="preserve"><value>{0} does not let you into this chat.</value></data>
+  <data name="Linked_NoChatFiles" xml:space="preserve"><value>Files cannot be sent to {0}.</value></data>
+  <data name="Linked_FilesStay" xml:space="preserve"><value>Files are not sent to {0}.</value></data>
+  <data name="Linked_TooLong" xml:space="preserve"><value>This text is too long to be sent to {0}.</value></data>
+  <data name="Linked_UserOf" xml:space="preserve"><value>User of {0}</value></data>
   <data name="Linked_NoFiles" xml:space="preserve"><value>Files cannot be joined in the boards of {0}.</value></data>
   <data name="Linked_PublishTitle" xml:space="preserve"><value>Publish on {0}?</value></data>
   <data name="Linked_PublishText" xml:space="preserve"><value>Its users will read it under your nickname.</value></data>
@@ -1780,7 +1796,7 @@
   <data name="BoardMenu_Share" xml:space="preserve"><value>Share With Linked Servers…</value></data>
   <data name="BoardMenu_Hide" xml:space="preserve"><value>Stop Showing Here…</value></data>
   <data name="Linked_HideTitle" xml:space="preserve"><value>Stop showing “{0}” here?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>“{0}” will no longer appear for the users of this server. You can show it again in Administration › Linked Servers.</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>The boards and public chats shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.</value></data>
   <data name="Linked_HideButton" xml:space="preserve"><value>Stop Showing</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Share “{0}” With Linked Servers</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Share</value></data>
@@ -1791,6 +1807,10 @@
   <data name="Linked_ShareOneWriting" xml:space="preserve"><value>The users of {0} will be able to read this board and the boards inside it, including the posts already written, and to write in them. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_ShareManyWriting" xml:space="preserve"><value>The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written, and to write in them. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_ShareMany" xml:space="preserve"><value>The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareChatOne" xml:space="preserve"><value>The users of {0} will be able to read what is said in this chat, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareChatOneWriting" xml:space="preserve"><value>The users of {0} will be able to join this chat, read what is said in it and write in it, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareChatMany" xml:space="preserve"><value>The users of the servers you choose will be able to read what is said in this chat, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareChatManyWriting" xml:space="preserve"><value>The users of the servers you choose will be able to join this chat, read what is said in it and write in it, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>The board “{0}”, which not everyone can read, stays out of it.</value></data>
   <data name="Linked_ShareApartMany" xml:space="preserve"><value>The boards {0}, which not everyone can read, stay out of it.</value></data>

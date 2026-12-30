@@ -13,9 +13,9 @@ public abstract class Talk : Observable, IComposer
     protected Talk(ServerModel server)
     {
         Server = server;
-        Transcript = new(server.Texts, server.Clock) { IsLookedAt = () => server.IsShowing(this), Hidden = HidesLines ? (user, nick) => server.HiddenPeople.Find(nick, user: user == 0 ? null : user) : null };
+        Transcript = new(server.Texts, server.Clock) { IsLookedAt = () => server.IsShowing(this), Hidden = HidesLines ? (user, nick, origin) => server.HiddenPeople.Find(nick, origin, user: user == 0 ? null : user) : null };
         Files = new(server.Texts, server.Thread);
-        Files.PropertyChanged += (_, _) => Send!.Refresh();
+        Files.PropertyChanged += (_, _) => { Send!.Refresh(); Changed(nameof(Notice)); };
         Send = new Command(SendDraft, () => CanWrite && (draft.Trim().Length > 0 || Files.HasAny) && !isSending && Files.IsSettled);
     }
 
@@ -23,7 +23,7 @@ public abstract class Talk : Observable, IComposer
     public ServerModel On => Server;
     /// <summary>Several people write here, some of whom may be hidden.</summary>
     private bool HidesLines => this is ChatModel;
-    private protected bool IsHiddenLine(Said said) => HidesLines && !said.IsOwn && Server.Hides(said.Nick, user: said.Person == 0 ? null : said.Person);
+    private protected bool IsHiddenLine(Said said) => HidesLines && !said.IsOwn && Server.Hides(said.Nick, said.Author, user: said.Person == 0 ? null : said.Person);
     public Transcript Transcript { get; }
     public abstract string Title { get; }
     public abstract bool CanWrite { get; }
@@ -34,6 +34,8 @@ public abstract class Talk : Observable, IComposer
     /// <summary>Null where nobody is named: in a private message.</summary>
     public virtual NickCompletion? Completion => null;
     public virtual bool CanAttach => CanWrite && Server.May("wired.account.attachment.upload");
+    public virtual string? AttachProblem => null;
+    public virtual string? Notice => null;
     /// <summary>Files are on their way: the message leaves once the server has them.</summary>
     public bool IsSending { get => isSending; private set { if (Set(ref isSending, value)) Send.Refresh(); } }
 
@@ -124,7 +126,7 @@ public abstract class Talk : Observable, IComposer
     /// <summary>Worth a notification, when it is not on screen.</summary>
     private protected virtual bool IsForUser(Said said) => true;
     private protected abstract string NoticeKey { get; }
-    private protected virtual string NoticeTitle(Said said) => $"{said.Nick} — {Server.Name}";
+    private protected virtual string NoticeTitle(Said said) => $"{said.Name} — {Server.Name}";
     private protected virtual void Announce(Said said) => Server.Notices.Add(Happening.Private, NoticeKey, NoticeTitle(said), TextOf(said));
     /// <summary>What it shares goes by its title.</summary>
     private protected string TextOf(Said said) => said.Text.Length > 0 ? SharedLink.ByTitle(said.Text, Server.Texts) : string.Join(", ", said.Attachments.Select(file => file.Name));

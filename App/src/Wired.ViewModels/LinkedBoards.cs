@@ -61,7 +61,7 @@ public sealed partial class BoardsModel
 
     private const int MostNamed = 3;
     private static string? Tip(BoardModel? place) => place is { IsShared: false, Readers.Count: > MostNamed } ? string.Join("\n", place.Readers) : null;
-    private string Named(IReadOnlyList<string> names) => names.Count switch
+    internal string Named(IReadOnlyList<string> names) => names.Count switch
     {
         1 => names[0],
         > MostNamed => server.Texts.Format("Linked_OtherServers", names.Count),
@@ -101,14 +101,7 @@ public sealed partial class BoardsModel
     }
 
     /// <summary>Why the other server did not take a text, which is still there. For the boards of this one, the usual reason.</summary>
-    internal string WritingProblem(string code, string path) => SharedBoard(path) is not { } from ? server.Reason(code) : code switch
-    {
-        "link_unreachable" => server.Texts.Format("Linked_WriteAway", from.Origin!),
-        "link_busy" => server.Texts.Format("Linked_WriteBusy", from.Origin!),
-        "permission_denied" => server.Texts.Format("Linked_WriteRefused", from.Origin!),
-        "board_not_found" or "thread_not_found" or "post_not_found" => server.Texts["Linked_WriteGone"],
-        _ => server.Reason(code),
-    };
+    internal string WritingProblem(string code, string path) => SharedBoard(path) is not { } from ? server.Reason(code) : server.LinkedProblem(code, from.Origin!);
 
     /// <summary>Where a thread or a board of this server may be put.</summary>
     public IEnumerable<string> OwnBoards => Boards.Where(item => !item.IsShared).Select(item => item.Path);

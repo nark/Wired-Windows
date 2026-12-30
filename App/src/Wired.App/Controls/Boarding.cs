@@ -17,6 +17,16 @@ public sealed partial class BoardTemplates : DataTemplateSelector
     protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
 }
 
+/// <summary>A chat, or the title above those of another server.</summary>
+public sealed partial class ChatTemplates : DataTemplateSelector
+{
+    public DataTemplate? Chat { get; set; }
+    public DataTemplate? Section { get; set; }
+
+    protected override DataTemplate? SelectTemplateCore(object item) => item is ChatSection ? Section : Chat;
+    protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
+}
+
 /// <summary>Small choices of the boards that the XAML asks for.</summary>
 public static class Boarding
 {

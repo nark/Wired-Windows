@@ -11,9 +11,17 @@ public sealed record Portrait(string Nick, byte[]? Picture)
     public string Initial => PersonModel.InitialOf(Nick);
 }
 
-/// <summary>What is known of a message, wherever it comes from.</summary>
-public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null, Sharing? Sharing = null)
+/// <summary>Someone who came or left.</summary>
+internal readonly record struct Named(string Nick, string? Origin)
 {
+    public string Name => ThreadModel.Signed(Nick, Origin);
+}
+
+/// <summary>What is known of a message, wherever it comes from.</summary>
+public sealed record Said(string Id, uint Person, string Nick, string Text, bool IsOwn, DateTimeOffset Time, IReadOnlyList<AttachmentModel> Attachments, bool IsAction = false, byte[]? Picture = null, string? Note = null, ReactionsModel? Reactions = null, IReadOnlyList<WebPicture>? Web = null, WatchColor? Color = null, Func<string, IReadOnlyList<Wired.Bridge.TextPlace>>? Naming = null, Sharing? Sharing = null, string? Author = null)
+{
+    /// <summary>With their server, when it is another one.</summary>
+    public string Name => ThreadModel.Signed(Nick, Author);
     /// <summary>It names the user, who is told where.</summary>
     public bool IsMention => Naming is not null;
 }
@@ -35,13 +43,13 @@ public sealed class Line : Observable
     internal Line(ITexts texts, LineKind kind, DateTimeOffset time, string text, Said? said = null)
     {
         (this.texts, Kind, Time, this.text, Said) = (texts, kind, time, text, said);
-        if (said is { IsOwn: false }) (Who, Whose) = (said.Person, said.Nick);
+        if (said is { IsOwn: false }) (Who, Whose, From) = (said.Person, said.Nick, said.Author);
     }
 
     public LineKind Kind { get; }
     public DateTimeOffset Time { get; }
     public Said? Said { get; }
-    internal List<string>? Nicks { get; init; }
+    internal List<Named>? Nicks { get; init; }
     internal bool IsArrival { get; init; }
 
     // For those the user does not want to see
@@ -49,6 +57,8 @@ public sealed class Line : Observable
     /// <summary>Whom it is about, and under which nickname: that of the message, or the one they were hidden by.</summary>
     internal uint Who { get; set; }
     internal string Whose { get; set; } = "";
+    /// <summary>Their server, when it is another one.</summary>
+    internal string? From { get; init; }
     /// <summary>Its place among all of them, on screen or not.</summary>
     internal long Order { get; set; }
     /// <summary>It came when nobody was looking, and was not read since.</summary>
@@ -57,7 +67,7 @@ public sealed class Line : Observable
     public string Text { get => text; internal set { if (Set(ref text, value)) { (pieces, isCut, parts) = (null, false, null); Changed(nameof(Pieces)); } } }
     /// <summary>Those that were looked for, and are shown where they are.</summary>
     public string Words { get; internal set { if (!Set(ref field, value)) return; pieces = null; Changed(nameof(Pieces)); } } = "";
-    public string Nick => Said?.Nick ?? "";
+    public string Nick => Said?.Name ?? "";
     public bool IsOwn => Said?.IsOwn ?? false;
     public bool IsMention => Said?.IsMention ?? false;
     /// <summary>Zero for none, otherwise that of the watched word it holds, from 1.</summary>
@@ -127,7 +137,7 @@ public sealed class Line : Observable
     public override string ToString() => Spoken;
 
     internal bool Continues(Line? previous) => previous is { Kind: LineKind.Message, Said: { } before } && Kind == LineKind.Message && Said is { } now
-        && before.Nick == now.Nick && before.Person == now.Person && before.IsOwn == now.IsOwn && Time - previous.Time < TimeSpan.FromMinutes(5) && Time >= previous.Time;
+        && before.Nick == now.Nick && before.Author == now.Author && before.Person == now.Person && before.IsOwn == now.IsOwn && Time - previous.Time < TimeSpan.FromMinutes(5) && Time >= previous.Time;
 }
 
 /// <summary>
@@ -152,17 +162,17 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     // What is not to be seen: put aside, and back in its place when its author is shown again
 
     /// <summary>Someone hidden, by their number or by their nickname. Null where nobody is: a private message goes with its conversation.</summary>
-    internal Func<uint, string, HiddenPerson?>? Hidden { get; init; }
+    internal Func<uint, string, string?, HiddenPerson?>? Hidden { get; init; }
     private readonly List<Line> aside = [];
     internal IEnumerable<Said> PutAside => aside.Select(line => line.Said).OfType<Said>();
     private long newest, oldest;
 
-    private bool IsHidden(string nick) => Hidden?.Invoke(0, nick) is not null;
+    private bool IsHidden(Named one) => Hidden?.Invoke(0, one.Nick, one.Origin) is not null;
     private bool IsHidden(Line line)
     {
         if (Hidden is null) return false;
         if (line.Nicks is { } nicks) return nicks.TrueForAll(IsHidden);
-        if (line.Whose.Length == 0 || Hidden(line.Who, line.Whose) is not { } person) return false;
+        if (line.Whose.Length == 0 || Hidden(line.Who, line.Whose, line.From) is not { } person) return false;
         // Once they have left, only the nickname they were hidden by tells it.
         line.Whose = person.Nick;
         return true;
@@ -307,14 +317,15 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
     public void Add(Said said, bool isNew = false) => Append(new(texts, said.IsAction ? LineKind.Action : LineKind.Message, said.Time, said.Text, said) { IsNew = isNew });
 
     /// <param name="nick">Whom it is about, if it is not to be read when they are hidden.</param>
-    public void Notice(string text, uint user = 0, string? nick = null) => Append(new(texts, LineKind.Notice, clock.GetUtcNow(), text) { Who = user, Whose = nick ?? "" });
+    public void Notice(string text, uint user = 0, string? nick = null, string? origin = null) => Append(new(texts, LineKind.Notice, clock.GetUtcNow(), text) { Who = user, Whose = nick ?? "", From = origin });
 
     /// <summary>
     /// People who come, or who leave, one after the other share one line: on a busy server these
     /// would otherwise bury what is said.
     /// </summary>
-    public void CameOrLeft(string nick, bool isArrival)
+    public void CameOrLeft(string who, bool isArrival, string? origin = null)
     {
+        var nick = new Named(who, origin);
         var now = clock.GetUtcNow();
         if (Lines.LastOrDefault() is { Nicks: { } nicks } last && last.IsArrival == isArrival && Day(last.Time) == Day(now) && !IsHidden(nick))
         {
@@ -326,11 +337,11 @@ public sealed class Transcript(ITexts texts, TimeProvider clock)
         Append(new(texts, LineKind.Notice, now, Crowd([nick], isArrival)) { Nicks = [nick], IsArrival = isArrival });
     }
 
-    private string Crowd(List<string> all, bool isArrival)
+    private string Crowd(List<Named> all, bool isArrival)
     {
         // Of one that is put aside, all of them are hidden.
-        var nicks = all.Where(nick => !IsHidden(nick)).ToList();
-        if (nicks.Count == 0) nicks = all;
+        var seen = all.Where(one => !IsHidden(one)).ToList();
+        List<string> nicks = [.. (seen.Count == 0 ? all : seen).Select(one => one.Name)];
         var key = isArrival ? "Chat_joined" : "Chat_left";
         if (nicks.Count == 1) return texts.Format(key, nicks[0]);
         var shown = nicks.Count > 4 ? [.. nicks.Take(3), texts.Format("List_Others", nicks.Count - 3)] : nicks;
