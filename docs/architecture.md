@@ -60,6 +60,7 @@ gives each connection a queue of its own (`Connection.deliveryQueue`).
 | Errors that must not stop the program | `App/src/Wired.App/Trouble.cs` |
 | New versions: the list, the signatures, the download | `App/src/Wired.ViewModels/Updates.cs` |
 | What the installer and Wired agree on | `App/src/Wired.App/Installed.cs`, `Installer/Wired.iss` |
+| The linked servers, their invitations, and the boards they share | `App/src/Wired.ViewModels/LinkedServers.cs`, `LinkedBoards.cs`; the dialogs in `App/src/Wired.App/Views/LinkedDialogs.cs` |
 | The demonstration, with invented servers | `App/src/Wired.ViewModels/Demo/` |
 | Checks of every screen (`--demo --check file`) | `App/src/Wired.App/Pictures.cs`, compiled with `-p:Pictures=true` only |
 
