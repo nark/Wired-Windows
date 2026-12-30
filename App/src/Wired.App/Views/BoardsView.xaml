@@ -28,7 +28,7 @@
       <ListView c:RowMenu.IsOn="True" x:Name="BoardList" x:Uid="Boards_List" ItemsSource="{x:Bind Boards.Listed, Mode=OneWay}" SelectionChanged="BoardChosen" PreviewKeyDown="BoardKeyDown" CanDragItems="True" DragItemsStarting="BoardTaken" DragItemsCompleted="LetGo" AllowDrop="True" DragOver="OverBoards" DragLeave="OutOfBoards" Drop="DroppedOnBoards" Grid.Row="1" Visibility="{x:Bind app:Paint.HiddenIf(Boards.IsSearching), Mode=OneWay}" Padding="4,12,4,8">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="vm:BoardModel">
-            <Grid ColumnSpacing="10" Padding="0,6" Margin="{x:Bind c:Boarding.Indent(Level)}" Background="Transparent">
+            <Grid ColumnSpacing="10" Padding="0,6" Margin="{x:Bind c:Boarding.Indent(Level)}" Background="Transparent" Opacity="{x:Bind c:Boarding.Presence(IsAway)}">
               <Grid.ContextFlyout><MenuFlyout Opening="BoardMenuOpening" /></Grid.ContextFlyout>
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
               <Button x:Uid="Boards_Fold" Grid.Column="3" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="0" IsTabStop="False" Click="FoldClicked" Visibility="{x:Bind HasInside, Mode=OneWay}">
@@ -64,6 +64,7 @@
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="{x:Bind Boards.SelectedBoard.Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock Text="{x:Bind Boards.SelectedBoard.Criteria, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="{x:Bind Boards.SelectedBoard.HasCriteria, Mode=OneWay, FallbackValue=Collapsed}" />
+            <TextBlock Text="{x:Bind Boards.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="{x:Bind Boards.HasSource, Mode=OneWay}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock Text="{x:Bind Boards.ThreadShelf.Problem, Mode=OneWay}" Style="{StaticResource QuietText}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           </StackPanel>
           <Button x:Uid="Boards_Order" Grid.Column="4" Style="{StaticResource QuietButton}"><FontIcon Glyph="&#xE8CB;" FontSize="16" /><Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedRight" Opening="OrderOpening" /></Button.Flyout></Button>
@@ -88,7 +89,7 @@
                     </StackPanel>
                   </Grid>
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="{x:Bind Nick, Mode=OneWay}" c:Rich.Nick="{x:Bind Nick, Mode=OneWay}" FontSize="12" />
+                    <TextBlock Text="{x:Bind Author, Mode=OneWay}" c:Rich.Nick="{x:Bind Nick, Mode=OneWay}" FontSize="12" />
                     <TextBlock Text="{x:Bind LastTimeText, Mode=OneWay}" Style="{StaticResource QuietText}" />
                     <TextBlock Text="{x:Bind RepliesText, Mode=OneWay}" Style="{StaticResource QuietText}" />
                   </StackPanel>
@@ -132,7 +133,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <c:PortraitView Portrait="{x:Bind Portrait}" Diameter="36" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <TextBlock Text="{x:Bind Nick}" c:Rich.Nick="{x:Bind Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{x:Bind Author}" c:Rich.Nick="{x:Bind Nick}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{x:Bind TimeText}" Style="{StaticResource QuietText}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -161,7 +162,8 @@
           </ListView.ItemTemplate>
         </ListView>
         <c:ShelfView Shelf="{x:Bind Boards.PostShelf, Mode=OneWay}" Visibility="{x:Bind Boards.HasThread, Mode=OneWay}" />
-        <c:ComposerView x:Name="Composer" Grid.Row="1" Visibility="{x:Bind Boards.HasThread, Mode=OneWay}" />
+        <c:ComposerView x:Name="Composer" Grid.Row="1" Visibility="{x:Bind Boards.HasComposer, Mode=OneWay}" />
+        <TextBlock x:Uid="Linked_ReadOnly" Grid.Row="1" Style="{StaticResource QuietText}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="20,12,20,16" Visibility="{x:Bind Boards.IsReadOnlyHere, Mode=OneWay}" />
       </Grid>
     </c:ListDetail>
   </c:ListDetail>

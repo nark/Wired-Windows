@@ -91,16 +91,19 @@ public sealed partial class BoardsModel
     /// <summary>What is on screen stays, unless it is what changed.</summary>
     internal void ListAgain()
     {
-        var (chosen, former) = (board?.Key, smart);
+        var (chosen, former, was) = (board?.Key, smart, board);
         smartOnes = Boards.Count > 0 ? [.. server.App.Preferences.SmartBoards.Select(made => new BoardModel(server, made))] : [];
         ShowListed();
         if (chosen is null) return;
-        board = Listed.FirstOrDefault(item => item.Key == chosen);
+        board = Listed.FirstOrDefault(item => item.Key == chosen) ?? Renamed(was);
         smart = board?.Smart;
         if (board is null) { SelectedThread = null; Threads.Clear(); ThreadShelf.Expire(forgetsContent: true); }
         Changed(nameof(SelectedBoard));
         Changed(nameof(HasBoard));
-        if (smart is not null && smart != former) ThreadShelf.Load();
+        SourceChanged();
+        if (smart is null) return;
+        // The threads of a board that went are not there any more.
+        if (smart != former) ThreadShelf.Load(); else if (ThreadShelf.IsLoaded) { ShowThreads(); ThreadShelf.Loaded(Threads.Count > 0); }
     }
 
     /// <summary>Where the thread that is read really is.</summary>
@@ -157,9 +160,10 @@ public sealed partial class BoardsModel
 
     private Hiding? WhyNoThread()
     {
+        if (Threads.Count == 0 && board is { IsShareRoot: true }) return new(server.Texts["Linked_ChooseInside"]);
         if (smart is not { } asked || Threads.Count > 0) return null;
         var words = asked is { Words.Length: > 0, Subject: "", Nick: "", Board: "" };
-        var what = words ? asked.Words : asked.Describe(server.Texts, withUnread: false);
+        var what = words ? asked.Words : Shown(asked).Describe(server.Texts, withUnread: false);
         // Said only of what is read, or hidden for another reason than that there is none.
         if (asked.UnreadOnly && Known(asked).Count() is > 0 and var read)
             return new(read == 1 ? server.Texts.Format(words ? "SmartBoard_OneReadWords" : "SmartBoard_OneReadAll", what) : server.Texts.Format(words ? "SmartBoard_ReadWords" : "SmartBoard_ReadAll", what, read), server.Texts["SmartBoard_ShowRead"], () => Keep(asked with { UnreadOnly = false }));

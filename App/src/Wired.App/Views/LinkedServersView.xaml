@@ -1,0 +1,64 @@
+<UserControl x:Class="Wired.Desktop.Views.LinkedServersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Wired.Desktop"
+             xmlns:c="using:Wired.Desktop.Controls"
+             xmlns:vm="using:Wired.ViewModels">
+  <ScrollViewer>
+    <StackPanel Padding="20,8,20,24" Spacing="16" MaxWidth="860" HorizontalAlignment="Stretch">
+      <TextBlock Text="{x:Bind Model.About, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Uid="Linked_Invite" Click="InviteClicked" />
+        <Button x:Uid="Linked_Accept" Click="AcceptClicked" />
+      </StackPanel>
+      <TextBlock Text="{x:Bind Model.Shelf.Problem, Mode=OneWay}" Visibility="{x:Bind app:Paint.Shown(Model.Shelf.Problem), Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+      <ItemsControl ItemsSource="{x:Bind Model.Offers, Mode=OneWay}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LinkedServerModel">
+            <Grid ColumnSpacing="12" Padding="0,4">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind OfferText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button x:Uid="Linked_Show" Grid.Column="1" Style="{StaticResource AccentButtonStyle}" Tag="{x:Bind}" Click="ShowClicked" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ItemsControl ItemsSource="{x:Bind Model.All, Mode=OneWay}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LinkedServerModel">
+            <Grid ColumnSpacing="16" Padding="0,12" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="4*" /><ColumnDefinition Width="5*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+              <StackPanel Spacing="2">
+                <TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Bind Address}" Style="{StaticResource QuietText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{x:Bind StateText}" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind Advice}" Visibility="{x:Bind HasAdvice}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind SharedText}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button x:Uid="Linked_UnlinkRow" Grid.Column="2" VerticalAlignment="Top" AutomationProperties.Name="{x:Bind UnlinkText}" Tag="{x:Bind}" Click="UnlinkClicked" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Spacing="4" Visibility="{x:Bind Model.HasInvitations, Mode=OneWay}">
+        <TextBlock x:Uid="Linked_Waiting" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+        <ItemsControl ItemsSource="{x:Bind Model.Invitations, Mode=OneWay}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InvitationModel">
+              <Grid ColumnSpacing="12" Padding="0,4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Detail}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button x:Uid="Linked_Cancel" Grid.Column="1" Tag="{x:Bind}" Click="CancelClicked" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

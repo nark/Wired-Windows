@@ -1,0 +1,27 @@
+<ContentDialog x:Class="Wired.Desktop.Views.InviteDialog" x:Uid="ConfirmDialog" DefaultButton="Primary" PrimaryButtonClick="MakeClicked" SecondaryButtonClick="CancelClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:app="using:Wired.Desktop"
+               xmlns:c="using:Wired.Desktop.Controls"
+               xmlns:vm="using:Wired.ViewModels"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer>
+    <StackPanel Spacing="12" MinWidth="360">
+      <StackPanel x:Name="Before" Spacing="8">
+        <TextBox x:Name="Address" x:Uid="Linked_OwnAddress" MaxLength="260" IsSpellCheckEnabled="False" TextChanged="AddressChanged" />
+        <TextBlock x:Name="Warning" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <StackPanel x:Name="After" Spacing="12" Visibility="Collapsed">
+        <TextBlock x:Name="Explanation" TextWrapping="Wrap" />
+        <TextBox x:Name="Code" x:Uid="Linked_CodeGiven" IsReadOnly="True" TextWrapping="Wrap" IsSpellCheckEnabled="False" FontFamily="Consolas" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="CopyCode" x:Uid="Linked_CopyCode" Style="{StaticResource AccentButtonStyle}" Click="CopyCodeClicked" />
+          <Button x:Uid="Linked_CopyLink" Click="CopyLinkClicked" />
+          <TextBlock x:Name="Copied" Style="{StaticResource QuietText}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <TextBlock x:Name="Notes" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+      </StackPanel>
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

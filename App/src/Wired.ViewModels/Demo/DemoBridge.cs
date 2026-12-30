@@ -6,7 +6,7 @@ namespace Wired.ViewModels.Demo;
 /// A stand-in for the library: a few invented servers and people, no network at all. It shows the
 /// interface without WiredBridge.dll (--demo), and gives the tests a server that answers.
 /// </summary>
-public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
+public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridge
 {
     /// <summary>What the invented people write, and the names of their boards and files. Some speak another language anyway, as they do.</summary>
     public static bool IsInEnglish { get; set; }
@@ -35,6 +35,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         public Dictionary<string, uint> Labels { get; } = [];
         public Dictionary<string, Rights> Rights { get; } = [];
         public List<Board> Boards { get; } = [new(T("Annonces", "Announcements"), true, false), new(T("Jardin", "Garden"), true, true), new(T("Jardin/Semis", "Garden/Seeds"), true, true)];
+        public Links Links { get; } = new();
         public List<Ban> Bans { get; } = [new("203.0.113.9", DateTimeOffset.UtcNow.AddDays(2).ToUnixTimeMilliseconds()), new("198.51.100.*", null)];
         public List<Account> Accounts { get; } =
         [
@@ -188,7 +189,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
         Tell(id, new TrustRecordedEvent(address, Fingerprint("b07c"), Fingerprint("e8e4"), true));
         Tell(id, new ConnectionEvent("online", address, 0, 0));
         Tell(id, new ServerEvent(session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) ? T("Jardin partagé", "Shared Garden") : session.Configuration.Host, T("Graines, outils et rendez-vous. Un serveur inventé.", "Seeds, tools and meetings. An invented server."),
-                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : "3.5", "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4")));
+                                 "Demo 1.0", "None", 1_204, 48_318_382_080, Ago(200), "ChaCha20-Poly1305", true, 1, false, null, session.Configuration.Host.StartsWith("radio", StringComparison.Ordinal) ? "3.2" : HasLinks ? "3.6" : "3.5", HasLinks ? "3.6" : "3.5", false, Fingerprint("b07c"), Fingerprint("e8e4")));
         Tell(id, new PrivilegesEvent(Privileges));
         TellChats(session);
         Tell(id, new ChatPeopleEvent(1, [session.Self, .. Troupe]));
@@ -481,7 +482,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
                 Tell(id, new ThreadChangedEvent("replied", c.Thread, list[at].Board, list[at].Subject, session.Nick, list[at].Replies));
                 break;
         }
-        return null;
+        return AnswerLinks(session, command);
     }
 
     private void Remove(Session session, uint user, string how, string reason)
@@ -656,6 +657,7 @@ public sealed class DemoBridge(TimeProvider? clock = null) : IWiredBridge
             (shed[^1], session.Posts[ShedDoor]) = (shed[^1] with { Id = ShedDoor }, posts!);
             AddThread(session, T("Jardin/Semis", "Garden/Seeds"), T("Échange de graines", "Swapping seeds"), "佐藤", 200, false, "紫蘇の種があります。\nI have shiso seeds to share.");
         }
+        MakeLinks(session);
         TellBoards(session);
     }
 

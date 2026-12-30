@@ -57,7 +57,7 @@ public sealed partial class App : Application
     private static bool IsForLink { get; } = LinkProgram.IsAsked(Arguments);
     private static bool IsDemonstration { get; } = !IsForLink && Arguments.Contains("--demo", StringComparer.OrdinalIgnoreCase);
     /// <summary>Null in the demonstration, which changes nothing on the computer, and in the trial of the updates.</summary>
-    internal static LinkProgram? Links { get; } = IsDemonstration || Installed.IsTrial || Environment.ProcessPath is not { } path ? null : new(new LinkRegistry(), path);
+    internal static LinkProgram? Links { get; } = IsDemonstration || Installed.IsTrial || Environment.ProcessPath is not { } path ? null : new(new LinkRegistry(), path, new LinkRegistry("wired3"));
     /// <summary>One for each session of each user.</summary>
     private static LinkDoor Door { get; } = new($"{Installed.Folder}.links.{Session}");
     /// <summary>Rung by a Wired that is started while this one is there: it only asks to come in front.</summary>
@@ -109,6 +109,7 @@ public sealed partial class App : Application
             model = new(new DemoBridge
             {
                 Later = thread.PostAfter,
+                HasLinks = true,
 #if PICTURES
                 IsQuiet = Captures.AreAsked,
 #endif
@@ -146,7 +147,7 @@ public sealed partial class App : Application
         if (Arguments.Contains(Installed.NotUpdated)) window.TellNotUpdated();
         var toasts = new Toasts(model, isDemonstration);
         var queue = DispatcherQueue.GetForCurrentThread();
-        if (!isDemonstration) Door.Listen(heard => queue.Later(() => { if (!model.Follow(heard)) Desk.ComeForward(); }, "an address from another program"));
+        if (!isDemonstration) Door.Listen(heard => queue.Later(() => { if (!model.FollowFromOutside(heard)) Desk.ComeForward(); }, "an address from another program"));
         var taskbar = new Taskbar(model, WinRT.Interop.WindowNative.GetWindowHandle(window));
         window.Closed += (_, _) => { Door.Dispose(); Doorbell.Dispose(); presence?.Dispose(); toasts.Dispose(); taskbar.Dispose(); Updates?.Dispose(); model.Dispose(); Trouble.End(); sign?.Dispose(); };
         window.Activate();
@@ -155,7 +156,7 @@ public sealed partial class App : Application
         if (!isDemonstration) TrackerBrowser.Offer(model);
         Updates?.Start();
         if (model.CanConnect) thread.Post(model.Start);
-        if (address is not null) thread.Post(() => model.Follow(address));
+        if (address is not null) thread.Post(() => model.FollowFromOutside(address));
 #if PICTURES
         Pictures.Start(window, model);
         Captures.Start(window, model);

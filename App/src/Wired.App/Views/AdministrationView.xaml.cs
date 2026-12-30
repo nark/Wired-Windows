@@ -18,6 +18,7 @@ public sealed partial class AdministrationView : UserControl
     /// <summary>The address is filled in when the ban comes from a line that names one.</summary>
     internal event Action<AdministrationModel, string?>? BanAsked;
     internal event Action<ServerModel, PersonModel, ModerationKind>? ModerationAsked;
+    internal event Action<LinkedServersModel, LinkedServerModel?, string>? LinksAsked;
 
     public AdministrationView()
     {
@@ -40,6 +41,7 @@ public sealed partial class AdministrationView : UserControl
         LogPeriodFilter.Picked += period => { if (Model is { } model) model.LogPeriod = Enum.TryParse<LogPeriod>(period, out var chosen) ? chosen : LogPeriod.All; ShowFilters(); };
         LevelFilter.Picked += level => { if (Model is { } model) model.OnlyLevel = uint.TryParse(level, out var chosen) ? chosen : null; ShowFilters(); };
         (KindFilter.Title, KindFilter.AllText, KindFilter.Values) = (texts["Account_Kind"], texts["Account_AllKinds"], () => [new("users", texts["Account_OnlyUsers"]), new("groups", texts["Account_OnlyGroups"])]);
+        Links.Asked += (links, one, act) => LinksAsked?.Invoke(links, one, act);
         Dashboard.PartAsked += part => { if (Model is { } model) model.Part = part; };
         Dashboard.BanAsked += address => { if (Model is { } model) BanAsked?.Invoke(model, address); };
         KindFilter.Picked += kind => { if (Model is { } model) model.OnlyGroups = kind is null ? null : kind == "groups"; ShowFilters(); };
@@ -85,6 +87,7 @@ public sealed partial class AdministrationView : UserControl
             server = value;
             Follow(true);
             Dashboard.Server = value;
+            Links.Server = value;
             Search.Text = Model?.Search ?? "";
             shown = null;
             Bindings.Update();
@@ -121,7 +124,9 @@ public sealed partial class AdministrationView : UserControl
         isShowing = false;
 
         var isDashboard = model.Part == AdministrationPart.Dashboard;
-        var isPage = model.Part == AdministrationPart.Settings || isDashboard;
+        var isLinks = model.Part == AdministrationPart.Links;
+        var isPage = model.Part == AdministrationPart.Settings || isDashboard || isLinks;
+        Links.Visibility = Paint.ShownIf(isLinks);
         (List.Visibility, Tools.Visibility) = (Paint.HiddenIf(isPage), Paint.HiddenIf(isPage));
         Dashboard.Visibility = Paint.ShownIf(isDashboard);
         if (isDashboard) Dashboard.Show();

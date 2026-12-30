@@ -245,11 +245,11 @@ public sealed record SharedItem(SharedKind Kind, string Title, SharedLink Link, 
     /// <summary>The line said in the chat.</summary>
     public string Line => SharedLink.Line(Title, Link);
 
-    public static SharedItem Of(ThreadModel thread) => new(SharedKind.Thread, thread.Summary.Subject, SharedLink.ToThread(thread.Summary.Board, thread.Id, null), thread.Nick);
+    public static SharedItem Of(ThreadModel thread) => new(SharedKind.Thread, thread.Summary.Subject, SharedLink.ToThread(thread.Summary.Board, thread.Id, null), thread.IsFromAfar ? null : thread.Nick);
 
     /// <summary>The first post is the thread.</summary>
     public static SharedItem Of(PostModel post) => post.HasSubject ? Of(post.Thread)
-        : new(SharedKind.Post, post.Thread.Summary.Subject, SharedLink.ToThread(post.Thread.Summary.Board, post.Thread.Id, post.Id), post.Nick);
+        : new(SharedKind.Post, post.Thread.Summary.Subject, SharedLink.ToThread(post.Thread.Summary.Board, post.Thread.Id, post.Id), post.IsFromAfar ? null : post.Nick);
 
     public static SharedItem Of(FileModel file) => new(file.IsFolder ? SharedKind.Folder : SharedKind.File, file.Name, SharedLink.ToFile(file.Path));
 }

@@ -36,6 +36,8 @@ internal sealed class Menus
     private readonly List<KeyboardAccelerator> keys = [];
     private readonly Dictionary<string, Action<ServerModel>> lists;
     private readonly List<(string Id, MenuFlyoutSubItem Item)> submenus = [];
+    /// <summary>What the catalogue does not hold yet: in the menus alone, without a shortcut.</summary>
+    private readonly List<(MenuFlyoutItem Item, Act Act)> others = [];
     /// <summary>The field the user was writing in before going to the menus.</summary>
     private WeakReference<TextBox>? writing;
 
@@ -126,11 +128,11 @@ internal sealed class Menus
         ["boards.reply"] = new(() => Boards is { CanReply: true }, () => view.BoardsShown?.Reply()),
         ["boards.quote"] = new(() => Boards is { CanReply: true, Posts.Count: > 0 }, () => view.BoardsShown?.Quote()),
         ["boards.edit"] = new(() => Boards is { SelectedThread: { } thread } boards && boards.CanEditThread(thread), () => { if (Boards is { SelectedThread: { } thread } boards) boards.WithFirstPost(thread, view.AskEdit); }),
-        ["boards.move"] = new(() => Boards is { SelectedThread: not null, CanMoveThreads: true }, () => { if (Boards?.SelectedThread is { } thread) view.AskMove(thread); }),
+        ["boards.move"] = new(() => Boards is { SelectedThread: { } thread } boards && boards.CanMoveThread(thread), () => { if (Boards?.SelectedThread is { } thread) view.AskMove(thread); }),
         ["boards.delete"] = new(() => Boards is { SelectedThread: { } thread } boards && boards.CanDeleteThread(thread), () => { if (Boards?.SelectedThread is { } thread) view.AskDelete(thread); }),
         ["boards.mark_all_read"] = new(() => Boards is { Unread: > 0 }, () => Boards?.MarkAllRead()),
         ["boards.new_board"] = new(() => Boards is { CanCreateBoard: true }, () => view.AskBoard(null, "new")),
-        ["boards.permissions"] = new(() => Boards is { SelectedBoard.IsSmart: false, CanSeeRights: true }, () => view.AskBoard(Boards?.SelectedBoard, "rights")),
+        ["boards.permissions"] = new(() => Boards is { SelectedBoard: { } board } boards && boards.CanSeeRightsOf(board), () => view.AskBoard(Boards?.SelectedBoard, "rights")),
 
         ["files.download"] = new(() => Files?.Selection.Any(file => file.CanDownload) == true, () => { if (Files is { } files) files.Download([.. files.Selection.Where(file => file.CanDownload)], Desk.Downloads); }),
         ["files.upload"] = new(() => Files is { CanUpload: true }, () => view.FilesShown?.SendFiles()),
@@ -198,9 +200,18 @@ internal sealed class Menus
                 items.Add((action, item));
                 shown.Items.Add(item);
             }
+            if (menu.Id == "boards") Other(shown, "BoardMenu_Share", new(() => Boards is { SelectedBoard: { } board } boards && boards.CanShare(board), () => view.AskBoard(Boards?.SelectedBoard, "share")));
             if (shown.Items.Count > 0) bar.Items.Add(shown);
         }
         ShowKeys();
+    }
+
+    private void Other(MenuBarItem menu, string key, Act act)
+    {
+        var item = new MenuFlyoutItem { Text = texts[key] };
+        item.Click += (_, _) => { if (act.Can()) Trouble.Guard(act.Do, $"the menu {key}"); };
+        others.Add((item, act));
+        menu.Items.Add(item);
     }
 
     private void MakeEditing(MenuBarItem menu)
@@ -240,6 +251,7 @@ internal sealed class Menus
     private void Refresh()
     {
         foreach (var (action, item) in items) item.IsEnabled = Trouble.Guard(acts[action.Id].Can, "what the menus can do");
+        foreach (var (item, act) in others) item.IsEnabled = Trouble.Guard(act.Can, "what the menus can do");
         foreach (var (id, list) in submenus) Fill(list, lists[id]);
         var field = Writing;
         foreach (var (item, can, _) in editing) item.IsEnabled = field is not null && can(field);

@@ -32,6 +32,13 @@ internal static class Desk
         copied.SetText(text);
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(copied);
     }
+    /// <summary>Something secret: it stays out of the history of the clipboard, and does not go to the other devices of the user.</summary>
+    public static void CopySecret(string text)
+    {
+        var copied = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        copied.SetText(text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContentWithOptions(copied, new() { IsAllowedInHistory = false, IsRoamable = false });
+    }
     /// <summary>What was kept of a chat, day by day.</summary>
     public static event Action<ChatModel>? HistoryAsked;
     public static void ShowHistory(ChatModel chat) => HistoryAsked?.Invoke(chat);

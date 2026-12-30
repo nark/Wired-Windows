@@ -9,6 +9,8 @@ namespace Wired.Desktop.Controls;
 public static class Boarding
 {
     public static Thickness Indent(int level) => new(Math.Min(level, 6) * 18, 0, 0, 0);
+    /// <summary>Those of a server that does not answer are paler.</summary>
+    public static double Presence(bool isAway) => isAway ? 0.5 : 1;
     public static float Turn(bool isFolded) => isFolded ? -90 : 0;
     public static Brush Tile(string path) => Paint.Portrait(path);
     public static Brush TileInk() => Paint.PortraitInk();

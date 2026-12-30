@@ -104,6 +104,7 @@ public sealed class ServerModel : Observable
         return text => bridge.Find(new(text, named));
     }
     internal bool May(string privilege) => privileges.Contains(privilege);
+    internal bool HasRights => privileges.Count > 0;
     internal byte[]? Icon(string? name) => name is not null ? icons.GetValueOrDefault(name) : null;
     internal byte[]? PersonIcon(uint? user) => user is null ? null : Everyone().FirstOrDefault(person => person.Id == user)?.Portrait.Picture;
     /// <summary>Once each, whatever the chats they are in.</summary>
@@ -662,6 +663,10 @@ public sealed class ServerModel : Observable
     /// <summary>The words of the protocol: each side may know some that the other does not.</summary>
     public string Protocol => about is not { ProtocolVersion: { Length: > 0 } theirs } ? "" : IsOtherProtocol ? Texts.Format("Protocol_Both", theirs, about.OwnVersion!) : theirs;
     private bool IsOtherProtocol => about is { ProtocolVersion: { Length: > 0 } theirs, OwnVersion: { Length: > 0 } ours } && theirs != ours;
+    /// <summary>Whether this server can be linked to others.</summary>
+    internal bool KnowsLinks => System.Version.TryParse(about?.ProtocolVersion, out var number) && number >= new System.Version(3, 6);
+    /// <summary>As the server gives it, to be compared. Empty when it has none.</summary>
+    internal string RawFingerprint => about?.Fingerprint ?? "";
     /// <summary>Until beta 28, before 3.5, the servers kept the limits of the transfers and did nothing of them.</summary>
     internal bool AppliesLimits => about?.ProtocolVersion is not { Length: > 0 } theirs || !System.Version.TryParse(theirs, out var number) || number >= new System.Version(3, 5);
     public bool HasOlderKeys => about?.OlderKeys == true;
@@ -743,6 +748,10 @@ public sealed class ServerModel : Observable
             case ActEvent e: Administration.History.Apply(e); break;
             case AccountsChangedEvent: Administration.AccountsChanged(); break;
             case SettingsEvent e: Administration.Apply(e); break;
+            case LinksEvent e: Administration.Links.Apply(e); break;
+            case LinksChangedEvent: Administration.Links.LinksChanged(); break;
+            case LinksInvitedEvent e: Administration.Links.Apply(e); break;
+            case BoardSharesEvent e: Boards.Apply(e); break;
             case ChatReactionsEvent e: Chat(e.Chat)?.Apply(e); break;
             case ChatReactionChangedEvent e: Chat(e.Chat)?.Apply(e); break;
             case ThreadReactionsEvent e: Boards.Apply(e); break;
@@ -869,6 +878,8 @@ public sealed class ServerModel : Observable
         Changed(nameof(Version));
         Changed(nameof(Encryption));
         Changed(nameof(StatisticsText));
+        Administration.Refresh();
+        Administration.Links.Begin();
     }
 
     public string ServerName => serverName.Length > 0 ? serverName : Name;
@@ -927,6 +938,7 @@ public sealed class ServerModel : Observable
         if (section == Section.Administration && !Administration.IsAllowed) Section = Section.Chat;
         // With the rights of the account known, what is on screen is asked for.
         Boards.Begin();
+        Administration.Links.Begin();
         app.AskShown(this);
         FetchAwaited();
         Sharing.Again();

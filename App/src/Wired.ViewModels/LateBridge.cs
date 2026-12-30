@@ -20,6 +20,8 @@ public sealed class LateBridge : IWiredBridge
     private bool isOver;
 
     public LateBridge() => hear = Hear;
+    /// <summary>The library is loaded.</summary>
+    internal bool IsThere { get { lock (gate) return bridge is not null; } }
     public event Action<BridgeEvent>? Received;
 
     /// <summary>It is there: what was asked meanwhile is asked now, in the same order.</summary>

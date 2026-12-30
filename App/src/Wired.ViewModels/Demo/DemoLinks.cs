@@ -1,0 +1,113 @@
+using Wired.Bridge;
+
+namespace Wired.ViewModels.Demo;
+
+/// <summary>The invented servers linked to that of the demonstration, and the boards one of them shares.</summary>
+public sealed partial class DemoBridge
+{
+    /// <summary>The servers are of the version that can be linked, and one is linked to others.</summary>
+    public bool HasLinks { get; init; }
+
+    /// <summary>What an invitation says, by its code. The one of the demonstration is always the same.</summary>
+    public Dictionary<string, InvitationAnswer> Invitations { get; } = new()
+    {
+        [DemoCode] = new("Harbour Tapes", "harbour.example", Fingerprint("5c1e"), Fingerprint("90ab")),
+    };
+    public const string DemoCode = "WIRED1DEMO7KQ2MX4TRH9ZC3PWN8LVJ5YB6GFD2SKA7QXE4MTR9HWZC3PN8VLJ5";
+
+    public InvitationAnswer Read(InvitationQuestion question)
+    {
+        var plain = string.Concat(question.Text.Where(letter => !char.IsWhiteSpace(letter)));
+        return Invitations.FirstOrDefault(known => plain.EndsWith(known.Key, StringComparison.OrdinalIgnoreCase)).Value ?? new();
+    }
+
+    private sealed class Links
+    {
+        public List<LinkedServer> All { get; } = [];
+        public List<ServerInvitation> Waiting { get; } = [];
+        public int Made { get; set; }
+    }
+
+    private const string Workshop = "The Workshop";
+    private static string Branch => $"Shared by {Workshop}";
+
+    private void MakeLinks(Session session)
+    {
+        if (!HasLinks || !session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal) || session.Links.All.Count > 0) return;
+        session.Links.All.AddRange(
+        [
+            new("1D000000-0000-4000-8000-000000000001", Workshop, "workshop.example", Fingerprint("77d0"), Fingerprint("41fe"), "connected", true, 3, Ago(300), [T("Jardin", "Garden")], ["Tools", "News"]),
+            new("1D000000-0000-4000-8000-000000000002", "Night Radio", "radio.example", Fingerprint("a2b4"), Fingerprint("c8d6"), "connected", false, 2, Ago(3), null, ["Playlists", "Studio"]),
+            new("1D000000-0000-4000-8000-000000000003", "Old Library", "library.example:4875", Fingerprint("e1f3"), Fingerprint("0957"), "unreachable", true, 0, Ago(900)),
+        ]);
+        session.Links.Waiting.Add(new("1E000000-0000-4000-8000-000000000001", "garden.example", Ago(1), Now + 23 * 3_600_000));
+        ShareBoards(session);
+    }
+
+    private void ShareBoards(Session session)
+    {
+        foreach (var path in new[] { Branch, $"{Branch}/News", $"{Branch}/Tools", $"{Branch}/Tools/Lathes" }) { session.Boards.Add(new(path, true, false, Workshop, true)); session.Threads[path] = []; }
+        void Add(string board, string subject, string nick, double hours, string text, params (string Nick, double Hours, string Text)[] replies)
+        {
+            AddThread(session, $"{Branch}/{board}", subject, nick, hours, false, text, replies);
+            var thread = session.Threads[$"{Branch}/{board}"][^1];
+            session.Threads[$"{Branch}/{board}"][^1] = thread with { Author = Workshop };
+            session.Posts[thread.Id] = [.. session.Posts[thread.Id].Select(post => post with { Author = Workshop })];
+        }
+        Add("Tools", "Sharpening a plane iron", "Paul", 50, "Start flat, finish on the **strop**. Ten minutes are enough.\n\n📎 angles.pdf", ("Inès", 40, "Thank you, I did it the other way round for years."), ("Paul", 5, "So did I."));
+        Add("Tools", "Which vice for a small bench?", "Inès", 90, "It has to hold a door upright.");
+        Add("Tools/Lathes", "Noise at low speed", "Marc", 30, "Mine hums under 300 turns. The belt?");
+        Add("News", "Open day on the 12th", "Paul", 12, "Everyone is welcome, from two o'clock.");
+        session.Reactions[$"{session.Threads[$"{Branch}/Tools"][0].Id}/"] = new() { ["1"] = "👍", ["2"] = "👍" };
+    }
+
+    private void TellLinks(Session session) => Tell(session.Id, new LinksEvent([.. session.Links.All], [.. session.Links.Waiting]));
+
+    private void Change(Session session, string link, Func<LinkedServer, LinkedServer> change)
+    {
+        if (session.Links.All.FindIndex(one => one.Id == link) is >= 0 and var at) session.Links.All[at] = change(session.Links.All[at]);
+        Tell(session.Id, new LinksChangedEvent());
+    }
+
+    private string? AnswerLinks(Session session, BridgeCommand command)
+    {
+        var (id, links) = (session.Id, session.Links);
+        switch (command)
+        {
+            case LinksListCommand: TellLinks(session); break;
+            case LinksInviteCommand c:
+                var made = new ServerInvitation($"1E000000-0000-4000-8000-0000000001{++links.Made:00}", c.Address, Now, Now + 24 * 3_600_000);
+                links.Waiting.Add(made);
+                Tell(id, new LinksInvitedEvent(made, DemoCode, $"wired3://{c.Address}/?invite={DemoCode}"));
+                break;
+            case LinksCancelCommand c: if (links.Waiting.RemoveAll(one => one.Id == c.Invitation) == 0) return "invitation_invalid"; break;
+            case LinksAcceptCommand c when Read(new(c.Code)) is { Name: { } name } said:
+                links.All.Add(new($"1D000000-0000-4000-8000-0000000001{++links.Made:00}", name, said.Address!, said.Fingerprint!, said.PostQuantumFingerprint!, "connected", true, 0, Now));
+                Tell(id, new LinksChangedEvent());
+                break;
+            case LinksAcceptCommand: return "invitation_invalid";
+            case LinksShowCommand c:
+                if (links.All.Exists(one => one.Id == c.Link && one.Name == Workshop) && !session.Boards.Exists(board => board.Origin == Workshop)) { ShareBoards(session); TellBoards(session); }
+                Change(session, c.Link, one => one with { Shown = true });
+                break;
+            case LinksUnlinkCommand c:
+                if (links.All.Find(one => one.Id == c.Link) is not { } gone) return "link_not_found";
+                links.All.Remove(gone);
+                if (session.Boards.RemoveAll(board => board.Origin == gone.Name) > 0) TellBoards(session);
+                Tell(id, new LinksChangedEvent());
+                break;
+            case BoardSharesCommand c: Tell(id, new BoardSharesEvent(c.Path, [.. links.All.Where(one => one.SharedBoards?.Contains(c.Path) == true).Select(one => one.Id)])); break;
+            case BoardShareCommand c:
+                for (var at = 0; at < links.All.Count; at++)
+                {
+                    var one = links.All[at];
+                    IEnumerable<string> kept = (one.SharedBoards ?? []).Where(path => path != c.Path);
+                    links.All[at] = one with { SharedBoards = [.. c.Links.Contains(one.Id) ? kept.Append(c.Path) : kept] };
+                }
+                Tell(id, new LinksChangedEvent());
+                break;
+            case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: Change(session, hidden.Id, one => one with { Shown = false }); break;
+        }
+        return null;
+    }
+}

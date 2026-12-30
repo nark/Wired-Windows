@@ -1,0 +1,35 @@
+<ContentDialog x:Class="Wired.Desktop.Views.AcceptDialog" x:Uid="ConfirmDialog" DefaultButton="Primary" PrimaryButtonClick="LinkClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:app="using:Wired.Desktop"
+               xmlns:c="using:Wired.Desktop.Controls"
+               xmlns:vm="using:Wired.ViewModels"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer>
+    <StackPanel Spacing="12" MinWidth="360">
+      <TextBox x:Name="Code" x:Uid="Linked_CodeField" TextWrapping="Wrap" MaxHeight="110" MaxLength="8000" IsSpellCheckEnabled="False" FontFamily="Consolas" TextChanged="CodeChanged" />
+      <TextBlock x:Name="CodeProblem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Polite" />
+      <c:Choice x:Name="On" x:Uid="Linked_AcceptOn" HorizontalAlignment="Stretch" />
+      <StackPanel x:Name="Who" Spacing="12">
+        <StackPanel Spacing="2">
+          <TextBlock x:Name="Name" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+          <TextBlock x:Name="Place" Style="{StaticResource QuietText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock x:Uid="Linked_Verified" Style="{StaticResource QuietText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <HyperlinkButton x:Name="Details" Padding="0,4" Click="DetailsClicked" />
+          <StackPanel x:Name="Prints" Spacing="8" Visibility="Collapsed" />
+        </StackPanel>
+        <TextBlock x:Name="Consequence" TextWrapping="Wrap" />
+        <TextBox x:Name="Address" x:Uid="Linked_OwnAddress" MaxLength="260" IsSpellCheckEnabled="False" TextChanged="AddressChanged" />
+        <TextBlock x:Name="Warning" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <StackPanel x:Name="Waiting" Spacing="8" Visibility="Collapsed">
+        <ProgressBar IsIndeterminate="True" AutomationProperties.AccessibilityView="Raw" />
+        <TextBlock x:Name="WaitingText" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

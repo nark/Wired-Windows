@@ -163,10 +163,11 @@ public sealed partial class BoardsView : UserControl
         if (board.IsSmart) return;
         item("Boards_AllReadItem", true, boards.MarkAllRead);
         item("BoardMenu_New", boards.CanCreateBoard, () => BoardAsked?.Invoke(boards, null, "new"));
-        item("BoardMenu_Rename", boards.CanRename, () => BoardAsked?.Invoke(boards, board, "rename"));
-        item("BoardMenu_Move", boards.CanMoveBoards, () => BoardAsked?.Invoke(boards, board, "move"));
-        item("BoardMenu_Rights", boards.CanSeeRights, () => BoardAsked?.Invoke(boards, board, "rights"));
-        item("BoardMenu_Delete", boards.CanDelete, () => BoardAsked?.Invoke(boards, board, "delete"));
+        item("BoardMenu_Rename", boards.CanRenameBoard(board), () => BoardAsked?.Invoke(boards, board, "rename"));
+        item("BoardMenu_Move", boards.CanMoveBoard(board), () => BoardAsked?.Invoke(boards, board, "move"));
+        item("BoardMenu_Rights", boards.CanSeeRightsOf(board), () => BoardAsked?.Invoke(boards, board, "rights"));
+        item("BoardMenu_Share", boards.CanShare(board), () => BoardAsked?.Invoke(boards, board, "share"));
+        item(board.IsShared ? "BoardMenu_Hide" : "BoardMenu_Delete", boards.CanDeleteBoard(board), () => BoardAsked?.Invoke(boards, board, "delete"));
     });
 
     private void AddOpening(object? sender, object e) => Fill(sender, (item, _) =>
@@ -201,7 +202,7 @@ public sealed partial class BoardsView : UserControl
         if (Boards is { } boards)
         {
             item("ThreadMenu_Edit", boards.CanEditThread(thread), () => boards.WithFirstPost(thread, post => EditAsked?.Invoke(post)));
-            item("ThreadMenu_Move", Boards is { CanMoveThreads: true }, () => MoveThreadAsked?.Invoke(Boards!, thread));
+            item("ThreadMenu_Move", boards.CanMoveThread(thread), () => MoveThreadAsked?.Invoke(Boards!, thread));
             item("PostMenu_DeleteThread", boards.CanDeleteThread(thread), () => DeleteThreadAsked?.Invoke(boards, thread));
         }
         Share(sender, SharedItem.Of(thread));
@@ -234,8 +235,8 @@ public sealed partial class BoardsView : UserControl
     private object? held;
     private Microsoft.UI.Xaml.Controls.Primitives.SelectorItem? pointed;
 
-    private void ThreadTaken(object sender, DragItemsStartingEventArgs e) { if (Boards is { CanMoveThreads: true } && e.Items is [ThreadModel thread]) Take(e, thread, thread.Subject); else e.Cancel = true; }
-    private void BoardTaken(object sender, DragItemsStartingEventArgs e) { if (Boards is { } boards && e.Items is [BoardModel board] && (board.IsSmart || boards.CanMoveBoards)) Take(e, board, board.Name); else e.Cancel = true; }
+    private void ThreadTaken(object sender, DragItemsStartingEventArgs e) { if (Boards is { } boards && e.Items is [ThreadModel thread] && boards.CanMoveThread(thread)) Take(e, thread, thread.Subject); else e.Cancel = true; }
+    private void BoardTaken(object sender, DragItemsStartingEventArgs e) { if (Boards is { } boards && e.Items is [BoardModel board] && (board.IsSmart || boards.CanMoveBoard(board))) Take(e, board, board.Name); else e.Cancel = true; }
 
     private void Take(DragItemsStartingEventArgs e, object what, string name)
     {
@@ -262,7 +263,7 @@ public sealed partial class BoardsView : UserControl
         void Refused(string? problem) { if (problem is not null) server?.Say(problem); }
         return held switch
         {
-            ThreadModel thread when over is { IsSmart: false } && over.Path != thread.Summary.Board => (Desk.Texts.Format("Drop_ThreadTo", over.Name), () => boards.Move(thread, over.Path, Refused)),
+            ThreadModel thread when over is { IsSmart: false, IsShared: false } && over.Path != thread.Summary.Board => (Desk.Texts.Format("Drop_ThreadTo", over.Name), () => boards.Move(thread, over.Path, Refused)),
             BoardModel { Smart: { } moved } when over?.Smart is { } other && other.Id != moved.Id => (Desk.Texts["Drop_Before"], () => boards.Put(moved, other)),
             BoardModel { IsSmart: false } board when over is { IsSmart: false } && boards.PlacesFor(board).Contains(over.Path) => (Desk.Texts.Format("Drop_BoardTo", over.Name), () => boards.Move(board, over.Path, Refused)),
             BoardModel { IsSmart: false } board when over is null && board.Parent.Length > 0 => (Desk.Texts["Drop_BoardRoot"], () => boards.Move(board, "", Refused)),

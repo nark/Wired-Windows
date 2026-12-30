@@ -8,6 +8,7 @@
     <TextBox x:Name="Wanted" x:Uid="Board_Name" MaxLength="100" />
     <c:Choice x:Name="Within" x:Uid="Board_Parent" HorizontalAlignment="Stretch" />
     <c:RightsEditor x:Name="Editor" />
+    <TextBlock x:Name="Shared" Style="{StaticResource QuietText}" TextWrapping="Wrap" Visibility="Collapsed" />
     <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
   </StackPanel>
 </ContentDialog>

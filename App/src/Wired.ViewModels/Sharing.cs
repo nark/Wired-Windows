@@ -125,10 +125,10 @@ public sealed class SharedCard : Observable
             var shown = post ?? (posts.Count > 0 ? posts[0] : null);
             // The first post is the thread: its author and its time are those of the thread.
             var isBody = shown is null || shown.Id.Length == 0;
-            var author = isBody || shown!.Nick.Length == 0 ? summary.Nick : shown.Nick;
+            var author = isBody || shown!.Nick.Length == 0 ? ThreadModel.Signed(summary.Nick, summary.Author) : ThreadModel.Signed(shown.Nick, shown.Author);
             var time = DateTimeOffset.FromUnixTimeMilliseconds(isBody ? summary.Time : shown!.Time).ToLocalTime();
             var subject = summary.Subject.Length > 0 ? summary.Subject : server.Texts["Board_NoSubject"];
-            Trail = string.Join(" › ", summary.Board.Split('/', StringSplitOptions.RemoveEmptyEntries).Append(subject));
+            Trail = $"{boards.TrailOf(summary.Board)} › {subject}";
             Heading = server.Texts.Format(post is null ? "Card_ThreadBy" : "Card_PostBy", author, time.ToString("g", CultureInfo.CurrentCulture));
             Detail = shown is null ? "" : SharedLink.Excerpt(shown.Text);
             Replies = summary.Replies == 1 ? server.Texts["Board_OneReply"] : server.Texts.Format("Board_Replies", summary.Replies);

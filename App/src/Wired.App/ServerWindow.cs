@@ -86,8 +86,10 @@ internal sealed class Openings
         model.ForwardAsked += server => Of(server).ComeForward();
         // About no server: where the user is.
         model.Told += (text, server) => Of(server ?? model.Current).TellError(text);
+        model.Announced += (text, server) => Of(server ?? model.Current).TellNews(text);
         model.QuestionAsked += server => { if (server.IsApart || server == model.Selected) Of(server).Show(server); };
         model.LinkAsked += _ => Next();
+        model.InvitationAsked += _ => Next();
         OneDialog.Ended += () => mainRoot.DispatcherQueue.Later(Next, "a question that waited");
         mainRoot.Loaded += (_, _) => Next();
     }
@@ -132,6 +134,13 @@ internal sealed class Openings
             // The dialog ends a moment before its answer is taken: the same question must not come twice.
             isAsking = true;
             try { await Of(request.Server).Show(request); } finally { isAsking = false; }
+            mainRoot.DispatcherQueue.Later(Next, "a question that waited");
+            return;
+        }
+        if (model.Invitation is { } invitation)
+        {
+            isAsking = true;
+            try { await Of(invitation.Server).Show(invitation); } finally { isAsking = false; invitation.Closed(); }
             mainRoot.DispatcherQueue.Later(Next, "a question that waited");
             return;
         }

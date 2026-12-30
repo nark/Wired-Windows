@@ -181,7 +181,7 @@ internal sealed class FavouriteTests
         foreach (var color in Enumerable.Range(1, 5).Select(color => AccountColor.Of((uint)color)!.Value))
             Check.That(color.Light.Contrast(new(0.918, 0.918, 0.918)) >= 4.5 && color.Dark.Contrast(new(0.196, 0.196, 0.196)) >= 4.5);
         Check.Same(5, Enumerable.Range(1, 5).Select(color => AccountColor.Of((uint)color)!.Value).Distinct().Count());
-        Check.Same("Dashboard Settings Activity Acts Log Accounts Bans", string.Join(' ', Enum.GetNames<AdministrationPart>()));
+        Check.Same("Dashboard Settings Activity Acts Log Accounts Bans Links", string.Join(' ', Enum.GetNames<AdministrationPart>()));
     }
 }
 

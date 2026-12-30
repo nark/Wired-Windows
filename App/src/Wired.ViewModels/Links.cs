@@ -18,7 +18,7 @@ public sealed partial record WiredLink(string Host, uint Port, string? Path, boo
     /// <summary>Null for what is not such an address, or is not written as one should be.</summary>
     public static WiredLink? Parse(string text)
     {
-        if (text.Length > Longest || !text.StartsWith("wired://", StringComparison.OrdinalIgnoreCase) || !Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Port == 0) return null;
+        if (text.Length > Longest || InvitationLink.Is(text) || !text.StartsWith("wired://", StringComparison.OrdinalIgnoreCase) || !Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Port == 0) return null;
         var (host, port) = ("", ServerDraft.DefaultPort);
         if (uri.Host.Length > 0)
         {
@@ -110,7 +110,8 @@ public interface ILinkRegistry
 }
 
 /// <summary>Makes Wired the program of the wired:// addresses, and gives back what was there before when the user changes their mind.</summary>
-public sealed class LinkProgram(ILinkRegistry registry, string program)
+/// <param name="more">For the wired3:// addresses: what is shared in the chats, and the invitations of the servers. Taken with the others, unless another program has them.</param>
+public sealed class LinkProgram(ILinkRegistry registry, string program, ILinkRegistry? more = null)
 {
     /// <summary>The address comes after a word of ours: whatever it holds, it is never read as an option.</summary>
     public const string Word = "--open";
@@ -132,21 +133,35 @@ public sealed class LinkProgram(ILinkRegistry registry, string program)
     public string? TurnOn(string former)
     {
         var there = registry.Command;
-        if (there == Command) return former;
+        if (there == Command) { TakeMore(); return former; }
         if (!registry.Set(Command)) return null;
+        TakeMore();
         // Ours, from another folder, is nothing to come back to.
         return there is null || IsOurs(there) ? former : there;
     }
 
-    public bool TurnOff(string former) => registry.Command is not { } there || !IsOurs(there) || registry.Set(former.Length > 0 ? former : null);
+    public bool TurnOff(string former)
+    {
+        if (more?.Command is { } theirs && IsOurs(theirs)) more.Set(null);
+        return registry.Command is not { } there || !IsOurs(there) || registry.Set(former.Length > 0 ? former : null);
+    }
+
+    private void TakeMore() { if (more is not null && more.Command != Command && (more.Effective is not { } there || IsOurs(there))) more.Set(Command); }
 
     /// <summary>At the start: the folder of Wired may have been moved. Another program chosen since is left alone.</summary>
-    public void Refresh() { if (registry.Command is { } there && there != Command && IsOurs(there)) registry.Set(Command); }
+    public void Refresh()
+    {
+        if (registry.Command is { } there && there != Command && IsOurs(there)) registry.Set(Command);
+        // Accepted for the wired:// addresses by a version that did not know the others.
+        if (IsOn) TakeMore();
+    }
 
     private static bool IsOurs(string command) => command.EndsWith($"Wired.exe\" {Word} \"%1\"", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The address Windows gave, or null. A command line of any other shape is not one: quotes in an address could have made several words of it.</summary>
-    public static string? AddressIn(IReadOnlyList<string> arguments) => arguments is [Word, { Length: <= WiredLink.Longest } address] && WiredLink.Parse(address) is not null ? address : null;
+    public static string? AddressIn(IReadOnlyList<string> arguments) => arguments is [Word, { Length: <= WiredLink.Longest } address] && IsKnown(address) ? address : null;
+    /// <summary>A server, something shared on one, or an invitation. Anything else is not for Wired.</summary>
+    internal static bool IsKnown(string address) => address.Length <= WiredLink.Longest && (WiredLink.Parse(address) is not null || InvitationLink.Is(address) || address.StartsWith("wired3:", StringComparison.OrdinalIgnoreCase) && SharedLink.Parse(address) is not null);
     public static bool IsAsked(IReadOnlyList<string> arguments) => arguments is [Word, ..];
 }
 
@@ -221,7 +236,7 @@ public sealed class LinkDoor(string name) : IDisposable
                 var (buffer, count) = (new byte[WiredLink.Longest * 4 + 1], 0);
                 while (count < buffer.Length && await mine.ReadAsync(buffer.AsMemory(count), limit.Token).ConfigureAwait(false) is > 0 and var read) count += read;
                 if (!isAddress) heard("");
-                else if (count < buffer.Length && Encoding.UTF8.GetString(buffer, 0, count) is var address && WiredLink.Parse(address) is not null) heard(address);
+                else if (count < buffer.Length && Encoding.UTF8.GetString(buffer, 0, count) is var address && LinkProgram.IsKnown(address)) heard(address);
             }
             catch (Exception error) when (error is IOException or OperationCanceledException) { }
         }

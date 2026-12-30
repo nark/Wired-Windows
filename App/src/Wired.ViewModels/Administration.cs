@@ -4,7 +4,7 @@ using Wired.Bridge;
 namespace Wired.ViewModels;
 
 /// <summary>In the order of the Mac client.</summary>
-public enum AdministrationPart { Dashboard, Settings, Activity, Acts, Log, Accounts, Bans }
+public enum AdministrationPart { Dashboard, Settings, Activity, Acts, Log, Accounts, Bans, Links }
 
 /// <summary>An account or a group, in the list.</summary>
 public sealed class AccountModel(ServerModel server, Account account)
@@ -133,6 +133,7 @@ public sealed class AdministrationModel : Observable
         History = new(server, () => { Search = ""; Tell(); });
         SettingsShelf = Asked("Shelf_Loading", () => new SettingsReadCommand());
         Dashboard = new(server, this);
+        Links = new(server);
         Activity.Moved += () => { if (part == AdministrationPart.Dashboard) Dashboard.Compute(); };
     }
 
@@ -143,6 +144,8 @@ public sealed class AdministrationModel : Observable
     private void Follow() { if (part == AdministrationPart.Dashboard && (Dashboard.Shelf.IsLoaded || Dashboard.Shelf.IsLoading)) Dashboard.Compute(); }
 
     public ActivityList Activity { get; }
+    /// <summary>The other servers this one shares boards with.</summary>
+    public LinkedServersModel Links { get; }
     public Shelf AccountShelf { get; }
     public Shelf BanShelf { get; }
     public Shelf LogShelf { get; }
@@ -154,7 +157,7 @@ public sealed class AdministrationModel : Observable
     private bool May(AdministrationPart asked) => asked switch
     {
         AdministrationPart.Accounts => May("account.list_accounts"), AdministrationPart.Activity => May("user.get_users"), AdministrationPart.Bans => May("banlist.get_bans"), AdministrationPart.Log => May("log.view_log"),
-        AdministrationPart.Acts => May("events.view_events"), AdministrationPart.Dashboard => Dashboard.IsAllowed, _ => May("settings.get_settings"),
+        AdministrationPart.Acts => May("events.view_events"), AdministrationPart.Dashboard => Dashboard.IsAllowed, AdministrationPart.Links => Links.IsAllowed, _ => May("settings.get_settings"),
     };
     public IReadOnlyList<AdministrationPart> Parts => [.. Enum.GetValues<AdministrationPart>().Where(May)];
     /// <summary>For the others, this section does not exist.</summary>
@@ -178,7 +181,7 @@ public sealed class AdministrationModel : Observable
         }
     }
 
-    public Shelf Shelf => part switch { AdministrationPart.Dashboard => Dashboard.Shelf, AdministrationPart.Accounts => AccountShelf, AdministrationPart.Activity => Activity.Shelf, AdministrationPart.Bans => BanShelf, AdministrationPart.Log => LogShelf, AdministrationPart.Acts => History.Shelf, _ => SettingsShelf };
+    public Shelf Shelf => part switch { AdministrationPart.Dashboard => Dashboard.Shelf, AdministrationPart.Accounts => AccountShelf, AdministrationPart.Activity => Activity.Shelf, AdministrationPart.Bans => BanShelf, AdministrationPart.Log => LogShelf, AdministrationPart.Acts => History.Shelf, AdministrationPart.Links => Links.Shelf, _ => SettingsShelf };
 
     internal void Look()
     {
@@ -411,11 +414,12 @@ public sealed class AdministrationModel : Observable
         Activity.ConnectionLost();
         History.ConnectionLost();
         Dashboard.ConnectionLost();
+        Links.ConnectionLost();
         foreach (var shelf in new[] { AccountShelf, BanShelf, LogShelf, SettingsShelf }) shelf.Expire();
         Refresh();
     }
 
-    internal void Refresh() => Tell();
+    internal void Refresh() { Tell(); Links.Refresh(); }
 
     private void Tell()
     {

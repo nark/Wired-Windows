@@ -21,21 +21,50 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     public SmartBoard? Smart { get; }
     public bool IsSmart => Smart is not null;
     /// <summary>What a smart one asks for, under its name.</summary>
-    public string Criteria => Smart?.Describe(server.Texts) ?? "";
+    public string Criteria => (Smart is null ? null : server.Boards.Shown(Smart))?.Describe(server.Texts) ?? "";
     public bool HasCriteria => Criteria.Length > 0;
     internal string Key => Smart?.Id ?? Path;
     public string Path { get; } = board.Path;
-    public string Name { get; } = board.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? board.Path;
+    public string Name { get; } = NameOf(server, board);
     public string Parent { get; } = board.Path.LastIndexOf('/') is > 0 and var end ? board.Path[..end] : "";
     public int Level { get; } = Math.Max(0, board.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).Length - 1);
     public bool IsWritable => board.Writable;
+
+    // From another server
+
+    /// <summary>The name of the server that shares it. Null: it is of this one.</summary>
+    public string? Origin => board.Origin;
+    public bool IsShared => board.Origin is not null;
+    /// <summary>The one that holds all those of that server. It has no thread.</summary>
+    public bool IsShareRoot => IsShared && Level == 0;
+    /// <summary>That server does not answer: what is known of it stays.</summary>
+    public bool IsAway => IsShared && board.Available == false;
+    /// <summary>Nobody gave it another name here.</summary>
+    internal bool HasUsualName => IsShareRoot && UsualEnd(board) is not null;
+
+    private static string NameOf(ServerModel server, Board board)
+    {
+        var last = board.Path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? board.Path;
+        return board.Origin is { } origin && last == board.Path && UsualEnd(board) is { } end ? server.Texts.Format("Linked_BoardName", origin) + end : last;
+    }
+
+    /// <summary>The servers name it in English, with the address behind when the name is taken: what comes after the name of the server, or null when it was renamed.</summary>
+    private static string? UsualEnd(Board board)
+    {
+        var usual = $"Shared by {board.Origin?.Replace('/', '-')}";
+        if (!board.Path.StartsWith(usual, StringComparison.Ordinal)) return null;
+        var end = board.Path[usual.Length..];
+        return end.Length == 0 || end.StartsWith(" (", StringComparison.Ordinal) ? end : null;
+    }
+
     public string Initials => ServerModel.InitialsOf(Name);
     public int Unread { get => unread; internal set { if (Set(ref unread, value)) Changed(nameof(HasUnread)); } }
     public bool HasUnread => unread > 0;
     /// <summary>How many of its threads have something new that names the user.</summary>
     public int Mentions { get; internal set { if (Set(ref field, value)) Changed(nameof(HasMentions)); } }
     public bool HasMentions => Mentions > 0;
-    public override string ToString() => unread == 0 ? Name : HasMentions ? server.Texts.Format("Talk_AccessibleMentions", Name, unread, Mentions) : server.Texts.Format("Talk_AccessibleUnread", Name, unread);
+    public override string ToString() => (unread == 0 ? Name : HasMentions ? server.Texts.Format("Talk_AccessibleMentions", Name, unread, Mentions) : server.Texts.Format("Talk_AccessibleUnread", Name, unread))
+        + (IsAway ? ", " + server.Texts.Format("Linked_Away", Origin!) : "");
 }
 
 public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Observable
@@ -45,6 +74,11 @@ public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Obs
     public string Id => summary.Id;
     public string Subject => summary.Subject.Length > 0 ? summary.Subject : server.Texts["Board_NoSubject"];
     public string Nick => summary.Nick;
+    /// <summary>With their server, when it is another one: "Paul · The Workshop".</summary>
+    public string Author => Signed(summary.Nick, summary.Author);
+    /// <summary>Of another server: there is no writing to them here.</summary>
+    public bool IsFromAfar => summary.Author is not null;
+    internal static string Signed(string nick, string? origin) => origin is { Length: > 0 } ? $"{nick} · {origin}" : nick;
     public bool IsOwn => summary.Own;
     public DateTimeOffset Started => DateTimeOffset.FromUnixTimeMilliseconds(summary.Time);
     public long LastTime => Math.Max(summary.Time, summary.LastReplyTime ?? 0);
@@ -57,7 +91,7 @@ public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Obs
     public bool IsUnread { get => isUnread; internal set => Set(ref isUnread, value); }
     /// <summary>Among what is new in it, something names the user.</summary>
     public bool HasMention { get; internal set => Set(ref field, value); }
-    public override string ToString() => $"{(HasMention ? server.Texts["Line_Mentions"] + " " : "")}{(isUnread ? server.Texts["Board_Unread"] + ", " : "")}{Subject}, {Nick}, {LastTimeText}{(HasReplies ? ", " + RepliesText : "")}";
+    public override string ToString() => $"{(HasMention ? server.Texts["Line_Mentions"] + " " : "")}{(isUnread ? server.Texts["Board_Unread"] + ", " : "")}{Subject}, {Author}, {LastTimeText}{(HasReplies ? ", " + RepliesText : "")}";
 
     public ThreadSummary Summary { get => summary; set { summary = value; Changed(string.Empty); } }
 }
@@ -84,7 +118,7 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
         server.Ask(new ThreadReactionsCommand(thread.Id, PostId), _ => { });
     }
 
-    private bool May(string act) => server.IsOnline && (server.May($"wired.account.board.{act}_all_threads_and_posts") || IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
+    private bool May(string act) => server.IsOnline && !server.Boards.IsShared(thread.Summary.Board) && (server.May($"wired.account.board.{act}_all_threads_and_posts") || IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
     public bool CanEdit => May("edit");
     public bool CanDelete => May("delete");
     /// <summary>The subject goes with the first post.</summary>
@@ -123,6 +157,8 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     internal ThreadModel Thread => thread;
     public string Id => post.Id;
     public string Nick => IsThread ? thread.Nick : post.Nick;
+    public string Author => IsThread ? thread.Author : ThreadModel.Signed(post.Nick, post.Author);
+    public bool IsFromAfar => IsThread ? thread.IsFromAfar : post.Author is not null;
     public bool IsOwn => IsThread ? thread.IsOwn : post.Own;
     public Portrait Portrait => new(Nick, server.Icon(post.Icon));
     public DateTimeOffset Time => IsThread ? thread.Started : DateTimeOffset.FromUnixTimeMilliseconds(post.Time);
@@ -143,7 +179,7 @@ public sealed class PostModel(ServerModel server, Post post, ThreadModel thread,
     public IReadOnlyList<WebPicture> Web { get; } = WebPicture.In(server, post.Text);
     public bool HasWeb => Web.Count > 0;
     public bool HasAttachments => post.Attachments.Count > 0;
-    public override string ToString() => $"{(IsMention ? server.Texts["Line_Mentions"] + " " : "")}{Nick}, {TimeText}: {Text}";
+    public override string ToString() => $"{(IsMention ? server.Texts["Line_Mentions"] + " " : "")}{Author}, {TimeText}: {Text}";
 }
 
 /// <summary>A post in which something was found.</summary>
@@ -152,7 +188,7 @@ public sealed class HitModel(ServerModel server, BoardHit hit)
     internal BoardHit Hit => hit;
     public string Subject => hit.Subject.Length > 0 ? hit.Subject : server.Texts["Board_NoSubject"];
     public string Snippet => MessageText.WithoutPlaces(hit.Snippet);
-    public string Detail => $"{hit.Nick}, {server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time))} — {hit.Board.Replace("/", " › ", StringComparison.Ordinal)}";
+    public string Detail => $"{hit.Nick}, {server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(hit.Time))} — {server.Boards.TrailOf(hit.Board)}";
     public override string ToString() => $"{Subject}, {Detail}: {Snippet}";
 }
 
@@ -174,7 +210,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     internal BoardsModel(ServerModel server)
     {
         this.server = server;
-        BoardShelf = new(server, "Board_None", () => server.Ask(new BoardsOpenCommand(), problem => { if (problem is not null) BoardShelf!.Failed(problem); }));
+        BoardShelf = new(server, "Board_None", () => server.Ask(new BoardsOpenCommand(), problem => { if (problem is not null) { mustReadBoards = false; BoardShelf!.Failed(problem); } }));
         ThreadShelf = new(server, "Board_NoThread", LoadThreads) { Hides = WhyNoThread };
         PostShelf = new(server, "Board_NoPost", LoadPosts);
         SearchShelf = new(server, "Board_NotFound", LoadSearch) { Hides = () => Hits.Count > 0 || Search is not { } wanted ? null : new(server.Texts.Format("Board_NotFoundFor", wanted)) };
@@ -257,6 +293,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             else if (value is not null) ThreadShelf.Shown();
             Changed(nameof(HasBoard));
             Changed(nameof(CanStart));
+            SourceChanged();
         }
     }
 
@@ -280,6 +317,7 @@ public sealed partial class BoardsModel : Observable, IComposer
             Changed(nameof(HasThread));
             Changed(nameof(CanReply));
             Changed(nameof(CanAttach));
+            SourceChanged();
         }
     }
 
@@ -503,7 +541,12 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     public void Create(string parent, string name, Rights rights, Action<string?> then) => server.Ask(new BoardCreateCommand(Within(parent, name), rights), then);
 
-    public void Rename(BoardModel item, string name, Action<string?> then) => Displace(item, Within(item.Parent, name), (from, to) => new BoardRenameCommand(from, to), then);
+    public void Rename(BoardModel item, string name, Action<string?> then)
+    {
+        // Those of another server follow by themselves. Under its usual name, it keeps the language of each user.
+        if (item.IsShared) { if (name.Trim() == item.Name) then(null); else server.Ask(new BoardRenameCommand(item.Path, name.Trim()), then); return; }
+        Displace(item, Within(item.Parent, name), (from, to) => new BoardRenameCommand(from, to), then);
+    }
 
     /// <summary>The servers know boards by their whole path, one by one: those inside have to be moved too, after the one that holds them.</summary>
     private void Displace(BoardModel item, string to, Func<string, string, BridgeCommand> make, Action<string?> then)
@@ -517,14 +560,14 @@ public sealed partial class BoardsModel : Observable, IComposer
     }
 
     /// <summary>A board does not go in itself, nor in one of its own.</summary>
-    public IEnumerable<string> PlacesFor(BoardModel item) => Boards.Select(other => other.Path).Where(path => path != item.Path && path != item.Parent && !path.StartsWith(item.Path + "/", StringComparison.Ordinal)).Prepend("").Where(path => path != item.Parent);
+    public IEnumerable<string> PlacesFor(BoardModel item) => item.IsShared ? [] : OwnBoards.Where(path => path != item.Path && path != item.Parent && !path.StartsWith(item.Path + "/", StringComparison.Ordinal)).Prepend("").Where(path => path != item.Parent);
     public void Move(BoardModel item, string parent, Action<string?> then) => Displace(item, Within(parent, item.Name), (from, to) => new BoardMoveCommand(from, to), then);
     public void Delete(BoardModel item, Action<string?> then) => server.Ask(new BoardDeleteCommand(item.Path), then);
     public void Move(ThreadModel item, string place, Action<string?> then) => server.Ask(new ThreadMoveCommand(item.Id, place), then);
 
     // A whole thread, from the list
 
-    private bool May(string act, ThreadModel item) => server.IsOnline && (server.May($"wired.account.board.{act}_all_threads_and_posts") || item.IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
+    private bool May(string act, ThreadModel item) => server.IsOnline && !IsShared(item.Summary.Board) && (server.May($"wired.account.board.{act}_all_threads_and_posts") || item.IsOwn && server.May($"wired.account.board.{act}_own_threads_and_posts"));
     public bool CanEditThread(ThreadModel item) => May("edit", item);
     public bool CanDeleteThread(ThreadModel item) => May("delete", item);
 
@@ -613,7 +656,9 @@ public sealed partial class BoardsModel : Observable, IComposer
     {
         var key = KeyOf(thread, post);
         if (reactions.TryGetValue(key, out var known)) return known;
-        var made = new ReactionsModel(server.Texts, () => server.IsOnline && server.May("wired.account.board.add_reactions"),
+        // Those of another server can be seen, not added to.
+        var isReadOnly = this.thread is { } open && open.Id == thread && IsShared(open.Summary.Board);
+        var made = new ReactionsModel(server.Texts, () => !isReadOnly && server.IsOnline && server.May("wired.account.board.add_reactions"),
             (emoji, _, then) => server.Ask(new ThreadReactCommand(thread, emoji, post), then));
         made.Refused += server.Say;
         return reactions[key] = made;
@@ -698,7 +743,11 @@ public sealed partial class BoardsModel : Observable, IComposer
     private void LoadPosts()
     {
         if (thread is not { } asked) return;
-        server.Ask(new ThreadOpenCommand(asked.Id), problem => { if (problem is not null && thread == asked) PostShelf.Failed(problem); });
+        server.AskWithCode(new ThreadOpenCommand(asked.Id), code =>
+        {
+            if (code is null || thread != asked) return;
+            PostShelf.Failed(code == "link_unreachable" && SharedBoard(asked.Summary.Board) is { } from ? server.Texts.Format("Linked_Away", from.Origin!) : server.Reason(code));
+        });
     }
 
     // What the bridge tells
@@ -718,11 +767,13 @@ public sealed partial class BoardsModel : Observable, IComposer
     private void AskAll()
     {
         if (isAskingAll) return;
-        isAskingAll = true;
+        (isAskingAll, told, askedFor) = (true, [], [.. Boards.Select(item => item.Path)]);
         server.Ask(new ThreadsAllCommand(), problem =>
         {
-            isAskingAll = false;
-            if (problem is null) { HaveAll(); return; }
+            var spoken = told;
+            (isAskingAll, told) = (false, null);
+            // A board nobody spoke of is empty, whatever was in it before.
+            if (problem is null) { foreach (var path in threadsOf.Keys.Where(path => spoken?.Contains(path) == false).ToList()) threadsOf[path] = []; HaveAll(); return; }
             if (server.IsOnline) AskEach(new(Boards.Select(item => item.Path)), HaveAll);
         });
     }
@@ -753,18 +804,23 @@ public sealed partial class BoardsModel : Observable, IComposer
     internal void Apply(BoardsEvent e)
     {
         Boards.Clear();
-        foreach (var found in e.Boards.Where(found => found.Readable).OrderBy(found => found.Path, StringComparer.CurrentCultureIgnoreCase)) Boards.Add(new(server, found));
+        foreach (var found in e.Boards.Where(found => found.Readable).OrderBy(found => found.Origin is not null).ThenBy(found => found.Path, StringComparer.CurrentCultureIgnoreCase)) Boards.Add(new(server, found));
+        KeepShared();
         foreach (var path in threadsOf.Keys.Except(Boards.Select(found => found.Path)).ToList()) threadsOf.Remove(path);
         BoardShelf.Loaded(Boards.Count > 0);
         ListAgain();
         CountUnread();
         Refresh();
-        if (Boards.Count > 0) { if (!hasAll) AskAll(); else foreach (var item in Boards.Where(item => !threadsOf.ContainsKey(item.Path))) AskOne(item.Path); }
+        ReadThreads();
         server.Sharing.Again();
+        if (!mustReadBoards) return;
+        mustReadBoards = false;
+        BoardShelf.Load();
     }
 
     internal void Apply(ThreadsEvent e)
     {
+        told?.Add(e.Board);
         if (e.First) comingOf[e.Board] = [];
         // The end of a list that another answer has replaced meanwhile: what is known is whole already.
         if (comingOf.TryGetValue(e.Board, out var coming)) coming.AddRange(e.Threads);
@@ -868,7 +924,8 @@ public sealed partial class BoardsModel : Observable, IComposer
 
     internal void Apply(ThreadChangedEvent e)
     {
-        var isOwn = e.Own ?? e.Nick == server.CurrentNick;
+        // Someone of the same name on another server is someone else.
+        var isOwn = e.Own ?? (e.Author is null && e.Nick == server.CurrentNick);
         ThreadSummary? moved = null;
         var isKnown = false;
         foreach (var (path, known) in threadsOf)
@@ -918,14 +975,21 @@ public sealed partial class BoardsModel : Observable, IComposer
             CountUnread(e.Board);
         }
         SearchAgainSoon();
-        if (thread?.Id == e.Thread && e.Change is "replied" or "changed") PostShelf.Load();
-        if (!isOwn) Announce(e);
+        if (thread?.Id == e.Thread && e.Change is "replied" or "changed")
+        {
+            // Of another server, a reaction is told as a change of the thread, without saying which.
+            if (thread is { } open && IsShared(open.Summary.Board)) foreach (var post in Posts) post.Expire();
+            PostShelf.Load();
+        }
+        // The threads of a board that has just come are not news.
+        if (!isOwn && (e.Author is null || isKnown || e.Summary is { } fresh && threadsOf.ContainsKey(fresh.Board))) Announce(e);
     }
 
     /// <summary>For those who wish it. What one wrote oneself, and what is on screen, is not news.</summary>
     private void Announce(ThreadChangedEvent e)
     {
-        if (e.Change is not ("added" or "replied") || e.Nick is not { Length: > 0 } nick || nick == server.CurrentNick) return;
+        if (e.Change is not ("added" or "replied") || e.Nick is not { Length: > 0 } plain || e.Author is null && plain == server.CurrentNick) return;
+        var nick = ThreadModel.Signed(plain, e.Author);
         var about = e.Subject is { Length: > 0 } subject ? subject : server.Texts["Board_NoSubject"];
         if (e.Mention == true)
         {
@@ -943,8 +1007,6 @@ public sealed partial class BoardsModel : Observable, IComposer
         server.Happened(Happening.Posted, "board", $"{nick} — {server.Name}", about, server.Texts.Format("Told_Posted", nick, about));
     }
 
-    internal void Apply(BoardChangedEvent _) => BoardShelf.Load();
-
     internal void ConnectionLost()
     {
         // What was read stays on screen, and is asked for again with the next connection.
@@ -952,7 +1014,10 @@ public sealed partial class BoardsModel : Observable, IComposer
         ThreadShelf.Expire();
         rightsAsked?.Then(null, server.Reason("not_connected"));
         rightsAsked = null;
-        (hasAll, isAskingAll) = (false, false);
+        sharesAsked?.Then(null, server.Reason("not_connected"));
+        sharesAsked = null;
+        (hasAll, isAskingAll, mustReadBoards, told) = (false, false, false, null);
+        branches.Clear();
         writings++;
         askedAt.Clear();
         asked.Clear();
@@ -970,6 +1035,7 @@ public sealed partial class BoardsModel : Observable, IComposer
     internal void Refresh()
     {
         foreach (var name in new[] { nameof(CanStart), nameof(CanAdd), nameof(CanReply), nameof(CanAttach), nameof(Unread) }) Changed(name);
+        SourceChanged();
         foreach (var model in reactions.Values) model.Refresh();
         foreach (var name in new[] { nameof(CanSearch), nameof(CanCreateBoard), nameof(CanMoveThreads) }) Changed(name);
         SendReply.Refresh();

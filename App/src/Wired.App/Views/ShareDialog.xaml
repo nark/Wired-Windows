@@ -1,0 +1,28 @@
+<ContentDialog x:Class="Wired.Desktop.Views.ShareDialog" x:Uid="ConfirmDialog" DefaultButton="Primary" PrimaryButtonClick="ShareClicked"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:app="using:Wired.Desktop"
+               xmlns:c="using:Wired.Desktop.Controls"
+               xmlns:vm="using:Wired.ViewModels"
+               Style="{StaticResource DefaultContentDialogStyle}">
+  <ScrollViewer>
+    <StackPanel Spacing="12" MinWidth="360">
+      <ItemsControl ItemsSource="{x:Bind Draft.Choices}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ShareChoice">
+            <CheckBox IsChecked="{x:Bind IsChosen, Mode=TwoWay}" AutomationProperties.Name="{x:Bind Name}">
+              <StackPanel>
+                <TextBlock Text="{x:Bind Name}" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind Detail}" Style="{StaticResource QuietText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </CheckBox>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{x:Bind Draft.Consequence, Mode=OneWay}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Bind Draft.PrivateText, Mode=OneWay}" Visibility="{x:Bind Draft.HasPrivate, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="{x:Bind Draft.ApartText, Mode=OneWay}" Visibility="{x:Bind Draft.HasApart, Mode=OneWay}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

@@ -1675,4 +1675,104 @@
   <data name="Search_AnywhereNone" xml:space="preserve"><value>« Rechercher partout » n’a pas de raccourci : donnez-lui en un plus haut.</value></data>
   <data name="Search_AnywhereTaken" xml:space="preserve"><value>Windows a refusé : {0} est déjà utilisé par un autre programme. Choisissez un autre raccourci pour « Rechercher partout » plus haut, puis réessayez.</value></data>
   <data name="Search_AnywhereRefused" xml:space="preserve"><value>Windows a refusé {0} pour tout le système.</value></data>
+  <data name="Admin_Links" xml:space="preserve"><value>Serveurs liés</value></data>
+  <data name="ActCategory_federation" xml:space="preserve"><value>Serveurs liés</value></data>
+  <data name="Act_federation_created_invitation" xml:space="preserve"><value>A invité un serveur</value></data>
+  <data name="Act_federation_cancelled_invitation" xml:space="preserve"><value>A annulé l’invitation d’un serveur</value></data>
+  <data name="Act_federation_linked_server" xml:space="preserve"><value>Serveur relié</value></data>
+  <data name="Act_federation_suspended_link" xml:space="preserve"><value>Liaison suspendue : un autre serveur répond</value></data>
+  <data name="Act_federation_unlinked_server" xml:space="preserve"><value>Serveur délié</value></data>
+  <data name="Act_federation_opened_share" xml:space="preserve"><value>Forum partagé</value></data>
+  <data name="Act_federation_closed_share" xml:space="preserve"><value>Forum plus partagé</value></data>
+  <data name="Linked_None" xml:space="preserve"><value>Aucun serveur lié pour l’instant.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>Les serveurs avec qui {0} peut partager des forums.</value></data>
+  <data name="Linked_Invite.Content" xml:space="preserve"><value>Inviter un serveur…</value></data>
+  <data name="Linked_Accept.Content" xml:space="preserve"><value>Accepter une invitation…</value></data>
+  <data name="Linked_Show.Content" xml:space="preserve"><value>Afficher</value></data>
+  <data name="Linked_Unlink" xml:space="preserve"><value>Délier</value></data>
+  <data name="Linked_UnlinkRow.Content" xml:space="preserve"><value>Délier</value></data>
+  <data name="Linked_UnlinkNamed" xml:space="preserve"><value>Délier {0}</value></data>
+  <data name="Linked_StateLinked" xml:space="preserve"><value>Relié</value></data>
+  <data name="Linked_StateAway" xml:space="preserve"><value>Injoignable</value></data>
+  <data name="Linked_StateRefused" xml:space="preserve"><value>Refuse la liaison</value></data>
+  <data name="Linked_StateOther" xml:space="preserve"><value>Un autre serveur répond à cette adresse</value></data>
+  <data name="Linked_AdviceAway" xml:space="preserve"><value>Nouvel essai automatique.</value></data>
+  <data name="Linked_AdviceRefused" xml:space="preserve"><value>{0} refuse la liaison. Un essai par jour.</value></data>
+  <data name="Linked_AdviceOther" xml:space="preserve"><value>Rien ne lui est envoyé. La liaison revient d’elle-même quand {0} répond de nouveau. Si {0} a été réinstallé, demandez une nouvelle invitation et déliez celui-ci.</value></data>
+  <data name="Linked_SharesNothing" xml:space="preserve"><value>Rien de partagé avec lui pour l’instant</value></data>
+  <data name="Linked_SharedWith" xml:space="preserve"><value>Partagé avec lui : {0}</value></data>
+  <data name="Linked_OffersOne" xml:space="preserve"><value>{0} partage un forum avec vous</value></data>
+  <data name="Linked_Offers" xml:space="preserve"><value>{0} partage {1} forums avec vous</value></data>
+  <data name="Linked_OfferNames" xml:space="preserve"><value> : {0}.</value></data>
+  <data name="Linked_OfferHidden" xml:space="preserve"><value>Rien n’apparaît chez vos utilisateurs avant que vous l’affichiez.</value></data>
+  <data name="Linked_Waiting.Text" xml:space="preserve"><value>Invitations en attente</value></data>
+  <data name="Linked_Invitation" xml:space="preserve"><value>Créée : {0} · expire dans {1} h</value></data>
+  <data name="Linked_InvitationSoon" xml:space="preserve"><value>Créée : {0} · expire dans moins d’une heure</value></data>
+  <data name="Linked_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Linked_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annuler cette invitation</value></data>
+  <data name="Linked_Accepted" xml:space="preserve"><value>{0} ({1}) a accepté votre invitation.</value></data>
+  <data name="Linked_UnlinkTitle" xml:space="preserve"><value>Délier {0} ?</value></data>
+  <data name="Linked_UnlinkText" xml:space="preserve"><value>Ses forums disparaissent de votre serveur, et les vôtres du sien. Pour relier de nouveau, il faudra une nouvelle invitation.</value></data>
+  <data name="Linked_LocalAddress" xml:space="preserve"><value>Cette adresse ne vaut que sur votre réseau : un serveur situé ailleurs ne peut pas la joindre.</value></data>
+  <data name="Linked_InviteTitle" xml:space="preserve"><value>Inviter un serveur</value></data>
+  <data name="Linked_OwnAddress.Header" xml:space="preserve"><value>Adresse de ce serveur, vue de l’extérieur</value></data>
+  <data name="Linked_InviteMake" xml:space="preserve"><value>Créer l’invitation</value></data>
+  <data name="Linked_InviteText" xml:space="preserve"><value>Envoyez ce code à l’administrateur de l’autre serveur, par un message privé, un mail ou ce que vous voulez. Il le colle dans Serveurs liés › Accepter une invitation, et vos deux serveurs sont reliés.</value></data>
+  <data name="Linked_CodeField.Header" xml:space="preserve"><value>Code d’invitation</value></data>
+  <data name="Linked_CodeGiven.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Code d’invitation</value></data>
+  <data name="Linked_CopyCode.Content" xml:space="preserve"><value>Copier le code</value></data>
+  <data name="Linked_CopyLink.Content" xml:space="preserve"><value>Copier comme lien</value></data>
+  <data name="Linked_Copied" xml:space="preserve"><value>Copié</value></data>
+  <data name="Linked_InviteOnce" xml:space="preserve"><value>Valable 24 heures, pour un seul serveur. Il n’est montré qu’une fois : copiez-le maintenant.</value></data>
+  <data name="Linked_InviteIdentity" xml:space="preserve"><value>Il contient l’identité de {0} : l’autre serveur n’a rien à vérifier à la main.</value></data>
+  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Relier ne partage encore rien : vous choisirez ensuite quels forums partager.</value></data>
+  <data name="Linked_InviteCancel" xml:space="preserve"><value>Annuler l’invitation</value></data>
+  <data name="Linked_InviteDone" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Linked_AcceptBlank" xml:space="preserve"><value>Accepter une invitation</value></data>
+  <data name="Linked_AcceptTitle" xml:space="preserve"><value>Relier {0} à {1} ?</value></data>
+  <data name="Linked_CodeField.PlaceholderText" xml:space="preserve"><value>Collez le code ou le lien reçu</value></data>
+  <data name="Linked_AcceptOn.Header" xml:space="preserve"><value>Sur lequel de vos serveurs ?</value></data>
+  <data name="Linked_Verified.Text" xml:space="preserve"><value>Identité vérifiée grâce à l’invitation</value></data>
+  <data name="Linked_Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="Linked_PrintClassic" xml:space="preserve"><value>Empreinte</value></data>
+  <data name="Linked_PrintPostQuantum" xml:space="preserve"><value>Empreinte post-quantique</value></data>
+  <data name="Linked_Consequence" xml:space="preserve"><value>Ce que {0} partagera apparaîtra chez vos utilisateurs, dans « Partagé par {0} ». Rien n’est partagé tant que personne ne l’a décidé, et vous pourrez délier à tout moment.</value></data>
+  <data name="Linked_AcceptButton" xml:space="preserve"><value>Relier</value></data>
+  <data name="Linked_AcceptWaiting" xml:space="preserve"><value>Les deux serveurs se parlent. Cela peut prendre quelques minutes ; vous pouvez fermer cette fenêtre.</value></data>
+  <data name="Linked_Done" xml:space="preserve"><value>{0} et {1} sont reliés.</value></data>
+  <data name="Linked_CodeDamaged" xml:space="preserve"><value>Ce code est incomplet ou abîmé. Copiez-le de nouveau, en entier.</value></data>
+  <data name="Linked_CodeOwn" xml:space="preserve"><value>Cette invitation vient de {0} lui-même. Elle est destinée à l’administrateur d’un autre serveur.</value></data>
+  <data name="Linked_LinkDamaged" xml:space="preserve"><value>Cette invitation est incomplète ou abîmée. Redemandez le lien, en entier.</value></data>
+  <data name="Linked_NoServer" xml:space="preserve"><value>Cette invitation sert à relier deux serveurs. Connectez-vous d’abord à celui que vous administrez : il doit être en Wired 3.6 ou plus récent.</value></data>
+  <data name="LinkedFault_invitation_invalid" xml:space="preserve"><value>{0} ne connaît pas cette invitation. Demandez-en une autre à son administrateur.</value></data>
+  <data name="LinkedFault_invitation_used" xml:space="preserve"><value>Cette invitation a déjà servi. Si ce n’est pas vous, prévenez l’administrateur de {0}.</value></data>
+  <data name="LinkedFault_invitation_expired" xml:space="preserve"><value>Cette invitation a expiré. Demandez-en une autre à l’administrateur de {0}.</value></data>
+  <data name="LinkedFault_invitation_cancelled" xml:space="preserve"><value>Cette invitation a été annulée. Demandez-en une autre à l’administrateur de {0}.</value></data>
+  <data name="LinkedFault_link_unreachable" xml:space="preserve"><value>{0} ne répond pas à son adresse. Réessayez plus tard : l’invitation reste valable.</value></data>
+  <data name="LinkedFault_link_callback_failed" xml:space="preserve"><value>{0} n’a pas pu joindre votre serveur à l’adresse {1}. Vérifiez cette adresse et la redirection du port sur votre routeur, puis réessayez.</value></data>
+  <data name="LinkedFault_link_identity_mismatch" xml:space="preserve"><value>Un autre serveur répond à l’adresse de {0}. Rien n’a été relié : prévenez son administrateur.</value></data>
+  <data name="LinkedFault_link_server_too_old" xml:space="preserve"><value>{0} est trop ancien : il doit être en Wired 3.6 ou plus récent. Demandez à son administrateur de le mettre à jour.</value></data>
+  <data name="LinkedFault_invalid_address" xml:space="preserve"><value>Cette adresse ne peut pas être utilisée. Écrivez un nom ou une adresse, avec son port si ce n’est pas le port habituel.</value></data>
+  <data name="Linked_BoardName" xml:space="preserve"><value>Partagé par {0}</value></data>
+  <data name="Linked_SharedBy" xml:space="preserve"><value>Partagé par {0}.</value></data>
+  <data name="Linked_Away" xml:space="preserve"><value>{0} est injoignable pour le moment.</value></data>
+  <data name="Linked_ChooseInside" xml:space="preserve"><value>Les fils sont dans les forums qu’il contient.</value></data>
+  <data name="Linked_ReadOnly.Text" xml:space="preserve"><value>Ce forum est en lecture seule ici.</value></data>
+  <data name="BoardMenu_Share" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
+  <data name="BoardMenu_Hide" xml:space="preserve"><value>Masquer…</value></data>
+  <data name="Linked_HideTitle" xml:space="preserve"><value>Masquer « {0} » ?</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>Vos utilisateurs ne verront plus ces forums. Rien n’est supprimé : vous pourrez les afficher de nouveau depuis Administration › Serveurs liés.</value></data>
+  <data name="Linked_HideButton" xml:space="preserve"><value>Masquer</value></data>
+  <data name="Linked_ShareTitle" xml:space="preserve"><value>Partager « {0} » avec des serveurs liés</value></data>
+  <data name="Linked_Share" xml:space="preserve"><value>Partager</value></data>
+  <data name="Linked_ShareStop" xml:space="preserve"><value>Arrêter le partage</value></data>
+  <data name="Linked_ShareOne" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce forum et ses sous-forums, y compris les posts déjà écrits. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_SharePrivate" xml:space="preserve"><value>Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.</value></data>
+  <data name="Linked_ShareApart" xml:space="preserve"><value>Le sous-forum « {0} », réservé à certains, reste hors du partage.</value></data>
+  <data name="Linked_ShareApartMany" xml:space="preserve"><value>Les sous-forums {0}, réservés à certains, restent hors du partage.</value></data>
+  <data name="Linked_Quoted" xml:space="preserve"><value>« {0} »</value></data>
+  <data name="Linked_RightsWarning" xml:space="preserve"><value>Ce forum est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.</value></data>
+  <data name="Reason_link_not_found" xml:space="preserve"><value>Ce serveur n’est plus lié.</value></data>
+  <data name="Reason_link_unreachable" xml:space="preserve"><value>L’autre serveur est injoignable pour le moment.</value></data>
 </root>

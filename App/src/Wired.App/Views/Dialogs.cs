@@ -274,9 +274,11 @@ public sealed partial class BoardDialog : ContentDialog
         Title = board is null ? Desk.Texts["BoardDialog_New"] : Desk.Texts.Format("BoardDialog_Rights", board.Name);
         Wanted.Visibility = Within.Visibility = Paint.ShownIf(board is null);
         Within.Items.Add(Desk.Texts["Board_Top"]);
-        foreach (var place in boards.Boards) Within.Items.Add(place.Path);
+        foreach (var place in boards.OwnBoards) Within.Items.Add(place);
         Within.SelectedIndex = 0;
         Editor.Rights = rights;
+        Editor.IsReadingOnly = board is { IsShared: true };
+        Dialogs.Say(Shared, board is null ? null : boards.SharedWarning(board));
         Editor.IsEnabled = board is null || boards.CanSetRights;
         if (board is not null && !boards.CanSetRights) PrimaryButtonText = "";
     }
@@ -304,17 +306,20 @@ public sealed partial class SmartBoardDialog : ContentDialog
         InitializeComponent();
         Title = Desk.Texts[known is null ? "SmartBoard_New" : "SmartBoard_Edit"];
         Where.Items.Add(Desk.Texts["SmartBoard_Everywhere"]);
-        foreach (var place in boards.Boards) Where.Items.Add(place.Path);
+        foreach (var place in boards.Boards) Where.Items.Add(boards.ShownPath(place.Path));
         // One of another server may gather a board that is not here: it is kept.
-        if (known is { Board.Length: > 0 } && !Where.Items.Contains(known.Board)) Where.Items.Add(known.Board);
-        Where.SelectedItem = known is { Board.Length: > 0 } ? known.Board : Where.Items[0];
+        var former = known is { Board.Length: > 0 } ? boards.ShownPath(known.Board) : null;
+        if (former is not null && !Where.Items.Contains(former)) Where.Items.Add(former);
+        Where.SelectedItem = former ?? Where.Items[0];
         if (known is not null) (Wanted.Text, Subject.Text, Words.Text, Nick.Text, Unread.IsOn) = (known.Name, known.Subject, known.Words, known.Nick, known.UnreadOnly);
         IsPrimaryButtonEnabled = Wanted.Text.Trim().Length > 0;
         Wanted.TextChanged += (_, _) => IsPrimaryButtonEnabled = Wanted.Text.Trim().Length > 0;
     }
 
+    private string Chosen(string shown) => boards.Boards.FirstOrDefault(place => boards.ShownPath(place.Path) == shown)?.Path ?? known?.Board ?? shown;
+
     private void SaveClicked(ContentDialog sender, ContentDialogButtonClickEventArgs e) =>
-        boards.Keep(new(known?.Id ?? Guid.NewGuid().ToString("N"), Wanted.Text.Trim(), Where.SelectedIndex > 0 ? Where.SelectedItem! : "", Subject.Text.Trim(), Words.Text.Trim(), Nick.Text.Trim(), Unread.IsOn));
+        boards.Keep(new(known?.Id ?? Guid.NewGuid().ToString("N"), Wanted.Text.Trim(), Where.SelectedIndex > 0 ? Chosen(Where.SelectedItem!) : "", Subject.Text.Trim(), Words.Text.Trim(), Nick.Text.Trim(), Unread.IsOn));
 }
 
 /// <summary>Another board, for a board or a thread.</summary>

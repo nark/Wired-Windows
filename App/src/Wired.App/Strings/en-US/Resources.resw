@@ -1675,4 +1675,104 @@
   <data name="Search_AnywhereNone" xml:space="preserve"><value>Search Everywhere has no shortcut: give it one above.</value></data>
   <data name="Search_AnywhereTaken" xml:space="preserve"><value>Windows refused: {0} is already used by another program. Choose another shortcut for Search Everywhere above, then try again.</value></data>
   <data name="Search_AnywhereRefused" xml:space="preserve"><value>Windows refused {0} for the whole system.</value></data>
+  <data name="Admin_Links" xml:space="preserve"><value>Linked Servers</value></data>
+  <data name="ActCategory_federation" xml:space="preserve"><value>Linked Servers</value></data>
+  <data name="Act_federation_created_invitation" xml:space="preserve"><value>Invited a server</value></data>
+  <data name="Act_federation_cancelled_invitation" xml:space="preserve"><value>Cancelled the invitation of a server</value></data>
+  <data name="Act_federation_linked_server" xml:space="preserve"><value>Server linked</value></data>
+  <data name="Act_federation_suspended_link" xml:space="preserve"><value>Link suspended: another server answers</value></data>
+  <data name="Act_federation_unlinked_server" xml:space="preserve"><value>Server unlinked</value></data>
+  <data name="Act_federation_opened_share" xml:space="preserve"><value>Board shared</value></data>
+  <data name="Act_federation_closed_share" xml:space="preserve"><value>Board no longer shared</value></data>
+  <data name="Linked_None" xml:space="preserve"><value>No linked server yet.</value></data>
+  <data name="Linked_About" xml:space="preserve"><value>The servers {0} can share boards with.</value></data>
+  <data name="Linked_Invite.Content" xml:space="preserve"><value>Invite a Server…</value></data>
+  <data name="Linked_Accept.Content" xml:space="preserve"><value>Accept an Invitation…</value></data>
+  <data name="Linked_Show.Content" xml:space="preserve"><value>Show</value></data>
+  <data name="Linked_Unlink" xml:space="preserve"><value>Unlink</value></data>
+  <data name="Linked_UnlinkRow.Content" xml:space="preserve"><value>Unlink</value></data>
+  <data name="Linked_UnlinkNamed" xml:space="preserve"><value>Unlink {0}</value></data>
+  <data name="Linked_StateLinked" xml:space="preserve"><value>Linked</value></data>
+  <data name="Linked_StateAway" xml:space="preserve"><value>Cannot be reached</value></data>
+  <data name="Linked_StateRefused" xml:space="preserve"><value>Refuses the link</value></data>
+  <data name="Linked_StateOther" xml:space="preserve"><value>Another server answers at this address</value></data>
+  <data name="Linked_AdviceAway" xml:space="preserve"><value>Tried again automatically.</value></data>
+  <data name="Linked_AdviceRefused" xml:space="preserve"><value>{0} refuses the link. Tried again once a day.</value></data>
+  <data name="Linked_AdviceOther" xml:space="preserve"><value>Nothing is sent to it. The link comes back by itself when {0} answers again. If {0} was installed again, ask for a new invitation and unlink this one.</value></data>
+  <data name="Linked_SharesNothing" xml:space="preserve"><value>Nothing shared with it yet</value></data>
+  <data name="Linked_SharedWith" xml:space="preserve"><value>Shared with it: {0}</value></data>
+  <data name="Linked_OffersOne" xml:space="preserve"><value>{0} shares one board with you</value></data>
+  <data name="Linked_Offers" xml:space="preserve"><value>{0} shares {1} boards with you</value></data>
+  <data name="Linked_OfferNames" xml:space="preserve"><value>: {0}.</value></data>
+  <data name="Linked_OfferHidden" xml:space="preserve"><value>Your users see nothing until you show it.</value></data>
+  <data name="Linked_Waiting.Text" xml:space="preserve"><value>Pending invitations</value></data>
+  <data name="Linked_Invitation" xml:space="preserve"><value>Created {0} · expires in {1} h</value></data>
+  <data name="Linked_InvitationSoon" xml:space="preserve"><value>Created {0} · expires in less than an hour</value></data>
+  <data name="Linked_Cancel.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Linked_Cancel.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancel this invitation</value></data>
+  <data name="Linked_Accepted" xml:space="preserve"><value>{0} ({1}) accepted your invitation.</value></data>
+  <data name="Linked_UnlinkTitle" xml:space="preserve"><value>Unlink {0}?</value></data>
+  <data name="Linked_UnlinkText" xml:space="preserve"><value>Its boards disappear from your server, and yours from it. To link again, a new invitation is needed.</value></data>
+  <data name="Linked_LocalAddress" xml:space="preserve"><value>This address only works on your network: a server elsewhere cannot reach it.</value></data>
+  <data name="Linked_InviteTitle" xml:space="preserve"><value>Invite a Server</value></data>
+  <data name="Linked_OwnAddress.Header" xml:space="preserve"><value>Address of this server, as seen from outside</value></data>
+  <data name="Linked_InviteMake" xml:space="preserve"><value>Create the invitation</value></data>
+  <data name="Linked_InviteText" xml:space="preserve"><value>Send this code to the administrator of the other server, by private message, mail or as you like. They paste it in Linked Servers › Accept an Invitation, and your two servers are linked.</value></data>
+  <data name="Linked_CodeField.Header" xml:space="preserve"><value>Invitation code</value></data>
+  <data name="Linked_CodeGiven.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Invitation code</value></data>
+  <data name="Linked_CopyCode.Content" xml:space="preserve"><value>Copy Code</value></data>
+  <data name="Linked_CopyLink.Content" xml:space="preserve"><value>Copy as Link</value></data>
+  <data name="Linked_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Linked_InviteOnce" xml:space="preserve"><value>Valid for 24 hours, for one server. It is shown only once: copy it now.</value></data>
+  <data name="Linked_InviteIdentity" xml:space="preserve"><value>It holds the identity of {0}: the other server has nothing to check by hand.</value></data>
+  <data name="Linked_InviteSharesNothing" xml:space="preserve"><value>Linking shares nothing yet: you choose the boards afterwards.</value></data>
+  <data name="Linked_InviteCancel" xml:space="preserve"><value>Cancel the invitation</value></data>
+  <data name="Linked_InviteDone" xml:space="preserve"><value>Done</value></data>
+  <data name="Linked_AcceptBlank" xml:space="preserve"><value>Accept an Invitation</value></data>
+  <data name="Linked_AcceptTitle" xml:space="preserve"><value>Link {0} to {1}?</value></data>
+  <data name="Linked_CodeField.PlaceholderText" xml:space="preserve"><value>Paste the code or the link you received</value></data>
+  <data name="Linked_AcceptOn.Header" xml:space="preserve"><value>On which of your servers?</value></data>
+  <data name="Linked_Verified.Text" xml:space="preserve"><value>Identity verified by the invitation</value></data>
+  <data name="Linked_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Linked_PrintClassic" xml:space="preserve"><value>Fingerprint</value></data>
+  <data name="Linked_PrintPostQuantum" xml:space="preserve"><value>Post-quantum fingerprint</value></data>
+  <data name="Linked_Consequence" xml:space="preserve"><value>What {0} shares will appear to your users, in “Shared by {0}”. Nothing is shared until someone decides it, and you can unlink at any time.</value></data>
+  <data name="Linked_AcceptButton" xml:space="preserve"><value>Link</value></data>
+  <data name="Linked_AcceptWaiting" xml:space="preserve"><value>The two servers are talking to each other. This can take a few minutes; you can close this window.</value></data>
+  <data name="Linked_Done" xml:space="preserve"><value>{0} and {1} are linked.</value></data>
+  <data name="Linked_CodeDamaged" xml:space="preserve"><value>This code is incomplete or damaged. Copy it again, whole.</value></data>
+  <data name="Linked_CodeOwn" xml:space="preserve"><value>This invitation comes from {0} itself. It is for the administrator of another server.</value></data>
+  <data name="Linked_LinkDamaged" xml:space="preserve"><value>This invitation is incomplete or damaged. Ask for the link again, whole.</value></data>
+  <data name="Linked_NoServer" xml:space="preserve"><value>This invitation links two servers. Connect first to the one you administer: it must be Wired 3.6 or later.</value></data>
+  <data name="LinkedFault_invitation_invalid" xml:space="preserve"><value>{0} does not know this invitation. Ask its administrator for another one.</value></data>
+  <data name="LinkedFault_invitation_used" xml:space="preserve"><value>This invitation has already been used. If it was not by you, tell the administrator of {0}.</value></data>
+  <data name="LinkedFault_invitation_expired" xml:space="preserve"><value>This invitation has expired. Ask the administrator of {0} for another one.</value></data>
+  <data name="LinkedFault_invitation_cancelled" xml:space="preserve"><value>This invitation was cancelled. Ask the administrator of {0} for another one.</value></data>
+  <data name="LinkedFault_link_unreachable" xml:space="preserve"><value>{0} does not answer at its address. Try again later: the invitation is still good.</value></data>
+  <data name="LinkedFault_link_callback_failed" xml:space="preserve"><value>{0} could not reach your server at {1}. Check this address and the forwarding of the port on your router, then try again.</value></data>
+  <data name="LinkedFault_link_identity_mismatch" xml:space="preserve"><value>Another server answers at the address of {0}. Nothing was linked: tell its administrator.</value></data>
+  <data name="LinkedFault_link_server_too_old" xml:space="preserve"><value>{0} is too old: it must be Wired 3.6 or later. Ask its administrator to update it.</value></data>
+  <data name="LinkedFault_invalid_address" xml:space="preserve"><value>This address cannot be used. Write a name or an address, with its port if it is not the usual one.</value></data>
+  <data name="Linked_BoardName" xml:space="preserve"><value>Shared by {0}</value></data>
+  <data name="Linked_SharedBy" xml:space="preserve"><value>Shared by {0}.</value></data>
+  <data name="Linked_Away" xml:space="preserve"><value>{0} cannot be reached at the moment.</value></data>
+  <data name="Linked_ChooseInside" xml:space="preserve"><value>The threads are in the boards inside this one.</value></data>
+  <data name="Linked_ReadOnly.Text" xml:space="preserve"><value>This board is read only here.</value></data>
+  <data name="BoardMenu_Share" xml:space="preserve"><value>Share With Linked Servers…</value></data>
+  <data name="BoardMenu_Hide" xml:space="preserve"><value>Hide…</value></data>
+  <data name="Linked_HideTitle" xml:space="preserve"><value>Hide “{0}”?</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>Your users will no longer see these boards. Nothing is deleted: you can show them again from Administration › Linked Servers.</value></data>
+  <data name="Linked_HideButton" xml:space="preserve"><value>Hide</value></data>
+  <data name="Linked_ShareTitle" xml:space="preserve"><value>Share “{0}” With Linked Servers</value></data>
+  <data name="Linked_Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Linked_ShareStop" xml:space="preserve"><value>Stop Sharing</value></data>
+  <data name="Linked_ShareOne" xml:space="preserve"><value>The users of {0} will be able to read this board and the boards inside it, including the posts already written. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareMany" xml:space="preserve"><value>The users of the servers you choose will be able to read this board and the boards inside it, including the posts already written. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_SharePrivate" xml:space="preserve"><value>Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.</value></data>
+  <data name="Linked_ShareApart" xml:space="preserve"><value>The board “{0}”, which not everyone can read, stays out of it.</value></data>
+  <data name="Linked_ShareApartMany" xml:space="preserve"><value>The boards {0}, which not everyone can read, stay out of it.</value></data>
+  <data name="Linked_Quoted" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="Linked_RightsWarning" xml:space="preserve"><value>This board is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.</value></data>
+  <data name="Reason_link_not_found" xml:space="preserve"><value>This server is no longer linked.</value></data>
+  <data name="Reason_link_unreachable" xml:space="preserve"><value>The other server cannot be reached at the moment.</value></data>
 </root>

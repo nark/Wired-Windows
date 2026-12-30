@@ -105,7 +105,7 @@ public static partial class MessageText
 
     /// <summary>Null for what would open anything else than a page, a server, or what is shared on a server: a thread or a file, opened in Wired.</summary>
     public static Uri? LinkTo(string address) =>
-        Uri.TryCreate(address, UriKind.Absolute, out var uri) && (uri.Scheme is "http" or "https" or "wired" && uri.Host.Length > 0 || uri.Scheme == "wired3" && SharedLink.Parse(address) is not null) ? uri : null;
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) && (uri.Scheme is "http" or "https" or "wired" && uri.Host.Length > 0 || uri.Scheme == "wired3" && (InvitationLink.Is(address) || SharedLink.Parse(address) is not null)) ? uri : null;
 
     [GeneratedRegex(@"!?\[[^\]\n]*\]\(attachment://[^)\s]*\)[ \t]*\n?", RegexOptions.IgnoreCase, 100)] private static partial Regex Place();
 

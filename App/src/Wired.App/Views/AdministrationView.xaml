@@ -137,6 +137,7 @@
       </StackPanel>
     </ScrollViewer>
     <v:DashboardView x:Name="Dashboard" Grid.Row="3" Visibility="Collapsed" />
+    <v:LinkedServersView x:Name="Links" Grid.Row="3" Visibility="Collapsed" />
     <c:ShelfView Grid.Row="3" Shelf="{x:Bind Model.Shelf, Mode=OneWay}" />
   </Grid>
 </UserControl>

@@ -84,6 +84,9 @@ internal sealed class Hands
         problem.ActionButton = made;
     }
 
+    /// <summary>Something that is no trouble.</summary>
+    public void TellNews(string text) { Tell(text); problem.Severity = InfoBarSeverity.Success; }
+
     /// <summary>What did not work: the words go away, and the window of the errors keeps them.</summary>
     public void TellError(string text) => Tell(text, texts["Errors_Open"], ShowErrors);
     private void Refused(string? wrong) { if (wrong is not null) Tell(wrong); }
@@ -150,8 +153,9 @@ internal sealed class Hands
         view.AccountAsked += draft => Sheet.Show($"account:{draft.Place}", 820, 680, () => new AccountEditor(draft));
         view.DeleteAccountAsked += async (administration, account) => { if (await IsSure(texts.Format("Account_DeleteTitle", account.Name), texts["Account_DeleteText"], texts["Delete_Button"])) administration.Delete(account, Refused); };
         view.BanAsked += async (administration, address) => await Ask(new BanDialog(administration, address));
+        view.LinksAsked += Link;
         view.BoardAsked += Change;
-        view.MoveThreadAsked += async (boards, thread) => await Ask(new PlaceDialog(thread.Subject, boards.Boards.Select(board => board.Path).Where(path => path != boards.SelectedBoard?.Path), (place, then) => boards.Move(thread, place, then)));
+        view.MoveThreadAsked += async (boards, thread) => await Ask(new PlaceDialog(thread.Subject, boards.OwnBoards.Where(path => path != thread.Summary.Board), (place, then) => boards.Move(thread, place, then)));
         view.DeleteThreadAsked += async (boards, thread) => { if (await IsSure(texts["DeleteThread_Title"], texts["DeleteThread_Text"], texts["Delete_Button"])) boards.Delete(thread, Refused); };
         view.PasswordAsked += async server => await Ask(new PasswordDialog(server));
         view.ForgetAsked += Forget;
@@ -176,8 +180,29 @@ internal sealed class Hands
             case "rename" when board is not null: await Ask(new FileNameDialog(texts["FileName_Rename"], board.Name, boards.Problem, (name, then) => boards.Rename(board, name, then))); break;
             case "move" when board is not null: await Ask(new PlaceDialog(board.Name, boards.PlacesFor(board), (place, then) => boards.Move(board, place, then))); break;
             case "rights" when board is not null: boards.ReadRights(board, async (rights, wrong) => { if (rights is null) Refused(wrong); else await Ask(new BoardDialog(boards, board, rights)); }); break;
+            case "share" when board is not null: boards.Share(board, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); }); break;
+            // Nothing is deleted: it is shown again from the administration.
+            case "delete" when board is { IsShared: true }: if (await IsSure(texts.Format("Linked_HideTitle", board.Name), texts["Linked_HideText"], texts["Linked_HideButton"])) boards.Delete(board, Refused); break;
             case "delete" when board is not null: if (await IsSure(texts.Format("Board_DeleteTitle", board.Name), texts["Board_DeleteText"], texts["Delete_Button"])) boards.Delete(board, Refused); break;
         }
+    }
+
+    /// <summary>The other servers, from the administration.</summary>
+    private async void Link(LinkedServersModel links, LinkedServerModel? one, string act)
+    {
+        switch (act)
+        {
+            case "invite": await Ask(new InviteDialog(links.NewInvitation(), Refused)); break;
+            case "accept": await Ask(new AcceptDialog(links.NewAcceptance())); break;
+            case "unlink" when one is not null: if (await IsSure(texts.Format("Linked_UnlinkTitle", one.Name), texts["Linked_UnlinkText"], texts["Linked_Unlink"])) links.Unlink(one, Refused); break;
+        }
+    }
+
+    /// <summary>An invitation that was clicked, here or elsewhere.</summary>
+    public async Task Show(AcceptDraft invitation)
+    {
+        ComeForward();
+        await Ask(new AcceptDialog(invitation));
     }
 
     public async void Forget(ServerModel server)

@@ -7,7 +7,7 @@ namespace Wired.ViewModels;
 public enum Obstacle { Missing, OtherVersion }
 
 /// <summary>The whole application, without its windows.</summary>
-public sealed class AppModel : Observable, IDisposable
+public sealed partial class AppModel : Observable, IDisposable
 {
     private readonly IServerStore store;
     private readonly IPreferenceStore choices;
@@ -176,10 +176,14 @@ public sealed class AppModel : Observable, IDisposable
     public event Action<LinkRequest>? LinkAsked;
     internal void Answered(LinkRequest request) { if (Link == request) Link = null; }
 
+    /// <summary>An address another program gives: of a server, of something shared on one, or an invitation.</summary>
+    public bool FollowFromOutside(string address) => address.StartsWith("wired3:", StringComparison.OrdinalIgnoreCase) ? FollowShared(address) : Follow(address);
+
     /// <summary>A wired:// address was clicked, here or in another program. It connects to nothing and fetches nothing: a question is asked.</summary>
     /// <returns>False when no window comes forward for it.</returns>
     public bool Follow(string address)
     {
+        if (InvitationLink.Is(address)) return FollowInvitation(address);
         if (!CanConnect || Link is not null) return false;
         if (WiredLink.Parse(address) is not { } link) { Tell(Texts["Link_Invalid"]); return false; }
         var known = link.Host.Length == 0 ? Current is { IsOnline: true } here ? here : null : Find(link.Host, link.Port);
@@ -197,6 +201,7 @@ public sealed class AppModel : Observable, IDisposable
     /// </summary>
     public bool FollowShared(string address)
     {
+        if (InvitationLink.Is(address)) return FollowInvitation(address);
         if (SharedLink.Parse(address) is not { } link) { Tell(Texts["Link_Invalid"]); return false; }
         var server = link.Server is not { } named ? Current is { IsOnline: true } here ? here : null
             : Servers.FirstOrDefault(one => one.IsOnline && one.Address.Equals(named, StringComparison.OrdinalIgnoreCase));
@@ -356,6 +361,9 @@ public sealed class AppModel : Observable, IDisposable
     /// <summary>What is on screen is asked for even while another window is in front; it is read only by who looks at it.</summary>
     internal void AskShown(ServerModel server) { if (IsOnScreen(server)) { if (IsShowing(server)) server.Shown(); else server.Filled(); } }
     internal void Tell(string text, ServerModel? server = null) { Note(text, server); Told?.Invoke(text, server); }
+    /// <summary>Something that went well, or that someone else did: said, and not kept among the errors.</summary>
+    public event Action<string, ServerModel?>? Announced;
+    internal void Announce(string text, ServerModel? server = null) => Announced?.Invoke(text, server);
     /// <summary>What did not work, to be read again later.</summary>
     public ErrorLog Errors { get; }
     internal void Note(string text, ServerModel? server) => Errors.Add(server?.Name ?? "", text, isKept: server is not { IsTemporary: true });
