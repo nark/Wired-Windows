@@ -193,7 +193,7 @@ extension Session {
             if hits.count < Bounds.hits, let board = Clean.path(message.string(forField: "wired.board.board")), let thread = message.uuid(forField: "wired.board.thread") {
                 hits.append(.init(board: board, thread: Clean.line(thread, 64), post: message.uuid(forField: "wired.board.post").map { Clean.line($0, 64) },
                                   subject: Clean.line(message.string(forField: "wired.board.subject"), Bounds.status), nick: Clean.line(message.string(forField: "wired.user.nick")),
-                                  time: message.date(forField: "wired.board.post_date")?.milliseconds ?? 0, snippet: Clean.line(message.string(forField: "wired.board.snippet"), Bounds.status)))
+                                  time: message.date(forField: "wired.board.post_date")?.milliseconds ?? 0, snippet: Clean.line(message.string(forField: "wired.board.snippet"), Bounds.status), author: Self.server(message, "wired.federation.author")))
             }
             return .goingOn
         }, onEnd: { [weak self] in if $0 == nil { self?.emit(BoardsFoundEvent(text: text, hits: hits)) } })
@@ -218,7 +218,7 @@ extension Session {
             var fields = self.post(command.text, ids)
             fields["wired.board.subject"] = command.subject
             if kept != nil || !ids.isEmpty { fields["wired.attachment.ids"] = (kept ?? []) + ids }
-            let (name, target) = command.post.map { ("wired.board.edit_post", ["wired.board.post": $0]) } ?? ("wired.board.edit_thread", ["wired.board.thread": command.thread])
+            let (name, target) = command.post.map { ("wired.board.edit_post", self.place(ofPost: $0, in: command.thread)) } ?? ("wired.board.edit_thread", ["wired.board.thread": command.thread])
             // The servers before 3.0 beta 28 do not find again the files of a post: they change the text, then fail.
             self.ask(name, fields.merging(target) { $1 }, onEnd: { [weak self] failure in
                 self?.finish(request, failure?.code == "internal_error" && fields["wired.attachment.ids"] != nil ? .init(code: "files_not_changed") : failure)
@@ -226,9 +226,14 @@ extension Session {
         }
     }
 
+    /// A post of a linked server is found by its thread. The servers of before do not expect to be told of it.
+    private func place(ofPost post: String, in thread: String) -> [String: Any] {
+        serverKnows(field: "wired.federation.writable") ? ["wired.board.post": post, "wired.board.thread": thread] : ["wired.board.post": post]
+    }
+
     func deleteThread(_ command: ThreadDeleteCommand, request: UInt64) {
         guard Self.target(command.thread, command.post) != nil else { return finish(request, .init(code: "thread_not_found")) }
-        if let post = command.post { ask("wired.board.delete_post", ["wired.board.post": post], request: request) }
+        if let post = command.post { ask("wired.board.delete_post", place(ofPost: post, in: command.thread), request: request) }
         else { ask("wired.board.delete_thread", ["wired.board.thread": command.thread], request: request) }
     }
 

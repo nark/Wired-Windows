@@ -187,6 +187,7 @@ struct WireBoardHit: Codable, Equatable {
     var nick: String
     var time: Int64
     var snippet: String
+    var author: String?
 }
 
 struct WireFileEntry: Codable, Equatable {
@@ -681,6 +682,7 @@ struct BoardSharesEvent: BridgeEvent, Decodable, Equatable {
     static let name = "board.shares"
     var path: String
     var links: [String]
+    var writable: Bool?
 }
 
 struct TransferEvent: BridgeEvent, Decodable, Equatable {
@@ -1148,6 +1150,7 @@ struct BoardSharesCommand: Codable, Equatable {
 struct BoardShareCommand: Codable, Equatable {
     var path: String
     var links: [String]
+    var writable: Bool?
 }
 
 struct FilesMoveCommand: Codable, Equatable {

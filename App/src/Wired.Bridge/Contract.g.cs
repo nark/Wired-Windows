@@ -43,7 +43,7 @@ public sealed record TrackedServer(string Category, string Url, string Name, str
 
 public sealed record Active(Person Person, long Since, string? Transfer = null, string? Path = null, ulong? Done = null, ulong? Total = null, uint? Speed = null, uint? Position = null);
 
-public sealed record BoardHit(string Board, string Thread, string Subject, string Nick, long Time, string Snippet, string? Post = null);
+public sealed record BoardHit(string Board, string Thread, string Subject, string Nick, long Time, string Snippet, string? Post = null, string? Author = null);
 
 public sealed record FileEntry(string Path, string Name, string Kind, ulong Size, uint Items, bool Readable, bool Writable, long? Time = null, uint? Label = null);
 
@@ -170,7 +170,7 @@ public sealed record LinksChangedEvent() : BridgeEvent;
 
 public sealed record LinksInvitedEvent(ServerInvitation Invitation, string Code, string Url) : BridgeEvent;
 
-public sealed record BoardSharesEvent(string Path, IReadOnlyList<string> Links) : BridgeEvent;
+public sealed record BoardSharesEvent(string Path, IReadOnlyList<string> Links, bool? Writable = null) : BridgeEvent;
 
 public sealed record TransferEvent(ulong Transfer, bool Upload, string Name, string State, uint Position, ulong Done, ulong Total, double Speed, string LocalPath, string RemotePath, string? Reason = null, uint? Files = null, uint? FilesDone = null, uint? Skipped = null) : BridgeEvent;
 
@@ -363,7 +363,7 @@ public sealed record LinksUnlinkCommand(string Link) : BridgeCommand { [JsonIgno
 
 public sealed record BoardSharesCommand(string Path) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.shares"; }
 
-public sealed record BoardShareCommand(string Path, IReadOnlyList<string> Links) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.share"; }
+public sealed record BoardShareCommand(string Path, IReadOnlyList<string> Links, bool? Writable = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "board.share"; }
 
 public sealed record FilesMoveCommand(string Path, string To) : BridgeCommand { [JsonIgnore] public override string CommandName => "files.move"; }
 

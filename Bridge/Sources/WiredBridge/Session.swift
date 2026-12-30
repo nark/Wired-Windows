@@ -473,7 +473,7 @@ final class Session: @unchecked Sendable {
         case .linksShow(let c): changeLink("wired.federation.show_link", "wired.federation.link", c.link, unknown: "link_not_found", request: request)
         case .linksUnlink(let c): changeLink("wired.federation.unlink", "wired.federation.link", c.link, unknown: "link_not_found", request: request)
         case .boardShares(let c): readShares(ofBoard: c.path, request: request)
-        case .boardShare(let c): changeBoard("wired.federation.set_shares", c.path, ["wired.federation.links": c.links], request: request)
+        case .boardShare(let c): shareBoard(c, request: request)
         case .chatCreate(let c): createChat(c.name, request: request)
         case .chatDelete(let c): deleteChat(c.chat, request: request)
         case .chatInvite(let c): ask("wired.chat.invite_user", ["wired.chat.id": c.chat, "wired.user.id": c.user], request: request)

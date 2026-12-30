@@ -50,9 +50,16 @@ extension Session {
         guard let path = Clean.path(path) else { return finish(request, .init(code: "board_not_found")) }
         ask("wired.federation.get_shares", ["wired.board.board": path], request: request, onMessage: { [weak self] message in
             guard message.name == "wired.federation.board_shares" else { return .notMine }
-            self?.emit(BoardSharesEvent(path: path, links: Self.lines(message, "wired.federation.links") ?? []))
+            self?.emit(BoardSharesEvent(path: path, links: Self.lines(message, "wired.federation.links") ?? [], writable: message.bool(forField: "wired.federation.writable")))
             return .finished
         })
+    }
+
+    /// With these and no other. Without a word on writing, it stays as it is.
+    func shareBoard(_ command: BoardShareCommand, request: UInt64) {
+        var fields: [String: Any] = ["wired.federation.links": command.links]
+        if let writable = command.writable, serverKnows(field: "wired.federation.writable") { fields["wired.federation.writable"] = writable }
+        changeBoard("wired.federation.set_shares", command.path, fields, request: request)
     }
 
     private static func linkedServer(_ message: P7Message) -> WireLinkedServer? {
