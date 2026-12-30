@@ -74,7 +74,7 @@ public sealed record TrustQuestionEvent(string Question, string Address, bool Ca
 
 public sealed record TrustRecordedEvent(string Address, string Fingerprint, string PostQuantumFingerprint, bool Saved) : BridgeEvent;
 
-public sealed record ServerEvent(string Name, string Description, string Version, string System, ulong FilesCount, ulong FilesSize, long StartTime, string Cipher, bool PostQuantum, uint User, bool PasswordMustChange, byte[]? Banner = null, string? ProtocolVersion = null, string? OwnVersion = null, bool? OlderKeys = null, string? Fingerprint = null, string? PostQuantumFingerprint = null) : BridgeEvent;
+public sealed record ServerEvent(string Name, string Description, string Version, string System, ulong FilesCount, ulong FilesSize, long StartTime, string Cipher, bool PostQuantum, uint User, bool PasswordMustChange, byte[]? Banner = null, string? ProtocolVersion = null, string? OwnVersion = null, bool? OlderKeys = null, string? Fingerprint = null, string? PostQuantumFingerprint = null, bool? Reports = null) : BridgeEvent;
 
 public sealed record PrivilegesEvent(IReadOnlyList<string> Names) : BridgeEvent;
 
@@ -236,6 +236,8 @@ public sealed record PersonKickCommand(uint Chat, uint User, string Nick, string
 public sealed record PersonDisconnectCommand(uint User, string Nick, string Reason) : BridgeCommand { [JsonIgnore] public override string CommandName => "person.disconnect"; }
 
 public sealed record PersonBanCommand(uint User, string Nick, string Reason, long? Until = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "person.ban"; }
+
+public sealed record ReportSendCommand(string Reason, string Nick, uint? User = null, uint? Chat = null, string? Thread = null, string? Post = null, string? Quote = null, string? Comment = null, string? Author = null) : BridgeCommand { [JsonIgnore] public override string CommandName => "report.send"; }
 
 public sealed record ConversationOpenCommand(uint User) : BridgeCommand { [JsonIgnore] public override string CommandName => "conversation.open"; }
 
@@ -487,6 +489,7 @@ public sealed record TransferCancelCommand(ulong Transfer, bool? Discard = null)
 [JsonSerializable(typeof(PersonKickCommand))]
 [JsonSerializable(typeof(PersonDisconnectCommand))]
 [JsonSerializable(typeof(PersonBanCommand))]
+[JsonSerializable(typeof(ReportSendCommand))]
 [JsonSerializable(typeof(ConversationOpenCommand))]
 [JsonSerializable(typeof(ConversationOpenAccountCommand))]
 [JsonSerializable(typeof(ConversationFindCommand))]
@@ -651,6 +654,7 @@ public static class Contract
         PersonKickCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.PersonKickCommand),
         PersonDisconnectCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.PersonDisconnectCommand),
         PersonBanCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.PersonBanCommand),
+        ReportSendCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ReportSendCommand),
         ConversationOpenCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConversationOpenCommand),
         ConversationOpenAccountCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConversationOpenAccountCommand),
         ConversationFindCommand c => JsonSerializer.SerializeToUtf8Bytes(c, ContractJson.Default.ConversationFindCommand),

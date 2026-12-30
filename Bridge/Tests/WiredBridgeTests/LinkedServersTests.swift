@@ -129,6 +129,12 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertEqual(posts.map { $0["text"] as? String }, ["For oak.", "Slowly."])
         XCTAssertEqual(posts.last?["author"] as? String, "Bridge Trial")
         XCTAssertEqual(try bridge.outcome(lea, "thread.reply", ["thread": id, "subject": "", "text": "No."]), "permission_denied")
+        // One of there is reported to those who look after this one.
+        try garden.addAccount("ann", password: "a")
+        let ann = bridge.connect(garden.port, login: "ann", password: "a", nick: "Ann"), told = bridge.count
+        try bridge.online(ann)
+        XCTAssertNil(try bridge.outcome(ann, "report.send", ["reason": "spam", "nick": "Paul", "author": "Bridge Trial", "thread": id, "quote": "Which drill?\nFor oak."]))
+        XCTAssertTrue(String(describing: try bridge.wait(lea, "conversation.message", after: told).json).contains("linked server"))
 
         // The root is that of the administrator here.
         XCTAssertNil(try bridge.outcome(lea, "board.rename", ["path": "Shared by Bridge Trial", "to": "Workshop"]))

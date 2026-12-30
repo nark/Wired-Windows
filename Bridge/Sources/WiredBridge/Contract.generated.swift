@@ -315,6 +315,7 @@ struct ServerEvent: BridgeEvent, Decodable, Equatable {
     var olderKeys: Bool?
     var fingerprint: String?
     var postQuantumFingerprint: String?
+    var reports: Bool?
 }
 
 struct PrivilegesEvent: BridgeEvent, Decodable, Equatable {
@@ -840,6 +841,18 @@ struct PersonBanCommand: Codable, Equatable {
     var until: Int64?
 }
 
+struct ReportSendCommand: Codable, Equatable {
+    var reason: String
+    var nick: String
+    var user: UInt32?
+    var chat: UInt32?
+    var thread: String?
+    var post: String?
+    var quote: String?
+    var comment: String?
+    var author: String?
+}
+
 struct ConversationOpenCommand: Codable, Equatable {
     var user: UInt32
 }
@@ -1193,6 +1206,7 @@ enum BridgeCommand: Equatable {
     case personKick(PersonKickCommand)
     case personDisconnect(PersonDisconnectCommand)
     case personBan(PersonBanCommand)
+    case reportSend(ReportSendCommand)
     case conversationOpen(ConversationOpenCommand)
     case conversationOpenAccount(ConversationOpenAccountCommand)
     case conversationFind(ConversationFindCommand)
@@ -1294,6 +1308,7 @@ enum BridgeCommand: Equatable {
         case "person.kick": self = .personKick(try decoder.decode(PersonKickCommand.self, from: json))
         case "person.disconnect": self = .personDisconnect(try decoder.decode(PersonDisconnectCommand.self, from: json))
         case "person.ban": self = .personBan(try decoder.decode(PersonBanCommand.self, from: json))
+        case "report.send": self = .reportSend(try decoder.decode(ReportSendCommand.self, from: json))
         case "conversation.open": self = .conversationOpen(try decoder.decode(ConversationOpenCommand.self, from: json))
         case "conversation.openAccount": self = .conversationOpenAccount(try decoder.decode(ConversationOpenAccountCommand.self, from: json))
         case "conversation.find": self = .conversationFind(try decoder.decode(ConversationFindCommand.self, from: json))

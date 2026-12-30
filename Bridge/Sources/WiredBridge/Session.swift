@@ -351,7 +351,8 @@ final class Session: @unchecked Sendable {
             banner: info.serverBanner.isEmpty || info.serverBanner.count > Bounds.banner ? nil : info.serverBanner,
             protocolVersion: link.connection.socket?.remoteVersion.map { Clean.line($0) }, ownVersion: engine.spec.protocolVersion,
             olderKeys: link.connection.socket.map { $0.encryptionEnabled && !$0.usesDirectionalKeys },
-            fingerprint: acceptedIdentity.flatMap { $0.classical.isEmpty ? nil : $0.classical }, postQuantumFingerprint: acceptedIdentity.flatMap { $0.postQuantum.isEmpty ? nil : $0.postQuantum }))
+            fingerprint: acceptedIdentity.flatMap { $0.classical.isEmpty ? nil : $0.classical }, postQuantumFingerprint: acceptedIdentity.flatMap { $0.postQuantum.isEmpty ? nil : $0.postQuantum },
+            reports: serverKnows("wired.report.send")))
     }
 
     // MARK: - Requests of the program
@@ -467,6 +468,7 @@ final class Session: @unchecked Sendable {
         case .linksList: listLinks(request: request)
         case .linksInvite(let c): inviteServer(c.address, request: request)
         case .linksCancel(let c): changeLink("wired.federation.cancel_invitation", "wired.federation.invitation", c.invitation, unknown: "invitation_invalid", request: request)
+        case .reportSend(let c): report(c, request: request)
         case .linksAccept(let c): acceptInvitation(c, request: request)
         case .linksShow(let c): changeLink("wired.federation.show_link", "wired.federation.link", c.link, unknown: "link_not_found", request: request)
         case .linksUnlink(let c): changeLink("wired.federation.unlink", "wired.federation.link", c.link, unknown: "link_not_found", request: request)

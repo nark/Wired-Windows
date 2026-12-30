@@ -639,6 +639,29 @@ final class RealServerTests: BridgeTestCase {
         XCTAssertEqual(try program.outcome(alice, "transfer.cancel", ["transfer": 1 << 40]), "transfer_not_found")
     }
 
+    /// Those who look after the server get it as a private message.
+    func testAReportGoesToThoseWhoLookAfterTheServer() throws {
+        let server = try RealServer()
+        afterwards(server.remove)
+        try server.addAccount("alice", password: "a")
+        try server.addAccount("bob", password: "b")
+        let bridge = try program()
+        let admin = bridge.connect(server.port, login: "admin", password: server.adminPassword, nick: "Paul")
+        try bridge.online(admin)
+        let alice = bridge.connect(server.port, login: "alice", password: "a", nick: "Alice"), bob = bridge.connect(server.port, login: "bob", password: "b", nick: "Bob")
+        try bridge.online(alice)
+        try bridge.online(bob)
+        XCTAssertEqual(try bridge.wait(alice, "server").json["reports"] as? Bool, true)
+        let before = bridge.count
+        XCTAssertNil(try bridge.outcome(alice, "report.send", ["reason": "harassment", "nick": "Bob", "quote": "You again?\n[picture: me.png]", "comment": "Every day."]))
+        let told = try bridge.wait(admin, "conversation.message", after: before)
+        let text = String(describing: told.json)
+        for part in ["Bob", "You again?", "me.png", "Every day."] { XCTAssertTrue(text.contains(part), "\(part) is not in \(text)") }
+        XCTAssertEqual(try bridge.outcome(alice, "report.send", ["reason": "dislike", "nick": "Bob"]), "invalid_command")
+        XCTAssertEqual(try bridge.outcome(alice, "report.send", ["reason": "spam", "nick": "Bob", "thread": "not one"]), "thread_not_found")
+        XCTAssertEqual(try bridge.outcome(alice, "report.send", ["reason": "spam", "nick": "Bob", "thread": UUID().uuidString]), "thread_not_found")
+    }
+
     func testCancellingATransferAndClosingDuringOthers() throws {
         let server = try server()
         try server.addAccount("alice", password: "a")
