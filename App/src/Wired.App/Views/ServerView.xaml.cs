@@ -25,6 +25,8 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
     internal event Action<ServerModel>? PublicChatAsked;
     internal event Action<ChatModel>? DeleteChatAsked;
     internal event Action<ChatModel>? ShareChatAsked;
+    internal event Action<FilesModel, FileModel>? ShareFolderAsked;
+    internal void AskShare(FilesModel files, FileModel file) => ShareFolderAsked?.Invoke(files, file);
     internal event Action<ChatSection>? HideChatsAsked;
     internal event Action<ServerModel, PersonModel, ChatModel?, ModerationKind>? ModerationAsked;
     internal event Action<ServerModel>? PasswordAsked;
@@ -154,6 +156,8 @@ public sealed partial class ServerView : UserControl, INotifyPropertyChanged
             Files.FolderAsked += (files, place) => FolderAsked?.Invoke(files, place);
             Files.DeleteAsked += (files, chosen) => DeleteFilesAsked?.Invoke(files, chosen);
             Files.PreviewAsked += (files, file) => FilePreviewAsked?.Invoke(files, file);
+            Files.ShareAsked += AskShare;
+            Files.BranchAsked += AskBoard;
             Files.CardAsked += (files, file) => FileCardAsked?.Invoke(files, file);
             Files.ChatAboutAsked += (here, item) => ChatAboutAsked?.Invoke(here, item);
         }

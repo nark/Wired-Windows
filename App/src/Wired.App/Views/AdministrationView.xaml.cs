@@ -187,8 +187,8 @@ public sealed partial class AdministrationView : UserControl
         var menu = (MenuFlyout)sender!;
         menu.Items.Clear();
         if (menu.Target.DataContext is not ActivityModel one || server is not { } here) return;
-        Item(menu, "PersonMenu_Disconnect", one.Person.CanBeDisconnected, () => ModerationAsked?.Invoke(here, one.Person, ModerationKind.Disconnect));
-        Item(menu, "PersonMenu_Ban", one.Person.CanBeBanned, () => ModerationAsked?.Invoke(here, one.Person, ModerationKind.Ban));
+        Item(menu, "PersonMenu_Disconnect", one.Person.CanBeDisconnected && !one.IsServer, () => ModerationAsked?.Invoke(here, one.Person, ModerationKind.Disconnect));
+        Item(menu, "PersonMenu_Ban", one.Person.CanBeBanned && !one.IsServer, () => ModerationAsked?.Invoke(here, one.Person, ModerationKind.Ban));
         Item(menu, "ActivityMenu_CopyPath", one.Path is not null, () => Desk.Copy(one.Path!));
         Item(menu, "LineMenu_Copy", one.Path is null, () => Desk.Copy(one.Nick));
     }

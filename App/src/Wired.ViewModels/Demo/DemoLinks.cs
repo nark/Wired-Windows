@@ -49,6 +49,25 @@ public sealed partial class DemoBridge
     private const uint Bench = 0x4000_0001;
     private static readonly Person[] Away = [new(0x4000_0101, "Marta", "Sharpening chisels", false, 0, null, Workshop), new(0x4000_0102, "Jonas", "", true, 0, null, Workshop)];
 
+    private const string Drawings = "/Shared by The Workshop";
+
+    /// <summary>The folder of the other server, at the top of the files.</summary>
+    private static void ShareFolders(Dictionary<string, List<FileEntry>> all)
+    {
+        FileEntry Made(string path, string kind, ulong size, uint items, long? time) => new(path, Paths.Name(path), kind, size, items, true, false, time, null, Workshop, true);
+        all["/"].Add(Made(Drawings, "folder", 0, 1, null));
+        all[Drawings] = [Made($"{Drawings}/Plans", "folder", 0, 3, null)];
+        all[$"{Drawings}/Plans"] = [Made($"{Drawings}/Plans/Lathes", "folder", 0, 1, null), Made($"{Drawings}/Plans/Bench vice.pdf", "file", 2_400_000, 0, null), Made($"{Drawings}/Plans/Oak table.pdf", "file", 5_100_000, 0, null)];
+        all[$"{Drawings}/Plans/Lathes"] = [Made($"{Drawings}/Plans/Lathes/Headstock.pdf", "file", 12_400_000, 0, null)];
+    }
+
+    private void HideFolders(Session session)
+    {
+        if (!session.Folders.TryGetValue("/", out var top)) return;
+        top.RemoveAll(file => file.Origin == Workshop);
+        Tell(session.Id, new FilesChangedEvent("/"));
+    }
+
     private void ShareChats(Session session)
     {
         if (!HasLinks || !session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal)) return;
@@ -88,6 +107,15 @@ public sealed partial class DemoBridge
         Tell(session.Id, new LinksChangedEvent());
     }
 
+    /// <summary>Who reads it is said of the folder and of all it holds.</summary>
+    private static void ReadFolder(Session session, string path)
+    {
+        string[] names = [.. session.Links.All.Where(one => one.SharedFolders?.Contains(path) == true).Select(one => one.Name)];
+        foreach (var files in session.Folders.Values)
+            for (var at = 0; at < files.Count; at++)
+                if (Paths.IsIn(files[at].Path, path)) files[at] = files[at] with { SharedWith = names.Length > 0 ? names : null };
+    }
+
     private static bool ReadsChat(Session session, LinkedServer link, uint chat) => session.Chats.Find(one => one.Id == chat) is { } it && link.SharedChats?.Contains(it.Name) == true;
 
     private string? AnswerLinks(Session session, BridgeCommand command)
@@ -109,15 +137,29 @@ public sealed partial class DemoBridge
             case LinksAcceptCommand: return "invitation_invalid";
             case LinksShowCommand c:
                 if (links.All.Exists(one => one.Id == c.Link && one.Name == Workshop) && !session.Boards.Exists(board => board.Origin == Workshop)) { ShareBoards(session); TellBoards(session); ShareChats(session); TellChats(session); }
+                if (session.Folders.TryGetValue("/", out var top) && !top.Exists(file => file.Origin == Workshop)) { ShareFolders(session.Folders); Tell(id, new FilesChangedEvent("/")); }
                 Change(session, c.Link, one => one with { Shown = true });
                 break;
             case LinksHideCommand c:
                 if (links.All.Find(one => one.Id == c.Link) is not { } hiding) return "link_not_found";
                 session.Boards.RemoveAll(board => board.Origin == hiding.Name);
                 session.Chats.RemoveAll(chat => chat.Origin == hiding.Name);
+                HideFolders(session);
                 TellBoards(session);
                 TellChats(session);
                 Change(session, c.Link, one => one with { Shown = false });
+                break;
+            case FolderSharesCommand c: Tell(id, new FolderSharesEvent(c.Path, [.. links.All.Where(one => one.SharedFolders?.Contains(c.Path) == true).Select(one => one.Id)])); break;
+            case FolderShareCommand c:
+                for (var at = 0; at < links.All.Count; at++)
+                {
+                    var one = links.All[at];
+                    IEnumerable<string> kept = (one.SharedFolders ?? []).Where(path => path != c.Path);
+                    links.All[at] = one with { SharedFolders = [.. c.Links.Contains(one.Id) ? kept.Append(c.Path) : kept] };
+                }
+                ReadFolder(session, c.Path);
+                Tell(id, new FilesChangedEvent(Paths.Parent(c.Path)));
+                Tell(id, new LinksChangedEvent());
                 break;
             case ChatSharesCommand c: Tell(id, new ChatSharesEvent(c.Chat, [.. links.All.Where(one => ReadsChat(session, one, c.Chat)).Select(one => one.Id)], true)); break;
             case ChatShareCommand c when session.Chats.Find(chat => chat.Id == c.Chat) is { } said:
@@ -135,6 +177,7 @@ public sealed partial class DemoBridge
                 links.All.Remove(gone);
                 session.Boards.RemoveAll(board => board.Origin == gone.Name);
                 session.Chats.RemoveAll(chat => chat.Origin == gone.Name);
+                HideFolders(session);
                 TellBoards(session);
                 TellChats(session);
                 Tell(id, new LinksChangedEvent());
@@ -150,7 +193,7 @@ public sealed partial class DemoBridge
                 TellBoards(session);
                 Tell(id, new LinksChangedEvent());
                 break;
-            case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: session.Chats.RemoveAll(chat => chat.Origin == Workshop); TellChats(session); Change(session, hidden.Id, one => one with { Shown = false }); break;
+            case BoardDeleteCommand c when c.Path == Branch && links.All.Find(one => one.Name == Workshop) is { } hidden: HideFolders(session); session.Chats.RemoveAll(chat => chat.Origin == Workshop); TellChats(session); Change(session, hidden.Id, one => one with { Shown = false }); break;
         }
         return null;
     }

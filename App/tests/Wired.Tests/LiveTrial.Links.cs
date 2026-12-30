@@ -202,18 +202,22 @@ internal sealed partial class LiveTrial
         Say(garden.Wait(server => server.Messages.All.Any(talk => talk.Transcript.Lines.Any(line => line.Text.Contains("An essay é", StringComparison.Ordinal)))), "and the administrator has it as a private message");
 
         TryChats(workshop, garden, guest, Refused);
+        TryFolders(workshop, garden, guest, Refused);
 
         // Cut, and back
+        FetchLarge(garden);
         Console.WriteLine("@@ stop workshop");
         Say(garden.Wait(server => Links(server).All[0].IsApart && server.Boards.Boards.Where(board => board.IsShared).All(board => board.IsAway), 90), $"the other server stops: {garden.Thread.Ask(() => $"{Links(garden.Server).All[0].StateText}; {garden.Server.Boards.SourceText}")}");
         Say(garden.Thread.Ask(() => garden.Server.Boards.Posts.Count > 0), "what was open is still there");
         TryChatsAway(garden);
+        TryFoldersAway(garden);
         Send("Written while away");
         Say(garden.Wait(server => server.Boards is { IsSending: false, HasReplyProblem: true, Draft: "Written while away" }, 30), $"what is written is kept: {garden.Thread.Ask(() => garden.Server.Boards.ReplyProblem)}");
         Console.WriteLine("@@ start workshop");
         Say(garden.Wait(server => Links(server).All[0].IsLinked && server.Boards.Boards.Where(board => board.IsShared).All(board => !board.IsAway), 330), "it comes back by itself");
         Say(garden.Wait(server => Has(server, "/Tools/Lathes")), "with its boards");
         TryChatsBack(workshop, garden);
+        TryFoldersBack(workshop, garden, Refused);
         garden.Do(server => server.Boards.SendReply.Execute(null));
         Say(Reads(garden, "Written while away") && garden.Thread.Ask(() => garden.Server.Boards.Draft.Length == 0), "and it goes");
         Say(workshop.Wait(server => server.IsOnline && Links(server).All is [{ IsLinked: true }], 90), "the inviter is connected again");

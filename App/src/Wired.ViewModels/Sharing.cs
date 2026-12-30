@@ -15,6 +15,8 @@ public sealed class SharedCard : Observable
     private readonly ServerModel server;
     private bool isAsking;
     private ulong size;
+    /// <summary>The linked server the file is of.</summary>
+    private string? origin;
 
     internal SharedCard(ServerModel server, string? title, SharedLink link, bool isPreview)
     {
@@ -63,7 +65,7 @@ public sealed class SharedCard : Observable
 
     public void Download(string folder)
     {
-        if (CanDownload && Link.Path is { } path) server.Transfers.Download(path.TrimEnd('/'), folder, size, isFolder: false);
+        if (CanDownload && Link.Path is { } path) server.Transfers.Download(path.TrimEnd('/'), folder, size, isFolder: false, origin);
     }
 
     // What the server says
@@ -83,7 +85,7 @@ public sealed class SharedCard : Observable
             isAsking = false;
             if (entry is null) { Failed(code); return; }
             var file = new FileModel(server, entry);
-            (IsFolder, size, Glyph) = (file.IsFolder, entry.Size, file.Glyph);
+            (IsFolder, size, origin, Glyph) = (file.IsFolder, entry.Size, entry.Origin, file.Glyph);
             Heading = entry.Name.Length > 0 ? entry.Name : FallbackName;
             Detail = $"{file.SizeText} · {Paths.Parent(entry.Path)}";
             Become(CardState.File);

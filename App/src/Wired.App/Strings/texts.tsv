@@ -265,6 +265,8 @@ FileCard_Created	Created	Créé
 FileCard_Changed	Changed	Modifié
 Transfer_Waiting	Waiting for its turn	En attente de son tour
 Transfer_Connecting	Connecting…	Connexion…
+Transfer_From	from {0}	depuis {0}
+Transfer_QueuedAway	Waiting for {0}: number {1} in the queue	En attente de {0} : numéro {1} dans la file
 Transfer_Queued	Number {0} in the queue of the server	Numéro {0} dans la file du serveur
 Transfer_Running	{0} of {1}, {2}/s, {3}	{0} sur {1}, {2}/s, {3}
 Transfer_Started	{0} of {1}	{0} sur {1}
@@ -1711,6 +1713,8 @@ Linked_AdviceOther	Nothing is sent to it. The link comes back by itself when {0}
 Linked_SharesNothing	Nothing shared with it yet	Rien de partagé avec lui pour l’instant
 Linked_SharedWith	Shared with it: {0}	Partagé avec lui : {0}
 Linked_OffersOne	{0} shares one board with you	{0} partage un forum avec vous
+Linked_OffersSome	{0} shares folders with you	{0} partage des dossiers avec vous
+Linked_FolderNamed	{0} (folder)	{0} (dossier)
 Linked_OffersChats	{0} shares this with you	{0} partage ceci avec vous
 Linked_ChatNamed	{0} (public chat)	{0} (chat public)
 Linked_Offers	{0} shares {1} boards with you	{0} partage {1} forums avec vous
@@ -1795,7 +1799,7 @@ Linked_ReadOnly.Text	This board is read only here.	Ce forum est en lecture seule
 BoardMenu_Share	Share With Linked Servers…	Partager avec des serveurs liés…
 BoardMenu_Hide	Stop Showing Here…	Ne plus afficher ici…
 Linked_HideTitle	Stop showing “{0}” here?	Ne plus afficher « {0} » ici ?
-Linked_HideText	The boards and public chats shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.	Les forums et les chats publics partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.
+Linked_HideText	The boards, public chats and folders shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.	Les forums, les chats publics et les dossiers partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.
 Linked_HideButton	Stop Showing	Ne plus afficher
 Linked_ShareTitle	Share “{0}” With Linked Servers	Partager « {0} » avec des serveurs liés
 Linked_Share	Share	Partager
@@ -1810,6 +1814,12 @@ Linked_ShareChatOne	The users of {0} will be able to read what is said in this c
 Linked_ShareChatOneWriting	The users of {0} will be able to join this chat, read what is said in it and write in it, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_ShareChatMany	The users of the servers you choose will be able to read what is said in this chat, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
 Linked_ShareChatManyWriting	The users of the servers you choose will be able to join this chat, read what is said in it and write in it, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareFolderOne	The users of {0} will be able to read this folder and to download what is in it. Hidden files, and the folders inside that not everyone can read, stay out of it. {0} decides who has access to it there. You can stop sharing at any time.	Les utilisateurs de {0} pourront lire ce dossier et télécharger ce qu’il contient. Les fichiers cachés, et les sous-dossiers que tout le monde ne peut pas lire, restent hors du partage. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareFolderMany	The users of the servers you choose will be able to read this folder and to download what is in it. Hidden files, and the folders inside that not everyone can read, stay out of it. Each server decides who has access to it there. You can stop sharing at any time.	Les utilisateurs des serveurs choisis pourront lire ce dossier et télécharger ce qu’il contient. Les fichiers cachés, et les sous-dossiers que tout le monde ne peut pas lire, restent hors du partage. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.
+Linked_ShareFolderPrivate	Not everyone can read this folder here. Shared, it can be read by the users of the servers you choose.	Tout le monde ne peut pas lire ce dossier ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.
+Linked_NoDropBox	A drop box cannot be shared: people put files in it without seeing those of others.	Une boîte de dépôt ne peut pas être partagée : on y dépose des fichiers sans voir ceux des autres.
+Linked_FolderWarning	This folder is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.	Ce dossier est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.
+Linked_FilesReadOnly	What {0} shares can only be read and downloaded	Ce que {0} partage peut seulement être lu et téléchargé
 Linked_SharePrivate	Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.	Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.
 Linked_ShareApart	The board “{0}”, which not everyone can read, stays out of it.	Le sous-forum « {0} », réservé à certains, reste hors du partage.
 Linked_ShareApartMany	The boards {0}, which not everyone can read, stay out of it.	Les sous-forums {0}, réservés à certains, restent hors du partage.

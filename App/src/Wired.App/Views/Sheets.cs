@@ -77,6 +77,7 @@ public sealed partial class FileSheet : UserControl, ISheet
         Kind.Changed += Show;
         Show();
         Save.Visibility = Paint.ShownIf(details.CanChange);
+        Dialogs.Say(Shared, details.SharedWarning);
     }
 
     string ISheet.Title => title;

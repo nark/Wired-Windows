@@ -13,6 +13,8 @@ public sealed class ActivityModel : Observable
     public PersonModel Person { get; }
     public uint Id => told.Person.Id;
     public string Nick => Person.Nick;
+    /// <summary>A linked server, there for what its users download.</summary>
+    public bool IsServer => HasTransfer && server.Administration.Links.All.Any(link => link.Name == Nick) && server.Everyone().All(person => person.Id != Id);
     public bool HasTransfer => told.Transfer is not null;
     public bool IsUpload => told.Transfer == "upload";
     public string? Path => told.Path;

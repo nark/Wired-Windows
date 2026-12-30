@@ -7,7 +7,7 @@ namespace Wired.ViewModels;
 /// The files of a server. The place is a folder; on screen are that folder and those that lead to it, as columns, or those that
 /// are unfolded in it, as a list. All of them follow the server.
 /// </summary>
-public sealed class FilesModel : Observable
+public sealed partial class FilesModel : Observable
 {
     private readonly ServerModel server;
     private readonly List<FileEntry> coming = [];
@@ -70,7 +70,7 @@ public sealed class FilesModel : Observable
     /// <summary>The list changed: what was chosen is to be chosen again.</summary>
     public event Action? RowsFilled;
 
-    public IReadOnlyList<Crumb> Crumbs => [.. Paths.Way(Path).Select(path => new Crumb(path == "/" ? server.Name : Paths.Name(path), path))];
+    public IReadOnlyList<Crumb> Crumbs => [.. Paths.Way(Path).Select(path => new Crumb(path == "/" ? server.Name : ShownName(path), path))];
     public bool CanGoBack => former.Count > 0;
     public bool CanGoForward => latter.Count > 0;
     public bool CanGoUp => Path != "/";
@@ -144,7 +144,8 @@ public sealed class FilesModel : Observable
 
     private void Watch()
     {
-        IReadOnlyList<string> wanted = [.. OnScreen().Select(folder => folder.Path)];
+        // That another server left or is back is told at the folder that holds all it shares.
+        IReadOnlyList<string> wanted = [.. OnScreen().Select(folder => folder.Path).Concat(OriginOf(Path) is null ? [] : Paths.Way(Path).Skip(1).Take(1)).Distinct()];
         if (!server.IsOnline || wanted.SequenceEqual(watched)) return;
         watched = wanted;
         server.Ask(new FilesWatchAllCommand(wanted));
@@ -313,7 +314,7 @@ public sealed class FilesModel : Observable
         var wanted = text.Trim();
         if (wanted.Length > 0 && !CanSearch) return;
         if (wanted == (Search ?? "")) { if (IsSearching) searchShelf.Load(); return; }
-        if (wanted.Length == 0) SearchFolder = null; else if (!IsSearching) SearchFolder = Path == "/" ? null : Path;
+        if (wanted.Length == 0) SearchFolder = null; else if (!IsSearching) SearchFolder = Path == "/" || OriginOf(Path) is not null ? null : Path;
         Search = wanted.Length > 0 ? wanted : null;
         (found, limit) = ([], null);
         coming.Clear();
@@ -385,7 +386,7 @@ public sealed class FilesModel : Observable
     // What the account may do
 
     /// <summary>A folder as something one can be allowed to change, whether its list was read or not.</summary>
-    public FileModel FolderAt(string path) => new(server, known.GetValueOrDefault(path) ?? new(path, Paths.Name(path), "folder", 0, 0, true, true));
+    public FileModel FolderAt(string path) => new(server, known.GetValueOrDefault(path) ?? new(path, Paths.Name(path), "folder", 0, 0, true, true, Origin: OriginOf(path)));
     public bool CanUpload => !IsSearching && CanUploadTo(FolderAt(Path));
     public bool CanUploadTo(FileModel folder) => server.IsOnline && server.May("wired.account.transfer.upload_files") && folder.CanUpload;
     public bool CanCreate => !IsSearching && CanCreateIn(FolderAt(Path));
@@ -455,6 +456,7 @@ public sealed class FilesModel : Observable
         Drop No(string key) => new(server.Texts[key], false);
         if (held.From != this) return No("Drop_OtherServer");
         if (!folder.IsFolder) return No("Drop_NotFolder");
+        if ((folder.Origin ?? held.Files.Select(file => file.Origin).FirstOrDefault(from => from is not null)) is { } origin) return new(server.Texts.Format("Linked_FilesReadOnly", origin), false);
         // Into itself, or into something it holds, it would vanish.
         if (held.Files.Any(file => file.IsFolder && Paths.IsIn(folder.Path, file.Path))) return No("Drop_Itself");
         if (held.Files.All(file => Paths.AreSame(Paths.Parent(file.Path), folder.Path))) return No("Drop_There");
@@ -463,7 +465,7 @@ public sealed class FilesModel : Observable
     }
 
     /// <summary>The same, for files of this computer.</summary>
-    public Drop WeighUpload(FileModel folder) => CanUploadTo(folder) ? new(server.Texts.Format("Drop_Send", folder.Path == "/" ? server.Name : folder.Name), true) : new(server.Texts["Drop_NoSending"], false);
+    public Drop WeighUpload(FileModel folder) => folder.Origin is { } from ? new(server.Texts.Format("Linked_FilesReadOnly", from), false) : CanUploadTo(folder) ? new(server.Texts.Format("Drop_Send", folder.Path == "/" ? server.Name : folder.Name), true) : new(server.Texts["Drop_NoSending"], false);
 
     private void Displace(IReadOnlyList<(FileModel File, string To)> wanted, Action<string?> then)
     {
@@ -506,7 +508,7 @@ public sealed class FilesModel : Observable
 
     public void Download(IReadOnlyList<FileModel> files, string folder)
     {
-        foreach (var file in Paths.Outermost(files).Where(file => file.CanDownload)) server.Transfers.Download(file.Path, folder, file.Entry.Size, file.IsFolder);
+        foreach (var file in Paths.Outermost(files).Where(file => file.CanDownload)) server.Transfers.Download(file.Path, folder, file.Entry.Size, file.IsFolder, file.Origin);
     }
 
     /// <summary>One file, for what is dragged out of the program.</summary>
@@ -547,6 +549,7 @@ public sealed class FilesModel : Observable
     internal void Apply(FilesEvent e)
     {
         foreach (var entry in e.Entries) if (entry.Kind != "file") known[entry.Path] = entry;
+        Learn(e);
         shown.GetValueOrDefault(e.Path)?.Apply(e);
     }
 
@@ -566,20 +569,22 @@ public sealed class FilesModel : Observable
     {
         RevealIn(folder, isWhole: true);
         // The next one on the way is no more in it: someone took it away.
-        if (folder.IsTruncated || Columns.IndexOf(folder) is not (>= 0 and var at) || at + 1 >= Columns.Count || Columns[at + 1].Path is var next && folder.Entries.Any(file => Paths.AreSame(file.Path, next))) return;
-        Left(Columns[at + 1].Path);
+        if (folder.IsTruncated || Columns.IndexOf(folder) is not (>= 0 and var at) || at + 1 >= Columns.Count || Columns[at + 1].Path is var next && folder.Entries.Any(file => Paths.AreSame(file.Path, next))) { Tell(); return; }
+        if (!Renamed(folder, next)) Left(next);
     }
 
     internal void Failed(FolderModel folder, string problem)
     {
         if (!IsShown(folder)) return;
         if (problem == server.Reason("file_not_found") && folder.Path != "/") { Left(folder.Path); return; }
+        if (problem == server.Reason("link_unreachable") && OriginOf(folder.Path) is { } from) { SetAway(from, true); problem = server.Texts.Format("Linked_Away", from); }
         folder.Shelf.Failed(problem);
     }
 
     internal void Apply(FilesChangedEvent e)
     {
         if (e.Deleted == true) { Left(e.Path); ReloadSoon(Paths.Parent(e.Path)); }
+        else if (e.Path != "/" && Paths.Parent(e.Path) == "/" && OriginOf(e.Path) is not null) ReadAgain(e.Path);
         else ReloadSoon(e.Path);
     }
 
@@ -608,6 +613,7 @@ public sealed class FilesModel : Observable
 
     internal void Apply(FilesInfoEvent e)
     {
+        if (RightsRead(e.Entry.Path, e.Rights)) return;
         var file = new FileModel(server, e.Entry);
         var details = new FileDetails(server, e);
         var lines = new List<KeyValuePair<string, string>>();
@@ -615,7 +621,7 @@ public sealed class FilesModel : Observable
         string Moment(long? time) => time is > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(time.Value).ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) : "";
         Line("FileCard_Kind", file.KindText);
         Line("FileCard_Size", file.SizeText);
-        Line("FileCard_Place", Paths.Parent(file.Path));
+        Line("FileCard_Place", ShownPath(Paths.Parent(file.Path)));
         Line("FileCard_Created", Moment(e.Created));
         Line("FileCard_Changed", Moment(e.Entry.Time));
         cardAsked?.Invoke(new(file.Name, lines, details));
@@ -628,6 +634,9 @@ public sealed class FilesModel : Observable
         cardAsked = null;
         previewAsked?.Then(null, server.Reason("not_connected"));
         previewAsked = null;
+        sharesAsked?.Then(null, server.Reason("not_connected"));
+        (sharesAsked, rightsAsked) = (null, null);
+        away.Clear();
         toReveal = null;
         coming.Clear();
         own.Clear();
@@ -640,6 +649,6 @@ public sealed class FilesModel : Observable
     internal void Tell()
     {
         foreach (var name in new[] { nameof(Path), nameof(Folder), nameof(Entries), nameof(Crumbs), nameof(CanGoBack), nameof(CanGoForward), nameof(CanGoUp), nameof(RoomText), nameof(IsTruncated), nameof(CanUpload), nameof(CanCreate), nameof(CanUploadFolder),
-                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(SearchFolder), nameof(HasSearchFolder), nameof(SearchFolderName), nameof(SearchesFolderOnly), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown) }) Changed(name);
+                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(SearchFolder), nameof(HasSearchFolder), nameof(SearchFolderName), nameof(SearchesFolderOnly), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown), nameof(SourceText), nameof(SourceTip), nameof(HasSource) }) Changed(name);
     }
 }

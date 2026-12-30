@@ -89,6 +89,9 @@ internal static class Pictures
         Try("FilesView, columns", () => { server.Files.Layout = FilesLayout.Columns; return new Views.FilesView { Texts = Desk.Texts, Server = server }; });
         Try("FilesView, menu of a file", () => Many(page.Menu([file], null), 0));
         Try("FilesView, menu of a folder", () => Many(page.Menu([], server.Files.FolderAt("/")), 1));
+        var theirs = new FileModel(server, new("/Shared by A", "Shared by A", "folder", 0, 1, true, true, Origin: "A"));
+        Try("FilesView, menu of another server", () => Many(page.Menu([theirs], null), 0));
+        Try("ShareDialog, a folder", () => new Views.ShareDialog(new ShareDraft(server, new FileModel(server, new("/A", "A", "folder", 0, 1, true, true)), [], true)));
         Try("FileColumn", () => new Controls.FileColumn(server.Files.Folder, page));
         Try("FilesView, list", () => { server.Files.Layout = FilesLayout.List; return new Views.FilesView { Texts = Desk.Texts, Server = server }; });
         server.Files.Layout = FilesLayout.Columns;

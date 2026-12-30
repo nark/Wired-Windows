@@ -271,6 +271,8 @@
   <data name="FileCard_Changed" xml:space="preserve"><value>Changed</value></data>
   <data name="Transfer_Waiting" xml:space="preserve"><value>Waiting for its turn</value></data>
   <data name="Transfer_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="Transfer_From" xml:space="preserve"><value>from {0}</value></data>
+  <data name="Transfer_QueuedAway" xml:space="preserve"><value>Waiting for {0}: number {1} in the queue</value></data>
   <data name="Transfer_Queued" xml:space="preserve"><value>Number {0} in the queue of the server</value></data>
   <data name="Transfer_Running" xml:space="preserve"><value>{0} of {1}, {2}/s, {3}</value></data>
   <data name="Transfer_Started" xml:space="preserve"><value>{0} of {1}</value></data>
@@ -1712,6 +1714,8 @@
   <data name="Linked_SharesNothing" xml:space="preserve"><value>Nothing shared with it yet</value></data>
   <data name="Linked_SharedWith" xml:space="preserve"><value>Shared with it: {0}</value></data>
   <data name="Linked_OffersOne" xml:space="preserve"><value>{0} shares one board with you</value></data>
+  <data name="Linked_OffersSome" xml:space="preserve"><value>{0} shares folders with you</value></data>
+  <data name="Linked_FolderNamed" xml:space="preserve"><value>{0} (folder)</value></data>
   <data name="Linked_OffersChats" xml:space="preserve"><value>{0} shares this with you</value></data>
   <data name="Linked_ChatNamed" xml:space="preserve"><value>{0} (public chat)</value></data>
   <data name="Linked_Offers" xml:space="preserve"><value>{0} shares {1} boards with you</value></data>
@@ -1796,7 +1800,7 @@
   <data name="BoardMenu_Share" xml:space="preserve"><value>Share With Linked Servers…</value></data>
   <data name="BoardMenu_Hide" xml:space="preserve"><value>Stop Showing Here…</value></data>
   <data name="Linked_HideTitle" xml:space="preserve"><value>Stop showing “{0}” here?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>The boards and public chats shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>The boards, public chats and folders shared by {0} will no longer appear for the users of this server. You can show them again in Administration › Linked Servers.</value></data>
   <data name="Linked_HideButton" xml:space="preserve"><value>Stop Showing</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Share “{0}” With Linked Servers</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Share</value></data>
@@ -1811,6 +1815,12 @@
   <data name="Linked_ShareChatOneWriting" xml:space="preserve"><value>The users of {0} will be able to join this chat, read what is said in it and write in it, and will see who is in it. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_ShareChatMany" xml:space="preserve"><value>The users of the servers you choose will be able to read what is said in this chat, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
   <data name="Linked_ShareChatManyWriting" xml:space="preserve"><value>The users of the servers you choose will be able to join this chat, read what is said in it and write in it, and will see who is in it. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareFolderOne" xml:space="preserve"><value>The users of {0} will be able to read this folder and to download what is in it. Hidden files, and the folders inside that not everyone can read, stay out of it. {0} decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareFolderMany" xml:space="preserve"><value>The users of the servers you choose will be able to read this folder and to download what is in it. Hidden files, and the folders inside that not everyone can read, stay out of it. Each server decides who has access to it there. You can stop sharing at any time.</value></data>
+  <data name="Linked_ShareFolderPrivate" xml:space="preserve"><value>Not everyone can read this folder here. Shared, it can be read by the users of the servers you choose.</value></data>
+  <data name="Linked_NoDropBox" xml:space="preserve"><value>A drop box cannot be shared: people put files in it without seeing those of others.</value></data>
+  <data name="Linked_FolderWarning" xml:space="preserve"><value>This folder is shared with linked servers. If not everyone can read it any more, it is no longer shared, even if you open it again.</value></data>
+  <data name="Linked_FilesReadOnly" xml:space="preserve"><value>What {0} shares can only be read and downloaded</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Not everyone can read this board here. Shared, it can be read by the users of the servers you choose.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>The board “{0}”, which not everyone can read, stays out of it.</value></data>
   <data name="Linked_ShareApartMany" xml:space="preserve"><value>The boards {0}, which not everyone can read, stay out of it.</value></data>

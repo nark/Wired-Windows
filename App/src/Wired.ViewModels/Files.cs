@@ -10,8 +10,27 @@ public sealed class FileModel(ServerModel server, FileEntry entry) : Observable
     /// <summary>The same file, read again: what is chosen in a list stays chosen.</summary>
     internal FileEntry Entry { get => entry; set { if (entry == value) return; entry = value; Changed(string.Empty); } }
     public string Path => entry.Path;
-    public string Name => entry.Name;
+    /// <summary>For the folder of another server, the name of that server.</summary>
+    public string Name => NameOf(entry);
     public string Kind => entry.Kind;
+    /// <summary>The linked server that shares it. Null for what is of this one.</summary>
+    public string? Origin => entry.Origin;
+    public bool IsFromElsewhere => entry.Origin is not null;
+    /// <summary>The first one, which holds all that server shares.</summary>
+    public bool IsShareRoot => IsFromElsewhere && entry.Path.LastIndexOf('/') == 0;
+    public bool IsAway => entry.Origin is { } from && server.Files.IsAway(from);
+    public string? OriginTip => IsShareRoot ? server.Texts.Format("Linked_BoardName", entry.Origin!) : null;
+    internal void Refresh() => Changed(string.Empty);
+
+    /// <summary>The servers name it in English, "Shared by The Workshop", unless who runs this one gave it another name.</summary>
+    internal static string NameOf(FileEntry entry)
+    {
+        if (entry.Origin is not { } from || entry.Path.LastIndexOf('/') != 0) return entry.Name;
+        var usual = $"Shared by {from.Replace('/', '-')}";
+        if (!entry.Name.StartsWith(usual, StringComparison.Ordinal)) return entry.Name;
+        var end = entry.Name[usual.Length..];
+        return end.Length == 0 || end.StartsWith(" (", StringComparison.Ordinal) ? from + end : entry.Name;
+    }
     public bool IsFolder => entry.Kind is "folder" or "uploads" or "dropbox" or "sync";
     /// <summary>A folder whose rights are its own, whatever those of the account.</summary>
     private bool IsManaged => entry.Kind is "dropbox" or "sync";
@@ -39,7 +58,7 @@ public sealed class FileModel(ServerModel server, FileEntry entry) : Observable
         ".MP4" or ".M4V" => "video/mp4", ".MOV" => "video/quicktime", ".AVI" => "video/avi", ".WMV" => "video/x-ms-wmv", ".MKV" => "video/x-matroska", ".WEBM" => "video/webm", _ => null,
     };
     /// <summary>The server sends the whole file on the connection of the chat: not a large one.</summary>
-    public bool CanPreview => server.IsOnline && (IsPicture || IsText || IsDocument || PlayedAs is not null) && entry.Size is > 0 and <= 10 * 1024 * 1024 && server.May("wired.account.transfer.download_files") && (!IsManaged || entry.Readable);
+    public bool CanPreview => server.IsOnline && !IsAway && (IsPicture || IsText || IsDocument || PlayedAs is not null) && entry.Size is > 0 and <= 10 * 1024 * 1024 && server.May("wired.account.transfer.download_files") && (!IsManaged || entry.Readable);
     /// <summary>In a search, what matters is where it is.</summary>
     public bool IsFound { get; init; }
     public string Place => entry.Path[..Math.Max(1, entry.Path.LastIndexOf('/'))];
@@ -52,20 +71,22 @@ public sealed class FileModel(ServerModel server, FileEntry entry) : Observable
     public uint Label => entry.Label is { } label and <= 7 ? label : 0;
     public bool HasLabel => Label > 0;
     public string TimeText => entry.Time is > 0 and var time ? server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(time)) : "";
-    public string AccessibleName => $"{Name}, {KindText}, {SizeText}{(DetailText.Length > 0 ? ", " + DetailText : "")}{(HasLabel ? ", " + server.Texts[$"Label_{Label}"] : "")}";
+    public string AccessibleName => $"{Name}, {OriginTip ?? KindText}, {SizeText}{(DetailText.Length > 0 ? ", " + DetailText : "")}{(HasLabel ? ", " + server.Texts[$"Label_{Label}"] : "")}";
     public override string ToString() => AccessibleName;
 
     // What the account may do with it. The server has the last word.
-    public bool CanDownload => server.IsOnline && server.May("wired.account.transfer.download_files") && (!IsManaged || entry.Readable);
-    public bool CanDelete => server.IsOnline && entry.Kind switch { "sync" => entry.Writable, "dropbox" => entry.Readable && entry.Writable, _ => server.May("wired.account.file.delete_files") };
-    public bool CanRename => server.IsOnline && (IsManaged ? entry.Writable : server.May("wired.account.file.move_files"));
-    public bool CanLook => server.IsOnline && server.May("wired.account.file.get_info") && (!IsManaged || entry.Readable);
-    public bool CanLabel => server.IsOnline && (IsManaged ? entry.Writable : server.May("wired.account.file.set_label"));
+    public bool CanDownload => server.IsOnline && !IsAway && server.May("wired.account.transfer.download_files") && (!IsManaged || entry.Readable);
+    // What another server shares is changed there.
+    private bool IsOurs => server.IsOnline && !IsFromElsewhere;
+    public bool CanDelete => IsOurs && entry.Kind switch { "sync" => entry.Writable, "dropbox" => entry.Readable && entry.Writable, _ => server.May("wired.account.file.delete_files") };
+    public bool CanRename => IsOurs && (IsManaged ? entry.Writable : server.May("wired.account.file.move_files"));
+    public bool CanLook => server.IsOnline && !IsAway && server.May("wired.account.file.get_info") && (!IsManaged || entry.Readable);
+    public bool CanLabel => IsOurs && (IsManaged ? entry.Writable : server.May("wired.account.file.set_label"));
     /// <summary>To put it elsewhere, or a link to it.</summary>
-    internal bool CanLeave(bool isLink) => server.IsOnline && (IsManaged ? isLink ? entry.Readable : entry.Writable : server.May(isLink ? "wired.account.file.create_links" : "wired.account.file.move_files"));
-    internal bool CanReceive(bool isLink) => server.IsOnline && IsFolder && (IsManaged ? entry.Writable : server.May(isLink ? "wired.account.file.create_links" : "wired.account.file.move_files"));
-    internal bool CanUpload => IsManaged ? entry.Writable : entry.Kind == "uploads" || server.May("wired.account.transfer.upload_anywhere");
-    internal bool CanCreate => IsManaged ? entry.Writable : server.May("wired.account.file.create_directories");
+    internal bool CanLeave(bool isLink) => IsOurs && (IsManaged ? isLink ? entry.Readable : entry.Writable : server.May(isLink ? "wired.account.file.create_links" : "wired.account.file.move_files"));
+    internal bool CanReceive(bool isLink) => IsOurs && IsFolder && (IsManaged ? entry.Writable : server.May(isLink ? "wired.account.file.create_links" : "wired.account.file.move_files"));
+    internal bool CanUpload => IsOurs && (IsManaged ? entry.Writable : entry.Kind == "uploads" || server.May("wired.account.transfer.upload_anywhere"));
+    internal bool CanCreate => IsOurs && (IsManaged ? entry.Writable : server.May("wired.account.file.create_directories"));
 }
 
 /// <summary>A folder of the way from the first to the one on screen.</summary>
@@ -92,12 +113,15 @@ public sealed class FileDetails
     public Rights? Rights => told.Rights;
     public bool IsFolder => told.Entry.Kind != "file";
     // As on the servers: who may write in a folder that has its own rights may say what it is.
-    private bool May(string act) => server.IsOnline && (IsManaged ? told.Entry.Writable : server.May($"wired.account.file.set_{act}"));
+    private bool IsOurs => server.IsOnline && told.Entry.Origin is null;
+    private bool May(string act) => IsOurs && (IsManaged ? told.Entry.Writable : server.May($"wired.account.file.set_{act}"));
     public bool CanComment => May("comment");
     public bool CanLabel => May("label");
     /// <summary>A synchronised folder is made on the Mac, with rules that are not shown here.</summary>
-    public bool CanChangeKind => IsFolder && Kind != "sync" && Path != "/" && server.IsOnline && server.May("wired.account.file.set_type");
-    public bool CanChangeRights => Kind == "dropbox" && server.IsOnline && server.May("wired.account.file.set_permissions");
+    public bool CanChangeKind => IsFolder && Kind != "sync" && Path != "/" && IsOurs && server.May("wired.account.file.set_type");
+    public bool CanChangeRights => Kind == "dropbox" && IsOurs && server.May("wired.account.file.set_permissions");
+    /// <summary>What closing it to some would do. Null when it is shared with nobody.</summary>
+    public string? SharedWarning => CanChangeKind || CanChangeRights ? server.Files.SharedWarning(Path) : null;
     public bool CanChange => CanComment || CanLabel || CanChangeKind || CanChangeRights;
 
     /// <summary>Only what changed, one after the other, up to the first that is refused.</summary>
@@ -146,7 +170,7 @@ public sealed class TransferModel : Observable
     internal static TransferModel Restore(ServerModel server, KeptTransfer kept)
     {
         var isOver = kept.Told.State is "finished" or "failed";
-        BridgeCommand command = kept.Told.Upload ? new TransferUploadCommand(kept.From, kept.To, kept.IsFolder ? true : null) : kept.IsFolder ? new TransferDownloadCommand(kept.From, kept.To, null, true) : new TransferDownloadCommand(kept.From, kept.To, kept.Told.Total);
+        BridgeCommand command = kept.Told.Upload ? new TransferUploadCommand(kept.From, kept.To, kept.IsFolder ? true : null) : kept.IsFolder ? new TransferDownloadCommand(kept.From, kept.To, null, true, kept.Told.Origin) : new TransferDownloadCommand(kept.From, kept.To, kept.Told.Total, null, kept.Told.Origin);
         return new(server, command, kept.Told with { Transfer = 0, State = isOver ? kept.Told.State : "cancelled", Speed = 0, Position = 0 }) { isPaused = !isOver };
     }
 
@@ -158,7 +182,8 @@ public sealed class TransferModel : Observable
     };
     internal ulong Id => told.Transfer;
     public string Name => told.Name;
-    public string ServerName => server.Name;
+    /// <summary>The one the file comes from, when it is another.</summary>
+    public string ServerName => told.Origin is { } from ? server.Texts.Format("Transfer_From", from) : server.Name;
     internal ulong Done => told.Done;
     internal ulong Total => told.Total;
     internal double Speed => told.Speed;
@@ -212,7 +237,7 @@ public sealed class TransferModel : Observable
             {
                 "waiting" => texts["Transfer_Waiting"],
                 "connecting" => texts["Transfer_Connecting"],
-                "queued" => texts.Format("Transfer_Queued", told.Position),
+                "queued" => told.Origin is { } from ? texts.Format("Transfer_QueuedAway", from, told.Position) : texts.Format("Transfer_Queued", told.Position),
                 // All has left this computer: a server that limits uploads has not read it all yet.
                 "running" when told.Upload && told.Files is null && told.Total > 0 && told.Done >= told.Total => texts.Format("Transfer_Finishing", size),
                 "running" when told.Speed > 1 => texts.Format("Transfer_Running", ServerModel.SizeText(told.Done), size, ServerModel.SizeText((ulong)told.Speed), Remaining()),
@@ -289,13 +314,13 @@ public sealed class TransfersModel : Observable
     public bool HasRunning => Running > 0;
     public Command ClearFinished { get; }
 
-    internal void Download(string path, string folder, ulong size, bool isFolder) => Start(isFolder ? new TransferDownloadCommand(path, folder, null, true) : new TransferDownloadCommand(path, folder, size));
+    internal void Download(string path, string folder, ulong size, bool isFolder, string? origin = null) => Start(isFolder ? new TransferDownloadCommand(path, folder, null, true, origin) : new TransferDownloadCommand(path, folder, size, null, origin));
     internal void Upload(string file, string folder, bool isFolder) => Start(new TransferUploadCommand(file, folder, isFolder ? true : null));
 
     /// <summary>Of what is dragged out of the program: who waits for it hears how it ended. Null: it did not begin.</summary>
     internal void Fetch(FileModel file, string folder, Action<TransferModel?> then)
     {
-        var command = new TransferDownloadCommand(file.Path, folder, file.Entry.Size);
+        var command = new TransferDownloadCommand(file.Path, folder, file.Entry.Size, null, file.Origin);
         ended[command] = then;
         Start(command);
     }

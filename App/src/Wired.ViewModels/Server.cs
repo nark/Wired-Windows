@@ -760,6 +760,7 @@ public sealed partial class ServerModel : Observable
             case LinksInvitedEvent e: Administration.Links.Apply(e); break;
             case BoardSharesEvent e: Boards.Apply(e); break;
             case ChatSharesEvent e: Apply(e); break;
+            case FolderSharesEvent e: Files.Apply(e); break;
             case ChatReactionsEvent e: Chat(e.Chat)?.Apply(e); break;
             case ChatReactionChangedEvent e: Chat(e.Chat)?.Apply(e); break;
             case ThreadReactionsEvent e: Boards.Apply(e); break;

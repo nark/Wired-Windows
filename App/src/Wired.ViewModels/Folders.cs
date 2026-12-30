@@ -50,7 +50,7 @@ public sealed class FolderModel : Observable
     }
 
     public string Path { get; }
-    public string Name => Path == "/" ? server.Name : Paths.Name(Path);
+    public string Name => Path == "/" ? server.Name : files.ShownName(Path);
     public Shelf Shelf { get; }
     public LongList<FileModel> Entries { get; } = [];
     public ulong? Available { get; private set; }
@@ -112,7 +112,8 @@ public sealed class FolderModel : Observable
     }
 
     /// <summary>A hundred files that arrive are one change.</summary>
-    internal void ReloadSoon()
+    /// <param name="evenFailed">It could not be read, and may be now.</param>
+    internal void ReloadSoon(bool evenFailed = false)
     {
         if (isReloadComing) return;
         isReloadComing = true;
@@ -121,7 +122,7 @@ public sealed class FolderModel : Observable
             isReloadComing = false;
             if (!server.IsOnline || !files.IsShown(this)) return;
             // On its way: what it holds may be from before the change.
-            if (Shelf.IsLoading) ReloadSoon(); else if (Shelf.IsLoaded) Shelf.Load();
+            if (Shelf.IsLoading) ReloadSoon(evenFailed); else if (Shelf.IsLoaded || evenFailed) Shelf.Load();
         });
     }
 
@@ -158,7 +159,8 @@ internal static class FileSort
 
     public static IReadOnlyList<FileModel> Sort(IEnumerable<FileModel> files, FileOrder order, bool isReversed)
     {
-        var folders = files.OrderBy(file => !file.IsFolder);
+        // Those of other servers come after those of this one.
+        var folders = files.OrderBy(file => !file.IsFolder).ThenBy(file => file.IsShareRoot);
         IOrderedEnumerable<FileModel> By<T>(Func<FileModel, T> key, IComparer<T>? comparer = null) => isReversed ? folders.ThenByDescending(key, comparer) : folders.ThenBy(key, comparer);
         return order switch
         {

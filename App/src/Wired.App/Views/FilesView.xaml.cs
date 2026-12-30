@@ -23,6 +23,9 @@ public sealed partial class FilesView : UserControl
     internal event Action<FilesModel, IReadOnlyList<FileModel>>? DeleteAsked;
     internal event Action<FilesModel, FileModel>? CardAsked;
     internal event Action<FilesModel, FileModel>? PreviewAsked;
+    internal event Action<FilesModel, FileModel>? ShareAsked;
+    /// <summary>The name and the rights of all another server shares, by its board.</summary>
+    internal event Action<BoardModel, string>? BranchAsked;
     /// <summary>To talk about a file or a folder in a chat.</summary>
     internal event Action<ServerModel, SharedItem>? ChatAboutAsked;
     internal ITexts? Texts { get; set; }
@@ -324,6 +327,13 @@ public sealed partial class FilesView : UserControl
             }
             Add(labels);
         }
+        if (one is not null && files.BranchOf(one) is { } branch && server?.Boards is { } boards)
+        {
+            Item("BoardMenu_Rename", boards.CanRenameBoard(branch), () => BranchAsked?.Invoke(branch, "rename"));
+            Item("BoardMenu_Rights", boards.CanSeeRightsOf(branch), () => BranchAsked?.Invoke(branch, "rights"));
+            Item("BoardMenu_Hide", boards.CanDeleteBoard(branch), () => BranchAsked?.Invoke(branch, "delete"));
+        }
+        Item("BoardMenu_Share", one is not null && files.CanShare(one), () => ShareAsked?.Invoke(files, one!));
         Item("FileMenu_Rename", one is { CanRename: true }, () => Rename(one!));
         Item("FileMenu_Delete", chosen.Count > 0 && chosen.All(file => file.CanDelete), () => Delete(chosen));
         isApart = true;

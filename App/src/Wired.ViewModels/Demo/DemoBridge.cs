@@ -374,6 +374,7 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
                     .Select(post => new BoardHit(thread.Board, thread.Id, thread.Subject, post.Id.Length == 0 ? thread.Nick : post.Nick, post.Id.Length == 0 ? thread.Time : post.Time, post.Text.Length > 120 ? post.Text[..120] + "…" : post.Text, post.Id.Length == 0 ? null : post.Id)))]));
                 break;
             case FilesListCommand c: return List(session, c.Path);
+            case FilesDetailsCommand c when Find(session, c.Path) is { Origin: not null } theirs: Tell(id, new FilesInfoEvent(theirs, "", "", "")); break;
             case FilesDetailsCommand c when Find(session, c.Path) is { } file:
                 Tell(id, new FilesInfoEvent(file, session.Comments.GetValueOrDefault(c.Path, T("Rangé par Camille.", "Put there by Camille.")), "admin", "", Ago(900), session.Labels.GetValueOrDefault(c.Path), file.Kind == "dropbox" ? session.Rights.GetValueOrDefault(c.Path) ?? BoardsModel.UsualRights("camille") : null));
                 break;
@@ -590,6 +591,7 @@ public sealed partial class DemoBridge(TimeProvider? clock = null) : IWiredBridg
         all["/Archives/2025"] = [Entry(T("/Archives/2025/Potager", "/Archives/2025/Vegetables"), "folder", items: 2)];
         all[T("/Archives/2025/Potager", "/Archives/2025/Vegetables")] = [Entry(T("/Archives/2025/Potager/Semis.txt", "/Archives/2025/Vegetables/Seeds.txt"), "file", 2_300, hours: 5_000), Entry(T("/Archives/2025/Potager/Récoltes.csv", "/Archives/2025/Vegetables/Harvests.csv"), "file", 18_000, hours: 4_000) with { Label = 4 }];
         all["/Archives/2026"] = [];
+        if (HasLinks && session.Configuration.Host.StartsWith("garden", StringComparison.Ordinal)) ShareFolders(all);
         return all;
     }
 

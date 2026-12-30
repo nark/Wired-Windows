@@ -148,6 +148,7 @@ internal sealed class Hands
             if ((await Ask(dialog) == ContentDialogResult.Primary || dialog.IsDone) && dialog.Chosen?.User is { } user) chat.Invite(user, Refused);
         };
         view.PublicChatAsked += async server => await Ask(new ChatNameDialog(server));
+        view.ShareFolderAsked += (files, file) => files.Share(file, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); });
         view.ShareChatAsked += chat => chat.On.Share(chat, async (draft, wrong) => { if (draft is null) Refused(wrong); else await Ask(new ShareDialog(draft)); });
         view.HideChatsAsked += async section => { if (await IsSure(texts.Format("Linked_HideTitle", section.Name), texts.Format("Linked_HideText", section.Origin), texts["Linked_HideButton"])) section.Hide(Refused); };
         view.DeleteChatAsked += async chat => { if (await IsSure(texts.Format("DeleteChat_Title", chat.Name), texts["DeleteChat_Text"], texts["Delete_Button"])) chat.Delete(Refused); };

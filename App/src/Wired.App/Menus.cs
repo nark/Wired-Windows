@@ -201,6 +201,7 @@ internal sealed class Menus
                 shown.Items.Add(item);
             }
             if (menu.Id == "boards") Other(shown, "BoardMenu_Share", new(() => Boards is { SelectedBoard: { } board } boards && boards.CanShare(board), () => view.AskBoard(Boards?.SelectedBoard, "share")));
+            if (menu.Id == "files") Other(shown, "BoardMenu_Share", new(() => Files is { Shown: { } one } files && files.CanShare(one), () => { if (Files is { Shown: { } one } files) view.AskShare(files, one); }));
             if (shown.Items.Count > 0) bar.Items.Add(shown);
         }
         ShowKeys();

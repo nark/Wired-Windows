@@ -271,6 +271,8 @@
   <data name="FileCard_Changed" xml:space="preserve"><value>Modifié</value></data>
   <data name="Transfer_Waiting" xml:space="preserve"><value>En attente de son tour</value></data>
   <data name="Transfer_Connecting" xml:space="preserve"><value>Connexion…</value></data>
+  <data name="Transfer_From" xml:space="preserve"><value>depuis {0}</value></data>
+  <data name="Transfer_QueuedAway" xml:space="preserve"><value>En attente de {0} : numéro {1} dans la file</value></data>
   <data name="Transfer_Queued" xml:space="preserve"><value>Numéro {0} dans la file du serveur</value></data>
   <data name="Transfer_Running" xml:space="preserve"><value>{0} sur {1}, {2}/s, {3}</value></data>
   <data name="Transfer_Started" xml:space="preserve"><value>{0} sur {1}</value></data>
@@ -1712,6 +1714,8 @@
   <data name="Linked_SharesNothing" xml:space="preserve"><value>Rien de partagé avec lui pour l’instant</value></data>
   <data name="Linked_SharedWith" xml:space="preserve"><value>Partagé avec lui : {0}</value></data>
   <data name="Linked_OffersOne" xml:space="preserve"><value>{0} partage un forum avec vous</value></data>
+  <data name="Linked_OffersSome" xml:space="preserve"><value>{0} partage des dossiers avec vous</value></data>
+  <data name="Linked_FolderNamed" xml:space="preserve"><value>{0} (dossier)</value></data>
   <data name="Linked_OffersChats" xml:space="preserve"><value>{0} partage ceci avec vous</value></data>
   <data name="Linked_ChatNamed" xml:space="preserve"><value>{0} (chat public)</value></data>
   <data name="Linked_Offers" xml:space="preserve"><value>{0} partage {1} forums avec vous</value></data>
@@ -1796,7 +1800,7 @@
   <data name="BoardMenu_Share" xml:space="preserve"><value>Partager avec des serveurs liés…</value></data>
   <data name="BoardMenu_Hide" xml:space="preserve"><value>Ne plus afficher ici…</value></data>
   <data name="Linked_HideTitle" xml:space="preserve"><value>Ne plus afficher « {0} » ici ?</value></data>
-  <data name="Linked_HideText" xml:space="preserve"><value>Les forums et les chats publics partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.</value></data>
+  <data name="Linked_HideText" xml:space="preserve"><value>Les forums, les chats publics et les dossiers partagés par {0} n’apparaîtront plus chez les utilisateurs de ce serveur. Vous pourrez les afficher de nouveau dans Administration › Serveurs liés.</value></data>
   <data name="Linked_HideButton" xml:space="preserve"><value>Ne plus afficher</value></data>
   <data name="Linked_ShareTitle" xml:space="preserve"><value>Partager « {0} » avec des serveurs liés</value></data>
   <data name="Linked_Share" xml:space="preserve"><value>Partager</value></data>
@@ -1811,6 +1815,12 @@
   <data name="Linked_ShareChatOneWriting" xml:space="preserve"><value>Les utilisateurs de {0} pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_ShareChatMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce qui se dit dans ce chat public, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
   <data name="Linked_ShareChatManyWriting" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront rejoindre ce chat public, lire ce qui s’y dit et y écrire, et verront qui s’y trouve. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareFolderOne" xml:space="preserve"><value>Les utilisateurs de {0} pourront lire ce dossier et télécharger ce qu’il contient. Les fichiers cachés, et les sous-dossiers que tout le monde ne peut pas lire, restent hors du partage. C’est {0} qui décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareFolderMany" xml:space="preserve"><value>Les utilisateurs des serveurs choisis pourront lire ce dossier et télécharger ce qu’il contient. Les fichiers cachés, et les sous-dossiers que tout le monde ne peut pas lire, restent hors du partage. Chaque serveur décide qui, chez lui, y a accès. Vous pourrez arrêter le partage à tout moment.</value></data>
+  <data name="Linked_ShareFolderPrivate" xml:space="preserve"><value>Tout le monde ne peut pas lire ce dossier ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.</value></data>
+  <data name="Linked_NoDropBox" xml:space="preserve"><value>Une boîte de dépôt ne peut pas être partagée : on y dépose des fichiers sans voir ceux des autres.</value></data>
+  <data name="Linked_FolderWarning" xml:space="preserve"><value>Ce dossier est partagé avec des serveurs liés. Si tout le monde ne peut plus le lire, il n’est plus partagé, même si vous le rouvrez.</value></data>
+  <data name="Linked_FilesReadOnly" xml:space="preserve"><value>Ce que {0} partage peut seulement être lu et téléchargé</value></data>
   <data name="Linked_SharePrivate" xml:space="preserve"><value>Tout le monde ne peut pas lire ce forum ici. Partagé, il pourra être lu par les utilisateurs des serveurs choisis.</value></data>
   <data name="Linked_ShareApart" xml:space="preserve"><value>Le sous-forum « {0} », réservé à certains, reste hors du partage.</value></data>
   <data name="Linked_ShareApartMany" xml:space="preserve"><value>Les sous-forums {0}, réservés à certains, restent hors du partage.</value></data>

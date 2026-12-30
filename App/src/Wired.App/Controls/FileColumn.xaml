@@ -13,11 +13,12 @@
       </ListView.ItemContainerStyle>
       <ListView.ItemTemplate>
         <DataTemplate x:DataType="vm:FileModel">
-          <Grid ColumnSpacing="8" Background="Transparent" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}">
+          <Grid ColumnSpacing="8" Background="Transparent" Opacity="{x:Bind c:Boarding.Presence(IsAway), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Name, Mode=OneWay}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="16" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             <Ellipse Grid.Column="2" Width="9" Height="9" Fill="{x:Bind c:Filing.Mark(Label), Mode=OneWay}" Visibility="{x:Bind HasLabel, Mode=OneWay}" />
+            <FontIcon Grid.Column="2" Glyph="&#xE71B;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind OriginTip, Mode=OneWay}" Visibility="{x:Bind IsShareRoot, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
             <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Visibility="{x:Bind IsFolder, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
           </Grid>
         </DataTemplate>
