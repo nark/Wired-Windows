@@ -548,9 +548,12 @@ public sealed partial class FilesModel : Observable
 
     internal void Apply(FilesEvent e)
     {
+        // Shared, or no longer: what these hold says it too, and nothing announces it.
+        var changed = e.Entries.Where(entry => known.GetValueOrDefault(entry.Path) is { } former && !AreSame(former.SharedWith, entry.SharedWith)).Select(entry => entry.Path).ToList();
         foreach (var entry in e.Entries) if (entry.Kind != "file") known[entry.Path] = entry;
         Learn(e);
         shown.GetValueOrDefault(e.Path)?.Apply(e);
+        foreach (var path in changed) ReadAgain(path);
     }
 
     /// <summary>A list changed on screen.</summary>
@@ -649,6 +652,6 @@ public sealed partial class FilesModel : Observable
     internal void Tell()
     {
         foreach (var name in new[] { nameof(Path), nameof(Folder), nameof(Entries), nameof(Crumbs), nameof(CanGoBack), nameof(CanGoForward), nameof(CanGoUp), nameof(RoomText), nameof(IsTruncated), nameof(CanUpload), nameof(CanCreate), nameof(CanUploadFolder),
-                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(SearchFolder), nameof(HasSearchFolder), nameof(SearchFolderName), nameof(SearchesFolderOnly), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown), nameof(SourceText), nameof(SourceTip), nameof(HasSource) }) Changed(name);
+                                     nameof(Search), nameof(IsSearching), nameof(CanSearch), nameof(SearchFolder), nameof(HasSearchFolder), nameof(SearchFolderName), nameof(SearchesFolderOnly), nameof(FoundText), nameof(Shelf), nameof(Layout), nameof(ShowsColumns), nameof(ShowsList), nameof(Order), nameof(IsOrderReversed), nameof(Selection), nameof(Shown), nameof(HasShown), nameof(SourceText), nameof(SourceTip), nameof(SourceGlyph), nameof(HasSource) }) Changed(name);
     }
 }

@@ -19,6 +19,7 @@
         <FontIcon Glyph="{x:Bind Mark}" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
         <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+          <FontIcon Glyph="&#xE716;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind MarkTip, Mode=OneWay}" Visibility="{x:Bind IsSharedHere, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
           <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind HasMentions, Mode=OneWay}" />
           <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind HasUnread, Mode=OneWay}" />
         </StackPanel>
@@ -101,7 +102,7 @@
           <!-- Where what one writes goes: for a chat of another server, or that another server reads. -->
           <Grid Grid.Column="1" MaxWidth="380" ColumnSpacing="6" Background="Transparent" ToolTipService.ToolTip="{x:Bind Chat.SourceTip, Mode=OneWay}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <FontIcon Glyph="&#xE71B;" FontSize="12" Visibility="{x:Bind Chat.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+            <FontIcon Glyph="{x:Bind Chat.SourceGlyph, Mode=OneWay}" FontSize="12" Visibility="{x:Bind Chat.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="1" Text="{x:Bind Chat.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
           </Grid>
         </Grid>

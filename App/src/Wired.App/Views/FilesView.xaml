@@ -80,7 +80,7 @@
             <Grid ColumnSpacing="12" Background="Transparent" Opacity="{x:Bind c:Boarding.Presence(File.IsAway), Mode=OneWay}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /><ColumnDefinition Width="130" /><ColumnDefinition Width="100" /></Grid.ColumnDefinitions>
               <Grid ColumnSpacing="8" Margin="{x:Bind c:Filing.Indent(Level)}">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <Button x:Uid="Files_Unfold" Tag="{x:Bind}" Style="{StaticResource QuietButton}" Width="24" Height="24" MinWidth="24" MinHeight="24" Padding="0" IsTabStop="False" Opacity="{x:Bind c:Filing.Seen(CanUnfold)}" IsEnabled="{x:Bind CanUnfold}" Click="UnfoldClicked">
                   <FontIcon Glyph="&#xE76C;" FontSize="10" Rotation="{x:Bind c:Filing.Turn(IsUnfolded), Mode=OneWay}" CenterPoint="5,5,0" />
                 </Button>
@@ -89,8 +89,8 @@
                   <TextBlock Text="{x:Bind File.Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{x:Bind File.Place}" Style="{StaticResource QuietText}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind File.IsFound}" />
                 </StackPanel>
-                <FontIcon Grid.Column="3" Glyph="&#xE71B;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind File.OriginTip, Mode=OneWay}" Visibility="{x:Bind File.IsShareRoot, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
-                <Ellipse Grid.Column="3" Width="9" Height="9" Fill="{x:Bind c:Filing.Mark(File.Label), Mode=OneWay}" Visibility="{x:Bind File.HasLabel, Mode=OneWay}" />
+                <FontIcon Grid.Column="3" Glyph="{x:Bind File.MarkGlyph, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind File.MarkTip, Mode=OneWay}" Visibility="{x:Bind File.HasMark, Mode=OneWay}" AutomationProperties.AccessibilityView="Raw" />
+                <Ellipse Grid.Column="4" Width="9" Height="9" Fill="{x:Bind c:Filing.Mark(File.Label), Mode=OneWay}" Visibility="{x:Bind File.HasLabel, Mode=OneWay}" />
               </Grid>
               <TextBlock Grid.Column="1" Text="{x:Bind File.KindName, Mode=OneWay}" Style="{StaticResource QuietText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
               <TextBlock Grid.Column="2" Text="{x:Bind File.TimeText, Mode=OneWay}" Style="{StaticResource QuietText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
@@ -112,7 +112,7 @@
       <TextBlock Text="{x:Bind Files.FoundText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <Grid ColumnSpacing="6" Background="Transparent" ToolTipService.ToolTip="{x:Bind Files.SourceTip, Mode=OneWay}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-        <FontIcon Glyph="&#xE71B;" FontSize="12" Visibility="{x:Bind Files.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+        <FontIcon Glyph="{x:Bind Files.SourceGlyph, Mode=OneWay}" FontSize="12" Visibility="{x:Bind Files.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
         <TextBlock Grid.Column="1" Text="{x:Bind Files.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
       </Grid>
       <TextBlock Grid.Column="1" Text="{x:Bind Files.RoomText, Mode=OneWay}" Style="{StaticResource QuietText}" />

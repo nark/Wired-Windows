@@ -125,6 +125,11 @@ public sealed partial class ChatModel
     /// <summary>All of it: the line is cut when there is no room.</summary>
     public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : SourceText;
     public bool HasSource => SourceText is not null;
+    public string SourceGlyph => IsFromElsewhere ? FilesModel.LinkGlyph : FilesModel.ReadersGlyph;
+    /// <summary>In the list, before what is not read: one of this server that others read too.</summary>
+    public bool IsSharedHere => !IsFromElsewhere && Readers.Count > 0;
+    public string? MarkTip => IsSharedHere ? Server.Texts.Format("Linked_AlsoRead", string.Join(", ", Readers)) : null;
+    public override string AccessibleName => IsSharedHere ? $"{base.AccessibleName}, {MarkTip}" : base.AccessibleName;
 
     public override bool CanAttach => base.CanAttach && !IsFromElsewhere;
     public override string? AttachProblem => Origin is { } from && CanWrite ? Server.Texts.Format("Linked_NoChatFiles", from) : null;

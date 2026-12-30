@@ -51,7 +51,7 @@ public abstract class Talk : Observable, IComposer
     /// <summary>Among those that are not read, how many name the user.</summary>
     public int Mentions { get; private protected set { if (Set(ref field, value)) { Changed(nameof(HasMentions)); Changed(nameof(AccessibleName)); } } }
     public bool HasMentions => Mentions > 0;
-    public string AccessibleName => unread == 0 ? Title : Mentions > 0 ? Server.Texts.Format("Talk_AccessibleMentions", Title, unread, Mentions) : Server.Texts.Format("Talk_AccessibleUnread", Title, unread);
+    public virtual string AccessibleName => unread == 0 ? Title : Mentions > 0 ? Server.Texts.Format("Talk_AccessibleMentions", Title, unread, Mentions) : Server.Texts.Format("Talk_AccessibleUnread", Title, unread);
 
     protected virtual void DraftChanged() { }
     /// <summary>Sends, or says at once what is wrong. Null when it is on its way or done.</summary>

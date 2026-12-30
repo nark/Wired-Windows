@@ -48,6 +48,9 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     public bool HasActions { get; internal set => Set(ref field, value); }
     /// <summary>The linked servers whose users read this board too. None, for most.</summary>
     internal IReadOnlyList<string> Readers => board.SharedWith ?? [];
+    /// <summary>In the list, before what is not read: the one that was shared, not those inside, which the same servers read.</summary>
+    public bool IsSharedHere => !IsShared && Readers.Count > 0 && !FilesModel.AreSame(Readers, server.Boards.Boards.FirstOrDefault(item => item.Path == Parent)?.Readers);
+    public string? MarkTip => IsSharedHere ? server.Texts.Format("Linked_AlsoRead", string.Join(", ", Readers)) : null;
     /// <summary>What "folded" is kept under. That of another server follows it when it is renamed here.</summary>
     internal string FoldKey => board.Origin is { } from ? $"/{from}{Path[Path.Split('/')[0].Length..]}" : Path;
     /// <summary>That server does not answer: what is known of it stays.</summary>
@@ -75,7 +78,7 @@ public sealed class BoardModel(ServerModel server, Board board) : Observable
     public int Mentions { get; internal set { if (Set(ref field, value)) CountChanged(); } }
     public bool HasMentions => Mentions > 0;
     public override string ToString() => (unread == 0 ? Name : HasMentions ? server.Texts.Format("Talk_AccessibleMentions", Name, unread, Mentions) : server.Texts.Format("Talk_AccessibleUnread", Name, unread))
-        + (IsAway ? ", " + server.Texts.Format("Linked_Away", Origin!) : "");
+        + (IsAway ? ", " + server.Texts.Format("Linked_Away", Origin!) : IsSharedHere ? ", " + MarkTip : "");
 }
 
 public sealed class ThreadModel(ServerModel server, ThreadSummary summary) : Observable

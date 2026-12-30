@@ -68,6 +68,7 @@ public sealed partial class BoardsModel
         _ => server.Texts.Format("Linked_And", string.Join(", ", names.SkipLast(1)), names[^1]),
     };
     public bool HasSource => SourceText is not null;
+    public string SourceGlyph => board is { IsShared: true } ? FilesModel.LinkGlyph : FilesModel.ReadersGlyph;
     /// <summary>The thread is of another server: in the place of the field for the answers.</summary>
     public bool IsReadOnlyHere => thread is not null && !HasComposer;
     /// <summary>What was begun stays in sight, where writing was allowed until now.</summary>
@@ -155,6 +156,6 @@ public sealed partial class BoardsModel
 
     private void SourceChanged()
     {
-        foreach (var name in new[] { nameof(SourceText), nameof(SourceTip), nameof(HasSource), nameof(ReplyNotice), nameof(ReplyNoticeTip), nameof(HasReplyNotice), nameof(IsReadOnlyHere), nameof(HasComposer) }) Changed(name);
+        foreach (var name in new[] { nameof(SourceText), nameof(SourceTip), nameof(SourceGlyph), nameof(HasSource), nameof(ReplyNotice), nameof(ReplyNoticeTip), nameof(HasReplyNotice), nameof(IsReadOnlyHere), nameof(HasComposer) }) Changed(name);
     }
 }

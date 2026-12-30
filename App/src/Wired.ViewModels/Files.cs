@@ -19,7 +19,12 @@ public sealed class FileModel(ServerModel server, FileEntry entry) : Observable
     /// <summary>The first one, which holds all that server shares.</summary>
     public bool IsShareRoot => IsFromElsewhere && entry.Path.LastIndexOf('/') == 0;
     public bool IsAway => entry.Origin is { } from && server.Files.IsAway(from);
-    public string? OriginTip => IsShareRoot ? server.Texts.Format("Linked_BoardName", entry.Origin!) : null;
+    /// <summary>The one of this server that was shared. What it holds is read elsewhere too, and does not say it.</summary>
+    public bool IsSharedHere => entry is { Origin: null, SharedWith.Count: > 0 } && IsFolder && server.Files.IsWhereSharingStarts(entry);
+    /// <summary>At the end of its name: a link for the folder of another server, two people for one that others read.</summary>
+    public bool HasMark => IsShareRoot || IsSharedHere;
+    public string MarkGlyph => IsShareRoot ? FilesModel.LinkGlyph : FilesModel.ReadersGlyph;
+    public string? MarkTip => IsShareRoot ? server.Texts.Format("Linked_BoardName", entry.Origin!) : IsSharedHere ? server.Texts.Format("Linked_AlsoRead", string.Join(", ", entry.SharedWith!)) : null;
     internal void Refresh() => Changed(string.Empty);
 
     /// <summary>The servers name it in English, "Shared by The Workshop", unless who runs this one gave it another name.</summary>
@@ -71,7 +76,7 @@ public sealed class FileModel(ServerModel server, FileEntry entry) : Observable
     public uint Label => entry.Label is { } label and <= 7 ? label : 0;
     public bool HasLabel => Label > 0;
     public string TimeText => entry.Time is > 0 and var time ? server.ShortTime(DateTimeOffset.FromUnixTimeMilliseconds(time)) : "";
-    public string AccessibleName => $"{Name}, {OriginTip ?? KindText}, {SizeText}{(DetailText.Length > 0 ? ", " + DetailText : "")}{(HasLabel ? ", " + server.Texts[$"Label_{Label}"] : "")}";
+    public string AccessibleName => $"{Name}, {(IsShareRoot ? MarkTip : KindText)}, {SizeText}{(IsSharedHere ? ", " + MarkTip : "")}{(DetailText.Length > 0 ? ", " + DetailText : "")}{(HasLabel ? ", " + server.Texts[$"Label_{Label}"] : "")}";
     public override string ToString() => AccessibleName;
 
     // What the account may do with it. The server has the last word.

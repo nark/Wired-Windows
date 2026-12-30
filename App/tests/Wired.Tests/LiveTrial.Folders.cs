@@ -36,7 +36,8 @@ internal sealed partial class LiveTrial
         workshop.Do(_ => { sharing.Choices[0].IsChosen = true; sharing.Save(refused); });
         Say(garden.Wait(server => Root(server) is { Name: Theirs, IsAway: false }) && guest.Wait(server => Root(server) is not null), $"it arrives, under the name of its server: {garden.Thread.Ask(() => string.Join(", ", garden.Server.Files.Entries.Select(file => file.Name)))}");
         Say(workshop.Wait(server => server.Administration.Links.All[0].SharedText.Contains("Plans", StringComparison.Ordinal)), $"the list says it: {workshop.Thread.Ask(() => workshop.Server.Administration.Links.All[0].SharedText)}");
-        Say(Goes(workshop, "/Plans", files => files.HasSource && files.Entries.Count > 0), $"who shares it is told: {workshop.Thread.Ask(() => workshop.Server.Files.SourceText)}");
+        Say(workshop.Wait(server => server.Files.Entries.Any(file => file is { Name: "Plans", HasMark: true })), "it is marked where it is");
+        Say(Goes(workshop, "/Plans", files => files.HasSource && files.Entries.Count > 0 && files.Entries.All(file => !file.HasMark)), $"who shares it is told: {workshop.Thread.Ask(() => workshop.Server.Files.SourceText)}");
         Say(Goes(workshop, "/Plans/Lathes", files => files.HasSource), "below it too");
 
         var root = garden.Thread.Ask(() => Root(garden.Server)!.Path);

@@ -123,6 +123,39 @@ internal sealed class LinkedFolderTests
         Check.That(!files.HasSource);
     }
 
+    public void OnlyWhatWasSharedIsMarked()
+    {
+        using var stage = new Stage();
+        var files = Enter(stage);
+        Check.Same($"False False True Linked_BoardName({There})", $"{files.Entries[0].HasMark} {files.Entries[1].HasMark} {files.Entries[2].HasMark} {files.Entries[2].MarkTip}");
+        // Shared while one looks inside: the mark comes, the choice stays, and what it holds is asked for again.
+        files.Go("/Photos");
+        List(stage, "/Photos", Own("/Photos/Garden"), Own("/Photos/a.jpg", "file"));
+        var photos = files.Columns[0].Entries[0];
+        var garden = files.Entries[0];
+        files.Choose(files.Folder, [garden]);
+        var asked = stage.Count<FilesListCommand>();
+        List(stage, "/", Own("/Photos", readers: There), Own("/Zebra"));
+        stage.Thread.Advance(1);
+        Check.That(stage.Count<FilesListCommand>() > asked && files.Selection.Single() == garden);
+        Check.Same($"True Linked_AlsoRead({There}) {FilesModel.ReadersGlyph}", $"{photos.HasMark} {photos.MarkTip} {photos.MarkGlyph}");
+        List(stage, "/Photos", Own("/Photos/Garden", readers: There), Own("/Photos/a.jpg", "file", There));
+        Check.That(!garden.HasMark && files.Entries.All(file => !file.HasMark) && files.Selection.Single() == garden);
+        // One inside that others read too.
+        List(stage, "/Photos", Own("/Photos/Garden", readers: [There, "Night Radio"]), Own("/Photos/a.jpg", "file", There));
+        Check.That(garden.HasMark);
+        List(stage, "/", Own("/Photos"), Own("/Zebra"));
+        Check.That(!photos.HasMark);
+
+        // The boards and the chats, by the same rule.
+        Board Of(string path, string? origin = null, params string[] readers) => new(path, true, true, origin, origin is null ? null : true, readers.Length > 0 ? readers : null);
+        stage.Tell(new BoardsEvent([Of("Tools", null, There), Of("Tools/Lathes", null, There), Of("Tools/Saws", null, There, "Night Radio"), Of("Quiet"), Of("Shared by X", "X"), Of("Shared by X/Seeds", "X")]));
+        Check.Same("Tools Tools/Saws", string.Join(' ', stage.Server.Boards.Boards.Where(board => board.IsSharedHere).Select(board => board.Path)));
+        Check.That(stage.Server.Boards.Boards.First(board => board.Path == "Tools").ToString().EndsWith($"Linked_AlsoRead({There})", StringComparison.Ordinal));
+        ChatModel Chat(string? origin, params string[] readers) => new(stage.Server, new Chat(9, "A", true, false, false, Origin: origin, SharedWith: readers));
+        Check.That(Chat(null, There) is { IsSharedHere: true } shared && shared.MarkTip == $"Linked_AlsoRead({There})" && Chat(null) is { IsSharedHere: false, MarkTip: null } && Chat("X") is { IsSharedHere: false });
+    }
+
     public void AFolderIsSharedToBeRead()
     {
         using var stage = new Stage();

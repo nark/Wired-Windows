@@ -23,6 +23,7 @@
           <TextBlock Text="{x:Bind Criteria}" Style="{StaticResource QuietText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasCriteria}" />
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <FontIcon Glyph="&#xE716;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind MarkTip}" Visibility="{x:Bind IsSharedHere}" AutomationProperties.AccessibilityView="Raw" />
           <c:MentionMark Count="{x:Bind Mentions, Mode=OneWay}" Visibility="{x:Bind ShowsMentions, Mode=OneWay}" />
           <InfoBadge Value="{x:Bind Unread, Mode=OneWay}" Visibility="{x:Bind ShowsUnread, Mode=OneWay}" />
         </StackPanel>
@@ -122,7 +123,7 @@
         <Grid Grid.Row="2" Padding="20,4,12,8" MinHeight="28">
           <Grid ColumnSpacing="6" Background="Transparent" ToolTipService.ToolTip="{x:Bind Boards.SourceTip, Mode=OneWay}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <FontIcon Glyph="&#xE71B;" FontSize="12" Visibility="{x:Bind Boards.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+            <FontIcon Glyph="{x:Bind Boards.SourceGlyph, Mode=OneWay}" FontSize="12" Visibility="{x:Bind Boards.HasSource, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="1" Text="{x:Bind Boards.SourceText, Mode=OneWay}" Style="{StaticResource QuietText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
           </Grid>
         </Grid>

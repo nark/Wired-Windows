@@ -25,16 +25,25 @@ public sealed partial class FilesModel
     /// <summary>All of it: the line is cut when there is no room.</summary>
     public string? SourceTip => Readers.Count > 1 ? string.Join(", ", Readers) : SourceText;
     public bool HasSource => SourceText is not null;
+    internal const string LinkGlyph = "\uE71B", ReadersGlyph = "\uE716";
+    public string SourceGlyph => Origin is null ? ReadersGlyph : LinkGlyph;
+
+    /// <summary>The folder that holds it is not read by the same servers.</summary>
+    internal bool IsWhereSharingStarts(FileEntry entry) => Paths.Parent(entry.Path) is var parent
+        && (parent == "/" || known.GetValueOrDefault(parent) is { } holder && !AreSame(entry.SharedWith, holder.SharedWith));
+    internal static bool AreSame(IReadOnlyList<string>? some, IReadOnlyList<string>? others) => (some ?? []).ToHashSet().SetEquals(others ?? []);
 
     /// <summary>What a list says of where it comes from, before it is shown.</summary>
     private void Learn(FilesEvent e)
     {
-        var before = away.Count;
         foreach (var entry in e.Entries) if (entry.Origin is { } from) SetAway(from, entry.Available == false);
         // One came straight here: the folder itself is in no list that was read.
         if (e.Path == "/" || e.Entries.Count == 0 || shown.ContainsKey(Paths.Parent(e.Path))) return;
-        var first = e.Entries.FirstOrDefault(entry => entry.Origin is not null || entry.SharedWith is not null) ?? e.Entries[0];
-        known[e.Path] = (known.GetValueOrDefault(e.Path) ?? new(e.Path, Paths.Name(e.Path), "folder", 0, 0, true, true)) with { Origin = first.Origin, SharedWith = first.SharedWith };
+        // Its files say who reads it. With folders only, one of them may be all that is shared.
+        var told = known.GetValueOrDefault(e.Path);
+        var readers = e.Entries.Any(entry => entry.Kind == "file") ? e.Entries.FirstOrDefault(entry => entry is { Kind: "file", SharedWith: not null })?.SharedWith
+            : told is not null ? told.SharedWith : e.Entries.All(entry => entry.SharedWith is not null) ? e.Entries[0].SharedWith : null;
+        known[e.Path] = (told ?? new(e.Path, Paths.Name(e.Path), "folder", 0, 0, true, true)) with { Origin = e.Entries[0].Origin, SharedWith = readers };
     }
 
     private void SetAway(string origin, bool isAway)
