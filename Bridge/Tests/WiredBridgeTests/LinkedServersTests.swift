@@ -12,7 +12,7 @@ final class LinkedServersTests: BridgeTestCase {
     private var paul: UInt64 = 0, lea: UInt64 = 0
 
     private func begin() throws {
-        (workshop, garden) = (try RealServer(), try RealServer())
+        (workshop, garden) = (try RealServer(), try RealServer(name: "Bridge Garden"))
         for server in [workshop!, garden!] { afterwards(server.remove) }
         bridge = try program()
         paul = bridge.connect(workshop.port, login: "admin", password: workshop.adminPassword, nick: "Paul")
@@ -96,7 +96,7 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertTrue(eventually(20) { (try? self.boards(self.paul).first { $0["path"] as? String == "Tools/Lathes" })??["sharedWith"] as? [String] != nil })
         XCTAssertTrue(try boards(paul).allSatisfy { ($0["sharedWith"] != nil) == (($0["path"] as? String)?.hasPrefix("Tools") == true) })
 
-        // Who accepts was told what would appear: shown at once. Who invited is asked.
+        // Shown at once, for both.
         XCTAssertTrue(eventually(20) { ((try? self.links(self.lea).list("links").first?["offered"]) as? NSNumber)?.intValue ?? 0 > 0 })
         let there = try XCTUnwrap(try links(lea).list("links").first)
         XCTAssertEqual(there["offeredBoards"] as? [String], ["Tools"])
@@ -104,7 +104,9 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertNil(try bridge.outcome(lea, "board.create", ["path": "Seeds", "rights": rights]))
         XCTAssertNil(try bridge.outcome(lea, "board.share", ["path": "Seeds", "links": [there["id"]!]]))
         XCTAssertTrue(eventually(20) { ((try? self.links(self.paul).list("links").first?["offered"]) as? NSNumber)?.intValue == 1 })
-        XCTAssertEqual(try links(paul).list("links").first?["shown"] as? Bool, false)
+        XCTAssertEqual(try links(paul).list("links").first?["shown"] as? Bool, true)
+        XCTAssertTrue(eventually(20) { (try? self.remote(self.paul).count) == 2 })
+        XCTAssertNil(try bridge.outcome(paul, "links.hide", ["link": identifier]))
         XCTAssertTrue(try remote(paul).isEmpty)
         XCTAssertNil(try bridge.outcome(paul, "links.show", ["link": identifier]))
         XCTAssertEqual(try remote(paul).count, 2)
@@ -197,6 +199,15 @@ final class LinkedServersTests: BridgeTestCase {
         let other = try XCTUnwrap(try threads(lea, there).first { $0["subject"] as? String == "Which drill?" }?["id"])
         XCTAssertEqual(try bridge.outcome(lea, "thread.delete", ["thread": other]), "permission_denied")
         XCTAssertNil(try bridge.outcome(paul, "thread.edit", ["thread": id, "post": number, "subject": "A vice", "text": "Moderated."]))
+        // Theirs still, but no longer their words: with where they were changed.
+        XCTAssertTrue(eventually(20) { (try? self.posts(self.lea, id).last?["text"] as? String) == "Moderated." })
+        let moderated = try XCTUnwrap(try posts(lea, id).last)
+        XCTAssertEqual(moderated["own"] as? Bool, true)
+        XCTAssertEqual(moderated["author"] as? String, "Bridge Trial")
+        XCTAssertNil(try posts(lea, id).first?["author"])
+        XCTAssertNil(try bridge.outcome(paul, "thread.edit", ["thread": id, "subject": "A large vice", "text": "For a gate."]))
+        XCTAssertTrue(eventually(20) { (try? self.posts(self.lea, id).first?["text"] as? String) == "For a gate." })
+        XCTAssertEqual(try posts(lea, id).first?["author"] as? String, "Bridge Trial")
         XCTAssertNil(try bridge.outcome(lea, "thread.delete", ["thread": id, "post": number]))
         XCTAssertEqual(try posts(paul, id).count, 1)
 
@@ -356,7 +367,7 @@ final class LinkedServersTests: BridgeTestCase {
         XCTAssertEqual(try bridge.outcome(paul, "folder.share", ["path": "/", "links": [link]]), "permission_denied")
         XCTAssertNil(try bridge.outcome(paul, "folder.share", ["path": "/Plans", "links": [link]]))
         XCTAssertEqual(try links(paul).list("links").first?["sharedFolders"] as? [String], ["/Plans"])
-        XCTAssertTrue(eventually(20) { (try? self.files(self.paul, "/").first { $0["name"] as? String == "Plans" })??["sharedWith"] as? [String] == ["Bridge Trial"] })
+        XCTAssertTrue(eventually(20) { (try? self.files(self.paul, "/").first { $0["name"] as? String == "Plans" })??["sharedWith"] as? [String] == ["Bridge Garden"] })
 
         // There, under the name of its server, to be read.
         XCTAssertTrue(eventually(20) { (try? self.files(self.lea, "/").contains { $0["origin"] != nil }) == true })

@@ -20,7 +20,7 @@ final class RealServer {
     private var specification = Paths.specification
 
     /// `version`: of the protocol, for a server that is not of today.
-    init(strict: Bool = true, version: String? = nil) throws {
+    init(strict: Bool = true, version: String? = nil, name: String = "Bridge Trial") throws {
         guard let path = ProcessInfo.processInfo.environment["WIRED3_SERVER"] else { throw XCTSkip("WIRED3_SERVER does not name the server to try with") }
         folder = FileManager.default.temporaryDirectory.appendingPathComponent("wired-bridge-server-\(UUID().uuidString)")
         port = try freePort()
@@ -29,7 +29,7 @@ final class RealServer {
         try """
         [server]
         files = \(files.path)
-        name = Bridge Trial
+        name = \(name)
         description = A server for the tests of the bridge
         port = \(port)
         listen_address = 127.0.0.1
