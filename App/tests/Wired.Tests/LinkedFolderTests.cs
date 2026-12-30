@@ -83,6 +83,22 @@ internal sealed class LinkedFolderTests
         Check.That(transfer.CanTryAgain && TransferModel.Restore(stage.Server, transfer.Kept!).Asked is TransferDownloadCommand { Origin: There });
     }
 
+    public void TooManyAtOnceIsSaid()
+    {
+        using var stage = new Stage();
+        var files = Enter(stage);
+        files.Go(Root);
+        List(stage, Root, Away(Root + "/a.txt", "file"));
+        List(stage, "/", Away(Root), Own("/b.txt", "file"));
+        string? told = null;
+        foreach (var (file, code, expected) in new[] { (files.Entries[0], "internal_error", $"Linked_PreviewLater({There})"), (files.Entries[0], "link_unreachable", $"Linked_Away({There})"), (files.Columns[0].Entries.First(one => one.Name == "b.txt"), "internal_error", "Reason_internal_error") })
+        {
+            files.Preview(file, (_, problem) => told = problem);
+            stage.Answer(code);
+            Check.Same(expected, told);
+        }
+    }
+
     public void AwayItIsGreyedAndComesBack()
     {
         foreach (var layout in new[] { FilesLayout.Columns, FilesLayout.List })

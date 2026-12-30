@@ -1794,6 +1794,7 @@ Linked_WriteBusy	Too much is being written to {0} at once. Your text is kept: tr
 Linked_WriteRefused	{0} did not accept this. Your text is kept.	{0} ne l’a pas accepté. Votre texte est gardé.
 Linked_WriteGone	This is no longer shared, or was deleted. Your text is kept.	Ceci n’est plus partagé, ou a été supprimé. Votre texte est gardé.
 Linked_Away	{0} cannot be reached at the moment.	{0} est injoignable pour le moment.
+Linked_PreviewLater	{0} cannot show this file right now. Try again in a moment.	{0} ne peut pas montrer ce fichier pour l’instant. Réessayez dans un moment.
 Linked_AlsoRead	Also read on {0}.	Lu aussi sur {0}.
 Linked_WritingRead	What you write here can also be read on {0}.	Ce que vous écrivez ici sera lu aussi sur {0}.
 Linked_And	{0} and {1}	{0} et {1}

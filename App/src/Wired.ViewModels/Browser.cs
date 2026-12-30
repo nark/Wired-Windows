@@ -361,11 +361,12 @@ public sealed partial class FilesModel : Observable
     public void Preview(FileModel file, Action<byte[]?, string?> then)
     {
         previewAsked = (file.Path, then);
-        server.Ask(new FilesPreviewCommand(file.Path), problem =>
+        server.AskWithCode(new FilesPreviewCommand(file.Path), code =>
         {
             if (previewAsked is not { } asked || asked.Path != file.Path) return;
             previewAsked = null;
-            asked.Then(null, problem ?? server.Reason("invalid_answer"));
+            // It gives few at a time.
+            asked.Then(null, OriginOf(file.Path) is { } from && code is "internal_error" or "link_unreachable" ? server.Texts.Format(code == "internal_error" ? "Linked_PreviewLater" : "Linked_Away", from) : server.Reason(code ?? "invalid_answer"));
         });
     }
 

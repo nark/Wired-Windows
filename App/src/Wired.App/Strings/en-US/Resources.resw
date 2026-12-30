@@ -1795,6 +1795,7 @@
   <data name="Linked_WriteRefused" xml:space="preserve"><value>{0} did not accept this. Your text is kept.</value></data>
   <data name="Linked_WriteGone" xml:space="preserve"><value>This is no longer shared, or was deleted. Your text is kept.</value></data>
   <data name="Linked_Away" xml:space="preserve"><value>{0} cannot be reached at the moment.</value></data>
+  <data name="Linked_PreviewLater" xml:space="preserve"><value>{0} cannot show this file right now. Try again in a moment.</value></data>
   <data name="Linked_AlsoRead" xml:space="preserve"><value>Also read on {0}.</value></data>
   <data name="Linked_WritingRead" xml:space="preserve"><value>What you write here can also be read on {0}.</value></data>
   <data name="Linked_And" xml:space="preserve"><value>{0} and {1}</value></data>
