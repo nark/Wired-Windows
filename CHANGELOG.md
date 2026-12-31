@@ -2,6 +2,59 @@
 
 All notable changes to Wired Client for Windows are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+## [3.0-beta.32+59] - 2026-12-31
+
+### Bug Fixes
+- Texts of linked servers speak of chats and folders too ([`04ab51d`](https://github.com/nark/Wired-Windows/commit/04ab51de6aee2bf8e2dad7f001dcac5b5d52ab1a))
+
+- Say which group is above one's own rights ([`ce3774a`](https://github.com/nark/Wired-Windows/commit/ce3774ac3f198000723a01bb4bd65f03aff09baf))
+
+- A preview that a linked server puts off says to try again ([`90c1584`](https://github.com/nark/Wired-Windows/commit/90c15840844334f4a15f39a1035bda8e83cf63fa))
+
+- A text changed on a linked server says so, and many changes are read again ([`2ab3457`](https://github.com/nark/Wired-Windows/commit/2ab34579621eb31617774ce4fccb203ad84d044e))
+
+- Show the nickname in use, and say why another one is refused ([`619cf16`](https://github.com/nark/Wired-Windows/commit/619cf16d7432ee7f1f140827b92b6b3fae2440d3))
+
+- Go by the nickname in use when an account keeps its own ([`53ece7d`](https://github.com/nark/Wired-Windows/commit/53ece7dc7804fdbf5e416674dab27fd8321ea845))
+
+- Linked servers share public chats and folders too, and the text says so ([`44ae282`](https://github.com/nark/Wired-Windows/commit/44ae28257e330eb67a4d4b7891f97635bbee1ec9))
+
+- Where a folder, a board or a chat comes from is told below, and moves nothing ([`217964e`](https://github.com/nark/Wired-Windows/commit/217964e074d952c841a6139d0787ed07fa8439c5))
+
+- The name in the dialog of an invitation hides nothing of its parent ([`fd40181`](https://github.com/nark/Wired-Windows/commit/fd4018180f5a2e1da23d5980e8f753cdf9306914))
+
+
+### Documentation
+- Notes of beta 32 ([`127283e`](https://github.com/nark/Wired-Windows/commit/127283e0f66d6772586aaf35c4714fcf1287340f))
+
+- Where the linked servers are ([`5526c4a`](https://github.com/nark/Wired-Windows/commit/5526c4a408322718a9a853336cedffcddf5c4587))
+
+
+### Features
+- What is shared with linked servers is marked in the lists ([`145490a`](https://github.com/nark/Wired-Windows/commit/145490afa061df15af896dff04c6ae8df81d8004))
+
+- Folders of linked servers, read and downloaded, and sharing one's own ([`f6d12d7`](https://github.com/nark/Wired-Windows/commit/f6d12d77af5ef5af1c56301c8b44e33bb24b6488))
+
+- Shared public chats of linked servers ([`555912e`](https://github.com/nark/Wired-Windows/commit/555912eae1e35e95a2983367cb698f89b30dac94))
+
+- One writes in shared boards, and clearer words to hide and report ([`0f26627`](https://github.com/nark/Wired-Windows/commit/0f26627a882ca65a5f198cf86e39024788792ee9))
+
+- Hide and report, in the menus and the settings ([`09d13ea`](https://github.com/nark/Wired-Windows/commit/09d13eab764be1cadb67ce3e314e84ab48d6e100))
+
+- People one does not want to see, and reports about them ([`9557d2b`](https://github.com/nark/Wired-Windows/commit/9557d2bc1045ec9cf4f06732e06df07a8299a499))
+
+- A section for each linked server, and who else reads a board ([`cea119d`](https://github.com/nark/Wired-Windows/commit/cea119d126560e3eb4b4cf01a7edb9e15604ebf3))
+
+- Linked servers, the invitations and the boards they share ([`78066da`](https://github.com/nark/Wired-Windows/commit/78066da4994068a27d0a551b5cf6dcdf9649bf26))
+
+- Search Everywhere, a panel on glass that searches every connected server at once ([`fc16786`](https://github.com/nark/Wired-Windows/commit/fc16786f39ff45cac331a73c4cec97c6dfd6a1b1))
+
+
+### Other
+- « Nouveau fil… », the word of the boards everywhere ([`b8d2838`](https://github.com/nark/Wired-Windows/commit/b8d2838e22edcc33782c016fbdb27d35f44e0d85))
+
+- The same words as the Mac, discussion and chat public rather than salon, fil rather than sujet ([`32aa672`](https://github.com/nark/Wired-Windows/commit/32aa6720cd87d066362fb8d322e5f80c969d64b2))
+
 ## [3.0-beta.31+58] - 2026-12-29
 
 ### Bug Fixes
