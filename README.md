@@ -1,5 +1,12 @@
 # Wired for Windows
 
+[![CI](https://github.com/nark/Wired-Windows/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/nark/Wired-Windows/actions/workflows/windows.yml)
+[![C#](https://img.shields.io/badge/C%23-.NET%2010-512bd4.svg)](https://dotnet.microsoft.com)
+[![Swift](https://img.shields.io/badge/swift-6.2-orange.svg)](https://www.swift.org)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)](https://github.com/nark/Wired-Windows)
+[![Version](https://img.shields.io/github/v/tag/nark/Wired-Windows?sort=semver)](https://github.com/nark/Wired-Windows/tags)
+[![License](https://img.shields.io/badge/license-BSD-blue.svg)](https://github.com/nark/Wired-Windows/blob/main/LICENSE)
+
 The native Windows client of [Wired 3](https://wired.read-write.fr/): chats, private messages, boards, files
 and transfers, trackers and the administration of servers. The interface is written in C# with WinUI 3. The
 protocol and its cryptography are those of the other Wired programs: the
